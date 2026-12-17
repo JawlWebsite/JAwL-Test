@@ -21,7 +21,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] A6 — Separated auth, member and founder screens with shared types and community ID. Migration 0011 adds registry metadata and policy references.
 - [x] B1 — Added migration 0012 and Founder Studio drafts, history, validation, import/export, registration controls, bilingual blocks and branding preview.
 - [ ] B1-extension — Complete §18 block types, uploaded branding, scheduled publication, detailed diffs, accessible layout controls and tab registry with actual member modules. Verify remaining §77 Studio scenarios with D1.
-- [ ] B2 — Action designer (§§30–35, 77). Version stable definitions, fields, units, evidence, limits and reward policies. Generate real forms. Use one restricted database expression evaluator for preview and approval with unit, range, overflow and division checks. Demonstrate §77 cases 6–11 without redeployment.
+- [ ] B2 (Codex, 1f05d95, formula and form builder) — Action designer (§§30–35, 77). Version stable definitions, fields, units, evidence, limits and reward policies. Generate real forms. Use one restricted database expression evaluator for preview and approval with unit, range, overflow and division checks. Demonstrate §77 cases 6–11 without redeployment.
 
 ## P2 · Functional community release
 
