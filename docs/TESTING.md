@@ -1,0 +1,43 @@
+# Local verification and acceptance record
+
+Use Node 22.12+ or 24, a non-root user, PostgreSQL server/client tools on PATH, GnuPG, Deno 2 and Chromium. Follow AGENTS.md. Never use real users, live credentials, an existing cluster or the Pages workflow. To obtain the Playwright browser locally use `npx playwright install chromium` or set CHROMIUM_PATH. The browser suite mocks network services on port 4185.
+
+```bash
+npm ci
+npm test
+npm run build
+sh tests/run.sh
+npm run test:browser
+deno check --node-modules-dir=none --no-lock supabase/functions/{register,recover,photo}/index.ts
+deno test --node-modules-dir=none --no-lock tests/photo.test.ts
+```
+
+## Acceptance status
+
+Local evidence is scoped to the files below. A browser mock verifies UI behavior independently from SQL. A SQL stub does not exercise hosted Auth, PostgREST joins, real Storage or gateway permissions. PASS line counts include repeated upgrade fixtures and expected denials. Legacy fails() accepts any exception, so verify the error reason when adding or reviewing tests.
+
+| §77 founder scenario | Current evidence and remaining checks |
+|---|---|
+| 1 Landing text | Studio publication and block validation in studio.sql. Verify full landing edits in isolation. |
+| 2 Welcome | Configurable heading and browser welcome flow. Verify a changed heading. |
+| 3 Branding | Browser name and palette publication. Built-in marks only. |
+| 4 Tab order | Open. |
+| 5 Module visibility | Open. |
+| 6 Field and unit | Browser action builder exercises two fields with distinct units. |
+| 7 Coefficient | Expression constants editable. Verify edit across versions. |
+| 8 New action | Browser fixture creates one, SQL checks version publication. |
+| 9 Multivariable expression | Two-input browser and database cases. |
+| 10 Test and publish | Browser requires preview. SQL checks estimate parity. |
+| 11 Reward conversion | Editable per action. preservation.sql checks historical retention. |
+| 12 Governance | voting.sql and preservation.sql change policy. Browser checks opening and weight display. |
+| 13 Registration | modes.sql checks five modes and invitations. Verify actual provider controls. |
+| 14 Bilingual FAQ | Plain-text editor exists. Real end-to-end publication outstanding. |
+| 15 Spiral style | Open. |
+| 16 Restore | security.sql, upgrade.sql and preservation.sql check history. Verify UI restore. |
+| 17 Unauthorized settings | security.sql, review.sql, config.sql and studio.sql exercise access controls. |
+
+## Other mandatory suites
+
+- §78. tests/upgrade.sql compares 11 populated tables across 0006 to HEAD. tests/prepare_approval.sql and preservation.sql use synthetic identities, proof metadata, ledger activity and an open ballot. Ten simultaneous approvals produce one credit. Configuration rollback, action retirement, formula changes, new voting settings and an additive column preserve captured records. Encrypted PostgreSQL dump restoration checks aggregates. Actual Storage bytes, Auth restoration, navigation changes and hosted upgrade rehearsal remain open.
+- §79. extensibility.sql checks a second asset with independent balance, transfer rules and provenance. connect.test.mjs checks authorization, validation, replay, provenance and revocation. Configurable cross-asset governance and persistent delivery remain open.
+- §80. Browser checks cover expired links, registration consent, first welcome, Studio publishing, action designer, wallet retry, anonymous gallery and proposal review. Edge tests cover synthetic JPEG processing and mocked registration and recovery. Database tests exercise SQL authorization and business invariants. Run SMOKE_TESTS.md with isolated services and add end-to-end reporting, withdrawal, storage denial, login provider, accessibility, moderation and PWA installation coverage. Do not mark hosted checks passed from fixture evidence.

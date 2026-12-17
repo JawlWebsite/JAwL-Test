@@ -74,3 +74,7 @@
 ## 2026-12-17 · F2
 
 - Defined Connect interfaces and synthetic provenance, permission, revocation and second-asset tests. Added future branch and integration guides.
+
+## 2026-12-17 · G1
+
+- Added concurrent approval and populated preservation scenarios, acceptance evidence matrix and security rotation guidance.

@@ -1,10 +1,14 @@
 # JAwL handover
 
-**F2 local checkpoint · Phase A incomplete · next G1 unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No feature development, deployment or hosted database work in W1.
+**G1 local checkpoint · Phase A incomplete · next G2 unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No feature development, deployment or hosted database work in W1.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Start G1 with a populated preservation scenario and simultaneous approval verification.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Start G2 with a reviewable source package, PWA assets and complete documentation index.
+
+## G1 · based on caaec45
+
+223 SQL/shell PASS lines in the expanded suite. Ten simultaneous reviews returned successfully with a single ledger entry. Existing user identities, original action, ballot, weights, ledger, balances, audit and proof metadata survived configuration changes and an additive column. See docs/TESTING.md for the local scope and outstanding scenarios. Previous 14 Node, 8 Chromium, 2 Deno image tests and build passed.
 
 ## F2 · based on 9ac9707
 

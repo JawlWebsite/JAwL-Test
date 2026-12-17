@@ -38,6 +38,15 @@ $P -c "update memberships set status='active' where role='member'"
 for i in $(seq 20); do $P -c "set request.jwt.claims='{\"sub\":\"10000000-0000-0000-0000-000000000002\"}'; select transfer('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000003',(select id from profiles where username='user3'),1,gen_random_uuid())" >/dev/null 2>&1 & done; wait
 r=$($P -tAc "select string_agg(balance::int::text,',' order by balance) from balances")
 [ "$r" = "0,10" ] && echo "PASS concurrency" || { echo "FAIL concurrency $r"; exit 1; }
+$P -f tests/prepare_approval.sql
+# Wait for every caller. A failed approval RPC must fail the test.
+pids=""
+for i in $(seq 10); do
+  $P -c "set role authenticated; set request.jwt.claims='{\"sub\":\"10000000-0000-0000-0000-000000000007\",\"aal\":\"aal2\"}'; select review_report('40000000-0000-0000-0000-000000000001','approved',null,null,5040,true)" >/dev/null &
+  pids="$pids $!"
+done
+for pid in $pids; do wait "$pid"; done
+$P -f tests/preservation.sql
 createdb jawl_restore
 pg_dump -Fc -f "$work/test.dump" jawl_test
 archive="$work/test.dump"
@@ -53,7 +62,7 @@ else
   echo "SKIP encryption rehearsal (gpg unavailable)"
 fi
 pg_restore --exit-on-error -d jawl_restore "$archive"
-q="select (select count(*) from ledger),(select sum(balance) from balances),(select count(*) from config_versions),(select count(*) from auth.users)"
+q="select (select count(*) from ledger),(select sum(balance) from balances),(select count(*) from config_versions),(select count(*) from auth.users),(select count(*) from ballots),(select count(*) from reports),(select count(*) from storage.objects),(select sum(weight) from vote_weights)"
 [ "$(psql -tAc "$q" -d jawl_test)" = "$(psql -tAc "$q" -d jawl_restore)" ] && echo "PASS local dump/restore" || { echo "FAIL restore"; exit 1; }
 $P -c "insert into recovery_codes select h('race'),id from profiles where username='user3'"
 : > "$work/race"; for i in $(seq 10); do psql -tAc "select use_recovery_code('user3','race') is not null" -d jawl_test >>"$work/race" & done; wait
