@@ -38,3 +38,7 @@
 ## 2026-12-17 · A6
 
 - Separated auth, member and founder screens with shared types and community ID. Migration 0011 adds registry metadata and policy references.
+
+## 2026-12-17 · B1
+
+- Added migration 0012 and Founder Studio drafts, history, validation, import/export, registration controls, bilingual blocks and branding preview.

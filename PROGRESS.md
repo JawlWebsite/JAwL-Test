@@ -1,10 +1,14 @@
 # JAwL handover
 
-**A6 local checkpoint · Phase A incomplete · next B1 unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No feature development, deployment or hosted database work in W1.
+**B1 local checkpoint · Phase A incomplete · B2 claimed by Codex.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No feature development, deployment or hosted database work in W1.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Start B1 with server-validated draft storage and bilingual content editing.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Start B2 with a safe database evaluator shared by preview and reporting.
+
+## B1 · based on 47f8822
+
+11 Node tests, build, 135 SQL/shell checks and 4 mocked Chromium tests passed. Studio draft isolation, stale writes and member denial were checked in SQL. Mocked UI exercised save, reload, preview and publication. See docs/ADMIN_GUIDE.md. Additional B1 scope tracked separately with D1. Next migration 0013.
 
 ## A6 · based on 436dae1
 
