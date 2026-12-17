@@ -13,3 +13,8 @@
 ## 2026-12-17 · b11bbd1
 
 - Initial Phase A source, specification, decisions, migrations 0001–0005, authentication and founder screens, Edge Functions, tests, setup and Pages workflow. Deployment status has not been independently verified.
+
+## 2026-12-17 · A1
+
+- Added migration 0007, a non-destructive username handler with retry, authenticated registration resume and live-session checks across providers.
+- Added password confirmation, joining reason, consent version, founder application details and unfinished count. Updated stub and registration regression suite.

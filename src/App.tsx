@@ -4,6 +4,20 @@ import { sb, C, email, must, here, errorKey, Captcha } from "./api";
 import { tr } from "./i18n";
 import { Founder, Mfa } from "./Founder";
 
+function Consent({ t, f, setF, cfg }) {
+  const lang = t("languageCode");
+  return <>
+    <textarea maxLength={500} placeholder={t("reason")} value={f.reason ?? ""}
+      onChange={e => setF({ ...f, reason: e.target.value })} />
+    <details><summary>{t("terms")} · v{cfg.version ?? 0}</summary>
+      <p>{cfg.public?.rules?.[lang] || t("defaultRules")}</p>
+      <p>{cfg.public?.privacy?.[lang] || t("defaultPrivacy")}</p>
+    </details>
+    <label><input type="checkbox" style={{ width: "auto" }} checked={!!f.rules}
+      onChange={e => setF({ ...f, rules: e.target.checked })} /> {t("rules")}</label>
+  </>;
+}
+
 function Auth({ t }) {
   const [view, setView] = useState("login"), [f, setF] = useState<any>({}), [token, setToken] = useState(""), [n, setN] = useState(0), [msg, setMsg] = useState(""), [cfg, setCfg] = useState<any>(null);
   useEffect(() => { must(sb.rpc("read_config", { c: C })).then(d => setCfg(d ?? {})).catch(() => setMsg(t("error"))); }, []);
@@ -13,11 +27,12 @@ function Auth({ t }) {
   const id = f.username ?? "", isMail = id.includes("@");
   const submit = async (kind = view) => {
     try {
+      if (kind === "register" && f.password !== f.confirm) { setMsg(t("mismatch")); return; }
       if (kind === "login") await must(sb.auth.signInWithPassword({ email: isMail ? id.trim() : email(id), password: f.password, options: { captchaToken: token } }));
       else if (kind === "forgot") { await must(sb.auth.resetPasswordForEmail(id.trim(), { captchaToken: token, redirectTo: here() })); setMsg(t("checkMail")); }
       else if (kind === "register" && methods.email && (isMail || !methods.username)) { await must(sb.auth.signUp({ email: id.trim(), password: f.password, options: { captchaToken: token, emailRedirectTo: here() } })); setMsg(t("checkMail")); }
       else {
-        await must(sb.functions.invoke(kind, { body: { username: id, password: f.password, displayName: f.display, invite: f.invite, code: f.code, acceptedRules: f.rules, captcha: token } }));
+        await must(sb.functions.invoke(kind, { body: { username: id, password: f.password, displayName: f.display, invite: f.invite, code: f.code, acceptedRules: f.rules, acceptedVersion: cfg?.version ?? 0, reason: f.reason, captcha: token } }));
         setView("login"); setMsg(t("done"));
       }
     } catch (e) { setMsg(t(await errorKey(e))); }
@@ -25,12 +40,12 @@ function Auth({ t }) {
   };
   const byMail = view === "register" && methods.email && (isMail || !methods.username);
   return <>
-    {["login", ...(open ? ["register"] : []), "recover"].map(v => <button key={v} disabled={v === view} onClick={() => { setView(v); setMsg(""); }}>{t(v)}</button>)}
+    {["login", ...(open ? ["register"] : []), "recover"].map(v => <button key={v} disabled={v === view} onClick={() => { setView(v); setF({}); setMsg(""); }}>{t(v)}</button>)}
     {mode === "closed" && <p>{t("closedNow")}</p>}
     <h2>{t(view)}</h2>
     <input placeholder={[methods.username && t("username"), methods.email && t("email")].filter(Boolean).join(" / ") || t("username")} value={id} onChange={e => setF({ ...f, username: e.target.value })} />
-    {field("password", "password")}
-    {view === "register" && !byMail && <>{field("display")}{mode.startsWith("invite") && field("invite")}<label><input type="checkbox" style={{ width: "auto" }} onChange={e => setF({ ...f, rules: e.target.checked })} /> {t("rules")}</label></>}
+    {field("password", "password")}{view === "register" && field("confirm", "password")}
+    {view === "register" && !byMail && <>{field("display")}{mode.startsWith("invite") && field("invite")}<Consent t={t} f={f} setF={setF} cfg={cfg} /></>}
     {view === "recover" && field("code")}
     <Captcha key={n} on={setToken} /><button disabled={!token} onClick={() => submit()}>{t("send")}</button>
     {view === "recover" && methods.email && <button disabled={!token || !isMail} onClick={() => submit("forgot")}>{t("forgot")}</button>}
@@ -38,12 +53,16 @@ function Auth({ t }) {
     <p role="status">{msg}</p></>;
 }
 
-function Finish({ t, done }) {
+function Finish({ t, done, user }) {
+  const [cfg, setCfg] = useState<any>(null);
+  useEffect(() => { must(sb.rpc("read_config", { c: C })).then(d => setCfg(d ?? {})).catch(() => setMsg(t("error"))); }, []);
   const [f, setF] = useState<any>({}), [msg, setMsg] = useState("");
   const field = (k: string) => <input placeholder={t(k)} onChange={e => setF({ ...f, [k]: e.target.value })} />;
-  return <>{["username", "display", "invite"].map(k => <div key={k}>{field(k)}</div>)}
-    <label><input type="checkbox" style={{ width: "auto" }} onChange={e => setF({ ...f, rules: e.target.checked })} /> {t("rules")}</label>
-    <button disabled={!f.rules} onClick={() => must(sb.rpc("complete_registration", { c: C, uname: f.username, dname: f.display, invite: f.invite ?? null })).then(done).catch(() => setMsg(t("registration_failed")))}>{t("finish")}</button><p>{msg}</p></>;
+  if (!cfg) return <p role="status">{msg}</p>;
+  const internal = user.email?.endsWith("@users.jawl.invalid");
+  return <>{(internal ? ["display", "invite"] : ["username", "display", "invite"]).map(k => <div key={k}>{field(k)}</div>)}
+    <Consent t={t} f={f} setF={setF} cfg={cfg} />
+    <button disabled={!f.rules} onClick={() => must(sb.rpc("complete_registration", { c: C, uname: internal ? user.email.split("@")[0] : f.username, dname: f.display, invite: f.invite ?? null, accepted: f.rules, accepted_version: cfg.version ?? 0, reason: f.reason ?? null })).then(done).catch(() => setMsg(t("registration_failed")))}>{t("finish")}</button><p>{msg}</p></>;
 }
 
 function Home({ t, user }) {
@@ -51,13 +70,13 @@ function Home({ t, user }) {
   const fail = () => setMsg(t("error"));
   const load = async () => {
     const id = await must(sb.rpc("me"));
-    if (!id) { if (user.email?.endsWith("@users.jawl.invalid")) await sb.auth.signOut(); else setM(null); return; }
+    if (!id) { if (!await must(sb.rpc("live_login"))) await sb.auth.signOut(); else setM(null); return; }
     setM(await must(sb.from("memberships").select("status,role,welcomed_at").eq("community_id", C).eq("profile_id", id).single()));
     setAal((await must(sb.auth.mfa.getAuthenticatorAssuranceLevel())).currentLevel ?? "");
   };
   useEffect(() => { load().catch(fail); }, []);
   const out = <button onClick={() => sb.auth.signOut()}>{t("out")}</button>;
-  if (m === null) return <><Finish t={t} done={load} />{out}</>;
+  if (m === null) return <><Finish user={user} t={t} done={load} />{out}</>;
   if (m?.status === "active" && !m.welcomed_at) return <section style={{ textAlign: "center" }}><div style={{ fontSize: "5rem" }}>🌀</div><h2>{t("welcome")}</h2><p>{t("subtitle")}</p><p>{t("active")}. {t("intro")}</p>
     <button onClick={() => must(sb.rpc("mark_welcomed", { c: C })).then(load).catch(fail)}>{t("enter")}</button></section>;
   return <>

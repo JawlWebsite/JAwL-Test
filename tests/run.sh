@@ -12,7 +12,7 @@ trap 'pg_ctl -D "$work/data" -w stop && rm -rf "$work"' EXIT
 createdb jawl_test
 P="psql -q -v ON_ERROR_STOP=1 -d jawl_test"
 $P -f tests/stub.sql; for f in supabase/migrations/*.sql; do $P -f $f; done
-$P -f tests/security.sql -f tests/review.sql -f tests/modes.sql
+$P -f tests/security.sql -f tests/review.sql -f tests/modes.sql -f tests/registration.sql
 # concurrency: 20 parallel transfers of 1 from a balance of 10
 $P -c "update memberships set status='active' where role='member'"
 for i in $(seq 20); do $P -c "set request.jwt.claims='{\"sub\":\"10000000-0000-0000-0000-000000000002\"}'; select transfer('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000003',(select id from profiles where username='user3'),1,gen_random_uuid())" >/dev/null 2>&1 & done; wait

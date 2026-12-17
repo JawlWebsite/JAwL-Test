@@ -1,19 +1,25 @@
 # JAwL handover
 
-**W1 complete · Phase A incomplete · next A1 unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No feature development, deployment or hosted database work in W1.
+**A1 complete locally · Phase A incomplete · next A2 unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No feature development, deployment or hosted database work in W1.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Start A1 with a mocked lost registration response after a successful profile write. Verify the Auth identity survives and retry cannot create a duplicate. Then cover the profile-free session check in SQL. Record evidence and hand over using AGENTS.md.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Start A2 with final session revocation failure tests. Use the shared workflow to record the next handover.
+
+## A1 · based on 63f8ff0
+
+Migration 0007 verifies 0006 and records versions 6 and 7. Next is 0008. Ship the new register handler before switching SQL, then update the UI in a coordinated maintenance window. Old registration calls will fail closed after the change. Never run the old destructive handler against the new schema. The updated handler can leave an unfinished account. Sign in with the original credentials to resume. Founder sees counts older than one hour for marked accounts. Project owner can separately inspect orphan_auth_users() for legacy cases. Never remove those accounts. Consent records use published config version (0 for built-in bilingual defaults). Founder review of policy text is still required before public launch.
+
+Verified 7 Node tests (replacement cases for destructive mocks), build and 67 SQL/shell checks including tests/registration.sql. Supabase Auth metadata, PostgREST, actual provider logins and the new screens remain unverified outside local fixtures.
 
 ## What exists
 
 - React/Vite with Hebrew RTL and English LTR, Supabase client and Turnstile. src/App.tsx implements authentication, registration completion, recovery, membership status and first welcome. src/Founder.tsx has TOTP, member decisions, invitations, registration settings and recent version restoration. These screens have not been verified end to end.
 - Edge handlers register and recover use privileged server APIs. Email and Google are optional and default off. Keep public sign-up disabled pending provider readiness and internal-address safeguards.
-- 0001–0002 establish community, branch, identity, membership, config, role, asset, ledger, balance and audit foundations. 0003 adds recovery, invitation and configuration controls. 0004 adds five modes, per-code overrides, community joining and MFA restrictions. 0005 checks live sessions in me() and tracks welcome. 0006 permits founder welcome while protecting membership. It does not insert version 6 in public.schema_migrations. **Next file is 0007.**
+- 0001–0002 establish community, branch, identity, membership, config, role, asset, ledger, balance and audit foundations. 0003 adds recovery, invitation and configuration controls. 0004 adds five modes, per-code overrides, community joining and MFA restrictions. 0005 checks live sessions in me() and tracks welcome. 0006 permits founder welcome while protecting membership. It does not insert version 6 in public.schema_migrations. 0007 reconciles that omission.
 - Founder settings currently publish immediately. Draft editing, preview, CMS, action/formula tools and governance controls remain open. No working Energy submission, photo storage, Spiral, member wallet UI, voting, Connect or PWA yet. See TASKS.md for A1–G2 and future-only boundaries.
 
-## Evidence · 2026-12-17
+## W1 baseline evidence · 2026-12-17
 
 | Local check | Result | Scope |
 | --- | --- | --- |

@@ -24,10 +24,12 @@ export function Mfa({ t, done }) {
 }
 
 export function Founder({ t }) {
+  const [unfinished, setUnfinished] = useState(0);
   const [members, setM] = useState<any[]>([]), [invites, setI] = useState<any[]>([]), [versions, setV] = useState<any[]>([]);
   const [uses, setUses] = useState(1), [expires, setExp] = useState(""), [need, setNeed] = useState(""), [out, setOut] = useState("");
   const load = async () => {
-    setM(await must(sb.from("memberships").select("status,role,profile_id,profiles(username,display_name)").eq("community_id", C)));
+    setM(await must(sb.from("memberships").select("status,role,profile_id,applied_at,application_method,joining_reason,accepted_version,profiles(username,display_name)").eq("community_id", C)));
+    setUnfinished(await must(sb.rpc("incomplete_registrations", { c: C })));
     setI(await must(sb.rpc("list_invites", { c: C })));
     setV(await must(sb.from("config_versions").select("version,state,data").eq("community_id", C).order("version", { ascending: false })));
   };
@@ -41,8 +43,10 @@ export function Founder({ t }) {
     <h3>{t("methods")}</h3>
     {["username", "email", "google"].map(k => { const all = { username: true, email: false, google: false, ...live?.data.methods }; return <label key={k}><input type="checkbox" style={{ width: "auto" }} checked={all[k]} onChange={() => confirm(t("sure")) && act(sb.rpc("publish_config", { c: C, new_data: { ...live?.data, methods: { ...all, [k]: !all[k] } }, expected_version: top }))} /> {k} </label>; })}
     {versions.filter(v => v.state === "retired").slice(0, 5).map(v => <button key={v.version} onClick={() => confirm(t("sure")) && act(sb.rpc("rollback_config", { c: C, to_version: v.version, expected_version: top }))}>{t("history")} {v.version}</button>)}
-    <h3>{t("members")}</h3>
+    <h3>{t("members")}</h3><p>{t("unfinished")} {unfinished}</p>
     {members.map(m => <div key={m.profile_id}>{m.profiles?.display_name} ({m.profiles?.username})
+      {m.applied_at && <p>{t(m.application_method)} · {new Date(m.applied_at).toLocaleDateString()} · {t("terms")} v{m.accepted_version}</p>}
+      {m.joining_reason && <blockquote>{m.joining_reason}</blockquote>}
       {m.role !== "founder" && <select value={m.status} onChange={e => act(sb.rpc("set_membership", { c: C, p: m.profile_id, s: e.target.value }))}>
         {["pending", "active", "rejected", "suspended"].map(s => <option key={s} value={s}>{t(s)}</option>)}</select>}</div>)}
     <h3>{t("invites")}</h3>
