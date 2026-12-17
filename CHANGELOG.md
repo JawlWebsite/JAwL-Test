@@ -26,3 +26,7 @@
 ## 2026-12-17 · A3
 
 - Migration 0009 enforces typed configuration, optimistic concurrency, version-linked audits and provider readiness on publication and rollback. Founder switches reflect setup.
+
+## 2026-12-17 · A4
+
+- Added populated migration, rollback and encrypted local restore checks plus docs/MIGRATIONS.md and backup guidance.

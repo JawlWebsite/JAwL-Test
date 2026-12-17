@@ -7,3 +7,9 @@ Restore into a NEW project: schema, data, buckets, secrets, settings. Then check
 Rehearsed: local dump/restore of the test database only (tests/run.sh). NOT rehearsed: real Supabase, auth schema, Storage. Required before real data.
 
 Photos (once upload exists): copy each bucket with the Supabase Storage S3-compatible access, keep object paths, then compare object counts and sample checksums with the database records. No bucket exists yet, so not rehearsed.
+
+## Local regression and operations checklist
+
+With GnuPG installed, tests/run.sh encrypts an isolated PostgreSQL custom archive, decrypts and byte-compares it, then restores into another new database. Its disposable key is only for synthetic fixtures. Never use that key workflow for operational backups.
+
+Before accepting real data, arrange an automated off-site schedule with the owner. Use a separate encryption recipient whose private key is stored offline, a restricted destination and an alert for missed jobs. Back up before every upgrade. Record the revision, migration versions, UTC time, file counts, checksums and restoration result. Rehearse recovery from the off-site copy into a separate authorized project. A local test does not establish off-site recovery. No schedule or remote destination has been configured here.

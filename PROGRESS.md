@@ -1,14 +1,18 @@
 # JAwL handover
 
-**A3 local checkpoint · Phase A incomplete · next A4 unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No feature development, deployment or hosted database work in W1.
+**A4 local checkpoint · Phase A incomplete · next A5 unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No feature development, deployment or hosted database work in W1.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Start A4 with a populated upgrade test from 0006.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Start A5 with reserved address protection, link handling and onboarding.
+
+## A4 · based on b66a276
+
+11 Node tests, build and 115 SQL/shell PASS lines including repeated baseline checks. tests/run.sh and tests/upgrade.sql exercised fresh installation and populated upgrade from 0006, 11 table comparisons and GnuPG byte comparison before restore. Hosted backups, Storage and off-site automation remain outstanding. Next migration 0010.
 
 ## A3 · based on 0b44585
 
-Next migration 0010. 11 Node tests, build and 84 SQL/shell checks passed. tests/config.sql covers invalid configuration, privilege separation and withdrawn provider readiness. Unsupported legacy sections remain stored but are withheld by read_config until reviewed. Verify real platform grants and provider readiness on isolated Supabase. Never put credentials in arbitrary content or reasons.
+11 Node tests, build and 84 SQL/shell checks passed. tests/config.sql covers invalid configuration, privilege separation and withdrawn provider readiness. Unsupported legacy sections remain stored but are withheld by read_config until reviewed. Verify real platform grants and provider readiness on isolated Supabase. Never put credentials in arbitrary content or reasons.
 
 ## A2 · based on a35cbfb
 

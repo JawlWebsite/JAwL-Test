@@ -9,6 +9,26 @@ export PGHOST="$work" HOME="$work"
 initdb -A trust -D "$work/data" >/dev/null
 pg_ctl -D "$work/data" -l "$work/server.log" -o "-k $work -c listen_addresses=''" -w start
 trap 'pg_ctl -D "$work/data" -w stop && rm -rf "$work"' EXIT
+# Independently exercise the 0006 -> HEAD path with populated records.
+createdb jawl_upgrade
+U="psql -q -v ON_ERROR_STOP=1 -d jawl_upgrade"
+$U -f tests/stub.sql
+: > "$work/upgrade.sql"
+count=0
+for f in supabase/migrations/*.sql; do
+  count=$((count+1))
+  case "$f" in
+    supabase/migrations/"$(printf '%04d' "$count")"_*) ;;
+    *) echo "Unexpected migration sequence at $f"; exit 1 ;;
+  esac
+  if [ "$count" -le 6 ]; then
+    $U -f "$f"
+  else
+    printf '\i %s\n' "$f" >> "$work/upgrade.sql"
+  fi
+done
+$U -f tests/security.sql
+$U -v upgrade_script="$work/upgrade.sql" -v migration_count="$count" -f tests/upgrade.sql
 createdb jawl_test
 P="psql -q -v ON_ERROR_STOP=1 -d jawl_test"
 $P -f tests/stub.sql; for f in supabase/migrations/*.sql; do $P -f $f; done
@@ -19,7 +39,20 @@ for i in $(seq 20); do $P -c "set request.jwt.claims='{\"sub\":\"10000000-0000-0
 r=$($P -tAc "select string_agg(balance::int::text,',' order by balance) from balances")
 [ "$r" = "0,10" ] && echo "PASS concurrency" || { echo "FAIL concurrency $r"; exit 1; }
 createdb jawl_restore
-pg_dump jawl_test | psql -q -v ON_ERROR_STOP=1 -d jawl_restore >/dev/null
+pg_dump -Fc -f "$work/test.dump" jawl_test
+archive="$work/test.dump"
+if command -v gpg >/dev/null; then
+  # Disposable key, synthetic fixtures only. No external storage access.
+  head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$work/key"
+  gpg --batch --pinentry-mode loopback --passphrase-file "$work/key" --symmetric --cipher-algo AES256 -o "$work/test.gpg" "$archive"
+  gpg --batch --pinentry-mode loopback --passphrase-file "$work/key" -o "$work/verified.dump" --decrypt "$work/test.gpg"
+  cmp "$archive" "$work/verified.dump"
+  archive="$work/verified.dump"
+  echo "PASS encrypted archive round trip"
+else
+  echo "SKIP encryption rehearsal (gpg unavailable)"
+fi
+pg_restore --exit-on-error -d jawl_restore "$archive"
 q="select (select count(*) from ledger),(select sum(balance) from balances),(select count(*) from config_versions),(select count(*) from auth.users)"
 [ "$(psql -tAc "$q" -d jawl_test)" = "$(psql -tAc "$q" -d jawl_restore)" ] && echo "PASS local dump/restore" || { echo "FAIL restore"; exit 1; }
 $P -c "insert into recovery_codes select h('race'),id from profiles where username='user3'"
