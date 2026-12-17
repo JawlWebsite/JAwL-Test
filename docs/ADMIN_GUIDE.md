@@ -46,3 +46,9 @@ Every active member can submit a proposal regardless of points. Provide a catego
 The first policy uses linear JAwL weight, seven days, 20% quorum and strictly more than 50% support. Change settings under Voting policy for new proposals. The policy attaches when a proposal is first saved, even as a draft. Opening an equal or square-root vote requires approval-based admission. Review duplicate-account risks before use.
 
 A voter may change their choice if the frozen policy permits. Use Refresh to get new totals. Any active member can finalize after the server deadline. An approved proposal enters implementation review. Record progress and explain infeasible decisions. Results never execute code or transfer points.
+
+## Dashboard and reports
+
+The founder dashboard refreshes counts on request. It displays membership queues, pending reviews, proposals, safety requests, transfers, issued JAwL and branch status. Monthly totals use UTC and separate action versions and accounting boundaries. CSV contains monthly energy rows with stable action identifiers. JSON also contains summary counts and branch metadata. Neither file is a backup. Audit history is available in pages of 20 entries. Protect exports as community records.
+
+Do not import historical balances through configuration or manually update balances. A future one-time opening-balance tool must validate source identities, resolve duplicates, reconcile totals, preview errors, require authorization and write idempotent audited entries.

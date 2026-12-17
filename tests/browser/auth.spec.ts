@@ -119,6 +119,7 @@ async function founder(page: Page) {
     if (resource === "read_config")
       return route.fulfill({ json: published?.data ?? {} });
     if (resource === "me") return route.fulfill({ json: "owner" });
+    if(resource==="founder_dashboard")return route.fulfill({json:{counts:{members:1},monthly:[],branches:[]}});
     if (resource === "my_wallet")
       return route.fulfill({
         json: { assets: [], activity: [], pending: "0", savings: {} },
@@ -346,7 +347,7 @@ test("submit proposal and review frozen voting figures", async ({ page }) => {
     }),
   );
   await page.getByText("Governance", { exact: true }).click();
-  await page.getByText("New proposal", {exact:true}).click();
+  await page.getByText("New proposal", { exact: true }).click();
   await page.getByLabel("Title", { exact: true }).fill("Garden");
   await page.getByLabel("Category", { exact: true }).fill("Local");
   await page.getByLabel("Proposal description").fill("Plant trees");

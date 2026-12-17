@@ -1,14 +1,18 @@
 # JAwL handover
 
-**E1 local checkpoint · Phase A incomplete · next F1 unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No feature development, deployment or hosted database work in W1.
+**F1 local checkpoint · Phase A incomplete · next F2 unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No feature development, deployment or hosted database work in W1.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Start F1 with founder queue counts, authorized reporting and audit history.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Start F2 with synthetic adapter and isolated second-asset tests.
+
+## F1 · based on c376109
+
+0019 and src/founder/Dashboard.tsx. Build, 11 Node, 210 SQL/shell checks and 8 mocked Chromium tests passed. Verify generated downloads and actual provider status separately. Next migration 0020.
 
 ## E1 · based on e1d0b50
 
-Migration 0018 and src/governance. Build, 11 Node tests, 206 SQL/shell checks and 8 mocked Chromium tests passed. SQL verifies zero-balance proposals, frozen transfer weights, changeable ballots, closure and implementation controls. Current defaults are linear, 7 days, 20% quorum and over 50% support. Policy is pinned on initial proposal save. Next migration 0019.
+Migration 0018 and src/governance. Build, 11 Node tests, 206 SQL/shell checks and 8 mocked Chromium tests passed. SQL verifies zero-balance proposals, frozen transfer weights, changeable ballots, closure and implementation controls. Current defaults are linear, 7 days, 20% quorum and over 50% support. Policy is pinned on initial proposal save.
 
 ## D2 · based on 4217844
 

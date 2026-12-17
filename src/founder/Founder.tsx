@@ -1,3 +1,4 @@
+import { Dashboard } from "./Dashboard";
 import { Reports } from "../energy/Reports";
 import { Designer } from "../energy/Designer";
 import { Studio } from "../configuration/Studio";
@@ -153,6 +154,7 @@ export function Founder({ t }: Screen) {
         additional
         done={() => setFactorKey((k) => k + 1)}
       />
+      <Dashboard t={t} />
       {versions && <Studio t={t} versions={versions} ready={ready} />}
       <Designer t={t} />
       <Reports t={t} admin />

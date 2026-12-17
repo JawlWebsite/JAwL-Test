@@ -66,3 +66,7 @@
 ## 2026-12-17 · E1
 
 - Added proposal drafts and review, versioned governance settings, immutable weights, ballots, results and decision tracking.
+
+## 2026-12-17 · F1
+
+- Added MFA-restricted founder dashboard, audit pages and CSV/JSON reports by month, action and accounting boundary.

@@ -39,7 +39,8 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 
 ## P3 · Complete administration and validate delivery
 
-- [ ] F1 (Codex, c376109, dashboard and reports) — Studio (§§37–39, 70–73). Add responsive queues, service and version status, role controls, audit viewer, authorized CSV/JSON reports and statistics by boundary. Exclude transfers from savings. Document no-code limits and future audited opening-balance import.
+- [x] F1 — Added MFA-restricted founder dashboard, audit pages and CSV/JSON reports by month, action and accounting boundary.
+- [ ] F1-extension — Granular future role editor, service diagnostics, navigation, growth and approval trends, category and governance reports and verified export downloads.
 - [ ] F2 — Connect (§§5–6, 55–70, 79). Document versioned API, events, retries, deduplication, provenance, adapters, consent, trust, suspension and conversion contracts. Test mock branch, second asset and synthetic adapter across communities. Keep Deposit, redemption, donations, treasury, exchange and actual partner connections inactive. Separate future liabilities, voting rights and environmental metrics.
 - [ ] G1 — Acceptance (§§74–80). Maintain evidence for all 17 Studio scenarios, populated upgrade and preservation matrix, mock extensibility, negative authorization tests and full functional/mobile suite. Check secret rotation and service recovery. Start tests in each phase.
 - [ ] G2 — Delivery (§§81–85). Complete every §82 guide including README, admin, security, migration and API instructions. Rehearse beginner setup and incremental updates. Package reviewed source ZIP with fixtures and no secrets. Report feature, no-code, security, preservation, integration and test evidence with remaining limitations. Deployment requires separate approval.
