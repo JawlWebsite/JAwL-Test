@@ -1,14 +1,18 @@
 # JAwL handover
 
-**C1 local checkpoint · Phase A incomplete · next C2 unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No feature development, deployment or hosted database work in W1.
+**C2 local checkpoint · Phase A incomplete · next D1 unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No feature development, deployment or hosted database work in W1.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Start C2 with private recipient search and precise member wallet reads.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Start D1 with a sanitized public Spiral feed and consent-checked photo delivery.
+
+## C2 · based on a858890
+
+Migration 0015, src/wallet and tests/wallet.sql. 11 Node tests, build, 180 SQL/shell PASS lines and 6 mocked Chromium tests passed. Browser fixture retries the same transfer after a missing receipt. Verify actual PostgREST joins and receipt recovery before launch. Next migration 0016.
 
 ## C1 · based on 736f337
 
-0014, src/energy/Reports.tsx and tests/reports.sql cover private submissions through founder review, retained consent and single issuance. 11 Node tests, build, 168 SQL/shell checks and 5 mocked Chromium tests passed. Storage objects are SQL fixtures. Real photo delivery, joined PostgREST queries and review UI have not been tested end to end. Browser JPEG normalization alone cannot protect against arbitrary direct uploads. Keep publication disabled until server-side validation. Next migration 0015.
+0014, src/energy/Reports.tsx and tests/reports.sql cover private submissions through founder review, retained consent and single issuance. 11 Node tests, build, 168 SQL/shell checks and 5 mocked Chromium tests passed. Storage objects are SQL fixtures. Real photo delivery, joined PostgREST queries and review UI have not been tested end to end. Browser JPEG normalization alone cannot protect against arbitrary direct uploads. Keep publication disabled until server-side validation.
 
 ## B2 · based on 1f05d95
 
@@ -49,7 +53,7 @@ Verified 7 Node tests (replacement cases for destructive mocks), build and 67 SQ
 - React/Vite with Hebrew RTL and English LTR, Supabase client and Turnstile. src/App.tsx implements authentication, registration completion, recovery, membership status and first welcome. src/Founder.tsx has TOTP, member decisions, invitations, registration settings and recent version restoration. These screens have not been verified end to end.
 - Edge handlers register and recover use privileged server APIs. Email and Google are optional and default off. Keep public sign-up disabled pending provider readiness and internal-address safeguards.
 - 0001–0002 establish community, branch, identity, membership, config, role, asset, ledger, balance and audit foundations. 0003 adds recovery, invitation and configuration controls. 0004 adds five modes, per-code overrides, community joining and MFA restrictions. 0005 checks live sessions in me() and tracks welcome. 0006 permits founder welcome while protecting membership. It does not insert version 6 in public.schema_migrations. 0007 reconciles that omission.
-- Founder settings support drafts and a limited bilingual CMS. Numeric action and formula tools are available. Governance remains open. Catalog reporting and private proof workflows exist. Spiral, wallet UI, governance, Connect and PWA remain open. See TASKS.md for A1–G2 and future-only boundaries.
+- Founder settings support drafts and a limited bilingual CMS. Numeric action and formula tools are available. Governance remains open. Catalog reporting and private proof workflows exist. Spiral, governance, Connect and PWA remain open. See TASKS.md for A1–G2 and future-only boundaries.
 
 ## W1 baseline evidence · 2026-12-17
 

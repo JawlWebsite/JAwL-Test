@@ -1,3 +1,4 @@
+import { Wallet } from "../wallet/Wallet";
 import { Reports } from "../energy/Reports";
 import { Estimates } from "../energy/Designer";
 import { useEffect, useState } from "react";
@@ -60,6 +61,7 @@ export function Home({ t, user }: AccountScreen) {
       <h2>{m && t(m.status)}</h2>
       {m?.status === "active" && <Estimates t={t} />}
       {m?.status === "active" && <Reports t={t} />}
+      {m?.status === "active" && <Wallet sender={user.id} t={t} />}
       {m?.status === "active" && settings.members?.announcement && (
         <p className="card">
           {settings.members.announcement[t("languageCode")]}

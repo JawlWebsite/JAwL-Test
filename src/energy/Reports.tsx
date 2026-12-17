@@ -55,13 +55,11 @@ export function Evidence({ t, action, version, inputs }: EvidenceProps) {
       if (!request) {
         const photo = await normalize(file);
         await must(
-          sb.storage
-            .from(bucket)
-            .upload(C + "/" + id + ".jpg", photo, {
-              contentType: "image/jpeg",
-              cacheControl: "0",
-              upsert: false,
-            }),
+          sb.storage.from(bucket).upload(C + "/" + id + ".jpg", photo, {
+            contentType: "image/jpeg",
+            cacheControl: "0",
+            upsert: false,
+          }),
         );
         uploaded(id);
       }

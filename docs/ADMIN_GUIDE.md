@@ -26,3 +26,9 @@ The initial editor handles required numeric inputs and six arithmetic operations
 After a founder publishes an active action, open the energy calculator, choose the action, enter values and calculate an estimate. Attach a proof photo (JPEG, PNG or WebP up to 12 MB). The browser recompresses it to a JPEG no larger than 5 MiB. Both sharing choices default off. Submission creates a pending review. Use My reports to check decisions, reply to a clarification or withdraw consent.
 
 Open Review queue with founder MFA. Inspect the original inputs, assumptions, proof and consent. Add a reason for a correction, rejection or clarification. Approval requests an exact reward quote before confirmation. The database credits a given report once, even on a repeated approval. A founder's own report earns zero. A publication decision records permission only. Community photo delivery remains disabled until the gallery privacy checks are complete. Withdrawal leaves rewards intact. Short-lived links may remain valid for 45 seconds and previously downloaded copies cannot be recalled.
+
+## Wallet
+
+An active member can review each asset separately, see earned JAwL and pending estimates and check approved savings by accounting boundary. Estimated linear voting power is the current eligible balance. A later voting snapshot may differ.
+
+Enter an active recipient's exact username and check their display name. Enter the amount and confirm the recipient again. Save the receipt number. If the network interrupts confirmation, retry with the same recipient and amount in the same tab. The same request ID is retained there. Verify history before clearing an unresolved request or using another tab. Never repeat a transfer with a fresh request ID unless you intend an additional transfer.

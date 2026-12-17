@@ -1,0 +1,280 @@
+import { useEffect, useState } from "react";
+import type { Screen } from "../core/types";
+import { sb, must, C } from "../api";
+
+type Asset = {
+  id: string;
+  symbol: string;
+  balance: string;
+  precision: number;
+  earned: string;
+  eligible: boolean;
+  transferable: boolean;
+};
+type Transaction = {
+  id: string;
+  type: string;
+  symbol: string;
+  created_at: string;
+  incoming: boolean;
+  amount: string;
+};
+type Summary = {
+  assets: Asset[];
+  savings: Record<string, string>;
+  pending: string;
+  activity: Transaction[];
+};
+type Recipient = { profile_id: string; username: string; display_name: string };
+
+function units(amount: string, precision: number) {
+  const [whole, fraction = ""] = amount.split(".");
+  if (!/^\d{1,35}(\.\d+)?$/.test(amount) || fraction.length > precision)
+    throw Error();
+  return BigInt(whole + fraction.padEnd(precision, "0"));
+}
+
+function Send({
+  t,
+  asset,
+  refresh,
+  sender,
+}: Screen & { asset: Asset; refresh: () => void; sender: string }) {
+  const [query, search] = useState("");
+  const [to, select] = useState<Recipient>();
+  const [amount, change] = useState("");
+  const [busy, working] = useState(false);
+  const [msg, message] = useState("");
+  const [receipt, confirmReceipt] = useState("");
+  const key = ["jawl-transfer", C, sender, asset.id].join(":");
+  async function find() {
+    working(true);
+    message("");
+    confirmReceipt("");
+    try {
+      const result: Recipient[] = await must(
+        sb.rpc("find_recipient", { c: C, username_query: query }),
+      );
+      if (!result.length) throw Error();
+      select(result[0]);
+    } catch {
+      message("noRecipient");
+    } finally {
+      working(false);
+    }
+  }
+  async function send() {
+    if (!to) return;
+    working(true);
+    message("");
+    try {
+      const value = units(amount, asset.precision);
+      const fingerprint = to.profile_id + ":" + value;
+      const pending = sessionStorage.getItem(key);
+      const [request, prior] = pending?.split("|") ?? [];
+      if (pending && prior !== fingerprint) {
+        message("unresolved");
+        return;
+      }
+      if (
+        value <= 0n ||
+        (!pending && value > units(asset.balance, asset.precision))
+      ) {
+        message("invalidAmount");
+        return;
+      }
+      if (
+        !confirm(
+          t("confirmTransfer") +
+            "\n" +
+            amount +
+            " " +
+            asset.symbol +
+            " → @" +
+            to.username,
+        )
+      )
+        return;
+      const id = request || crypto.randomUUID();
+      sessionStorage.setItem(key, id + "|" + fingerprint);
+      const result = await sb.rpc("transfer", {
+        c: C,
+        a: asset.id,
+        recipient: to.profile_id,
+        amt: amount,
+        request_id: id,
+      });
+      if (result.error) {
+        if (result.error.code === "P0001" && !pending)
+          sessionStorage.removeItem(key);
+        message(sessionStorage.getItem(key) ? "unresolved" : "error");
+        return;
+      }
+      sessionStorage.removeItem(key);
+      confirmReceipt(String(result.data));
+      search("");
+      change("");
+      select(undefined);
+      refresh();
+    } catch {
+      message(sessionStorage.getItem(key) ? "unresolved" : "invalidAmount");
+    } finally {
+      working(false);
+    }
+  }
+  return (
+    <fieldset disabled={busy}>
+      <legend>
+        {t("sendPoints")} · {asset.symbol}
+      </legend>
+      <label>
+        {t("recipient")}
+        <input
+          value={query}
+          onChange={(e) => {
+            search(e.target.value);
+            select(undefined);
+          }}
+        />
+      </label>
+      <button disabled={!query.trim()} onClick={find}>
+        {t("find")}
+      </button>
+      {to && (
+        <>
+          <p>
+            <bdi>{to.display_name}</bdi> · <bdi>@{to.username}</bdi>
+          </p>
+          <label>
+            {t("amount")}
+            <input
+              dir="ltr"
+              inputMode="decimal"
+              value={amount}
+              onChange={(e) => change(e.target.value)}
+            />
+          </label>
+          <button disabled={!amount} onClick={send}>
+            {t("confirmTransfer")}
+          </button>
+        </>
+      )}
+      {msg && <p role="alert">{t(msg)}</p>}
+      {msg === "unresolved" && (
+        <button
+          onClick={() => {
+            if (confirm(t("checkedHistory"))) {
+              sessionStorage.removeItem(key);
+              message("");
+              refresh();
+            }
+          }}
+        >
+          {t("checkedHistory")}
+        </button>
+      )}
+      {receipt && (
+        <p role="status">
+          {t("receipt")} #{receipt}
+        </p>
+      )}
+    </fieldset>
+  );
+}
+
+export function Wallet({ t, sender }: Screen & { sender: string }) {
+  const [data, set] = useState<Summary>();
+  const [error, fail] = useState(false);
+  const [busy, working] = useState(false);
+  async function load(cursor?: string) {
+    working(true);
+    fail(false);
+    try {
+      const result: Summary = await must(
+        sb.rpc("my_wallet", { c: C, before_id: cursor ?? null }),
+      );
+      if (!Array.isArray(result?.assets) || !Array.isArray(result.activity))
+        throw Error();
+      set((previous) =>
+        cursor && previous
+          ? { ...result, activity: [...previous.activity, ...result.activity] }
+          : result,
+      );
+    } catch {
+      fail(true);
+    } finally {
+      working(false);
+    }
+  }
+  useEffect(() => {
+    const refresh = () => {
+      void load();
+    };
+    refresh();
+    window.addEventListener("reports-change", refresh);
+    return () => window.removeEventListener("reports-change", refresh);
+  }, []);
+  return (
+    <details>
+      <summary>{t("wallet")}</summary>
+      <button disabled={busy} onClick={() => load()}>
+        {t("refreshWallet")}
+      </button>
+      {error && <p role="alert">{t("error")}</p>}
+      {data && (
+        <>
+          {data.assets.map((asset) => (
+            <section key={asset.id}>
+              <h3>
+                {asset.balance} {asset.symbol}
+              </h3>
+              <p>
+                {t("earned")} · {asset.earned} {asset.symbol}
+              </p>
+              {asset.symbol === "JAwL" && asset.eligible && (
+                <p>
+                  {t("power")} · {asset.balance}
+                </p>
+              )}
+              {asset.transferable && (
+                <Send
+                  t={t}
+                  sender={sender}
+                  asset={asset}
+                  refresh={() => load()}
+                />
+              )}
+            </section>
+          ))}
+          <p>
+            {t("waiting")} · {data.pending} JAwL
+          </p>
+          {Object.entries(data.savings).map(([k, v]) => (
+            <p key={k}>
+              {t(k)} · {v} J
+            </p>
+          ))}
+          <h3>{t("transactions")}</h3>
+          {data.activity.map((x) => (
+            <p key={x.id}>
+              #{x.id} · {new Date(x.created_at).toLocaleDateString()} ·{" "}
+              {t(x.type)}{" "}
+              <bdi>
+                {x.incoming ? "+" : "−"}
+                {x.amount} {x.symbol}
+              </bdi>
+            </p>
+          ))}
+          {!!data.activity.length && data.activity.length % 25 === 0 && (
+            <button
+              disabled={busy}
+              onClick={() => load(data.activity.at(-1)?.id)}
+            >
+              {t("more")}
+            </button>
+          )}
+        </>
+      )}
+    </details>
+  );
+}

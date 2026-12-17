@@ -50,3 +50,7 @@
 ## 2026-12-17 · C1
 
 - Added catalog reporting, private proof and consent, clarification, atomic approval, review quotes and ledger issuance. Seeded 11 optional provisional drafts separately.
+
+## 2026-12-17 · C2
+
+- Added exact-recipient transfers, private paged wallet, balance and savings totals, confirmation and receipt retry handling.

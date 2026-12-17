@@ -119,6 +119,10 @@ async function founder(page: Page) {
     if (resource === "read_config")
       return route.fulfill({ json: published?.data ?? {} });
     if (resource === "me") return route.fulfill({ json: "owner" });
+    if (resource === "my_wallet")
+      return route.fulfill({
+        json: { assets: [], activity: [], pending: "0", savings: {} },
+      });
     if (resource === "memberships" && url.searchParams.has("profile_id"))
       return route.fulfill({
         json: { status: "active", role: "founder", welcomed_at: "2026-01-01" },
@@ -211,4 +215,51 @@ test("founder builds two input formula and publishes after preview", async ({
   await page.getByText("Energy savings estimate").click();
   expect(rows[0].definition.formula).toEqual(["*", "x1", "x2"]);
   expect(rows[0].sample).toEqual({ x1: 2, x2: 1000 });
+});
+
+test("wallet retains transfer key across a lost receipt", async ({ page }) => {
+  await founder(page);
+  const attempts: string[] = [];
+  await page.route("**/rpc/my_wallet", (r) =>
+    r.fulfill({
+      json: {
+        assets: [
+          {
+            id: "a",
+            balance: "10",
+            precision: 3,
+            symbol: "JAwL",
+            earned: "10",
+            eligible: true,
+            transferable: true,
+          },
+        ],
+        activity: [],
+        savings: {},
+        pending: "0",
+      },
+    }),
+  );
+  await page.route("**/rpc/find_recipient", (r) =>
+    r.fulfill({
+      json: [{ username: "dana", display_name: "Dana", profile_id: "member" }],
+    }),
+  );
+  await page.route("**/rpc/transfer", (r) => {
+    attempts.push(r.request().postDataJSON().request_id);
+    return attempts.length === 1
+      ? r.fulfill({ status: 503, json: { message: "lost" } })
+      : r.fulfill({ json: 21 });
+  });
+  await page.getByText("My wallet").click();
+  await page.getByText("Refresh balance").click();
+  await page.getByLabel("Recipient’s exact username").fill("dana");
+  await page.getByText("Find recipient").click();
+  await page.getByLabel("Amount", { exact: true }).fill("1.001");
+  await page.getByText("Confirm transfer").click();
+  await expect(page.getByText(/Outcome unknown/)).toBeVisible();
+  await page.getByText("Confirm transfer").click();
+  await expect(page.getByText("Receipt #21")).toBeVisible();
+  expect(attempts).toHaveLength(2);
+  expect(attempts[0]).toBe(attempts[1]);
 });
