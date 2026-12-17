@@ -27,11 +27,11 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 ## P2 · Functional community release
 
 - [x] C1 — Added catalog reporting, private proof and consent, clarification, atomic approval, review quotes and ledger issuance. Seeded 11 optional provisional drafts separately.
-- [ ] C1-extension — Custom actions, daily limits, duplicate detection, image content validation, upload quotas, abandoned upload reconciliation, notifications, simultaneous approval tests and full isolated Storage verification remain required.
+- [ ] C1-extension — Custom actions, daily limits, duplicate detection, image content validation, upload quotas, abandoned upload reconciliation, custom action notifications and full isolated Storage verification remain required.
 - [x] C2 — Added exact-recipient transfers, private paged wallet, balance and savings totals, confirmation and receipt retry handling.
 - [ ] C2-extension — Audited correction workflow, reconciliation of unresolved requests across devices and hosted verification of numeric precision and concurrent transfer retries.
 - [x] D1 — Added Energy Spiral and grid, public totals, consent-checked feed, anonymous guest photo viewer and JPEG re-encoding Edge Function.
-- [ ] D1-extension — Profiles, personal gallery filters, theme controls, adjustable layouts, pinch and pointer gestures, upload abuse controls, PWA, scale testing and isolated photo delivery verification.
+- [ ] D1-extension — Profiles, personal gallery filters, theme controls, adjustable layouts, pinch and pointer gestures, upload abuse controls, physical PWA installation, scale testing and isolated photo delivery verification.
 - [x] D2 — Added notifications, photo reports, safety and deletion requests, audited moderation and consent enforcement.
 - [ ] D2-extension — Complete moderation categories, notifications for announcements and security events, request processing, privacy controls and member profiles. Confirm age and privacy requirements before launch.
 - [x] E1 — Added proposal drafts and review, versioned governance settings, immutable weights, ballots, results and decision tracking.
@@ -45,4 +45,5 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [ ] F2-extension — Connect registry UI, versioned OpenAPI schemas, persistent event outbox, revocable verified identity references and mock configurable asset voting weights. No production external ingress.
 - [x] G1 — Added concurrent approval and populated preservation scenarios, acceptance evidence matrix and security rotation guidance.
 - [ ] G1-extension — Full verification of §77–80 against an isolated provider environment, image bytes, mobile installation, authorization review and every remaining matrix item in docs/TESTING.md.
-- [ ] G2 (Codex, 567ebe5, package and docs) — Delivery (§§81–85). Complete every §82 guide including README, admin, security, migration and API instructions. Rehearse beginner setup and incremental updates. Package reviewed source ZIP with fixtures and no secrets. Report feature, no-code, security, preservation, integration and test evidence with remaining limitations. Deployment requires separate approval.
+- [x] G2 — Added README and remaining guide set, PWA manifest, icons, scoped service worker and production bundle test. Development package only.
+- [ ] G2-extension — Verify setup and restore with isolated Supabase, real mobile installation and the completed acceptance matrix. Update the final release report before requesting founder deployment approval.

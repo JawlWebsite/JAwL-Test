@@ -6,6 +6,7 @@ Use Node 22.12+ or 24, a non-root user, PostgreSQL server/client tools on PATH, 
 npm ci
 npm test
 npm run build
+npm run test:pwa
 sh tests/run.sh
 npm run test:browser
 deno check --node-modules-dir=none --no-lock supabase/functions/{register,recover,photo}/index.ts

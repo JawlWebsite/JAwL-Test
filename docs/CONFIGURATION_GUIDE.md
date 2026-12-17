@@ -1,0 +1,17 @@
+# Configuration reference
+
+Use [Founder Studio](ADMIN_GUIDE.md) for routine changes. This reference describes the stored format for maintainers.
+
+| Setting | Values and effect |
+|---|---|
+| registration_mode | approval by default, open, invite, invite_open or closed. Individual invitations may override the approval requirement in invitation modes. |
+| methods | Boolean username, email and google. Username defaults on. Optional methods require deployment-side readiness. |
+| public | Title, paired Hebrew and English slogan, introduction, welcome heading, FAQ, rules and privacy text. Structured blocks support heading, paragraph and card. Render as text only. |
+| public.appearance | Language he or en. Palette forest, earth or ocean. Mark spiral, leaf or sun. |
+| members | Announcement for active members only. Do not include secrets. |
+| Action versions | Each independent definition specifies paired names, assumptions, accounting boundary, typed numeric fields, a JSON expression, reward rate, cap and availability. Only the latest published active version can be newly submitted. |
+| Voting policies | Separate immutable versions. Initial model uses eligible linear Energy balances. Equal, square-root and earned-only models can be configured. |
+
+The configuration export contains the Studio settings object. It excludes identities, assets, ledger, evidence, action definitions, policy tables and votes. Import requires MFA and server validation before editing. A saved draft is private. Publishing takes effect for subsequent reads. A stale expected version fails. Existing activity and old policy snapshots survive restoration. Settings unsupported by the current schema require review before republication.
+
+New calculation operators, new field types, new storage mechanisms and external adapters require reviewed development. No setting can execute code. See TASKS.md for missing editors.

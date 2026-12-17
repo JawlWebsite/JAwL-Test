@@ -1,10 +1,14 @@
 # JAwL handover
 
-**G1 local checkpoint · Phase A incomplete · next G2 unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No feature development, deployment or hosted database work in W1.
+**G2 local checkpoint · pilot incomplete · next B1-extension unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Start G2 with a reviewable source package, PWA assets and complete documentation index.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Start B1-extension with configurable navigation for the real member modules, keeping founder and account access available.
+
+## G2 · based on 567ebe5
+
+Clean npm ci, build, 14 Node tests, 223 SQL/shell PASS lines (including repeated fixtures), 8 mocked Playwright flows, production PWA cache check, 3 Deno entry checks and 2 Deno JPEG tests passed. All 85 specification sections, founder decisions and migrations 0001–0006 unchanged. Next migration 0020. Physical installation, real hosted permissions and end-to-end service tests are still outstanding.
 
 ## G1 · based on caaec45
 
@@ -74,10 +78,10 @@ Verified 7 Node tests (replacement cases for destructive mocks), build and 67 SQ
 
 ## What exists
 
-- React/Vite with Hebrew RTL and English LTR, Supabase client and Turnstile. src/App.tsx implements authentication, registration completion, recovery, membership status and first welcome. src/Founder.tsx has TOTP, member decisions, invitations, registration settings and recent version restoration. These screens have not been verified end to end.
+- React/Vite with Hebrew RTL and English LTR, Supabase client and Turnstile. src/App.tsx implements authentication, registration completion, recovery, membership status and first welcome. src/founder/Founder.tsx has TOTP, member decisions, invitations, registration settings and recent version restoration. These screens have not been verified end to end.
 - Edge handlers register and recover use privileged server APIs. Email and Google are optional and default off. Keep public sign-up disabled pending provider readiness and internal-address safeguards.
 - 0001–0002 establish community, branch, identity, membership, config, role, asset, ledger, balance and audit foundations. 0003 adds recovery, invitation and configuration controls. 0004 adds five modes, per-code overrides, community joining and MFA restrictions. 0005 checks live sessions in me() and tracks welcome. 0006 permits founder welcome while protecting membership. It does not insert version 6 in public.schema_migrations. 0007 reconciles that omission.
-- Founder settings support drafts and a limited bilingual CMS. Numeric action and formula tools are available. Governance remains open. Catalog reporting and private proof workflows exist. Proposal governance is present. Connect and PWA remain open. See TASKS.md for A1–G2 and future-only boundaries.
+- Founder settings support drafts and a limited bilingual CMS. Numeric action and formula tools are available. Catalog reporting and private proof workflows exist. Proposal governance is present. Connect has contracts and mocks only. PWA cache behavior is tested locally. See TASKS.md for A1–G2 and future-only boundaries.
 
 ## W1 baseline evidence · 2026-12-17
 
@@ -88,4 +92,4 @@ Verified 7 Node tests (replacement cases for destructive mocks), build and 67 SQ
 | sh tests/run.sh | 50 PASS | PostgreSQL 17.12 with tests/stub.sql, all six migrations. Original 48 checks plus founder welcome and suspension protection |
 | SQL coverage | Local only | Selected RLS/MFA, invitations, rollback, ledger constraints, concurrent transfers, recovery race and dump/restore aggregate comparisons |
 
-The stub supplies synthetic sessions. Denial helpers accept any SQL exception. These checks do not establish hosted Auth permissions, exact rejection reasons or full recovery. SMOKE_TESTS.md remains unrun. Browser flows, provider redirects, Turnstile, Edge runtime, actual session claims, backup of Auth and Storage, and Pages delivery remain unverified. Use isolated synthetic data. No live changes without explicit founder approval.
+The stub supplies synthetic sessions. Denial helpers accept any SQL exception. These checks do not establish hosted Auth permissions, exact rejection reasons or full recovery. SMOKE_TESTS.md remains unrun. Real provider browser flows, provider redirects, Turnstile, Edge runtime, actual session claims, backup of Auth and Storage, and Pages delivery remain unverified. Use isolated synthetic data. No live changes without explicit founder approval.

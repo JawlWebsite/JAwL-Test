@@ -78,3 +78,7 @@
 ## 2026-12-17 · G1
 
 - Added concurrent approval and populated preservation scenarios, acceptance evidence matrix and security rotation guidance.
+
+## 2026-12-17 · G2
+
+- Added README and remaining guide set, PWA manifest, icons, scoped service worker and production bundle test. Development package only.

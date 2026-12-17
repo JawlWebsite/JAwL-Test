@@ -5,7 +5,7 @@
 1. Accounts: supabase.com, github.com, dash.cloudflare.com. Turn on two-factor login for each.
 2. Install Node.js LTS from nodejs.org and Git from git-scm.com (default options).
 3. Unzip jawl.zip to C:\jawl-test. Open that folder in File Explorer, right-click empty space, "Open in Terminal".
-CHECK in PowerShell: `node -v` (22 or higher), `git --version`, `dir` (shows SETUP.md). If npm is blocked by "running scripts is disabled", type `npm.cmd` and `npx.cmd` instead.
+CHECK in PowerShell: `node -v` (22.12 or higher), `git --version`, `dir` (shows SETUP.md). If npm is blocked by "running scripts is disabled", type `npm.cmd` and `npx.cmd` instead.
 
 ## 1. Supabase project
 Supabase website > New project (name jawl-test). Save the database password in a password manager.
@@ -68,3 +68,9 @@ After MFA setup, add a second authenticator on another device. Test each in a fr
 0014 requires Supabase Storage with storage.objects.owner_id, metadata and permission to create a fresh private jawl-proof bucket. Check that no existing policy grants broader access. Stop on a bucket name collision. Never make the bucket public. After installing the migrations, run supabase/seeds/energy.sql once to add 11 provisional draft definitions. Review and test each in the action designer before publishing. The seed skips existing versions. It does not issue rewards.
 
 0016 adds randomized photo keys. The photo Edge Function uses the caller's authorization for consent checks before and after processing and a separate service client to retrieve originals. Verify denial after withdrawal, guest anonymity, restricted originals, processing limits and latency with synthetic photos in isolation. Set rate and resource limits on the public endpoint before launch. Do not expose the service key or cache personal images.
+
+## Using the test application
+
+Sign in as founder and follow docs/ADMIN_GUIDE.md. Invite a second synthetic member from a separate private window and run SMOKE_TESTS.md. For incremental updates follow docs/MIGRATIONS.md. Never repeat the fresh-install steps on an existing project.
+
+To test installation, open the isolated HTTPS site in a compatible browser and use its Install app or Add to Home Screen command. Launch from the new icon. Verify the correct repository path, language, login and logout. The app needs a network connection. Automated checks cover the manifest, service worker scope and icon cache, not a physical device installation.
