@@ -1,3 +1,5 @@
+import { lazy, Suspense } from "react";
+const Governance = lazy(() => import("../governance/Governance"));
 import { Safety } from "./Safety";
 import { Spiral } from "../spiral/Spiral";
 import { Wallet } from "../wallet/Wallet";
@@ -65,6 +67,11 @@ export function Home({ t, user }: AccountScreen) {
       {m?.status === "active" && <Estimates t={t} />}
       {m?.status === "active" && <Reports t={t} />}
       {m?.status === "active" && <Wallet sender={user.id} t={t} />}
+      {m?.status === "active" && (
+        <Suspense fallback={null}>
+          <Governance t={t} admin={m.role === "founder" && aal === "aal2"} />
+        </Suspense>
+      )}
       {m && (
         <Safety
           t={t}

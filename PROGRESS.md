@@ -1,14 +1,18 @@
 # JAwL handover
 
-**D2 local checkpoint · Phase A incomplete · next E1 unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No feature development, deployment or hosted database work in W1.
+**E1 local checkpoint · Phase A incomplete · next F1 unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No feature development, deployment or hosted database work in W1.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Start E1 with immutable opening snapshots and founder-approved proposals.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Start F1 with founder queue counts, authorized reporting and audit history.
+
+## E1 · based on e1d0b50
+
+Migration 0018 and src/governance. Build, 11 Node tests, 206 SQL/shell checks and 8 mocked Chromium tests passed. SQL verifies zero-balance proposals, frozen transfer weights, changeable ballots, closure and implementation controls. Current defaults are linear, 7 days, 20% quorum and over 50% support. Policy is pinned on initial proposal save. Next migration 0019.
 
 ## D2 · based on 4217844
 
-0017 and src/member/Safety.tsx. Build, 11 Node tests, 194 SQL/shell PASS lines and 7 mocked Chromium tests passed. SQL covers isolation, read markers, MFA moderation and removal from the feed. Account requests only record decisions. Next migration 0018.
+0017 and src/member/Safety.tsx. Build, 11 Node tests, 194 SQL/shell PASS lines and 7 mocked Chromium tests passed. SQL covers isolation, read markers, MFA moderation and removal from the feed. Account requests only record decisions.
 
 ## D1 · based on 8efe14f
 
@@ -61,7 +65,7 @@ Verified 7 Node tests (replacement cases for destructive mocks), build and 67 SQ
 - React/Vite with Hebrew RTL and English LTR, Supabase client and Turnstile. src/App.tsx implements authentication, registration completion, recovery, membership status and first welcome. src/Founder.tsx has TOTP, member decisions, invitations, registration settings and recent version restoration. These screens have not been verified end to end.
 - Edge handlers register and recover use privileged server APIs. Email and Google are optional and default off. Keep public sign-up disabled pending provider readiness and internal-address safeguards.
 - 0001–0002 establish community, branch, identity, membership, config, role, asset, ledger, balance and audit foundations. 0003 adds recovery, invitation and configuration controls. 0004 adds five modes, per-code overrides, community joining and MFA restrictions. 0005 checks live sessions in me() and tracks welcome. 0006 permits founder welcome while protecting membership. It does not insert version 6 in public.schema_migrations. 0007 reconciles that omission.
-- Founder settings support drafts and a limited bilingual CMS. Numeric action and formula tools are available. Governance remains open. Catalog reporting and private proof workflows exist. Governance, Connect and PWA remain open. See TASKS.md for A1–G2 and future-only boundaries.
+- Founder settings support drafts and a limited bilingual CMS. Numeric action and formula tools are available. Governance remains open. Catalog reporting and private proof workflows exist. Proposal governance is present. Connect and PWA remain open. See TASKS.md for A1–G2 and future-only boundaries.
 
 ## W1 baseline evidence · 2026-12-17
 

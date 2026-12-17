@@ -1,0 +1,354 @@
+import { useEffect, useState } from "react";
+import type { Screen } from "../core/types";
+import { C, sb, must } from "../api";
+
+type Rule = {
+  version: number;
+  model: string;
+  days: number;
+  quorum: number;
+  threshold: number;
+  changes: boolean;
+};
+type Proposal = {
+  id: string;
+  title: string;
+  category: string;
+  description: string;
+  rationale: string;
+  state: string;
+  author: string;
+  reason: string;
+  deadline: string;
+  passed: boolean;
+  implementation: string;
+  implementation_note: string;
+  voting_policies: Rule;
+};
+type Tally = {
+  mine: number;
+  yes: number;
+  no: number;
+  total: number;
+  support: number;
+  participation: number;
+  participants: number;
+  choice: boolean | null;
+};
+type Panel = Screen & { admin: boolean };
+type Run = (
+  op: string,
+  input: Record<string, unknown>,
+  done?: () => void,
+) => Promise<void>;
+
+function Policy({ t, rule, run }: Screen & { rule: Rule; run: Run }) {
+  const [draft, edit] = useState(rule);
+  return (
+    <details>
+      <summary>
+        {t("votingPolicy")} · v{rule.version}
+      </summary>
+      <p>{t("futureOnly")}</p>
+      <select
+        aria-label={t("model")}
+        value={draft.model}
+        onChange={(e) => edit({ ...draft, model: e.target.value })}
+      >
+        {["linear", "earned", "equal", "sqrt"].map((m) => (
+          <option key={m} value={m}>
+            {t(m)}
+          </option>
+        ))}
+      </select>
+      {["equal", "sqrt"].includes(draft.model) && <p>{t("manualWarning")}</p>}
+      {(["days", "quorum", "threshold"] as const).map((k) => (
+        <label key={k}>
+          {t(k)}
+          <input
+            type="number"
+            value={draft[k]}
+            onChange={(e) => edit({ ...draft, [k]: +e.target.value })}
+          />
+        </label>
+      ))}
+      <label>
+        <input
+          type="checkbox"
+          checked={draft.changes}
+          onChange={() => edit({ ...draft, changes: !draft.changes })}
+        />
+        {t("allowChange")}
+      </label>
+      <button
+        onClick={() => {
+          const { version, ...fields } = draft;
+          if (confirm(t("confirmPublish")))
+            run("set_voting_policy", { c: C, expected: version, ...fields });
+        }}
+      >
+        {t("publish")}
+      </button>
+    </details>
+  );
+}
+
+function Editor({ t, run, item }: Screen & { run: Run; item?: Proposal }) {
+  const blank = () => ({
+    proposal_id: crypto.randomUUID() as string,
+    title: "",
+    category: "",
+    description: "",
+    rationale: "",
+  });
+  const [draft, edit] = useState(() =>
+    item
+      ? {
+          proposal_id: item.id,
+          title: item.title,
+          category: item.category,
+          description: item.description,
+          rationale: item.rationale,
+        }
+      : blank(),
+  );
+  function save(submit: boolean) {
+    run("propose", { ...draft, c: C, submit }, () => edit(blank()));
+  }
+  return (
+    <details>
+      <summary>{t(item ? "editProposal" : "newProposal")}</summary>
+      {(["title", "category", "description", "rationale"] as const).map((k) => (
+        <label key={k}>
+          {t(k === "description" ? "proposalBody" : k)}
+          <textarea
+            value={draft[k]}
+            maxLength={
+              { title: 120, category: 60, description: 4000, rationale: 2000 }[
+                k
+              ]
+            }
+            onChange={(e) => edit({ ...draft, [k]: e.target.value })}
+          />
+        </label>
+      ))}
+      <div className="row">
+        <button onClick={() => save(false)}>{t("saveDraft")}</button>
+        <button onClick={() => save(true)}>{t("submitProposal")}</button>
+      </div>
+    </details>
+  );
+}
+
+function Item({
+  item: r,
+  t,
+  admin,
+  run,
+  owner,
+}: Panel & { item: Proposal; run: Run; owner: string }) {
+  const rule = r.voting_policies;
+  const [score, set] = useState<Tally>();
+  const [failed, fail] = useState(false);
+  const [why, note] = useState("");
+  const vote = r.state === "voting";
+  const [over, expired] = useState(Date.now() >= Date.parse(r.deadline));
+  useEffect(() => {
+    if (!vote && r.state !== "closed") return;
+    must(sb.rpc("tally", { p: r.id }))
+      .then(set)
+      .catch(() => fail(true));
+    if (vote) {
+      const timer = setInterval(
+        () => expired(Date.now() >= Date.parse(r.deadline)),
+        1000,
+      );
+      return () => clearInterval(timer);
+    }
+  }, [r]);
+  return (
+    <article className="card">
+      <strong>
+        {r.title} · {r.category}
+      </strong>
+      <p>
+        {t(r.state)} · {t(rule.model)} · v{rule.version}
+      </p>
+      <p>{r.description}</p>
+      <p>{r.rationale}</p>
+      {r.reason && <p>{r.reason}</p>}
+      {r.author === owner && ["draft", "clarify"].includes(r.state) && (
+        <Editor t={t} run={run} item={r} />
+      )}
+      {admin && r.state === "submitted" && (
+        <>
+          <label>
+            {t("reviewNote")}
+            <textarea value={why} onChange={(e) => note(e.target.value)} />
+          </label>
+          {["voting", "clarify", "rejected"].map((decision) => (
+            <button
+              key={decision}
+              onClick={() => {
+                if (confirm(t("sure")))
+                  run("review_proposal", { p: r.id, decision, why });
+              }}
+            >
+              {t(decision)}
+            </button>
+          ))}
+        </>
+      )}
+      {failed && <p role="alert">{t("error")}</p>}
+      {score && (
+        <>
+          <p>
+            {t("deadline")} · {new Date(r.deadline).toLocaleString()}
+          </p>
+          <p>
+            {t("threshold")} &gt; {rule.threshold}% · {t("quorum")} ≥{" "}
+            {rule.quorum}%
+          </p>
+          <p>
+            {t("yourWeight")} · {score.mine} / {score.total}
+          </p>
+          <p>
+            {t("forVote")} {score.yes} · {t("againstVote")} {score.no} ·{" "}
+            {t("support")} {score.support}%
+          </p>
+          <p>
+            {t("participants")} {score.participants} · {t("participation")}{" "}
+            {score.participation}%
+          </p>
+          {score.choice !== null && (
+            <p>
+              {t("yourChoice")} · {t(score.choice ? "forVote" : "againstVote")}
+            </p>
+          )}
+          {vote &&
+            !over &&
+            score.mine > 0 &&
+            (score.choice === null || rule.changes) && (
+              <div className="row">
+                {[true, false].map((choice) => (
+                  <button
+                    key={String(choice)}
+                    onClick={() => {
+                      if (confirm(t("sure"))) run("vote", { p: r.id, choice });
+                    }}
+                  >
+                    {t(choice ? "forVote" : "againstVote")}
+                  </button>
+                ))}
+              </div>
+            )}
+          {vote && over && (
+            <button onClick={() => run("close_vote", { p: r.id })}>
+              {t("closeVote")}
+            </button>
+          )}
+        </>
+      )}
+      {r.state === "closed" && (
+        <strong>{t(r.passed ? "passed" : "notPassed")}</strong>
+      )}
+      {r.implementation && (
+        <p>
+          {t(r.implementation)} · {r.implementation_note}
+        </p>
+      )}
+      {admin && r.passed && (
+        <select
+          aria-label={t("implementation")}
+          value={r.implementation}
+          onChange={(e) => {
+            const why = prompt(t("explainDecision"));
+            if (why !== null)
+              run("track_decision", { p: r.id, stage: e.target.value, why });
+          }}
+        >
+          {["awaiting", "planned", "progress", "implemented", "infeasible"].map(
+            (k) => (
+              <option key={k} value={k}>
+                {t(k)}
+              </option>
+            ),
+          )}
+        </select>
+      )}
+    </article>
+  );
+}
+
+export default function Governance({ t, admin }: Panel) {
+  const [items, list] = useState<Proposal[]>([]);
+  const [owner, identify] = useState("");
+  const [rule, policy] = useState<Rule>();
+  const [busy, working] = useState(false);
+  const [error, fail] = useState(false);
+  async function load() {
+    try {
+      identify(await must(sb.rpc("me")));
+      const rules = await must(
+        sb
+          .from("voting_policies")
+          .select("*")
+          .eq("community_id", C)
+          .order("version", { ascending: false })
+          .limit(1),
+      );
+      policy(rules[0]);
+      list(
+        await must(
+          sb
+            .from("proposals")
+            .select("*,voting_policies(*)")
+            .eq("community_id", C)
+            .order("submitted_at", { ascending: false }),
+        ),
+      );
+      fail(false);
+    } catch {
+      fail(true);
+    }
+  }
+  useEffect(() => {
+    load();
+  }, [admin]);
+  const run: Run = async (op, input, done) => {
+    working(true);
+    try {
+      await must(sb.rpc(op, input));
+      done?.();
+      await load();
+      window.dispatchEvent(new Event("reports-change"));
+    } catch {
+      fail(true);
+    } finally {
+      working(false);
+    }
+  };
+  return (
+    <details>
+      <summary>{t("governance")}</summary>
+      <fieldset disabled={busy}>
+        <button onClick={load}>{t("refreshNotices")}</button>
+        {admin && rule && (
+          <Policy t={t} rule={rule} run={run} key={rule.version} />
+        )}
+        <Editor t={t} run={run} />
+        {error && <p role="alert">{t("error")}</p>}
+        {items.map((item) => (
+          <Item
+            key={item.id + item.state}
+            t={t}
+            admin={admin}
+            owner={owner}
+            item={item}
+            run={run}
+          />
+        ))}
+      </fieldset>
+    </details>
+  );
+}

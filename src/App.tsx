@@ -1,6 +1,9 @@
 import { Spiral } from "./spiral/Spiral";
 import "./style.css";
-import { Home } from "./member/Home";
+import { lazy, Suspense } from "react";
+const Home = lazy(async () => ({
+  default: (await import("./member/Home")).Home,
+}));
 import { Auth, Reset } from "./auth/Forms";
 import { finishRedirect } from "./auth/callback";
 import { useEffect, useState } from "react";
@@ -61,7 +64,9 @@ function App() {
       {!initialized ? null : reset ? (
         <Reset t={t} done={() => setReset(false)} />
       ) : session ? (
-        <Home key={session.user.id} t={t} user={session.user} />
+        <Suspense fallback={null}>
+          <Home key={session.user.id} t={t} user={session.user} />
+        </Suspense>
       ) : (
         <>
           <Spiral t={t} />

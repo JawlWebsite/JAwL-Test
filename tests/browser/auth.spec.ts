@@ -297,3 +297,64 @@ test("guest gallery supports grid and anonymous photo dialog", async ({
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
+
+test("submit proposal and review frozen voting figures", async ({ page }) => {
+  await founder(page);
+  const rule = {
+    version: 1,
+    days: 7,
+    model: "linear",
+    quorum: 20,
+    threshold: 50,
+    changes: true,
+  };
+  const proposals: any[] = [];
+  await page.route("**/rest/v1/voting_policies?*", (r) =>
+    r.fulfill({ json: [rule] }),
+  );
+  await page.route("**/rest/v1/proposals?*", (r) =>
+    r.fulfill({ json: proposals }),
+  );
+  await page.route("**/rpc/propose", (r) => {
+    const body = r.request().postDataJSON();
+    proposals.push({
+      ...body,
+      id: body.proposal_id,
+      state: "submitted",
+      author: "owner",
+      voting_policies: rule,
+    });
+    return r.fulfill({ json: body.proposal_id });
+  });
+  await page.route("**/rpc/review_proposal", (r) => {
+    proposals[0].state = "voting";
+    proposals[0].deadline = new Date(Date.now() + 600000).toISOString();
+    return r.fulfill({ status: 204 });
+  });
+  await page.route("**/rpc/tally", (r) =>
+    r.fulfill({
+      json: {
+        mine: 0,
+        total: 12,
+        yes: 3,
+        no: 0,
+        participants: 1,
+        choice: null,
+        support: 100,
+        participation: 25,
+      },
+    }),
+  );
+  await page.getByText("Governance", { exact: true }).click();
+  await page.getByText("New proposal", {exact:true}).click();
+  await page.getByLabel("Title", { exact: true }).fill("Garden");
+  await page.getByLabel("Category", { exact: true }).fill("Local");
+  await page.getByLabel("Proposal description").fill("Plant trees");
+  await page.getByLabel("Rationale").fill("Shade");
+  await page.getByText("Submit proposal").click();
+  await page.getByRole("button", { name: "Voting", exact: true }).click();
+  await expect(page.getByText(/Your weight/)).toContainText("0 / 12");
+  await expect(
+    page.getByRole("button", { name: "For", exact: true }),
+  ).toHaveCount(0);
+});

@@ -62,3 +62,7 @@
 ## 2026-12-17 · D2
 
 - Added notifications, photo reports, safety and deletion requests, audited moderation and consent enforcement.
+
+## 2026-12-17 · E1
+
+- Added proposal drafts and review, versioned governance settings, immutable weights, ballots, results and decision tracking.

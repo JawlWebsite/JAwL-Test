@@ -38,3 +38,11 @@ Enter an active recipient's exact username and check their display name. Enter t
 Open Notifications to refresh decisions, incoming transfers and rewards and mark them read. Active members can report a shared photo from its detail view or send a concern. The Safety section also accepts account-deletion requests. A request never deletes records automatically.
 
 With founder MFA, review the request and inspect the proof if needed. Hide photo immediately revokes gallery approval. Record the reason in language appropriate for the requester. Recording a decision on a deletion request only documents its review. Handle any authorized privacy action separately and preserve transaction history.
+
+## Governance
+
+Every active member can submit a proposal regardless of points. Provide a category, description and rationale. A draft is private. After submission the founder may ask for clarification, reject with a reason or open voting. Opening publishes the proposal and freezes eligible members and voting weights.
+
+The first policy uses linear JAwL weight, seven days, 20% quorum and strictly more than 50% support. Change settings under Voting policy for new proposals. The policy attaches when a proposal is first saved, even as a draft. Opening an equal or square-root vote requires approval-based admission. Review duplicate-account risks before use.
+
+A voter may change their choice if the frozen policy permits. Use Refresh to get new totals. Any active member can finalize after the server deadline. An approved proposal enters implementation review. Record progress and explain infeasible decisions. Results never execute code or transfer points.
