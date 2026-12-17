@@ -1,14 +1,18 @@
 # JAwL handover
 
-**A4 local checkpoint · Phase A incomplete · next A5 unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No feature development, deployment or hosted database work in W1.
+**A5 local checkpoint · Phase A incomplete · next A6 unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No feature development, deployment or hosted database work in W1.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Start A5 with reserved address protection, link handling and onboarding.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Start A6 with shared identity constants and typed module interfaces.
+
+## A5 · based on 4432461
+
+0010 guards the synthetic namespace on Auth and profiles. 11 Node tests, build, 120 SQL/shell PASS lines and 3 mocked Chromium tests passed. Browser fixtures cover expired links, RTL/LTR, application consent and one-time welcome. Run npm run test:browser with CHROMIUM_PATH=/usr/bin/chromium here. Verify trigger compatibility and real provider flows in isolation before enabling public signups. Next migration 0011.
 
 ## A4 · based on b66a276
 
-11 Node tests, build and 115 SQL/shell PASS lines including repeated baseline checks. tests/run.sh and tests/upgrade.sql exercised fresh installation and populated upgrade from 0006, 11 table comparisons and GnuPG byte comparison before restore. Hosted backups, Storage and off-site automation remain outstanding. Next migration 0010.
+11 Node tests, build and 115 SQL/shell PASS lines including repeated baseline checks. tests/run.sh and tests/upgrade.sql exercised fresh installation and populated upgrade from 0006, 11 table comparisons and GnuPG byte comparison before restore. Hosted backups, Storage and off-site automation remain outstanding.
 
 ## A3 · based on 0b44585
 

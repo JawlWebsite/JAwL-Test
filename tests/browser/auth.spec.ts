@@ -1,0 +1,100 @@
+import { test, expect } from "@playwright/test";
+
+test.beforeEach(async ({ page }) => {
+  await page.route("**/*", (route) => {
+    const url = new URL(route.request().url());
+    if (url.hostname === "challenges.cloudflare.com")
+      return route.fulfill({
+        contentType: "application/javascript",
+        body: 'window.turnstile={render:(_,opts)=>opts.callback("fixture"), remove:()=>{}}',
+      });
+    if (url.origin !== "http://127.0.0.1:4185") return route.abort();
+    if (url.pathname.endsWith("/read_config"))
+      return route.fulfill({ json: { version: 3 } });
+    return route.continue();
+  });
+});
+
+test("expired link is removed and explained in both directions", async ({
+  page,
+}) => {
+  await page.goto("/?keep=1#error=access_denied&error_description=test");
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page).toHaveURL(/\?keep=1$/);
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await page.getByText("English").click();
+  await expect(page.getByRole("alert")).toContainText("expired");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+});
+
+test("application shows policy, checks passwords and sends accepted version", async ({
+  page,
+}) => {
+  await page.route("**/functions/v1/register", (route) =>
+    route.fulfill({ json: { result: "pending" } }),
+  );
+  await page.goto("/");
+  await page.getByText("English").click();
+  await page.getByRole("button", { name: "Register" }).click();
+  await page.getByPlaceholder("Username").fill("dana");
+  await page.getByPlaceholder("Password (").fill("example-password");
+  await page.getByRole("button", { name: "Submit" }).click();
+  await expect(page.getByRole("status")).toContainText("do not match");
+  await page.getByPlaceholder("Confirm password").fill("example-password");
+  await page.getByPlaceholder("Display name").fill("Dana");
+  await page.locator("summary").click();
+  await expect(page.locator("details")).toContainText("v3");
+  await page.getByRole("checkbox").check();
+  const request = page.waitForRequest("**/functions/v1/register");
+  await page.getByRole("button", { name: "Submit" }).click();
+  expect((await request).postDataJSON()).toMatchObject({
+    acceptedRules: true,
+    acceptedVersion: 3,
+  });
+  await expect(page.getByRole("status")).toContainText("Pending approval");
+  expect(
+    await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+  ).toBeTruthy();
+});
+
+test("active member sees welcome only until acknowledgement", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "sb-127-auth-token",
+      JSON.stringify({
+        access_token: "fixture",
+        refresh_token: "fixture",
+        expires_at: Math.floor(Date.now() / 1000) + 3600,
+        user: { id: "fixture", email: "dana@users.jawl.invalid" },
+      }),
+    );
+  });
+  let welcomed = false;
+  await page.route("**/rpc/me", (route) => route.fulfill({ json: "fixture" }));
+  await page.route("**/rest/v1/memberships?*", (route) =>
+    route.fulfill({
+      json: {
+        status: "active",
+        role: "member",
+        welcomed_at: welcomed ? "2026-01-01" : null,
+      },
+    }),
+  );
+  await page.route("**/rpc/mark_welcomed", (route) => {
+    welcomed = true;
+    return route.fulfill({ status: 204 });
+  });
+  await page.goto("/");
+  await page.getByText("English").click();
+  await page.getByRole("button", { name: "Enter the Energy Spiral" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Active member" }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "חברות פעילה" }),
+  ).toBeVisible();
+  await expect(page.locator(".welcome")).toHaveCount(0);
+});

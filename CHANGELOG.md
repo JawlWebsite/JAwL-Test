@@ -30,3 +30,7 @@
 ## 2026-12-17 · A4
 
 - Added populated migration, rollback and encrypted local restore checks plus docs/MIGRATIONS.md and backup guidance.
+
+## 2026-12-17 · A5
+
+- Added reserved login protections, PKCE link cleanup, animated welcome, status refresh, decision history and bilingual browser fixtures.

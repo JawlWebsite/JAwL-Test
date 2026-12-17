@@ -9,3 +9,6 @@ supabase/.temp/
 *.key
 backups/
 *.dump
+
+/test-results/
+/playwright-report/

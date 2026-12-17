@@ -16,3 +16,5 @@
 Use Node 22.12+ or current LTS. Run `npm ci`, `npm test`, `npm run build`, then `sh tests/run.sh` as a non-root user with PostgreSQL server and client tools on PATH (e.g. prepend `$(pg_config --bindir)`). The runner creates its own temporary local cluster. Never point tests at an existing database. Use synthetic fixtures. SMOKE_TESTS.md requires a separate isolated installation. Record skipped checks explicitly.
 
 Update TASKS status and release or transfer the claim. Update PROGRESS with branch, tested base, changed files, results, limitations, blockers and exact next step. Append CHANGELOG and relevant guides. Review `git diff --check` and staged changes for scope and secrets. Commit with task ID, push only the development branch, verify remote SHA and clean status. Report SHA, checks and next ID. The latest shared commit is the checkpoint. No ZIP or prior chat is needed.
+
+Run `npm run test:browser` after frontend changes. Install Playwright Chromium or set CHROMIUM_PATH to the local Chromium executable. The suite starts its own localhost Vite server on port 4185 and mocks Auth, Turnstile and API responses.
