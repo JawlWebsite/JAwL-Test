@@ -32,7 +32,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [ ] C2-extension — Audited correction workflow, reconciliation of unresolved requests across devices and hosted verification of numeric precision and concurrent transfer retries.
 - [x] D1 — Added Energy Spiral and grid, public totals, consent-checked feed, anonymous guest photo viewer and JPEG re-encoding Edge Function.
 - [ ] D1-extension — Profiles, personal gallery filters, theme controls, adjustable layouts, pinch and pointer gestures, upload abuse controls, PWA, scale testing and isolated photo delivery verification.
-- [ ] D2 — Safety (§§39, 50–54). Complete account requests with history preservation, granular privacy, in-app unread notifications, content reports, moderation queues and audited decisions. Resolve minimum age and applicable privacy review with founder before launch.
+- [ ] D2 (Codex, 4217844, notifications and moderation) — Safety (§§39, 50–54). Complete account requests with history preservation, granular privacy, in-app unread notifications, content reports, moderation queues and audited decisions. Resolve minimum age and applicable privacy review with founder before launch.
 - [ ] E1 — Governance (§§45–49, 77.12). Active members including zero-balance members propose. Founder reviews publication. Configure methods, deadlines, quorum and thresholds. Freeze eligibility, policy and weights including transfers at opening. Test duplicate prevention, later transfers, tally and implementation tracking without automatic privileged actions.
 
 ## P3 · Complete administration and validate delivery
