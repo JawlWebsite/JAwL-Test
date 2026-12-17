@@ -34,7 +34,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [ ] D1-extension — Profiles, personal gallery filters, theme controls, adjustable layouts, pinch and pointer gestures, upload abuse controls, PWA, scale testing and isolated photo delivery verification.
 - [x] D2 — Added notifications, photo reports, safety and deletion requests, audited moderation and consent enforcement.
 - [ ] D2-extension — Complete moderation categories, notifications for announcements and security events, request processing, privacy controls and member profiles. Confirm age and privacy requirements before launch.
-- [ ] E1 — Governance (§§45–49, 77.12). Active members including zero-balance members propose. Founder reviews publication. Configure methods, deadlines, quorum and thresholds. Freeze eligibility, policy and weights including transfers at opening. Test duplicate prevention, later transfers, tally and implementation tracking without automatic privileged actions.
+- [ ] E1 (Codex, e1d0b50, proposals and voting) — Governance (§§45–49, 77.12). Active members including zero-balance members propose. Founder reviews publication. Configure methods, deadlines, quorum and thresholds. Freeze eligibility, policy and weights including transfers at opening. Test duplicate prevention, later transfers, tally and implementation tracking without automatic privileged actions.
 
 ## P3 · Complete administration and validate delivery
 
