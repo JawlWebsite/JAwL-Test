@@ -1,3 +1,4 @@
+import { Designer } from "../energy/Designer";
 import { Studio } from "../configuration/Studio";
 import type { Screen, ActionScreen, Version } from "../core/types";
 import { useEffect, useState } from "react";
@@ -152,6 +153,7 @@ export function Founder({ t }: Screen) {
         done={() => setFactorKey((k) => k + 1)}
       />
       {versions && <Studio t={t} versions={versions} ready={ready} />}
+      <Designer t={t} />
       <h3>{t("members")}</h3>
       <p>
         {t("unfinished")} {unfinished}

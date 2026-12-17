@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
   await page.route("**/*", (route) => {
@@ -99,9 +99,7 @@ test("active member sees welcome only until acknowledgement", async ({
   await expect(page.locator(".welcome")).toHaveCount(0);
 });
 
-test("founder saves, resumes and publishes a branded draft", async ({
-  page,
-}) => {
+async function founder(page: Page) {
   await page.addInitScript(() => {
     localStorage.setItem(
       "sb-127-auth-token",
@@ -144,10 +142,15 @@ test("founder saves, resumes and publishes a branded draft", async ({
   page.on("dialog", (d) => d.accept());
   await page.goto("/");
   await page.locator(".locale").click();
+}
+test("founder saves, resumes and publishes a branded draft", async ({
+  page,
+}) => {
+  await founder(page);
   await page.getByLabel("Application name").fill("Garden");
   await page.getByLabel("Palette").selectOption("earth");
   await expect(page.locator(".preview h1")).toContainText("Garden");
-  await page.getByText("Save draft").click();
+  await page.locator(".studio").getByText("Save draft").click();
   await expect(page.getByText("טיוטה · v1", { exact: true })).toBeVisible();
   await expect(page.locator("main > header h1")).toContainText("JAwL");
   await page.locator(".locale").click();
@@ -155,4 +158,57 @@ test("founder saves, resumes and publishes a branded draft", async ({
   await page.getByRole("button", { name: "Publish", exact: true }).click();
   await expect(page.locator("main > header h1")).toContainText("Garden");
   await expect(page.locator("main")).toHaveAttribute("data-palette", "earth");
+});
+
+test("founder builds two input formula and publishes after preview", async ({
+  page,
+}) => {
+  await founder(page);
+  const rows: any[] = [];
+  await page.route("**/rest/v1/action_versions?*", (r) =>
+    r.fulfill({ json: rows }),
+  );
+  await page.route("**/rpc/preview_action", (r) =>
+    r.fulfill({ json: { joules: "2000", points: "2" } }),
+  );
+  await page.route("**/rpc/save_action", (r) => {
+    const body = r.request().postDataJSON();
+    rows.push({
+      action_id: body.a,
+      version: 1,
+      definition: body.d,
+      published: true,
+      sample: body.inputs,
+    });
+    return r.fulfill({ json: 1 });
+  });
+  const editor = page.locator(".designer");
+  await editor.locator("summary").click();
+  await editor.getByLabel("Action · en").fill("Appliances");
+  await editor.getByLabel("Action · he").fill("מכשירים");
+  await editor.getByLabel("Assumptions").fill("Fixture");
+  await editor.getByText("Add field").click();
+  for (let i = 0; i < 2; i++) {
+    await editor
+      .getByLabel("Field label · en")
+      .nth(i)
+      .fill(["Quantity", "Joules"][i]);
+    await editor
+      .getByLabel("Field label · he")
+      .nth(i)
+      .fill(["כמות", "אנרגיה"][i]);
+  }
+  await editor.getByLabel("Maximum").nth(1).fill("1000");
+  await editor.getByRole("combobox", { name: "Unit" }).nth(1).selectOption("J");
+  await editor.getByLabel("Energy formula in joules").nth(2).selectOption("x2");
+  await editor.getByLabel("Quantity · count").fill("2");
+  await editor.getByLabel("Joules · J").fill("1000");
+  const publish = editor.getByText("Publish", { exact: true });
+  await expect(publish).toBeDisabled();
+  await editor.getByText("Calculate estimate").click();
+  await expect(editor.getByRole("status")).toContainText("2000 J");
+  await publish.click();
+  await page.getByText("Energy savings estimate").click();
+  expect(rows[0].definition.formula).toEqual(["*", "x1", "x2"]);
+  expect(rows[0].sample).toEqual({ x1: 2, x2: 1000 });
 });

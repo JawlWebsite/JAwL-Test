@@ -1,3 +1,4 @@
+import { Estimates } from "../energy/Designer";
 import { useEffect, useState } from "react";
 import { Welcome } from "./Welcome";
 import { Finish } from "../auth/Forms";
@@ -56,6 +57,7 @@ export function Home({ t, user }: AccountScreen) {
   return (
     <>
       <h2>{m && t(m.status)}</h2>
+      {m?.status === "active" && <Estimates t={t} />}
       {m?.status === "active" && settings.members?.announcement && (
         <p className="card">
           {settings.members.announcement[t("languageCode")]}

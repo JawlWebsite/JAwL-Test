@@ -42,3 +42,7 @@
 ## 2026-12-17 · B1
 
 - Added migration 0012 and Founder Studio drafts, history, validation, import/export, registration controls, bilingual blocks and branding preview.
+
+## 2026-12-17 · B2
+
+- Added versioned numeric action designer, visual expression trees, server validation and generated member estimates in migration 0013 and src/energy.

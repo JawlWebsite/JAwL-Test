@@ -1,0 +1,514 @@
+import { useEffect, useState } from "react";
+import { C, must, sb } from "../api";
+import type { Copy, Language, Screen } from "../core/types";
+
+const operators = ["+", "-", "*", "/", "min", "max"] as const;
+type Op = (typeof operators)[number];
+type Expression = string | number | [Op, Expression, Expression];
+type Field = {
+  key: string;
+  label: Copy;
+  unit: string;
+  integer: boolean;
+  min: number;
+  max: number;
+};
+type Definition = {
+  name: Copy;
+  fields: Field[];
+  formula: Expression;
+  rate: number;
+  cap: number;
+  boundary: string;
+  active: boolean;
+  assumptions: string;
+};
+type Action = {
+  action_id: string;
+  version: number;
+  definition: Definition;
+  sample: Record<string, number>;
+  published: boolean;
+};
+type Quote = { joules: string; points: string; boundary: string };
+const locales: Language[] = ["he", "en"];
+const blankField = (key: string): Field => ({
+  key,
+  label: { en: "", he: "" },
+  unit: "count",
+  integer: true,
+  min: 1,
+  max: 10,
+});
+const newAction = (): Action => ({
+  action_id: crypto.randomUUID(),
+  version: 0,
+  published: false,
+  sample: { x1: 1 },
+  definition: {
+    name: { en: "", he: "" },
+    fields: [blankField("x1")],
+    formula: ["*", "x1", 1],
+    rate: 1000,
+    cap: 10000,
+    boundary: "electricity",
+    active: true,
+    assumptions: "",
+  },
+});
+
+type FormulaProps = Screen & {
+  value: Expression;
+  fields: Field[];
+  change: (expr: Expression) => void;
+  level?: number;
+};
+function Formula({ t, value, fields, change, level = 0 }: FormulaProps) {
+  const lang = t("languageCode") as Language;
+  const kind = Array.isArray(value)
+    ? value[0]
+    : typeof value === "number"
+      ? "number"
+      : value;
+  return (
+    <fieldset className="formula">
+      <select
+        aria-label={t("expression")}
+        value={kind}
+        onChange={(e) => {
+          const k = e.target.value;
+          if (k === "number") change(1);
+          else if (operators.includes(k as Op))
+            change([
+              k as Op,
+              Array.isArray(value) ? value[1] : value,
+              Array.isArray(value) ? value[2] : 1,
+            ]);
+          else change(k);
+        }}
+      >
+        <option value="number">{t("constant")}</option>
+        {fields.map((f) => (
+          <option key={f.key} value={f.key}>
+            {f.label[lang] || f.key} ({f.unit})
+          </option>
+        ))}
+        {level < 10 &&
+          operators.map((op) => (
+            <option key={op} value={op}>
+              {op}
+            </option>
+          ))}
+      </select>
+      {typeof value === "number" && (
+        <input
+          aria-label={t("constant")}
+          type="number"
+          step="any"
+          value={value}
+          onChange={(e) => change(+e.target.value)}
+        />
+      )}
+      {Array.isArray(value) && (
+        <>
+          <Formula
+            level={level + 1}
+            t={t}
+            value={value[1]}
+            fields={fields}
+            change={(left) => change([value[0], left, value[2]])}
+          />
+          <strong>{value[0]}</strong>
+          <Formula
+            level={level + 1}
+            t={t}
+            value={value[2]}
+            fields={fields}
+            change={(right) => change([value[0], value[1], right])}
+          />
+        </>
+      )}
+    </fieldset>
+  );
+}
+
+function Inputs({
+  t,
+  action,
+  values,
+  change,
+}: Screen & {
+  action: Action;
+  values: Record<string, number>;
+  change: (v: Record<string, number>) => void;
+}) {
+  const lang = t("languageCode") as Language;
+  return (
+    <>
+      {action.definition.fields.map((f) => (
+        <label key={f.key}>
+          {f.label[lang] || f.key} · {f.unit}
+          <input
+            type="number"
+            required
+            min={f.min}
+            max={f.max}
+            step={f.integer ? 1 : "any"}
+            value={values[f.key] ?? ""}
+            onChange={(e) => {
+              const v = { ...values };
+              if (e.target.value === "") delete v[f.key];
+              else v[f.key] = +e.target.value;
+              change(v);
+            }}
+          />
+        </label>
+      ))}
+    </>
+  );
+}
+function output(q: Quote) {
+  return (
+    <p className="card" role="status" dir="ltr">
+      {q.joules} J · {q.points} JAwL
+    </p>
+  );
+}
+
+async function catalog(publishedOnly: boolean) {
+  let query = sb
+    .from("action_versions")
+    .select("action_id,definition,published,sample,version")
+    .eq("community_id", C);
+  if (publishedOnly) query = query.eq("published", true);
+  const rows: Action[] = await must(
+    query.order("version", { ascending: false }),
+  );
+  const latest = new Map<string, Action>();
+  for (const row of rows)
+    if (!latest.has(row.action_id)) latest.set(row.action_id, row);
+  return Array.from(latest.values()).filter(
+    (x) => !publishedOnly || x.definition.active,
+  );
+}
+export function Designer({ t }: Screen) {
+  const lang = t("languageCode") as Language;
+  const [actions, list] = useState<Action[]>([]);
+  const [action, edit] = useState<Action>(newAction);
+  const [quote, show] = useState<Quote | null>(null);
+  const [error, fail] = useState(false);
+  const [busy, working] = useState(false);
+  const d = action.definition;
+  const change = (patch: Partial<Definition>) => {
+    edit({ ...action, definition: { ...d, ...patch } });
+    show(null);
+  };
+  const field = (key: string, patch: Partial<Field>) =>
+    change({
+      fields: d.fields.map((f) => (f.key === key ? { ...f, ...patch } : f)),
+    });
+  useEffect(() => {
+    catalog(false)
+      .then(list)
+      .catch(() => fail(true));
+  }, []);
+  async function run(publish?: boolean) {
+    if (publish && !confirm(t("confirmPublish"))) return;
+    working(true);
+    fail(false);
+    try {
+      const args = { c: C, d, inputs: action.sample };
+      if (publish === undefined)
+        show(await must(sb.rpc("preview_action", args)));
+      else {
+        const version = await must(
+          sb.rpc("save_action", {
+            ...args,
+            a: action.action_id,
+            expected_version: action.version,
+            publish,
+          }),
+        );
+        edit({ ...action, version, published: publish });
+        show(null);
+        list(await catalog(false));
+        window.dispatchEvent(new Event("catalog-change"));
+      }
+    } catch {
+      fail(true);
+    } finally {
+      working(false);
+    }
+  }
+  return (
+    <details className="designer">
+      <summary>{t("designer")}</summary>
+      <fieldset disabled={busy}>
+        <select
+          aria-label={t("action")}
+          value={action.version ? action.action_id : ""}
+          onChange={(e) => {
+            edit(
+              actions.find((x) => x.action_id === e.target.value) ??
+                newAction(),
+            );
+            show(null);
+            fail(false);
+          }}
+        >
+          <option value="">{t("newAction")}</option>
+          {actions.map((x) => (
+            <option value={x.action_id} key={x.action_id}>
+              {x.definition.name[lang]} · v{x.version} ·{" "}
+              {t(x.published ? "published" : "draft")}
+            </option>
+          ))}
+        </select>
+        {locales.map((l) => (
+          <label key={l}>
+            {t("action")} · {l}
+            <input
+              dir={l === "he" ? "rtl" : "ltr"}
+              value={d.name[l]}
+              onChange={(e) =>
+                change({ name: { ...d.name, [l]: e.target.value } })
+              }
+            />
+          </label>
+        ))}
+        <label>
+          {t("assumptions")}
+          <textarea
+            maxLength={1000}
+            value={d.assumptions}
+            onChange={(e) => change({ assumptions: e.target.value })}
+          />
+        </label>
+        <label>
+          {t("boundary")}
+          <select
+            value={d.boundary}
+            onChange={(e) => change({ boundary: e.target.value })}
+          >
+            {["electricity", "thermal", "transport"].map((k) => (
+              <option key={k} value={k}>
+                {t(k)}
+              </option>
+            ))}
+          </select>
+        </label>
+        {d.fields.map((f) => (
+          <fieldset key={f.key}>
+            <legend>{f.key}</legend>
+            {locales.map((l) => (
+              <label key={l}>
+                {t("fieldName")} · {l}
+                <input
+                  dir={l === "he" ? "rtl" : "ltr"}
+                  value={f.label[l]}
+                  onChange={(e) =>
+                    field(f.key, { label: { ...f.label, [l]: e.target.value } })
+                  }
+                />
+              </label>
+            ))}
+            <label>
+              {t("unit")}
+              <select
+                value={f.unit}
+                onChange={(e) => field(f.key, { unit: e.target.value })}
+              >
+                {[
+                  "count",
+                  "km",
+                  "min",
+                  "h",
+                  "kWh",
+                  "W",
+                  "J",
+                  "bulb_h",
+                  "device_h",
+                ].map((k) => (
+                  <option key={k}>{k}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={f.integer}
+                onChange={() => field(f.key, { integer: !f.integer })}
+              />{" "}
+              {t("whole")}
+            </label>
+            <div className="row">
+              {(["min", "max"] as const).map((k) => (
+                <label key={k}>
+                  {t(k)}
+                  <input
+                    type="number"
+                    value={f[k]}
+                    onChange={(e) => field(f.key, { [k]: +e.target.value })}
+                  />
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+        <button
+          disabled={d.fields.length >= 12}
+          onClick={() => {
+            const key = "x" + (d.fields.length + 1);
+            edit({
+              ...action,
+              definition: { ...d, fields: [...d.fields, blankField(key)] },
+              sample: { ...action.sample, [key]: 1 },
+            });
+            show(null);
+          }}
+        >
+          {t("addField")}
+        </button>
+        <h3>{t("expression")}</h3>
+        <Formula
+          t={t}
+          value={d.formula}
+          fields={d.fields}
+          change={(formula) => change({ formula })}
+        />
+        <label>
+          {t("rate")}
+          <input
+            type="number"
+            value={d.rate}
+            onChange={(e) => change({ rate: +e.target.value })}
+          />
+        </label>
+        <label>
+          {t("cap")}
+          <input
+            type="number"
+            value={d.cap}
+            onChange={(e) => change({ cap: +e.target.value })}
+          />
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={d.active}
+            onChange={() => change({ active: !d.active })}
+          />{" "}
+          {t("enabled")}
+        </label>
+        <h3>{t("sample")}</h3>
+        <Inputs
+          t={t}
+          action={action}
+          values={action.sample}
+          change={(sample) => {
+            edit({ ...action, sample });
+            show(null);
+          }}
+        />
+        <button onClick={() => run()}>{t("estimate")}</button>
+        {quote && output(quote)}
+        <div className="row">
+          <button onClick={() => run(false)}>{t("saveDraft")}</button>
+          <button disabled={!quote} onClick={() => run(true)}>
+            {t("publish")}
+          </button>
+        </div>
+      </fieldset>
+      {error && <p role="alert">{t("formulaError")}</p>}
+    </details>
+  );
+}
+
+export function Estimates({ t }: Screen) {
+  const [actions, list] = useState<Action[]>([]);
+  const [id, choose] = useState("");
+  const [values, change] = useState<Record<string, number>>({});
+  const [quote, show] = useState<Quote | null>(null);
+  const [error, fail] = useState(false);
+  const [busy, working] = useState(false);
+  useEffect(() => {
+    const load = () =>
+      catalog(true)
+        .then((rows) => {
+          list(rows);
+          choose("");
+          show(null);
+        })
+        .catch(() => fail(true));
+    load();
+    window.addEventListener("catalog-change", load);
+    return () => window.removeEventListener("catalog-change", load);
+  }, []);
+  const action = actions.find((x) => x.action_id === id);
+  if (!actions.length) return error ? <p role="alert">{t("error")}</p> : null;
+  return (
+    <details>
+      <summary>{t("calculator")}</summary>
+      <fieldset disabled={busy}>
+        <select
+          value={id}
+          aria-label={t("action")}
+          onChange={(e) => {
+            choose(e.target.value);
+            change({});
+            show(null);
+            fail(false);
+          }}
+        >
+          <option value="">{t("action")}</option>
+          {actions.map((x) => (
+            <option value={x.action_id} key={x.action_id}>
+              {x.definition.name[t("languageCode") as Language]}
+            </option>
+          ))}
+        </select>
+        {action && (
+          <>
+            <p>{action.definition.assumptions}</p>
+            <Inputs
+              t={t}
+              action={action}
+              values={values}
+              change={(v) => {
+                change(v);
+                show(null);
+              }}
+            />
+            <button
+              onClick={async () => {
+                working(true);
+                fail(false);
+                show(null);
+                try {
+                  show(
+                    await must(
+                      sb.rpc("estimate_action", {
+                        c: C,
+                        a: id,
+                        v: action.version,
+                        inputs: values,
+                      }),
+                    ),
+                  );
+                } catch {
+                  fail(true);
+                } finally {
+                  working(false);
+                }
+              }}
+            >
+              {t("estimate")}
+            </button>
+            {quote && output(quote)}
+          </>
+        )}
+      </fieldset>
+      {error && <p role="alert">{t("formulaError")}</p>}
+    </details>
+  );
+}

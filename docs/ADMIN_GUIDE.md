@@ -10,3 +10,13 @@ Sign in as the designated founder and verify the authenticator code. Add the bac
 6. To restore a version, open **History and import**, load it, preview and publish. Import validates a settings JSON file before replacing local edits. Export validates the editor contents, including any unsaved changes. Keep exports private because they can include member announcements. Never enter keys, passwords, personal records or recovery codes. Settings exports cannot restore accounts, photos or transaction history.
 
 The editor currently covers a subset of the specification. Uploaded logos, full page layouts, configurable member navigation and scheduled publication still require development.
+
+## Action designer
+
+Choose a saved action or start a new one. Enter names and field labels in both languages. Record the source, assumptions and accounting boundary. Give each numeric input a unit and range. The field code stays stable when you rename a label.
+
+The formula editor starts with a multiplication. Select a field, a constant, or another operation for each operand. Nested operations are parentheses. The final value must be joules. For example, for avoided electric dryer cycles, select the cycle count on the left and enter 5040000 on the right. This provisional coefficient assumes 1.4 kWh per avoided cycle. It needs local review.
+
+Set joules per JAwL and a per-action ceiling. Enter realistic test inputs and calculate an estimate before publishing. The same database evaluator checks member inputs. Test values are visible on published definitions, so never use actual personal data. Saving a draft leaves the previous publication available. To retire a definition, turn off availability and publish a new version. Editing does not change earlier versions. An estimate alone never credits a wallet.
+
+The initial editor handles required numeric inputs and six arithmetic operations. The author must review physical units and scientific assumptions. Unit selection does not perform automatic dimensional analysis.
