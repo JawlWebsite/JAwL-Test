@@ -1,3 +1,4 @@
+import { Safety } from "./Safety";
 import { Spiral } from "../spiral/Spiral";
 import { Wallet } from "../wallet/Wallet";
 import { Reports } from "../energy/Reports";
@@ -64,6 +65,13 @@ export function Home({ t, user }: AccountScreen) {
       {m?.status === "active" && <Estimates t={t} />}
       {m?.status === "active" && <Reports t={t} />}
       {m?.status === "active" && <Wallet sender={user.id} t={t} />}
+      {m && (
+        <Safety
+          t={t}
+          active={m.status === "active"}
+          admin={m.role === "founder" && aal === "aal2"}
+        />
+      )}
       {m?.status === "active" && settings.members?.announcement && (
         <p className="card">
           {settings.members.announcement[t("languageCode")]}

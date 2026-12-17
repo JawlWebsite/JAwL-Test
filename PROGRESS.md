@@ -1,14 +1,18 @@
 # JAwL handover
 
-**D1 local checkpoint · Phase A incomplete · next D2 unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No feature development, deployment or hosted database work in W1.
+**D2 local checkpoint · Phase A incomplete · next E1 unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No feature development, deployment or hosted database work in W1.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Start D2 with notifications and photo reporting.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Start E1 with immutable opening snapshots and founder-approved proposals.
+
+## D2 · based on 4217844
+
+0017 and src/member/Safety.tsx. Build, 11 Node tests, 194 SQL/shell PASS lines and 7 mocked Chromium tests passed. SQL covers isolation, read markers, MFA moderation and removal from the feed. Account requests only record decisions. Next migration 0018.
 
 ## D1 · based on 8efe14f
 
-0016, src/spiral and supabase/functions/photo. Build, 11 Node, 188 SQL/shell, 7 mocked Chromium tests, three Deno entry checks and 2 Deno image tests passed. Guest SQL checks assert key-only payloads, member attribution and withdrawal. Hosted Storage, gateway quotas and image processing latency unverified. Next migration 0017.
+0016, src/spiral and supabase/functions/photo. Build, 11 Node, 188 SQL/shell, 7 mocked Chromium tests, three Deno entry checks and 2 Deno image tests passed. Guest SQL checks assert key-only payloads, member attribution and withdrawal. Hosted Storage, gateway quotas and image processing latency unverified.
 
 ## C2 · based on a858890
 

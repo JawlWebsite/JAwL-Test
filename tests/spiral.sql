@@ -15,3 +15,6 @@ set role service_role;
 select ok(photo_path(:'k') is not null,'server can resolve approved photo');
 set role authenticated;
 set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000002"}';
+savepoint moderation;
+\i tests/safety.sql
+rollback to moderation;

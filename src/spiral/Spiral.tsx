@@ -1,3 +1,4 @@
+import { RequestReview } from "../member/Safety";
 import { useEffect, useRef, useState } from "react";
 import type { Copy, Language, Screen } from "../core/types";
 import { C, must, sb } from "../api";
@@ -84,6 +85,7 @@ function Viewer({
     <dialog ref={modal} onClose={close} aria-label={t("sharedPhoto")}>
       <button onClick={close}>{t("close")}</button>
       <Picture item={item} large t={t} />
+      {item.name && <RequestReview t={t} kind="photo" photo={item.key} />}
       {item.name && (
         <>
           <h2>{item.action?.[lang]}</h2>

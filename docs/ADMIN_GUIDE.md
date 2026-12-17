@@ -32,3 +32,9 @@ Open Review queue with founder MFA. Inspect the original inputs, assumptions, pr
 An active member can review each asset separately, see earned JAwL and pending estimates and check approved savings by accounting boundary. Estimated linear voting power is the current eligible balance. A later voting snapshot may differ.
 
 Enter an active recipient's exact username and check their display name. Enter the amount and confirm the recipient again. Save the receipt number. If the network interrupts confirmation, retry with the same recipient and amount in the same tab. The same request ID is retained there. Verify history before clearing an unresolved request or using another tab. Never repeat a transfer with a fresh request ID unless you intend an additional transfer.
+
+## Safety
+
+Open Notifications to refresh decisions, incoming transfers and rewards and mark them read. Active members can report a shared photo from its detail view or send a concern. The Safety section also accepts account-deletion requests. A request never deletes records automatically.
+
+With founder MFA, review the request and inspect the proof if needed. Hide photo immediately revokes gallery approval. Record the reason in language appropriate for the requester. Recording a decision on a deletion request only documents its review. Handle any authorized privacy action separately and preserve transaction history.

@@ -264,16 +264,36 @@ test("wallet retains transfer key across a lost receipt", async ({ page }) => {
   expect(attempts[0]).toBe(attempts[1]);
 });
 
-test("guest gallery supports grid and anonymous photo dialog", async({page})=>{
- await page.route("**/rpc/spiral",r=>r.fulfill({json:{photos:[{key:"fixture"}],members:3,actions:1,issued:"2",energy:{electricity:"2000"}}}));
- await page.route("**/functions/v1/photo",r=>r.fulfill({contentType:"application/octet-stream",body:Buffer.from("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==","base64")}));
- await page.goto("/");
- await page.locator(".locale").click();
- await expect(page.locator(".metrics")).toContainText("2000 J");
- await page.getByRole("button",{name:"Grid",exact:true}).click();
- await page.getByRole("button",{name:"Shared photo 1"}).click();
- await expect(page.getByRole("dialog").locator("img")).toBeVisible();
- await expect(page.getByRole("dialog")).toHaveText("Close");
- await page.keyboard.press("Escape");
- await expect(page.getByRole("dialog")).toHaveCount(0);
+test("guest gallery supports grid and anonymous photo dialog", async ({
+  page,
+}) => {
+  await page.route("**/rpc/spiral", (r) =>
+    r.fulfill({
+      json: {
+        photos: [{ key: "fixture" }],
+        members: 3,
+        actions: 1,
+        issued: "2",
+        energy: { electricity: "2000" },
+      },
+    }),
+  );
+  await page.route("**/functions/v1/photo", (r) =>
+    r.fulfill({
+      contentType: "application/octet-stream",
+      body: Buffer.from(
+        "R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==",
+        "base64",
+      ),
+    }),
+  );
+  await page.goto("/");
+  await page.locator(".locale").click();
+  await expect(page.locator(".metrics")).toContainText("2000 J");
+  await page.getByRole("button", { name: "Grid", exact: true }).click();
+  await page.getByRole("button", { name: "Shared photo 1" }).click();
+  await expect(page.getByRole("dialog").locator("img")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveText("Close");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });

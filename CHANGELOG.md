@@ -58,3 +58,7 @@
 ## 2026-12-17 · D1
 
 - Added Energy Spiral and grid, public totals, consent-checked feed, anonymous guest photo viewer and JPEG re-encoding Edge Function.
+
+## 2026-12-17 · D2
+
+- Added notifications, photo reports, safety and deletion requests, audited moderation and consent enforcement.
