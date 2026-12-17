@@ -19,7 +19,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] A5 — Added reserved login protections, PKCE link cleanup, animated welcome, status refresh, decision history and bilingual browser fixtures.
 - [ ] A5-live — Run SMOKE_TESTS.md in isolated Supabase, including confirmation email delivery controls, redirects, synthetic namespace trigger, both TOTP factors and stable Google linking.
 - [x] A6 — Separated auth, member and founder screens with shared types and community ID. Migration 0011 adds registry metadata and policy references.
-- [ ] B1 — Founder Studio (§§8–11, 18, 29, 71, 77). Build on config_versions and read_config. Deliver draft, bilingual mobile/desktop preview, validation, confirmation, effective dates, history/diff, safe restore and non-secret import/export. Add sanitized CMS blocks, branding, accessible theme reset and tab registry. Prove persistence after reload and member denial. Cover §77 cases 1–5 and 13–17 with D1.
+- [ ] B1 (Codex, 47f8822, Studio lifecycle) — Founder Studio (§§8–11, 18, 29, 71, 77). Build on config_versions and read_config. Deliver draft, bilingual mobile/desktop preview, validation, confirmation, effective dates, history/diff, safe restore and non-secret import/export. Add sanitized CMS blocks, branding, accessible theme reset and tab registry. Prove persistence after reload and member denial. Cover §77 cases 1–5 and 13–17 with D1.
 - [ ] B2 — Action designer (§§30–35, 77). Version stable definitions, fields, units, evidence, limits and reward policies. Generate real forms. Use one restricted database expression evaluator for preview and approval with unit, range, overflow and division checks. Demonstrate §77 cases 6–11 without redeployment.
 
 ## P2 · Functional community release
