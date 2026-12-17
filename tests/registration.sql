@@ -25,6 +25,7 @@ select ok((select count(*)=1 from profiles where username='fresh'),'single profi
 select ok(not has_function_privilege('authenticated','complete_registration(uuid,text,text,text)','execute')
  and not has_function_privilege('service_role','register_profile(uuid,uuid,text,text,text,text)','execute'),'legacy client paths closed');
 set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000007","aal":"aal2"}';
+insert into provider_readiness values(:c,true,true);
 select publish_config(:c,'{"methods":{"email":true,"google":true}}',:v) as v \gset
 insert into auth.users(id,email,email_confirmed_at) values
  ('20000000-0000-0000-0000-000000000002','mail@example.org',now()),

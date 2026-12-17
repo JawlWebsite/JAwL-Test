@@ -21,7 +21,7 @@ select ok((select count(*)=0 from config_versions),'balance holder sees no confi
 set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000001","aal":"aal2"}';
 select fails(format('select publish_config(%L,''{}'',0)',:d));
 select fails(format('select set_membership(%L,%L,''suspended'')',:d,:'p9'));
-select publish_config(:c,'{"registration_mode":"invite","public":{"title":"Hi"},"secret":"s"}',3);
+select publish_config(:c,'{"registration_mode":"invite","public":{"title":"Hi"},"members":{"title":"secret"}}',3);
 select create_invite(:c) as code \gset
 set role anon; set request.jwt.claims='';
 select ok((select read_config(:c)->'public'->>'title'='Hi' and read_config(:c)::text not like '%secret%'),'guest sees public config only');

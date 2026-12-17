@@ -22,3 +22,7 @@
 ## 2026-12-17 · A2
 
 - Checked final sign-out results, added recovery-code revocation, backup TOTP enrollment, bounded request and rate controls, Turnstile hostname checks and optional authenticated proxy attribution. Added migration 0008.
+
+## 2026-12-17 · A3
+
+- Migration 0009 enforces typed configuration, optimistic concurrency, version-linked audits and provider readiness on publication and rollback. Founder switches reflect setup.

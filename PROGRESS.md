@@ -1,14 +1,18 @@
 # JAwL handover
 
-**A1–A2 local checkpoint · Phase A incomplete · next A3 unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No feature development, deployment or hosted database work in W1.
+**A3 local checkpoint · Phase A incomplete · next A4 unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No feature development, deployment or hosted database work in W1.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Start A3 with direct configuration RPC tests. Use the shared workflow to record the next handover.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Start A4 with a populated upgrade test from 0006.
+
+## A3 · based on 0b44585
+
+Next migration 0010. 11 Node tests, build and 84 SQL/shell checks passed. tests/config.sql covers invalid configuration, privilege separation and withdrawn provider readiness. Unsupported legacy sections remain stored but are withheld by read_config until reviewed. Verify real platform grants and provider readiness on isolated Supabase. Never put credentials in arbitrary content or reasons.
 
 ## A2 · based on a35cbfb
 
-0008 adds bounded counters, explicit code revocation and serialized code rotation. Next is 0009. Edge request parsing, registration and recovery handlers, App.Reset, Founder MFA and both languages changed. SETUP.md describes proxy requirements. No proxy is assumed. Shared fallback quotas and username limits can still affect legitimate users after CAPTCHA. Tests cover revocation failure and retry, untrusted headers, request size, code revocation and owner reassignment. 11 Node tests, build, Deno check of both entry points and 71 SQL/shell checks passed. Backup TOTP, real session termination and trusted gateway behavior still need isolated service rehearsal.
+0008 adds bounded counters, explicit code revocation and serialized code rotation. Edge request parsing, registration and recovery handlers, App.Reset, Founder MFA and both languages changed. SETUP.md describes proxy requirements. No proxy is assumed. Shared fallback quotas and username limits can still affect legitimate users after CAPTCHA. Tests cover revocation failure and retry, untrusted headers, request size, code revocation and owner reassignment. 11 Node tests, build, Deno check of both entry points and 71 SQL/shell checks passed. Backup TOTP, real session termination and trusted gateway behavior still need isolated service rehearsal.
 
 ## A1 · based on 63f8ff0
 

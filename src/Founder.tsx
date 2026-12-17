@@ -27,6 +27,7 @@ export function Mfa({ t, done, additional = false }) {
 
 export function Founder({ t }) {
   const [factorKey, setFactorKey] = useState(0);
+  const [ready, setReady] = useState<Record<string,boolean>>({});
   const [unfinished, setUnfinished] = useState(0);
   const [members, setM] = useState<any[]>([]), [invites, setI] = useState<any[]>([]), [versions, setV] = useState<any[]>([]);
   const [uses, setUses] = useState(1), [expires, setExp] = useState(""), [need, setNeed] = useState(""), [out, setOut] = useState("");
@@ -34,6 +35,7 @@ export function Founder({ t }) {
     setM(await must(sb.from("memberships").select("status,role,profile_id,applied_at,application_method,joining_reason,accepted_version,profiles(username,display_name)").eq("community_id", C)));
     setUnfinished(await must(sb.rpc("incomplete_registrations", { c: C })));
     setI(await must(sb.rpc("list_invites", { c: C })));
+    setReady(await must(sb.from("provider_readiness").select("email,google").eq("community_id", C).maybeSingle()) ?? {});
     setV(await must(sb.from("config_versions").select("version,state,data").eq("community_id", C).order("version", { ascending: false })));
   };
   const act = async (p: PromiseLike<any>) => { try { await must(p); await load(); } catch { setOut(t("error")); } };
@@ -45,7 +47,8 @@ export function Founder({ t }) {
     <select value={live?.data.registration_mode ?? "approval"} onChange={e => confirm(t("sure")) && act(sb.rpc("publish_config", { c: C, new_data: { ...live?.data, registration_mode: e.target.value }, expected_version: top }))}>
       {["approval", "open", "invite", "invite_open", "closed"].map(m => <option key={m} value={m}>{t(m === "invite" ? "invite_approval" : m)}</option>)}</select>
     <h3>{t("methods")}</h3>
-    {["username", "email", "google"].map(k => { const all = { username: true, email: false, google: false, ...live?.data.methods }; return <label key={k}><input type="checkbox" style={{ width: "auto" }} checked={all[k]} onChange={() => confirm(t("sure")) && act(sb.rpc("publish_config", { c: C, new_data: { ...live?.data, methods: { ...all, [k]: !all[k] } }, expected_version: top }))} /> {k} </label>; })}
+    {(!ready.email || !ready.google) && <p>{t("providerSetup")}</p>}
+    {["username", "email", "google"].map(k => { const all = { username: true, email: false, google: false, ...live?.data.methods }; return <label key={k}><input type="checkbox" style={{ width: "auto" }} disabled={k !== "username" && !ready[k] && !all[k]} checked={all[k]} onChange={() => confirm(t("sure")) && act(sb.rpc("publish_config", { c: C, new_data: { ...live?.data, methods: { ...all, [k]: !all[k] } }, expected_version: top }))} /> {t(k)} </label>; })}
     {versions.filter(v => v.state === "retired").slice(0, 5).map(v => <button key={v.version} onClick={() => confirm(t("sure")) && act(sb.rpc("rollback_config", { c: C, to_version: v.version, expected_version: top }))}>{t("history")} {v.version}</button>)}
     <h3>{t("members")}</h3><p>{t("unfinished")} {unfinished}</p>
     {members.map(m => <div key={m.profile_id}>{m.profiles?.display_name} ({m.profiles?.username})

@@ -66,11 +66,13 @@ function Finish({ t, done, user }) {
 }
 
 function Home({ t, user }) {
+  const [google, setGoogle] = useState(false);
   const [m, setM] = useState<any>(undefined), [codes, setCodes] = useState<string[]>([]), [msg, setMsg] = useState(""), [aal, setAal] = useState("");
   const fail = () => setMsg(t("error"));
   const load = async () => {
     const id = await must(sb.rpc("me"));
     if (!id) { if (!await must(sb.rpc("live_login"))) await sb.auth.signOut(); else setM(null); return; }
+    setGoogle((await must(sb.rpc("read_config", { c: C })))?.methods?.google === true);
     setM(await must(sb.from("memberships").select("status,role,welcomed_at").eq("community_id", C).eq("profile_id", id).single()));
     setAal((await must(sb.auth.mfa.getAuthenticatorAssuranceLevel())).currentLevel ?? "");
   };
@@ -89,7 +91,7 @@ function Home({ t, user }) {
           setCodes([]); setMsg(t("done"));
         }).catch(fail);
       }}>{t("revokeCodes")}</button>
-      <button onClick={() => must(sb.auth.linkIdentity({ provider: "google", options: { redirectTo: here() } })).catch(fail)}>{t("link")}</button></>}
+      {google && <button onClick={() => must(sb.auth.linkIdentity({ provider: "google", options: { redirectTo: here() } })).catch(fail)}>{t("link")}</button>}</>}
     <pre dir="ltr">{codes.join("\n")}</pre><p role="status">{msg}</p>{out}</>;
 }
 

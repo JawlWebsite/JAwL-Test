@@ -16,8 +16,8 @@ Collect in a private note:
 CHECK: project status is healthy.
 
 ## 2. Database
-Dashboard > SQL Editor > New query. Open C:\jawl-test\supabase\migrations\0001_core.sql in Notepad, copy all, paste, Run. Repeat for 0002, 0003, 0004, 0005, 0006, 0007, 0008, in order, once each. Stop at any error.
-CHECK (SQL Editor): `select version from schema_migrations order by 1;` shows 1 to 8. Migration 0007 verifies and records 0006. Also check that `select pg_get_functiondef('public.guard_founder()'::regprocedure);` mentions welcomed_at. Never infer the next filename from that table alone.
+Dashboard > SQL Editor > New query. Open C:\jawl-test\supabase\migrations\0001_core.sql in Notepad, copy all, paste, Run. Repeat for 0002, 0003, 0004, 0005, 0006, 0007, 0008, 0009, in order, once each. Stop at any error.
+CHECK (SQL Editor): `select version from schema_migrations order by 1;` shows 1 to 9. Migration 0007 verifies and records 0006. Also check that `select pg_get_functiondef('public.guard_founder()'::regprocedure);` mentions welcomed_at. Never infer the next filename from that table alone.
 
 ## 3. Turnstile (human check)
 Cloudflare > Turnstile > Add widget. Hostnames: YOURGITHUBNAME.github.io. Copy Site key and Secret key.
@@ -50,6 +50,7 @@ Register `founder_test` on the site. Supabase > Authentication > Users: copy its
 CHECK: log in again, add the authenticator (phone app), see the management screen. Create recovery codes; store them offline.
 
 ## Optional: email and Google (do the smoke tests first)
+Keep these OFF until the reserved internal address domain has been protected and tested. After testing provider setup in isolation, the project owner must record the verified email or google boolean in public.provider_readiness for this community. These are infrastructure readiness flags, with no secrets. Founder Studio then controls which configured methods are available. Existing logins remain separate from registration.
 Email: set up custom SMTP (Authentication > Emails), turn "Allow new users to sign up" ON, then tick email in the management screen.
 Google: create a web OAuth client in console.cloud.google.com with the callback address shown on Supabase's Google provider page; paste client ID and secret there; turn sign-ups ON; enable "Manual linking" for account linking; tick google in the management screen.
 

@@ -1,4 +1,5 @@
 const rows = {
+  providerSetup:["אפשרויות מושבתות דורשות הגדרת ספק ובדיקה.","Disabled methods require provider setup and testing."],
   secondFactor:["הוספת מאמת גיבוי","Add a backup authenticator"],
   revokeCodes:["ביטול כל קודי השחזור","Revoke all recovery codes"],
   retryLogout:["נסו שוב לנתק את כל המכשירים","Retry signing out all devices"],
