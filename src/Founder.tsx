@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { sb, C, must } from "./api";
 
-export function Mfa({ t, done }) {
+export function Mfa({ t, done, additional = false }) {
+  const [loaded, setLoaded] = useState(false);
   const [factors, setF] = useState<any[]>([]), [qr, setQr] = useState<any>(null), [code, setCode] = useState(""), [msg, setMsg] = useState("");
-  useEffect(() => { sb.auth.mfa.listFactors().then(r => setF(r.data?.all ?? [])); }, []);
-  const verified = factors.filter(f => f.status === "verified");
+  useEffect(() => { sb.auth.mfa.listFactors().then(r => { if (r.error) return setMsg(t("error")); setF(r.data.all); setLoaded(true); }); }, []);
+  const verified = factors.filter(f => f.status === "verified" && f.factor_type === "totp");
   const enroll = async () => {
     try {
-      for (const f of factors.filter(f => f.status !== "verified")) await sb.auth.mfa.unenroll({ factorId: f.id });
+      for (const f of factors.filter(f => f.status !== "verified" && f.factor_type === "totp")) await sb.auth.mfa.unenroll({ factorId: f.id });
       setQr(await must(sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "jawl-" + Date.now() })));
     } catch { setMsg(t("error")); }
   };
@@ -16,14 +17,16 @@ export function Mfa({ t, done }) {
     for (const factorId of ids) if (!(await sb.auth.mfa.challengeAndVerify({ factorId, code })).error) return done();
     setMsg(t("error"));
   };
-  return <section><h3>{t("mfa")}</h3>
-    {!verified.length && !qr && <button onClick={enroll}>{t("enroll")}</button>}
+  if (additional && (!loaded || verified.length >= 2)) return msg ? <p>{msg}</p> : null;
+  return <section><h3>{t(additional ? "secondFactor" : "mfa")}</h3>
+    {loaded && (additional || !verified.length) && !qr && <button onClick={enroll}>{t("enroll")}</button>}
     {qr && <><img src={qr.totp.qr_code} alt="QR" /><p dir="ltr">{qr.totp.secret}</p></>}
-    <input inputMode="numeric" placeholder={t("code")} value={code} onChange={e => setCode(e.target.value)} />
-    <button onClick={verify}>{t("send")}</button><p>{msg}</p></section>;
+    {(!additional || qr) && <><input inputMode="numeric" placeholder={t("code")} value={code} onChange={e => setCode(e.target.value)} />
+    <button onClick={verify}>{t("send")}</button></>}<p>{msg}</p></section>;
 }
 
 export function Founder({ t }) {
+  const [factorKey, setFactorKey] = useState(0);
   const [unfinished, setUnfinished] = useState(0);
   const [members, setM] = useState<any[]>([]), [invites, setI] = useState<any[]>([]), [versions, setV] = useState<any[]>([]);
   const [uses, setUses] = useState(1), [expires, setExp] = useState(""), [need, setNeed] = useState(""), [out, setOut] = useState("");
@@ -37,6 +40,7 @@ export function Founder({ t }) {
   useEffect(() => { load().catch(() => setOut(t("error"))); }, []);
   const live = versions.find(v => v.state === "published"), top = versions[0]?.version ?? 0;
   return <section>
+    <Mfa key={factorKey} t={t} additional done={() => setFactorKey(k => k+1)} />
     <h3>{t("mode")}</h3>
     <select value={live?.data.registration_mode ?? "approval"} onChange={e => confirm(t("sure")) && act(sb.rpc("publish_config", { c: C, new_data: { ...live?.data, registration_mode: e.target.value }, expected_version: top }))}>
       {["approval", "open", "invite", "invite_open", "closed"].map(m => <option key={m} value={m}>{t(m === "invite" ? "invite_approval" : m)}</option>)}</select>

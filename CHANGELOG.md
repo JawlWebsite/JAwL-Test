@@ -18,3 +18,7 @@
 
 - Added migration 0007, a non-destructive username handler with retry, authenticated registration resume and live-session checks across providers.
 - Added password confirmation, joining reason, consent version, founder application details and unfinished count. Updated stub and registration regression suite.
+
+## 2026-12-17 · A2
+
+- Checked final sign-out results, added recovery-code revocation, backup TOTP enrollment, bounded request and rate controls, Turnstile hostname checks and optional authenticated proxy attribution. Added migration 0008.

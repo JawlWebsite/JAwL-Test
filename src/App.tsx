@@ -84,14 +84,31 @@ function Home({ t, user }) {
     {m?.role === "founder" && (aal === "aal2" ? <Founder t={t} /> : <Mfa t={t} done={load} />)}
     {m && (m.role !== "founder" || aal === "aal2") && <>
       <button onClick={() => must(sb.rpc("new_recovery_codes")).then(setCodes).catch(fail)}>{t("codes")}</button>
+      <button onClick={() => {
+        if (confirm(t("sure"))) must(sb.rpc("revoke_recovery_codes")).then(() => {
+          setCodes([]); setMsg(t("done"));
+        }).catch(fail);
+      }}>{t("revokeCodes")}</button>
       <button onClick={() => must(sb.auth.linkIdentity({ provider: "google", options: { redirectTo: here() } })).catch(fail)}>{t("link")}</button></>}
     <pre dir="ltr">{codes.join("\n")}</pre><p role="status">{msg}</p>{out}</>;
 }
 
 function Reset({ t, done }) {
   const [p, setP] = useState(""), [msg, setMsg] = useState("");
-  return <><input type="password" placeholder={t("password")} onChange={e => setP(e.target.value)} />
-    <button disabled={p.length < 10} onClick={() => must(sb.auth.updateUser({ password: p })).then(() => sb.auth.signOut({ scope: "global" })).then(done).catch(() => setMsg(t("error")))}>{t("send")}</button><p>{msg}</p></>;
+  const [changed, setChanged] = useState(false);
+  const submit = async () => {
+    try {
+      if (!changed) {
+        await must(sb.auth.updateUser({ password: p }));
+        setP(""); setChanged(true);
+      }
+      const { error } = await sb.auth.signOut({ scope: "global" });
+      if (error) throw error;
+      done();
+    } catch { setMsg(t("error")); }
+  };
+  return <>{!changed && <input type="password" placeholder={t("password")} onChange={e => setP(e.target.value)} />}
+    <button disabled={!changed && p.length < 10} onClick={submit}>{t(changed ? "retryLogout" : "send")}</button><p>{msg}</p></>;
 }
 
 function App() {

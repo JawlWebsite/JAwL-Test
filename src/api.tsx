@@ -6,7 +6,7 @@ export const here = () => location.origin + location.pathname;
 export const email = (u: string) => `${u.trim().toLowerCase()}@users.jawl.invalid`;
 export const errorKey = async (e: any) => {
   const code = (await e?.context?.json?.().catch(() => null))?.result ?? e?.code;
-  return ["invalid_input","try_later","bot_check_failed","registration_failed","recovery_failed","recovery_failed_use_another_code","invalid_credentials","captcha_failed","weak_password"].includes(code) ? code : e?.status === 429 ? "try_later" : "error";
+  return ["invalid_input","try_later","bot_check_failed","registration_failed","recovery_failed","recovery_failed_use_another_code","recovery_uncertain","invalid_credentials","captcha_failed","weak_password"].includes(code) ? code : e?.status === 429 ? "try_later" : "error";
 };
 export async function must<T extends { error: any; data: any }>(p: PromiseLike<T>) { const r = await p; if (r.error) throw r.error; return r.data; }
 export function Captcha({ on }: { on: (t: string) => void }) {

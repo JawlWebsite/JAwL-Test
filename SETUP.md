@@ -16,8 +16,8 @@ Collect in a private note:
 CHECK: project status is healthy.
 
 ## 2. Database
-Dashboard > SQL Editor > New query. Open C:\jawl-test\supabase\migrations\0001_core.sql in Notepad, copy all, paste, Run. Repeat for 0002, 0003, 0004, 0005, 0006, 0007, in order, once each. Stop at any error.
-CHECK (SQL Editor): `select version from schema_migrations order by 1;` shows 1 to 7. Migration 0007 verifies and records 0006. Also check that `select pg_get_functiondef('public.guard_founder()'::regprocedure);` mentions welcomed_at. Never infer the next filename from that table alone.
+Dashboard > SQL Editor > New query. Open C:\jawl-test\supabase\migrations\0001_core.sql in Notepad, copy all, paste, Run. Repeat for 0002, 0003, 0004, 0005, 0006, 0007, 0008, in order, once each. Stop at any error.
+CHECK (SQL Editor): `select version from schema_migrations order by 1;` shows 1 to 8. Migration 0007 verifies and records 0006. Also check that `select pg_get_functiondef('public.guard_founder()'::regprocedure);` mentions welcomed_at. Never infer the next filename from that table alone.
 
 ## 3. Turnstile (human check)
 Cloudflare > Turnstile > Add widget. Hostnames: YOURGITHUBNAME.github.io. Copy Site key and Secret key.
@@ -56,3 +56,8 @@ Google: create a web OAuth client in console.cloud.google.com with the callback 
 ## Founder recovery (project owner only)
 Lost phone: SQL Editor `delete from auth.mfa_factors where user_id='USER-UID';` then log in and enrol again.
 Lost account: follow docs/DECISIONS.md. Use a new Auth identity with no JAwL profile, created by the project owner through Auth administration. Verify ownership and the target UUID first. Stop if the identity already has a profile. Never remove memberships or profiles. The owner-only recover_founder procedure reassigns the existing founder profile and invalidates old sessions and recovery codes. Verify the new login, MFA and unchanged history in isolation.
+
+## Edge abuse controls
+Turnstile must return the exact hostname of ALLOWED_ORIGIN. The direct Edge endpoint ignores forwarded IP headers. Without an authenticated gateway, CAPTCHA-passing requests share a fallback allowance of 60 per operation per hour. Recovery also has a five-attempt username limit. If using a trusted reverse proxy, generate a random server-only JAWL_PROXY_KEY of at least 32 bytes. The proxy must strip incoming X-Jawl-Proxy-Key and X-Jawl-Client-IP, supply its own key and verified client address and restrict direct gateway bypass before relying on per-IP limits. Never supply the key from the browser. Verified addresses have five attempts per operation per hour. Fixed counters may share a slot. Test abuse limits in isolation.
+
+After MFA setup, add a second authenticator on another device. Test each in a fresh session before relying on either. Rotate recovery codes after suspected exposure or revoke the entire set. A failed final sign-out must be retried.

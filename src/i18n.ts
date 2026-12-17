@@ -1,4 +1,8 @@
 const rows = {
+  secondFactor:["הוספת מאמת גיבוי","Add a backup authenticator"],
+  revokeCodes:["ביטול כל קודי השחזור","Revoke all recovery codes"],
+  retryLogout:["נסו שוב לנתק את כל המכשירים","Retry signing out all devices"],
+  recovery_uncertain:["ייתכן שהסיסמה שונתה. היכנסו ונתקו את כל המכשירים.","Your password may have changed. Sign in and sign out all devices."],
   languageCode:["he","en"],
   confirm:["אישור סיסמה","Confirm password"],
   mismatch:["הסיסמאות אינן זהות","Passwords do not match"],
