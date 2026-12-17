@@ -1,3 +1,4 @@
+import { Evidence } from "./Reports";
 import { useEffect, useState } from "react";
 import { C, must, sb } from "../api";
 import type { Copy, Language, Screen } from "../core/types";
@@ -504,7 +505,17 @@ export function Estimates({ t }: Screen) {
             >
               {t("estimate")}
             </button>
-            {quote && output(quote)}
+            {quote && (
+              <>
+                {output(quote)}
+                <Evidence
+                  t={t}
+                  action={id}
+                  version={action.version}
+                  inputs={values}
+                />
+              </>
+            )}
           </>
         )}
       </fieldset>

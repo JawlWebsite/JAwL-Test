@@ -25,4 +25,5 @@ select ok(estimate_action(:c,:'id',2,:'i')=:'quote'::jsonb,'published estimate m
 select ok((estimate_action(:c,:'id',2,'{"cycles":10,"power":5}')->>'points')::numeric=20000,'reward cap');
 reset role;
 select fails('update action_versions set version=99');
+\i tests/reports.sql
 rollback;

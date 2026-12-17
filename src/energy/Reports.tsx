@@ -1,0 +1,365 @@
+import { useEffect, useState } from "react";
+import { C, must, sb } from "../api";
+import type { Screen, Language, Copy } from "../core/types";
+
+const bucket = "jawl-proof";
+const refresh = () => window.dispatchEvent(new Event("reports-change"));
+async function normalize(file: File) {
+  if (
+    file.size > 12000000 ||
+    !["image/jpeg", "image/png", "image/webp"].includes(file.type)
+  )
+    throw Error();
+  const bitmap = await createImageBitmap(file);
+  try {
+    const ratio = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * ratio);
+    canvas.height = Math.round(bitmap.height * ratio);
+    const context = canvas.getContext("2d");
+    if (!context) throw Error();
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob(
+        (blob) => {
+          if (blob && blob.size <= 5242880) resolve(blob);
+          else reject(Error());
+        },
+        "image/jpeg",
+        0.86,
+      ),
+    );
+  } finally {
+    bitmap.close();
+  }
+}
+
+type EvidenceProps = Screen & {
+  action: string;
+  version: number;
+  inputs: Record<string, number>;
+};
+export function Evidence({ t, action, version, inputs }: EvidenceProps) {
+  const [description, describe] = useState("");
+  const [members, share] = useState(false),
+    [guests, guest] = useState(false);
+  const [file, select] = useState<File>();
+  const [request, uploaded] = useState("");
+  const [busy, working] = useState(false),
+    [msg, message] = useState("");
+  async function submit() {
+    if (!file) return;
+    working(true);
+    try {
+      const id = request || crypto.randomUUID();
+      if (!request) {
+        const photo = await normalize(file);
+        await must(
+          sb.storage
+            .from(bucket)
+            .upload(C + "/" + id + ".jpg", photo, {
+              contentType: "image/jpeg",
+              cacheControl: "0",
+              upsert: false,
+            }),
+        );
+        uploaded(id);
+      }
+      await must(
+        sb.rpc("submit_report", {
+          c: C,
+          a: action,
+          v: version,
+          inputs,
+          description,
+          request_id: id,
+          share_members: members,
+          share_guests: guests,
+        }),
+      );
+      message("submitted");
+      refresh();
+    } catch {
+      message("proofFailed");
+    } finally {
+      working(false);
+    }
+  }
+  if (msg === "submitted") return <p role="status">{t(msg)}</p>;
+  return (
+    <fieldset disabled={busy}>
+      <legend>{t("report")}</legend>
+      <label>
+        {t("description")}
+        <textarea
+          value={description}
+          maxLength={1000}
+          onChange={(e) => describe(e.target.value)}
+        />
+      </label>
+      <label>
+        {t("proof")}
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(e) => {
+            select(e.target.files?.[0]);
+            uploaded("");
+          }}
+        />
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          checked={members}
+          onChange={(e) => {
+            share(e.target.checked);
+            guest(false);
+          }}
+        />
+        {t("shareMembers")}
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          disabled={!members}
+          checked={guests}
+          onChange={(e) => guest(e.target.checked)}
+        />
+        {t("shareGuests")}
+      </label>
+      <button disabled={!file} onClick={submit}>
+        {t("report")}
+      </button>
+      {msg && <p role="alert">{t(msg)}</p>}
+    </fieldset>
+  );
+}
+
+type Report = {
+  id: string;
+  status: string;
+  proof: string;
+  description: string;
+  submitted_at: string;
+  version: number;
+  note: string;
+  reply: string;
+  share_members: boolean;
+  share_guests: boolean;
+  photo_approved: boolean;
+  inputs: Record<string, number>;
+  estimate: { joules: string; points: string };
+  approved_j: number;
+  points: number;
+  profiles: { display_name: string };
+  action_versions: {
+    definition: {
+      name: Copy;
+      fields: { label: Copy; unit: string; key: string }[];
+      formula: unknown;
+      assumptions: string;
+    };
+  };
+};
+function Review({ r, t, admin }: Screen & { r: Report; admin: boolean }) {
+  const [url, show] = useState("");
+  const [reason, note] = useState(""),
+    [correction, joules] = useState(""),
+    [allow, photo] = useState(false);
+  const [busy, working] = useState(false),
+    [error, fail] = useState(false);
+  const lang = t("languageCode") as Language,
+    d = r.action_versions.definition;
+  async function act(operation: () => Promise<void>) {
+    working(true);
+    fail(false);
+    try {
+      await operation();
+    } catch {
+      fail(true);
+    } finally {
+      working(false);
+    }
+  }
+  async function decide(decision: string) {
+    const energy = decision === "approved" && correction ? correction : null;
+    const amount =
+      decision === "approved"
+        ? await must(
+            sb.rpc("review_quote", { report_id: r.id, joules: energy }),
+          )
+        : 0;
+    if (!confirm(t(decision) + " · " + amount + " JAwL?")) return;
+    await must(
+      sb.rpc("review_report", {
+        report_id: r.id,
+        decision,
+        reason,
+        joules: energy,
+        expected_points: amount,
+        allow_photo: decision === "approved" && allow,
+      }),
+    );
+    refresh();
+  }
+  return (
+    <article className="card">
+      <strong>
+        {d.name[lang]} · {t(r.status)}
+      </strong>
+      <p>
+        {r.profiles.display_name} · {new Date(r.submitted_at).toLocaleString()}{" "}
+        · v{r.version}
+      </p>
+      <p>{r.description}</p>
+      {d.fields.map((f) => (
+        <p key={f.key}>
+          {f.label[lang]} · {r.inputs[f.key]} {f.unit}
+        </p>
+      ))}
+      <details>
+        <summary>{t("expression")}</summary>
+        <p>{d.assumptions}</p>
+        <pre dir="ltr">{JSON.stringify(d.formula)}</pre>
+      </details>
+      <p dir="ltr">
+        {r.estimate.joules} J · {r.estimate.points} JAwL
+      </p>
+      {r.status === "approved" && (
+        <strong>
+          {t("approved")} · {r.approved_j} J · {r.points} JAwL
+        </strong>
+      )}
+      {r.note && <p>{r.note}</p>}
+      {r.reply && <p>{r.reply}</p>}
+      <fieldset disabled={busy}>
+        <button
+          onClick={() =>
+            act(async () =>
+              show(
+                (
+                  await must(
+                    sb.storage.from(bucket).createSignedUrl(r.proof, 45),
+                  )
+                ).signedUrl,
+              ),
+            )
+          }
+        >
+          {t("viewProof")}
+        </button>
+        {url && <img alt={t("proof")} src={url} />}
+        {r.share_members && (
+          <p>
+            {t("shareMembers")} {r.share_guests && t("shareGuests")}
+          </p>
+        )}
+        {!admin && r.share_members && (
+          <button
+            onClick={() =>
+              act(async () => {
+                await must(sb.rpc("withdraw_photo", { report_id: r.id }));
+                refresh();
+              })
+            }
+          >
+            {t("withdraw")}
+          </button>
+        )}
+        {admin && r.status === "pending" && (
+          <>
+            <label>
+              {t("reviewNote")}
+              <textarea
+                maxLength={1000}
+                value={reason}
+                onChange={(e) => note(e.target.value)}
+              />
+            </label>
+            <label>
+              {t("correction")}
+              <input
+                type="number"
+                min="0"
+                value={correction}
+                onChange={(e) => joules(e.target.value)}
+              />
+            </label>
+            {r.share_members && (
+              <label>
+                <input
+                  type="checkbox"
+                  checked={allow}
+                  onChange={(e) => photo(e.target.checked)}
+                />
+                {t("approvePhoto")}
+              </label>
+            )}
+            {["approved", "clarify", "rejected"].map((k) => (
+              <button key={k} onClick={() => act(() => decide(k))}>
+                {t(k)}
+              </button>
+            ))}
+          </>
+        )}
+        {!admin && r.status === "clarify" && (
+          <>
+            <textarea
+              maxLength={1000}
+              value={reason}
+              onChange={(e) => note(e.target.value)}
+            />
+            <button
+              onClick={() =>
+                act(async () => {
+                  await must(
+                    sb.rpc("reply_report", { report_id: r.id, answer: reason }),
+                  );
+                  refresh();
+                })
+              }
+            >
+              {t("reply")}
+            </button>
+          </>
+        )}
+      </fieldset>
+      {error && <p role="alert">{t("error")}</p>}
+    </article>
+  );
+}
+export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
+  const [rows, set] = useState<Report[]>([]),
+    [failed, fail] = useState(false);
+  useEffect(() => {
+    const load = async () => {
+      try {
+        let query = sb
+          .from("reports")
+          .select("*,profiles(display_name),action_versions(definition)")
+          .eq("community_id", C);
+        if (!admin) query = query.eq("contributor", await must(sb.rpc("me")));
+        else query = query.eq("status", "pending");
+        set(await must(query.order("submitted_at", { ascending: false })));
+        fail(false);
+      } catch {
+        fail(true);
+      }
+    };
+    load();
+    window.addEventListener("reports-change", load);
+    return () => window.removeEventListener("reports-change", load);
+  }, [admin]);
+  return (
+    <details>
+      <summary>
+        {t(admin ? "reviewQueue" : "myReports")} · {rows.length}
+      </summary>
+      {failed && <p role="alert">{t("error")}</p>}
+      {rows.map((r) => (
+        <Review key={r.id + r.status} t={t} admin={admin} r={r} />
+      ))}
+    </details>
+  );
+}

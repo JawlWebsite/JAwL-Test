@@ -1,3 +1,4 @@
+import { Reports } from "../energy/Reports";
 import { Designer } from "../energy/Designer";
 import { Studio } from "../configuration/Studio";
 import type { Screen, ActionScreen, Version } from "../core/types";
@@ -154,6 +155,7 @@ export function Founder({ t }: Screen) {
       />
       {versions && <Studio t={t} versions={versions} ready={ready} />}
       <Designer t={t} />
+      <Reports t={t} admin />
       <h3>{t("members")}</h3>
       <p>
         {t("unfinished")} {unfinished}

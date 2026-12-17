@@ -46,3 +46,7 @@
 ## 2026-12-17 · B2
 
 - Added versioned numeric action designer, visual expression trees, server validation and generated member estimates in migration 0013 and src/energy.
+
+## 2026-12-17 · C1
+
+- Added catalog reporting, private proof and consent, clarification, atomic approval, review quotes and ledger issuance. Seeded 11 optional provisional drafts separately.

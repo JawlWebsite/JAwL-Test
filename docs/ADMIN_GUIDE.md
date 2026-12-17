@@ -20,3 +20,9 @@ The formula editor starts with a multiplication. Select a field, a constant, or 
 Set joules per JAwL and a per-action ceiling. Enter realistic test inputs and calculate an estimate before publishing. The same database evaluator checks member inputs. Test values are visible on published definitions, so never use actual personal data. Saving a draft leaves the previous publication available. To retire a definition, turn off availability and publish a new version. Editing does not change earlier versions. An estimate alone never credits a wallet.
 
 The initial editor handles required numeric inputs and six arithmetic operations. The author must review physical units and scientific assumptions. Unit selection does not perform automatic dimensional analysis.
+
+## Reports and proof
+
+After a founder publishes an active action, open the energy calculator, choose the action, enter values and calculate an estimate. Attach a proof photo (JPEG, PNG or WebP up to 12 MB). The browser recompresses it to a JPEG no larger than 5 MiB. Both sharing choices default off. Submission creates a pending review. Use My reports to check decisions, reply to a clarification or withdraw consent.
+
+Open Review queue with founder MFA. Inspect the original inputs, assumptions, proof and consent. Add a reason for a correction, rejection or clarification. Approval requests an exact reward quote before confirmation. The database credits a given report once, even on a repeated approval. A founder's own report earns zero. A publication decision records permission only. Community photo delivery remains disabled until the gallery privacy checks are complete. Withdrawal leaves rewards intact. Short-lived links may remain valid for 45 seconds and previously downloaded copies cannot be recalled.
