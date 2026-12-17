@@ -20,12 +20,19 @@ export type Settings = {
   name?: string;
   public?: Partial<
     Record<"rules" | "privacy" | "intro" | "welcome" | "slogan" | "faq", Copy>
-  > & { title?: string };
+  > & { title?: string; appearance?: Appearance; blocks?: Block[] };
   members?: { announcement?: Copy; title?: string };
 };
 export interface Version {
   version: number;
   state: "draft" | "published" | "retired";
+  created_at: string;
   data: Settings;
 }
 export type RegistrationSettings = Settings & { version?: number };
+export type Appearance = {
+  palette?: "forest" | "earth" | "ocean";
+  logo?: "spiral" | "leaf" | "sun";
+  language?: Language;
+};
+export type Block = { type: "heading" | "paragraph" | "card"; text: Copy };

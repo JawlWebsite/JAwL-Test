@@ -98,3 +98,61 @@ test("active member sees welcome only until acknowledgement", async ({
   ).toBeVisible();
   await expect(page.locator(".welcome")).toHaveCount(0);
 });
+
+test("founder saves, resumes and publishes a branded draft", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "sb-127-auth-token",
+      JSON.stringify({
+        access_token: "e30.eyJhYWwiOiJhYWwyIn0.e30",
+        refresh_token: "fixture",
+        expires_at: Math.floor(Date.now() / 1000) + 3600,
+        user: { id: "owner", factors: [] },
+      }),
+    );
+  });
+  const versions: any[] = [];
+  await page.route("**/rest/v1/**", async (route) => {
+    const url = new URL(route.request().url());
+    const resource = url.pathname.split("/").pop();
+    const published = versions.find((v) => v.state === "published");
+    if (resource === "read_config")
+      return route.fulfill({ json: published?.data ?? {} });
+    if (resource === "me") return route.fulfill({ json: "owner" });
+    if (resource === "memberships" && url.searchParams.has("profile_id"))
+      return route.fulfill({
+        json: { status: "active", role: "founder", welcomed_at: "2026-01-01" },
+      });
+    if (resource === "config_versions")
+      return route.fulfill({ json: versions });
+    if (resource === "incomplete_registrations")
+      return route.fulfill({ json: 0 });
+    if (resource === "save_config_draft" || resource === "publish_config") {
+      const body = route.request().postDataJSON();
+      expect(body.expected_version).toEqual(versions.length);
+      versions.unshift({
+        version: versions.length + 1,
+        state: resource === "publish_config" ? "published" : "draft",
+        data: body.new_data,
+      });
+      return route.fulfill({ json: versions.length });
+    }
+    return route.fulfill({ json: [] });
+  });
+  page.on("dialog", (d) => d.accept());
+  await page.goto("/");
+  await page.locator(".locale").click();
+  await page.getByLabel("Application name").fill("Garden");
+  await page.getByLabel("Palette").selectOption("earth");
+  await expect(page.locator(".preview h1")).toContainText("Garden");
+  await page.getByText("Save draft").click();
+  await expect(page.getByText("טיוטה · v1", { exact: true })).toBeVisible();
+  await expect(page.locator("main > header h1")).toContainText("JAwL");
+  await page.locator(".locale").click();
+  await expect(page.getByLabel("Application name")).toHaveValue("Garden");
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await expect(page.locator("main > header h1")).toContainText("Garden");
+  await expect(page.locator("main")).toHaveAttribute("data-palette", "earth");
+});

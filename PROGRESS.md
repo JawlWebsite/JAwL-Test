@@ -8,7 +8,7 @@ Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on 
 
 ## A6 · based on 436dae1
 
-11 Node, 3 mocked Chromium and 126 SQL/shell checks plus build passed. See docs/ARCHITECTURE.md. Actual service rehearsal tasks remain open and do not block local Studio work. Next migration 0012.
+11 Node, 3 mocked Chromium and 126 SQL/shell checks plus build passed. See docs/ARCHITECTURE.md. Actual service rehearsal tasks remain open and do not block local Studio work.
 
 ## A5 · based on 4432461
 
@@ -37,7 +37,7 @@ Verified 7 Node tests (replacement cases for destructive mocks), build and 67 SQ
 - React/Vite with Hebrew RTL and English LTR, Supabase client and Turnstile. src/App.tsx implements authentication, registration completion, recovery, membership status and first welcome. src/Founder.tsx has TOTP, member decisions, invitations, registration settings and recent version restoration. These screens have not been verified end to end.
 - Edge handlers register and recover use privileged server APIs. Email and Google are optional and default off. Keep public sign-up disabled pending provider readiness and internal-address safeguards.
 - 0001–0002 establish community, branch, identity, membership, config, role, asset, ledger, balance and audit foundations. 0003 adds recovery, invitation and configuration controls. 0004 adds five modes, per-code overrides, community joining and MFA restrictions. 0005 checks live sessions in me() and tracks welcome. 0006 permits founder welcome while protecting membership. It does not insert version 6 in public.schema_migrations. 0007 reconciles that omission.
-- Founder settings currently publish immediately. Draft editing, preview, CMS, action/formula tools and governance controls remain open. No working Energy submission, photo storage, Spiral, member wallet UI, voting, Connect or PWA yet. See TASKS.md for A1–G2 and future-only boundaries.
+- Founder settings support drafts and a limited bilingual CMS. Action/formula tools and governance remain open. No working Energy submission, photo storage, Spiral, member wallet UI, voting, Connect or PWA yet. See TASKS.md for A1–G2 and future-only boundaries.
 
 ## W1 baseline evidence · 2026-12-17
 

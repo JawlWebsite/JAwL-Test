@@ -1,0 +1,378 @@
+import { useState } from "react";
+import type {
+  Screen,
+  Version,
+  Settings,
+  Copy,
+  Language,
+  Block,
+  Method,
+  RegistrationMode,
+} from "../core/types";
+import { sb, C, must } from "../api";
+import { Brand } from "./Brand";
+
+const languages: Language[] = ["he", "en"];
+const empty = (): Copy => ({ he: "", en: "" });
+const fields = [
+  "intro",
+  "welcome",
+  "slogan",
+  "faq",
+  "rules",
+  "privacy",
+] as const;
+type Props = Screen & { versions: Version[]; ready: Record<string, boolean> };
+
+export function Studio({ t, versions, ready }: Props) {
+  const latest = versions[0];
+  const live = versions.find((v) => v.state === "published");
+  const [data, set] = useState<Settings>(latest?.data ?? {});
+  const [lang, language] = useState(t("languageCode") as Language);
+  const [busy, working] = useState(false);
+  const [message, notify] = useState("");
+  const [mobile, narrow] = useState(false);
+  const page = data.public ?? {};
+  const style = page.appearance ?? {};
+  const blocks = page.blocks ?? [];
+  const update = (patch: Settings["public"]) =>
+    set({ ...data, public: { ...page, ...patch } });
+  const methods = {
+    username: true,
+    email: false,
+    google: false,
+    ...data.methods,
+  };
+  const changes = Array.from(
+    new Set([...Object.keys(live?.data ?? {}), ...Object.keys(data)]),
+  ).filter(
+    (k) =>
+      JSON.stringify(data[k as keyof Settings]) !==
+      JSON.stringify(live?.data[k as keyof Settings]),
+  );
+  const run = async (fn: () => Promise<void>) => {
+    working(true);
+    notify("");
+    try {
+      await fn();
+    } catch {
+      notify(t("settingsFailed"));
+    } finally {
+      working(false);
+    }
+  };
+  const validate = (candidate: unknown) =>
+    must(sb.rpc("validate_config", { c: C, candidate }));
+  const save = (draft: boolean) => {
+    if (!draft && !confirm(t("confirmPublish"))) return;
+    run(async () => {
+      await must(
+        sb.rpc(draft ? "save_config_draft" : "publish_config", {
+          c: C,
+          new_data: data,
+          expected_version: latest?.version ?? 0,
+        }),
+      );
+      location.reload();
+    });
+  };
+  const exportFile = () =>
+    run(async () => {
+      const checked = await validate(data);
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(
+        new Blob([JSON.stringify(checked, null, 2)], {
+          type: "application/json",
+        }),
+      );
+      link.download = "jawl-config.json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    });
+  const importFile = (file: File) =>
+    run(async () => {
+      if (file.size > 200000) throw Error();
+      const candidate = await validate(JSON.parse(await file.text()));
+      if (confirm(t("replaceEditor"))) set(candidate);
+    });
+  function copy(
+    label: string,
+    value: Copy | undefined,
+    change: (v: Copy) => void,
+  ) {
+    return (
+      <fieldset>
+        <legend>{label}</legend>
+        {languages.map((l) => (
+          <label key={l}>
+            {l === "en" ? "English" : "עברית"}
+            <textarea
+              dir={l === "he" ? "rtl" : "ltr"}
+              lang={l}
+              maxLength={4000}
+              value={value?.[l] ?? ""}
+              onChange={(e) =>
+                change({ ...empty(), ...value, [l]: e.target.value })
+              }
+            />
+          </label>
+        ))}
+      </fieldset>
+    );
+  }
+  function move(i: number, offset: number) {
+    const next = blocks.slice();
+    next.splice(i + offset, 0, ...next.splice(i, 1));
+    update({ blocks: next });
+  }
+  return (
+    <section className="studio">
+      <h2>{t("studio")}</h2>
+      <p>
+        {t("published")} · v{live?.version ?? 0}{" "}
+        {latest?.state === "draft" && (
+          <strong>
+            {t("draft")} · v{latest.version}
+          </strong>
+        )}
+      </p>
+      <p>{t("scope")}</p>
+      <fieldset disabled={busy}>
+        <details open>
+          <summary>{t("appearance")}</summary>
+          <label>
+            {t("appTitle")}
+            <input
+              maxLength={100}
+              value={page.title ?? ""}
+              placeholder="JAwL"
+              onChange={(e) => update({ title: e.target.value })}
+            />
+          </label>
+          <label>
+            {t("palette")}
+            <select
+              value={style.palette ?? "forest"}
+              onChange={(e) =>
+                update({
+                  appearance: {
+                    ...style,
+                    palette: e.target.value as typeof style.palette,
+                  },
+                })
+              }
+            >
+              {["forest", "earth", "ocean"].map((c) => (
+                <option key={c} value={c}>
+                  {t(c)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t("logo")}
+            <select
+              value={style.logo ?? "spiral"}
+              onChange={(e) =>
+                update({
+                  appearance: {
+                    ...style,
+                    logo: e.target.value as typeof style.logo,
+                  },
+                })
+              }
+            >
+              <option value="spiral">◎</option>
+              <option value="leaf">🌿</option>
+              <option value="sun">☀</option>
+            </select>
+          </label>
+          <label>
+            {t("defaultLanguage")}
+            <select
+              value={style.language ?? "he"}
+              onChange={(e) =>
+                update({
+                  appearance: {
+                    ...style,
+                    language: e.target.value as Language,
+                  },
+                })
+              }
+            >
+              <option value="he">עברית</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+          <button onClick={() => update({ appearance: {}, title: "JAwL" })}>
+            {t("defaults")}
+          </button>
+        </details>
+        <details>
+          <summary>{t("content")}</summary>
+          {fields.map((k) => (
+            <div key={k}>
+              {copy(t("edit_" + k), page[k], (v) =>
+                update({ [k]: v.en || v.he ? v : undefined }),
+              )}
+            </div>
+          ))}
+          {copy(t("announcement"), data.members?.announcement, (v) =>
+            set({
+              ...data,
+              members: {
+                ...data.members,
+                announcement: v.en || v.he ? v : undefined,
+              },
+            }),
+          )}
+          {blocks.map((b, i) => (
+            <article key={i}>
+              <select
+                aria-label={t("kind")}
+                value={b.type}
+                onChange={(e) =>
+                  update({
+                    blocks: blocks.map((x, j) =>
+                      i === j
+                        ? { ...x, type: e.target.value as Block["type"] }
+                        : x,
+                    ),
+                  })
+                }
+              >
+                {["heading", "paragraph", "card"].map((k) => (
+                  <option key={k} value={k}>
+                    {t(k)}
+                  </option>
+                ))}
+              </select>
+              {copy(t(b.type), b.text, (text) =>
+                update({
+                  blocks: blocks.map((x, j) => (i === j ? { ...x, text } : x)),
+                }),
+              )}
+              <div className="row">
+                <button disabled={!i} onClick={() => move(i, -1)}>
+                  ↑
+                </button>
+                <button
+                  disabled={i === blocks.length - 1}
+                  onClick={() => move(i, 1)}
+                >
+                  ↓
+                </button>
+                <button
+                  onClick={() =>
+                    update({ blocks: blocks.filter((_, j) => i !== j) })
+                  }
+                >
+                  {t("remove")}
+                </button>
+              </div>
+            </article>
+          ))}
+          <button
+            disabled={blocks.length >= 30}
+            onClick={() =>
+              update({
+                blocks: [...blocks, { type: "paragraph", text: empty() }],
+              })
+            }
+          >
+            {t("addBlock")}
+          </button>
+        </details>
+        <details>
+          <summary>{t("mode")}</summary>
+          <select
+            value={data.registration_mode ?? "approval"}
+            onChange={(e) =>
+              set({
+                ...data,
+                registration_mode: e.target.value as RegistrationMode,
+              })
+            }
+          >
+            {["approval", "open", "invite", "invite_open", "closed"].map(
+              (k) => (
+                <option key={k} value={k}>
+                  {t(k === "invite" ? "invite_approval" : k)}
+                </option>
+              ),
+            )}
+          </select>
+          {(!ready.email || !ready.google) && <p>{t("providerSetup")}</p>}
+          {(["username", "email", "google"] as Method[]).map((k) => (
+            <label key={k}>
+              <input
+                type="checkbox"
+                checked={methods[k]}
+                disabled={k !== "username" && !ready[k] && !methods[k]}
+                onChange={() =>
+                  set({ ...data, methods: { ...methods, [k]: !methods[k] } })
+                }
+              />{" "}
+              {t(k)}
+            </label>
+          ))}
+        </details>
+        <details>
+          <summary>{t("versions")}</summary>
+          {versions.map((v) => (
+            <button
+              key={v.version}
+              onClick={() => {
+                if (confirm(t("replaceEditor"))) set(v.data);
+              }}
+            >
+              {t("loadVersion")} {v.version} · {t(v.state)} ·{" "}
+              {new Date(v.created_at).toLocaleString()}
+            </button>
+          ))}
+          <button onClick={exportFile}>{t("export")}</button>
+          <label>
+            {t("import")}
+            <input
+              type="file"
+              accept="application/json"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) importFile(file);
+                e.target.value = "";
+              }}
+            />
+          </label>
+        </details>
+        <h3>{t("preview")}</h3>
+        <div className="row">
+          <button onClick={() => language(lang === "he" ? "en" : "he")}>
+            {lang === "he" ? "English" : "עברית"}
+          </button>
+          <button onClick={() => narrow(!mobile)}>
+            {t(mobile ? "wide" : "mobile")}
+          </button>
+        </div>
+        <div
+          className="preview"
+          style={{ maxWidth: mobile ? 320 : "100%" }}
+          data-palette={style.palette ?? "forest"}
+          lang={lang}
+          dir={lang === "he" ? "rtl" : "ltr"}
+        >
+          <Brand content={page} lang={lang} full />
+          {page.welcome && <h2>{page.welcome[lang]}</h2>}
+        </div>
+        <p>
+          {t("changes")}{" "}
+          {changes.map((k) => t("section_" + k)).join(", ") || "—"}
+        </p>
+        <div className="row">
+          <button onClick={() => save(true)}>{t("saveDraft")}</button>
+          <button onClick={() => save(false)}>{t("publish")}</button>
+        </div>
+      </fieldset>
+      <p role="status">{message}</p>
+    </section>
+  );
+}

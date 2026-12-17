@@ -4,16 +4,26 @@ import { Auth, Reset } from "./auth/Forms";
 import { finishRedirect } from "./auth/callback";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { sb } from "./api";
+import { Brand } from "./configuration/Brand";
+import type { Settings } from "./core/types";
+import { sb, C, must } from "./api";
 import type { Session } from "@supabase/supabase-js";
 import { tr } from "./i18n";
 function App() {
   const [lang, setLang] = useState<"he" | "en">("he"),
     [session, setSession] = useState<Session | null>(null),
     [reset, setReset] = useState(false);
+  const [page, setPage] = useState<Settings["public"]>();
   const [initialized, setInitialized] = useState(false);
   const [badLink, setBadLink] = useState(false);
   useEffect(() => {
+    must(sb.rpc("read_config", { c: C }))
+      .then((config) => {
+        setPage(config?.public);
+        if (config?.public?.appearance?.language === "en") setLang("en");
+        document.title = config?.public?.title || "JAwL";
+      })
+      .catch(() => setPage(undefined));
     const { data } = sb.auth.onAuthStateChange((e, s) => {
       if (e === "PASSWORD_RECOVERY") setReset(true);
       setSession(s);
@@ -34,14 +44,18 @@ function App() {
   }, [lang]);
   const t = tr(lang);
   return (
-    <main>
+    <main data-palette={page?.appearance?.palette}>
       <button
         className="locale"
         onClick={() => setLang(lang === "he" ? "en" : "he")}
       >
         {lang === "he" ? "English" : "עברית"}
       </button>
-      <h1>JAwL</h1>
+      <Brand
+        content={page}
+        lang={lang}
+        full={initialized && !session && !reset}
+      />
       {badLink && <p role="alert">{t("badLink")}</p>}
       {!initialized ? null : reset ? (
         <Reset t={t} done={() => setReset(false)} />

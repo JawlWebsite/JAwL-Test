@@ -56,6 +56,11 @@ export function Home({ t, user }: AccountScreen) {
   return (
     <>
       <h2>{m && t(m.status)}</h2>
+      {m?.status === "active" && settings.members?.announcement && (
+        <p className="card">
+          {settings.members.announcement[t("languageCode")]}
+        </p>
+      )}
       {m?.status === "pending" && (
         <button onClick={() => load().catch(fail)}>{t("refresh")}</button>
       )}

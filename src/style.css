@@ -125,3 +125,55 @@ img {
     }
   }
 }
+[data-palette="forest"] {
+  --green: light-dark(#14533e, #a6e6c3);
+}
+[data-palette="earth"] {
+  --green: light-dark(#803f25, #f3c6a0);
+}
+[data-palette="ocean"] {
+  --green: light-dark(#185078, #9cd9fa);
+}
+.brand p,
+.card {
+  white-space: pre-wrap;
+}
+.brand h1 span {
+  font-size: 0.85em;
+}
+.card,
+.preview {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  margin: 1rem auto;
+}
+.card {
+  background: color-mix(in srgb, var(--green) 8%, transparent);
+}
+.studio fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.studio legend,
+summary {
+  font-weight: 650;
+  color: var(--green);
+}
+.studio details {
+  border-block-start: 1px solid var(--border);
+  padding-block-start: 0.8rem;
+}
+.studio label {
+  display: block;
+  margin-block: 0.7rem;
+}
+.studio textarea {
+  display: block;
+}
+.row {
+  display: flex;
+  gap: 0.5rem;
+}

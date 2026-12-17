@@ -1,4 +1,5 @@
-import type { Screen, ActionScreen, Version, Method } from "../core/types";
+import { Studio } from "../configuration/Studio";
+import type { Screen, ActionScreen, Version } from "../core/types";
 import { useEffect, useState } from "react";
 import { sb, C, must } from "../api";
 
@@ -84,7 +85,7 @@ export function Founder({ t }: Screen) {
   const [unfinished, setUnfinished] = useState(0);
   const [members, setM] = useState<any[]>([]),
     [invites, setI] = useState<any[]>([]),
-    [versions, setV] = useState<Version[]>([]);
+    [versions, setV] = useState<Version[] | null>(null);
   const [uses, setUses] = useState(1),
     [expires, setExp] = useState(""),
     [need, setNeed] = useState(""),
@@ -125,7 +126,7 @@ export function Founder({ t }: Screen) {
       await must(
         sb
           .from("config_versions")
-          .select("version,state,data")
+          .select("version,state,data,created_at")
           .eq("community_id", C)
           .order("version", { ascending: false }),
       ),
@@ -142,8 +143,6 @@ export function Founder({ t }: Screen) {
   useEffect(() => {
     load().catch(() => setOut(t("error")));
   }, []);
-  const live = versions.find((v) => v.state === "published"),
-    top = versions[0]?.version ?? 0;
   return (
     <section>
       <Mfa
@@ -152,80 +151,7 @@ export function Founder({ t }: Screen) {
         additional
         done={() => setFactorKey((k) => k + 1)}
       />
-      <h3>{t("mode")}</h3>
-      <select
-        value={live?.data.registration_mode ?? "approval"}
-        onChange={(e) =>
-          confirm(t("sure")) &&
-          act(
-            sb.rpc("publish_config", {
-              c: C,
-              new_data: { ...live?.data, registration_mode: e.target.value },
-              expected_version: top,
-            }),
-          )
-        }
-      >
-        {["approval", "open", "invite", "invite_open", "closed"].map((m) => (
-          <option key={m} value={m}>
-            {t(m === "invite" ? "invite_approval" : m)}
-          </option>
-        ))}
-      </select>
-      <h3>{t("methods")}</h3>
-      {(!ready.email || !ready.google) && <p>{t("providerSetup")}</p>}
-      {(["username", "email", "google"] as Method[]).map((k) => {
-        const all = {
-          username: true,
-          email: false,
-          google: false,
-          ...live?.data.methods,
-        };
-        return (
-          <label key={k}>
-            <input
-              type="checkbox"
-              style={{ width: "auto" }}
-              disabled={k !== "username" && !ready[k] && !all[k]}
-              checked={all[k]}
-              onChange={() =>
-                confirm(t("sure")) &&
-                act(
-                  sb.rpc("publish_config", {
-                    c: C,
-                    new_data: {
-                      ...live?.data,
-                      methods: { ...all, [k]: !all[k] },
-                    },
-                    expected_version: top,
-                  }),
-                )
-              }
-            />{" "}
-            {t(k)}{" "}
-          </label>
-        );
-      })}
-      {versions
-        .filter((v) => v.state === "retired")
-        .slice(0, 5)
-        .map((v) => (
-          <button
-            key={v.version}
-            onClick={() =>
-              confirm(t("sure")) &&
-              act(
-                sb.rpc("rollback_config", {
-                  c: C,
-                  to_version: v.version,
-                  expected_version: top,
-                }),
-              )
-            }
-          >
-            {t("history")} {v.version}
-          </button>
-        ))}
+      {versions && <Studio t={t} versions={versions} ready={ready} />}
       <h3>{t("members")}</h3>
       <p>
         {t("unfinished")} {unfinished}
