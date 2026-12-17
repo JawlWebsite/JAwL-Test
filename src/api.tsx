@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { useEffect, useRef } from "react";
-export const C = "00000000-0000-0000-0000-000000000001";
+export { COMMUNITY as C } from "../supabase/functions/_shared/community.js";
 export const sb = createClient(
   import.meta.env.VITE_SUPABASE_URL || "http://localhost",
   import.meta.env.VITE_SUPABASE_ANON_KEY || "missing",

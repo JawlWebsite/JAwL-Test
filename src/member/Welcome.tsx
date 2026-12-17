@@ -1,7 +1,12 @@
+import type { ActionScreen } from "../core/types";
 import { useState } from "react";
-import { sb, C, must } from "./api";
+import { sb, C, must } from "../api";
 
-export function Welcome({ t, done, heading }) {
+export function Welcome({
+  t,
+  done,
+  heading,
+}: ActionScreen & { heading?: string }) {
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   async function enter() {

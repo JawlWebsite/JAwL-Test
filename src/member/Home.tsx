@@ -1,0 +1,107 @@
+import { useEffect, useState } from "react";
+import { Welcome } from "./Welcome";
+import { Finish } from "../auth/Forms";
+import { Founder, Mfa } from "../founder/Founder";
+import { sb, C, here, must } from "../api";
+import type { AccountScreen, Membership } from "../core/types";
+export function Home({ t, user }: AccountScreen) {
+  const [settings, setSettings] = useState<any>({});
+  const [m, setM] = useState<Membership | null | undefined>(undefined),
+    [codes, setCodes] = useState<string[]>([]),
+    [msg, setMsg] = useState(""),
+    [aal, setAal] = useState("");
+  const fail = () => setMsg(t("error"));
+  const load = async () => {
+    const id = await must(sb.rpc("me"));
+    if (!id) {
+      if (!(await must(sb.rpc("live_login")))) await sb.auth.signOut();
+      else setM(null);
+      return;
+    }
+    setSettings((await must(sb.rpc("read_config", { c: C }))) ?? {});
+    setM(
+      await must(
+        sb
+          .from("memberships")
+          .select("status,role,welcomed_at")
+          .eq("community_id", C)
+          .eq("profile_id", id)
+          .single(),
+      ),
+    );
+    setAal(
+      (await must(sb.auth.mfa.getAuthenticatorAssuranceLevel())).currentLevel ??
+        "",
+    );
+  };
+  useEffect(() => {
+    load().catch(fail);
+  }, []);
+  const out = <button onClick={() => sb.auth.signOut()}>{t("out")}</button>;
+  if (m === null)
+    return (
+      <>
+        <Finish user={user} t={t} done={load} />
+        {out}
+      </>
+    );
+  if (m?.status === "active" && !m.welcomed_at)
+    return (
+      <Welcome
+        t={t}
+        done={load}
+        heading={settings.public?.welcome?.[t("languageCode")]}
+      />
+    );
+  return (
+    <>
+      <h2>{m && t(m.status)}</h2>
+      {m?.status === "pending" && (
+        <button onClick={() => load().catch(fail)}>{t("refresh")}</button>
+      )}
+      {m?.role === "founder" &&
+        (aal === "aal2" ? <Founder t={t} /> : <Mfa t={t} done={load} />)}
+      {m && (m.role !== "founder" || aal === "aal2") && (
+        <>
+          <button
+            onClick={() =>
+              must(sb.rpc("new_recovery_codes")).then(setCodes).catch(fail)
+            }
+          >
+            {t("codes")}
+          </button>
+          <button
+            onClick={() => {
+              if (confirm(t("sure")))
+                must(sb.rpc("revoke_recovery_codes"))
+                  .then(() => {
+                    setCodes([]);
+                    setMsg(t("done"));
+                  })
+                  .catch(fail);
+            }}
+          >
+            {t("revokeCodes")}
+          </button>
+          {settings.methods?.google && (
+            <button
+              onClick={() =>
+                must(
+                  sb.auth.linkIdentity({
+                    provider: "google",
+                    options: { redirectTo: here() },
+                  }),
+                ).catch(fail)
+              }
+            >
+              {t("link")}
+            </button>
+          )}
+        </>
+      )}
+      <pre dir="ltr">{codes.join("\n")}</pre>
+      <p role="status">{msg}</p>
+      {out}
+    </>
+  );
+}

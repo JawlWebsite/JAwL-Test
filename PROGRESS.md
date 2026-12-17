@@ -1,14 +1,18 @@
 # JAwL handover
 
-**A5 local checkpoint · Phase A incomplete · next A6 unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No feature development, deployment or hosted database work in W1.
+**A6 local checkpoint · Phase A incomplete · next B1 unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No feature development, deployment or hosted database work in W1.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Start A6 with shared identity constants and typed module interfaces.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Start B1 with server-validated draft storage and bilingual content editing.
+
+## A6 · based on 436dae1
+
+11 Node, 3 mocked Chromium and 126 SQL/shell checks plus build passed. See docs/ARCHITECTURE.md. Actual service rehearsal tasks remain open and do not block local Studio work. Next migration 0012.
 
 ## A5 · based on 4432461
 
-0010 guards the synthetic namespace on Auth and profiles. 11 Node tests, build, 120 SQL/shell PASS lines and 3 mocked Chromium tests passed. Browser fixtures cover expired links, RTL/LTR, application consent and one-time welcome. Run npm run test:browser with CHROMIUM_PATH=/usr/bin/chromium here. Verify trigger compatibility and real provider flows in isolation before enabling public signups. Next migration 0011.
+0010 guards the synthetic namespace on Auth and profiles. 11 Node tests, build, 120 SQL/shell PASS lines and 3 mocked Chromium tests passed. Browser fixtures cover expired links, RTL/LTR, application consent and one-time welcome. Run npm run test:browser with CHROMIUM_PATH=/usr/bin/chromium here. Verify trigger compatibility and real provider flows in isolation before enabling public signups.
 
 ## A4 · based on b66a276
 

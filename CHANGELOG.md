@@ -34,3 +34,7 @@
 ## 2026-12-17 · A5
 
 - Added reserved login protections, PKCE link cleanup, animated welcome, status refresh, decision history and bilingual browser fixtures.
+
+## 2026-12-17 · A6
+
+- Separated auth, member and founder screens with shared types and community ID. Migration 0011 adds registry metadata and policy references.

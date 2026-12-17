@@ -1,0 +1,298 @@
+import { useEffect, useState } from "react";
+import { sb, C, email, must, here, errorKey, Captcha } from "../api";
+import type {
+  Screen,
+  ActionScreen,
+  AccountScreen,
+  RegistrationSettings,
+  Language,
+} from "../core/types";
+type Fields = Partial<Record<string, string | boolean>> & {
+  username?: string;
+  password?: string;
+  reason?: string;
+  rules?: boolean;
+};
+function Consent({
+  t,
+  f,
+  setF,
+  cfg,
+}: Screen & {
+  f: Fields;
+  setF: (next: Fields) => void;
+  cfg: RegistrationSettings;
+}) {
+  const lang = t("languageCode") as Language;
+  return (
+    <>
+      <textarea
+        maxLength={500}
+        placeholder={t("reason")}
+        value={f.reason ?? ""}
+        onChange={(e) => setF({ ...f, reason: e.target.value })}
+      />
+      <details>
+        <summary>
+          {t("terms")} · v{cfg.version ?? 0}
+        </summary>
+        <p>{cfg.public?.rules?.[lang] || t("defaultRules")}</p>
+        <p>{cfg.public?.privacy?.[lang] || t("defaultPrivacy")}</p>
+      </details>
+      <label>
+        <input
+          type="checkbox"
+          style={{ width: "auto" }}
+          checked={!!f.rules}
+          onChange={(e) => setF({ ...f, rules: e.target.checked })}
+        />{" "}
+        {t("rules")}
+      </label>
+    </>
+  );
+}
+
+export function Auth({ t }: Screen) {
+  const [view, setView] = useState("login"),
+    [f, setF] = useState<Fields>({}),
+    [token, setToken] = useState(""),
+    [n, setN] = useState(0),
+    [msg, setMsg] = useState(""),
+    [cfg, setCfg] = useState<RegistrationSettings | null>(null);
+  useEffect(() => {
+    must(sb.rpc("read_config", { c: C }))
+      .then((d) => setCfg(d ?? {}))
+      .catch(() => setMsg(t("error")));
+  }, []);
+  const mode = cfg?.registration_mode ?? "approval",
+    methods = { username: true, email: false, google: false, ...cfg?.methods };
+  const open = cfg && mode !== "closed" && (methods.username || methods.email);
+  const field = (k: string, type = "text") => (
+    <input
+      placeholder={t(k)}
+      type={type}
+      value={String(f[k] ?? "")}
+      onChange={(e) => setF({ ...f, [k]: e.target.value })}
+    />
+  );
+  const id = f.username ?? "",
+    isMail = id.includes("@");
+  const submit = async (kind = view) => {
+    try {
+      if (isMail && id.trim().toLowerCase().endsWith("@users.jawl.invalid")) {
+        setMsg(t("invalid_input"));
+        return;
+      }
+      if (kind === "register" && f.password !== f.confirm) {
+        setMsg(t("mismatch"));
+        return;
+      }
+      if (kind === "login")
+        await must(
+          sb.auth.signInWithPassword({
+            email: isMail ? id.trim() : email(id),
+            password: f.password ?? "",
+            options: { captchaToken: token },
+          }),
+        );
+      else if (kind === "forgot") {
+        await must(
+          sb.auth.resetPasswordForEmail(id.trim(), {
+            captchaToken: token,
+            redirectTo: here(),
+          }),
+        );
+        setMsg(t("checkMail"));
+      } else if (
+        kind === "register" &&
+        methods.email &&
+        (isMail || !methods.username)
+      ) {
+        await must(
+          sb.auth.signUp({
+            email: id.trim(),
+            password: f.password ?? "",
+            options: { captchaToken: token, emailRedirectTo: here() },
+          }),
+        );
+        setMsg(t("checkMail"));
+      } else {
+        const result = await must(
+          sb.functions.invoke(kind, {
+            body: {
+              username: id,
+              password: f.password ?? "",
+              displayName: f.display,
+              invite: f.invite,
+              code: f.code,
+              acceptedRules: f.rules,
+              acceptedVersion: cfg?.version ?? 0,
+              reason: f.reason,
+              captcha: token,
+            },
+          }),
+        );
+        setView("login");
+        setF({ username: id });
+        setMsg(t(result?.result === "pending" ? "pending" : "done"));
+      }
+    } catch (e) {
+      setMsg(t(await errorKey(e)));
+    }
+    setToken("");
+    setN(n + 1);
+  };
+  const byMail =
+    view === "register" && methods.email && (isMail || !methods.username);
+  return (
+    <>
+      <nav>
+        {["login", ...(open ? ["register"] : []), "recover"].map((v) => (
+          <button
+            key={v}
+            disabled={v === view}
+            onClick={() => {
+              setView(v);
+              setF({});
+              setMsg("");
+            }}
+          >
+            {t(v)}
+          </button>
+        ))}
+      </nav>
+      {mode === "closed" && <p>{t("closedNow")}</p>}
+      <h2>{t(view)}</h2>
+      <input
+        placeholder={
+          [
+            (view !== "register" || methods.username) && t("username"),
+            (view !== "register" || methods.email) && t("email"),
+          ]
+            .filter(Boolean)
+            .join(" / ") || t("username")
+        }
+        value={id}
+        onChange={(e) => setF({ ...f, username: e.target.value })}
+      />
+      {field("password", "password")}
+      {view === "register" && field("confirm", "password")}
+      {view === "register" && !byMail && (
+        <>
+          {field("display")}
+          {mode.startsWith("invite") && field("invite")}
+          <Consent t={t} f={f} setF={setF} cfg={cfg ?? {}} />
+        </>
+      )}
+      {view === "recover" && field("code")}
+      <Captcha key={n} on={setToken} />
+      <button disabled={!token} onClick={() => submit()}>
+        {t("send")}
+      </button>
+      {view === "recover" && methods.email && (
+        <button disabled={!token || !isMail} onClick={() => submit("forgot")}>
+          {t("forgot")}
+        </button>
+      )}
+      {methods.google && (
+        <button
+          onClick={() =>
+            sb.auth.signInWithOAuth({
+              provider: "google",
+              options: { redirectTo: here() },
+            })
+          }
+        >
+          {t("google")}
+        </button>
+      )}
+      <p role="status">{msg}</p>
+    </>
+  );
+}
+
+export function Finish({ t, done, user }: ActionScreen & AccountScreen) {
+  const [cfg, setCfg] = useState<RegistrationSettings | null>(null);
+  useEffect(() => {
+    must(sb.rpc("read_config", { c: C }))
+      .then((d) => setCfg(d ?? {}))
+      .catch(() => setMsg(t("error")));
+  }, []);
+  const [f, setF] = useState<Fields>({}),
+    [msg, setMsg] = useState("");
+  const field = (k: string) => (
+    <input
+      placeholder={t(k)}
+      onChange={(e) => setF({ ...f, [k]: e.target.value })}
+    />
+  );
+  if (!cfg) return <p role="status">{msg}</p>;
+  const internal = user.email?.endsWith("@users.jawl.invalid");
+  return (
+    <>
+      {(internal
+        ? ["display", "invite"]
+        : ["username", "display", "invite"]
+      ).map((k) => (
+        <div key={k}>{field(k)}</div>
+      ))}
+      <Consent t={t} f={f} setF={setF} cfg={cfg ?? {}} />
+      <button
+        disabled={!f.rules}
+        onClick={() =>
+          must(
+            sb.rpc("complete_registration", {
+              c: C,
+              uname: internal ? user.email!.split("@")[0] : f.username,
+              dname: f.display,
+              invite: f.invite ?? null,
+              accepted: f.rules,
+              accepted_version: cfg.version ?? 0,
+              reason: f.reason ?? null,
+            }),
+          )
+            .then(done)
+            .catch(() => setMsg(t("registration_failed")))
+        }
+      >
+        {t("finish")}
+      </button>
+      <p>{msg}</p>
+    </>
+  );
+}
+
+export function Reset({ t, done }: ActionScreen) {
+  const [p, setP] = useState(""),
+    [msg, setMsg] = useState("");
+  const [changed, setChanged] = useState(false);
+  const submit = async () => {
+    try {
+      if (!changed) {
+        await must(sb.auth.updateUser({ password: p }));
+        setP("");
+        setChanged(true);
+      }
+      const { error } = await sb.auth.signOut({ scope: "global" });
+      if (error) throw error;
+      done();
+    } catch {
+      setMsg(t("error"));
+    }
+  };
+  return (
+    <>
+      {!changed && (
+        <input
+          type="password"
+          placeholder={t("password")}
+          onChange={(e) => setP(e.target.value)}
+        />
+      )}
+      <button disabled={!changed && p.length < 10} onClick={submit}>
+        {t(changed ? "retryLogout" : "send")}
+      </button>
+      <p>{msg}</p>
+    </>
+  );
+}

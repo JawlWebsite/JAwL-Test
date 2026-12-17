@@ -1,4 +1,5 @@
-export const COMMUNITY = "00000000-0000-0000-0000-000000000001";
+import { COMMUNITY } from "../_shared/community.js";
+export { COMMUNITY };
 export async function register(b, ip, db, human) {
   const u = String(b?.username ?? "").toLowerCase(), name = String(b?.displayName ?? "").trim(), pw = String(b?.password ?? "");
   if (!/^[a-z0-9_]{3,30}$/.test(u) || !name || name.length > 60 || typeof b?.password !== "string" || pw.length < 10 || pw.length > 256 || b?.acceptedRules !== true || !Number.isSafeInteger(b.acceptedVersion) || b.acceptedVersion < 0 || (b.reason ?? "").length > 500) return [400, "invalid_input"];

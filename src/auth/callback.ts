@@ -1,4 +1,4 @@
-import { sb } from "./api";
+import { sb } from "../api";
 
 // Handle PKCE explicitly so an expired or cross-device link has a visible outcome.
 // Keep unrelated query parameters and future hash routes intact.

@@ -1,7 +1,12 @@
+import type { Screen, ActionScreen, Version, Method } from "../core/types";
 import { useEffect, useState } from "react";
-import { sb, C, must } from "./api";
+import { sb, C, must } from "../api";
 
-export function Mfa({ t, done, additional = false }) {
+export function Mfa({
+  t,
+  done,
+  additional = false,
+}: ActionScreen & { additional?: boolean }) {
   const [loaded, setLoaded] = useState(false);
   const [factors, setF] = useState<any[]>([]),
     [qr, setQr] = useState<any>(null),
@@ -72,14 +77,14 @@ export function Mfa({ t, done, additional = false }) {
   );
 }
 
-export function Founder({ t }) {
+export function Founder({ t }: Screen) {
   const [factorKey, setFactorKey] = useState(0);
   const [history, setHistory] = useState<any[]>([]);
   const [ready, setReady] = useState<Record<string, boolean>>({});
   const [unfinished, setUnfinished] = useState(0);
   const [members, setM] = useState<any[]>([]),
     [invites, setI] = useState<any[]>([]),
-    [versions, setV] = useState<any[]>([]);
+    [versions, setV] = useState<Version[]>([]);
   const [uses, setUses] = useState(1),
     [expires, setExp] = useState(""),
     [need, setNeed] = useState(""),
@@ -169,7 +174,7 @@ export function Founder({ t }) {
       </select>
       <h3>{t("methods")}</h3>
       {(!ready.email || !ready.google) && <p>{t("providerSetup")}</p>}
-      {["username", "email", "google"].map((k) => {
+      {(["username", "email", "google"] as Method[]).map((k) => {
         const all = {
           username: true,
           email: false,
