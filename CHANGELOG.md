@@ -70,3 +70,7 @@
 ## 2026-12-17 · F1
 
 - Added MFA-restricted founder dashboard, audit pages and CSV/JSON reports by month, action and accounting boundary.
+
+## 2026-12-17 · F2
+
+- Defined Connect interfaces and synthetic provenance, permission, revocation and second-asset tests. Added future branch and integration guides.

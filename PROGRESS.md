@@ -1,14 +1,18 @@
 # JAwL handover
 
-**F1 local checkpoint · Phase A incomplete · next F2 unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No feature development, deployment or hosted database work in W1.
+**F2 local checkpoint · Phase A incomplete · next G1 unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No feature development, deployment or hosted database work in W1.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Start F2 with synthetic adapter and isolated second-asset tests.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Start G1 with a populated preservation scenario and simultaneous approval verification.
+
+## F2 · based on 9ac9707
+
+14 Node, build, 215 SQL/shell checks and 8 mocked Chromium tests passed. The adapter is a fixture, not a service. No live connections, treasury, monetary entitlements or exchange.
 
 ## F1 · based on c376109
 
-0019 and src/founder/Dashboard.tsx. Build, 11 Node, 210 SQL/shell checks and 8 mocked Chromium tests passed. Verify generated downloads and actual provider status separately. Next migration 0020.
+0019 and src/founder/Dashboard.tsx. Build, 11 Node, 210 SQL/shell checks and 8 mocked Chromium tests passed. Verify generated downloads and actual provider status separately.
 
 ## E1 · based on e1d0b50
 
