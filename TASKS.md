@@ -11,7 +11,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [ ] A3-live — Inspect actual Supabase grants, provider withdrawal and default privileges during isolated setup.
 - [ ] A2-live — Verify Turnstile, trusted proxy routing, backup factor and owner recovery on isolated Supabase alongside A5. Review residual post-CAPTCHA lockout and fallback quotas.
 - [x] A3 — Migration 0009 enforces typed configuration, optimistic concurrency, version-linked audits and provider readiness on publication and rollback. Founder switches reflect setup.
-- [ ] A4 — Upgrade safety (§§12–15, 78). Preserve 0006. In the next additive migration document and reconcile the unrecorded guard change after verifying its definition. Check version compatibility and separate future defaults from upgrades. Test populated fixtures across migration and rollback, including identity, balances and history. Automate encrypted off-site backup planning and rehearse isolated Auth, DB and Storage restoration per docs/BACKUP.md before real data.
+- [ ] A4 (Codex, b66a276, populated upgrades) — Upgrade safety (§§12–15, 78). Preserve 0006. In the next additive migration document and reconcile the unrecorded guard change after verifying its definition. Check version compatibility and separate future defaults from upgrades. Test populated fixtures across migration and rollback, including identity, balances and history. Automate encrypted off-site backup planning and rehearse isolated Auth, DB and Storage restoration per docs/BACKUP.md before real data.
 
 ## P1 · Finish Phase A and founder independence
 
