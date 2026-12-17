@@ -1,0 +1,57 @@
+import { useEffect, useState } from "react";
+import { sb, C, must } from "./api";
+
+export function Mfa({ t, done }) {
+  const [factors, setF] = useState<any[]>([]), [qr, setQr] = useState<any>(null), [code, setCode] = useState(""), [msg, setMsg] = useState("");
+  useEffect(() => { sb.auth.mfa.listFactors().then(r => setF(r.data?.all ?? [])); }, []);
+  const verified = factors.filter(f => f.status === "verified");
+  const enroll = async () => {
+    try {
+      for (const f of factors.filter(f => f.status !== "verified")) await sb.auth.mfa.unenroll({ factorId: f.id });
+      setQr(await must(sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "jawl-" + Date.now() })));
+    } catch { setMsg(t("error")); }
+  };
+  const verify = async () => {
+    const ids = qr ? [qr.id] : verified.map(f => f.id);
+    for (const factorId of ids) if (!(await sb.auth.mfa.challengeAndVerify({ factorId, code })).error) return done();
+    setMsg(t("error"));
+  };
+  return <section><h3>{t("mfa")}</h3>
+    {!verified.length && !qr && <button onClick={enroll}>{t("enroll")}</button>}
+    {qr && <><img src={qr.totp.qr_code} alt="QR" /><p dir="ltr">{qr.totp.secret}</p></>}
+    <input inputMode="numeric" placeholder={t("code")} value={code} onChange={e => setCode(e.target.value)} />
+    <button onClick={verify}>{t("send")}</button><p>{msg}</p></section>;
+}
+
+export function Founder({ t }) {
+  const [members, setM] = useState<any[]>([]), [invites, setI] = useState<any[]>([]), [versions, setV] = useState<any[]>([]);
+  const [uses, setUses] = useState(1), [expires, setExp] = useState(""), [need, setNeed] = useState(""), [out, setOut] = useState("");
+  const load = async () => {
+    setM(await must(sb.from("memberships").select("status,role,profile_id,profiles(username,display_name)").eq("community_id", C)));
+    setI(await must(sb.rpc("list_invites", { c: C })));
+    setV(await must(sb.from("config_versions").select("version,state,data").eq("community_id", C).order("version", { ascending: false })));
+  };
+  const act = async (p: PromiseLike<any>) => { try { await must(p); await load(); } catch { setOut(t("error")); } };
+  useEffect(() => { load().catch(() => setOut(t("error"))); }, []);
+  const live = versions.find(v => v.state === "published"), top = versions[0]?.version ?? 0;
+  return <section>
+    <h3>{t("mode")}</h3>
+    <select value={live?.data.registration_mode ?? "approval"} onChange={e => confirm(t("sure")) && act(sb.rpc("publish_config", { c: C, new_data: { ...live?.data, registration_mode: e.target.value }, expected_version: top }))}>
+      {["approval", "open", "invite", "invite_open", "closed"].map(m => <option key={m} value={m}>{t(m === "invite" ? "invite_approval" : m)}</option>)}</select>
+    <h3>{t("methods")}</h3>
+    {["username", "email", "google"].map(k => { const all = { username: true, email: false, google: false, ...live?.data.methods }; return <label key={k}><input type="checkbox" style={{ width: "auto" }} checked={all[k]} onChange={() => confirm(t("sure")) && act(sb.rpc("publish_config", { c: C, new_data: { ...live?.data, methods: { ...all, [k]: !all[k] } }, expected_version: top }))} /> {k} </label>; })}
+    {versions.filter(v => v.state === "retired").slice(0, 5).map(v => <button key={v.version} onClick={() => confirm(t("sure")) && act(sb.rpc("rollback_config", { c: C, to_version: v.version, expected_version: top }))}>{t("history")} {v.version}</button>)}
+    <h3>{t("members")}</h3>
+    {members.map(m => <div key={m.profile_id}>{m.profiles?.display_name} ({m.profiles?.username})
+      {m.role !== "founder" && <select value={m.status} onChange={e => act(sb.rpc("set_membership", { c: C, p: m.profile_id, s: e.target.value }))}>
+        {["pending", "active", "rejected", "suspended"].map(s => <option key={s} value={s}>{t(s)}</option>)}</select>}</div>)}
+    <h3>{t("invites")}</h3>
+    <label>{t("uses")}<input type="number" min="1" value={uses} onChange={e => setUses(+e.target.value)} /></label>
+    <label>{t("expires")}<input type="datetime-local" value={expires} onChange={e => setExp(e.target.value)} /></label>
+    <select value={need} onChange={e => setNeed(e.target.value)}><option value="">{t("byMode")}</option><option value="true">{t("yes")}</option><option value="false">{t("no")}</option></select>
+    <button onClick={async () => { try { setOut(await must(sb.rpc("create_invite", { c: C, n: uses, expires: expires ? new Date(expires).toISOString() : null, needs_approval: need ? need === "true" : null }))); await load(); } catch { setOut(t("error")); } }}>{t("create")}</button>
+    <p dir="ltr">{out}</p>
+    {invites.filter(i => !i.revoked_at).map(i => <div key={i.id}>{t("uses")}: {i.uses_left} {i.expires_at && new Date(i.expires_at).toLocaleString()} {i.requires_approval != null && t(i.requires_approval ? "yes" : "no")}
+      <button onClick={() => act(sb.rpc("revoke_invite", { c: C, invite_id: i.id }))}>{t("revoke")}</button></div>)}
+  </section>;
+}
