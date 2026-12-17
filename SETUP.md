@@ -16,8 +16,8 @@ Collect in a private note:
 CHECK: project status is healthy.
 
 ## 2. Database
-Dashboard > SQL Editor > New query. Open C:\jawl-test\supabase\migrations\0001_core.sql in Notepad, copy all, paste, Run. Repeat for 0002, 0003, 0004, 0005, 0006, 0007, 0008, 0009, 0010, 0011, 0012, 0013, 0014, 0015, in order, once each. Stop at any error.
-CHECK (SQL Editor): `select version from schema_migrations order by 1;` shows 1 to 15. Migration 0007 verifies and records 0006. Also check that `select pg_get_functiondef('public.guard_founder()'::regprocedure);` mentions welcomed_at. Never infer the next filename from that table alone.
+Dashboard > SQL Editor > New query. Open C:\jawl-test\supabase\migrations\0001_core.sql in Notepad, copy all, paste, Run. Repeat for 0002, 0003, 0004, 0005, 0006, 0007, 0008, 0009, 0010, 0011, 0012, 0013, 0014, 0015, 0016, in order, once each. Stop at any error.
+CHECK (SQL Editor): `select version from schema_migrations order by 1;` shows 1 to 16. Migration 0007 verifies and records 0006. Also check that `select pg_get_functiondef('public.guard_founder()'::regprocedure);` mentions welcomed_at. Never infer the next filename from that table alone.
 
 ## 3. Turnstile (human check)
 Cloudflare > Turnstile > Add widget. Hostnames: YOURGITHUBNAME.github.io. Copy Site key and Secret key.
@@ -37,8 +37,8 @@ github.com > New repository `jawl-test`, empty (no README). Site address will be
     npx supabase login
     npx supabase link --project-ref REF
     npx supabase secrets set TURNSTILE_SECRET=SECRETKEY ALLOWED_ORIGIN=https://YOURGITHUBNAME.github.io
-    npx supabase functions deploy register recover --no-verify-jwt
-ALLOWED_ORIGIN has no path and no final slash. CHECK: Dashboard > Edge Functions lists register and recover.
+    npx supabase functions deploy register recover photo --no-verify-jwt
+ALLOWED_ORIGIN has no path and no final slash. CHECK: Dashboard > Edge Functions lists register, recover and photo.
 
 ## 7. Publish the site
 GitHub repository > Settings > Secrets and variables > Actions > Variables > New: VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY (public key), VITE_TURNSTILE_SITE_KEY.
@@ -66,3 +66,5 @@ After MFA setup, add a second authenticator on another device. Test each in a fr
 ## Energy catalog in isolation
 
 0014 requires Supabase Storage with storage.objects.owner_id, metadata and permission to create a fresh private jawl-proof bucket. Check that no existing policy grants broader access. Stop on a bucket name collision. Never make the bucket public. After installing the migrations, run supabase/seeds/energy.sql once to add 11 provisional draft definitions. Review and test each in the action designer before publishing. The seed skips existing versions. It does not issue rewards.
+
+0016 adds randomized photo keys. The photo Edge Function uses the caller's authorization for consent checks before and after processing and a separate service client to retrieve originals. Verify denial after withdrawal, guest anonymity, restricted originals, processing limits and latency with synthetic photos in isolation. Set rate and resource limits on the public endpoint before launch. Do not expose the service key or cache personal images.

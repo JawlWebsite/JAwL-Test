@@ -54,3 +54,7 @@
 ## 2026-12-17 · C2
 
 - Added exact-recipient transfers, private paged wallet, balance and savings totals, confirmation and receipt retry handling.
+
+## 2026-12-17 · D1
+
+- Added Energy Spiral and grid, public totals, consent-checked feed, anonymous guest photo viewer and JPEG re-encoding Edge Function.

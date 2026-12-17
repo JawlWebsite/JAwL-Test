@@ -24,7 +24,9 @@ select submit_report(:c,:'id',2,:'i','test',:'self',false,false);
 select fails(format('select review_report(%L,''approved'',null,null,0,true)',:'self'));
 select ok(review_report(:'self','approved',null,null,0,false)=0,'founder earns nothing');
 set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000002"}';
+\i tests/spiral.sql
 select withdraw_photo(:'proof');
+select ok(not visible_photo(:'k'),'withdrawal blocks subsequent requests');
 select ok((select not photo_approved and points=10080 from reports where id=:'proof'),'withdrawal preserves reward');
 select ok((select balance=10090 from balances where profile_id=me()),'wallet credited once');
 reset role;

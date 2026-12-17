@@ -1,3 +1,4 @@
+import { Spiral } from "./spiral/Spiral";
 import "./style.css";
 import { Home } from "./member/Home";
 import { Auth, Reset } from "./auth/Forms";
@@ -62,7 +63,10 @@ function App() {
       ) : session ? (
         <Home key={session.user.id} t={t} user={session.user} />
       ) : (
-        <Auth t={t} />
+        <>
+          <Spiral t={t} />
+          <Auth t={t} />
+        </>
       )}
     </main>
   );

@@ -1,3 +1,4 @@
+import { Spiral } from "../spiral/Spiral";
 import { Wallet } from "../wallet/Wallet";
 import { Reports } from "../energy/Reports";
 import { Estimates } from "../energy/Designer";
@@ -59,6 +60,7 @@ export function Home({ t, user }: AccountScreen) {
   return (
     <>
       <h2>{m && t(m.status)}</h2>
+      {m?.status === "active" && <Spiral t={t} />}
       {m?.status === "active" && <Estimates t={t} />}
       {m?.status === "active" && <Reports t={t} />}
       {m?.status === "active" && <Wallet sender={user.id} t={t} />}

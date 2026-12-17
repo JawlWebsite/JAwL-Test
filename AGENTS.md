@@ -18,3 +18,5 @@ Use Node 22.12+ or current LTS. Run `npm ci`, `npm test`, `npm run build`, then 
 Update TASKS status and release or transfer the claim. Update PROGRESS with branch, tested base, changed files, results, limitations, blockers and exact next step. Append CHANGELOG and relevant guides. Review `git diff --check` and staged changes for scope and secrets. Commit with task ID, push only the development branch, verify remote SHA and clean status. Report SHA, checks and next ID. The latest shared commit is the checkpoint. No ZIP or prior chat is needed.
 
 Run `npm run test:browser` after frontend changes. Install Playwright Chromium or set CHROMIUM_PATH to the local Chromium executable. The suite starts its own localhost Vite server on port 4185 and mocks Auth, Turnstile and API responses.
+
+Check server code with Deno 2 using `deno check --node-modules-dir=none --no-lock supabase/functions/{register,recover,photo}/index.ts` in Bash, then `deno test --node-modules-dir=none --no-lock tests/photo.test.ts`. These tests use synthetic image bytes and no hosted data.

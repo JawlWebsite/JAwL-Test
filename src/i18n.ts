@@ -1,4 +1,18 @@
 const rows = {
+  spiral: ["ספירלת האנרגיה", "Energy Spiral"],
+  grid: ["גלריה", "Grid"],
+  sharedPhoto: ["תמונה משותפת", "Shared photo"],
+  unavailable: ["לא זמין", "Unavailable"],
+  firstPhoto: [
+    "כאן יוצגו תמונות שאושרו לשיתוף.",
+    "Approved shared photos will appear here.",
+  ],
+  close: ["סגירה", "Close"],
+  larger: ["הגדלה", "Zoom in"],
+  smaller: ["הקטנה", "Zoom out"],
+  fullscreen: ["מסך מלא", "Full screen"],
+  approvedActions: ["פעולות מאושרות", "Approved actions"],
+  issued: ["נקודות שהונפקו", "JAwL issued"],
   wallet: ["הארנק שלי", "My wallet"],
   refreshWallet: ["רענון יתרה", "Refresh balance"],
   earned: ["נקודות שהרווחתי", "Earned"],
