@@ -20,7 +20,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [ ] A5-live — Run SMOKE_TESTS.md in isolated Supabase, including confirmation email delivery controls, redirects, synthetic namespace trigger, both TOTP factors and stable Google linking.
 - [x] A6 — Separated auth, member and founder screens with shared types and community ID. Migration 0011 adds registry metadata and policy references.
 - [x] B1 — Added migration 0012 and Founder Studio drafts, history, validation, import/export, registration controls, bilingual blocks and branding preview.
-- [ ] B1-extension — Complete §18 block types, uploaded branding, scheduled publication, detailed diffs, accessible layout controls and tab registry with actual member modules. Verify remaining §77 Studio scenarios with D1.
+- [ ] B1-extension (Codex, ad3e5cb, navigation and Spiral controls) — Complete §18 block types, uploaded branding, scheduled publication, detailed diffs, accessible layout controls and tab registry with actual member modules. Verify remaining §77 Studio scenarios with D1.
 - [x] B2 — Added versioned numeric action designer, visual expression trees, server validation and generated member estimates in migration 0013 and src/energy.
 - [ ] B2-extension — Add nonnumeric fields, categories, evidence settings, named coefficients, unit-conversion and conditional templates, scheduled changes and full §33–35 validation. Ensure no retroactive changes.
 
