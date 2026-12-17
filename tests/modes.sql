@@ -8,6 +8,10 @@ select ok((select count(*)=1 from profiles) and (select count(*)=0 from audit_lo
 select fails(format('select * from list_invites(%L)',:c));
 select fails('select new_recovery_codes()');
 set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000007","aal":"aal2"}';
+-- 0006 permits onboarding while keeping the founder membership protected.
+select mark_welcomed(:c);
+select ok((select welcomed_at is not null from memberships where community_id=:c and profile_id=me()),'founder welcome recorded');
+select fails(format('select set_membership(%L,%L,''suspended'')',:c,me()));
 select mode('open'); reset role; select ok(reg('m_open')='active','open mode');
 set role authenticated; select mode('closed'); reset role; select fails($$select reg('m_closed')$$);
 set role authenticated; select mode('invite_open');

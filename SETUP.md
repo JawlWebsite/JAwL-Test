@@ -16,8 +16,8 @@ Collect in a private note:
 CHECK: project status is healthy.
 
 ## 2. Database
-Dashboard > SQL Editor > New query. Open C:\jawl-test\supabase\migrations\0001_core.sql in Notepad, copy all, paste, Run. Repeat for 0002, 0003, 0004, 0005, in order, once each. Stop at any error.
-CHECK (SQL Editor): `select version from schema_migrations order by 1;` shows 1 to 5.
+Dashboard > SQL Editor > New query. Open C:\jawl-test\supabase\migrations\0001_core.sql in Notepad, copy all, paste, Run. Repeat for 0002, 0003, 0004, 0005, 0006, in order, once each. Stop at any error.
+CHECK (SQL Editor): `select version from schema_migrations order by 1;` shows 1 to 5. Migration 0006 replaces a function without recording a version. Also check that `select pg_get_functiondef('public.guard_founder()'::regprocedure);` mentions welcomed_at. Never infer the next filename from that table alone.
 
 ## 3. Turnstile (human check)
 Cloudflare > Turnstile > Add widget. Hostnames: YOURGITHUBNAME.github.io. Copy Site key and Secret key.
@@ -42,16 +42,7 @@ ALLOWED_ORIGIN has no path and no final slash. CHECK: Dashboard > Edge Functions
 
 ## 7. Publish the site
 GitHub repository > Settings > Secrets and variables > Actions > Variables > New: VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY (public key), VITE_TURNSTILE_SITE_KEY.
-Settings > Pages > Source: GitHub Actions. Then in PowerShell:
-    git init -b main
-    git add .
-    git status
-CHECK: the list has no node_modules and no .env file (.env.example is fine).
-    git commit -m "JAwL test"
-    git remote add origin https://github.com/YOURGITHUBNAME/jawl-test.git
-    git push -u origin main
-(If commit asks who you are, run the two `git config` lines it prints.)
-CHECK: Actions tab shows a green run (to repeat: Run workflow); the site opens in Hebrew.
+For this separate test repository only, set Pages source to GitHub Actions. Use a development branch for the first commit and push. The workflow supports manual deployment from Actions once present on the default branch. Review the selected repository and target before running it. Never dispatch the live workflow without explicit founder approval.
 
 ## 8. Founder
 Register `founder_test` on the site. Supabase > Authentication > Users: copy its User UID. SQL Editor:
@@ -64,5 +55,4 @@ Google: create a web OAuth client in console.cloud.google.com with the callback 
 
 ## Founder recovery (project owner only)
 Lost phone: SQL Editor `delete from auth.mfa_factors where user_id='USER-UID';` then log in and enrol again.
-Lost account: register a new username (it stays pending), copy its UID, then first run `delete from memberships where profile_id=(select id from profiles where auth_user_id='NEW-UID'); delete from profiles where auth_user_id='NEW-UID';` and then `select recover_founder('00000000-0000-0000-0000-000000000001','NEW-UID','reason');`
-After this, log in with the NEW username (registration must not be in closed mode while doing it).
+Lost account: follow docs/DECISIONS.md. Use a new Auth identity with no JAwL profile, created by the project owner through Auth administration. Verify ownership and the target UUID first. Stop if the identity already has a profile. Never remove memberships or profiles. The owner-only recover_founder procedure reassigns the existing founder profile and invalidates old sessions and recovery codes. Verify the new login, MFA and unchanged history in isolation.

@@ -1,0 +1,15 @@
+# JAwL development history
+
+## 2026-12-17 · W1 · dev/reconciliation
+
+- Established AGENTS.md and CLAUDE.md, prioritized SPEC §§1–85 in TASKS.md and replaced the ZIP handoff with a branch checkpoint in PROGRESS.md.
+- Updated SETUP.md for 0006, branch safety and profile-preserving founder recovery.
+- Isolated tests/run.sh from existing databases and added founder onboarding and protection checks in tests/modes.sql. No application or migration changes.
+
+## 2026-12-17 · f41ac94
+
+- Added migration 0006 to allow founder welcome timestamps while retaining the founder membership guard.
+
+## 2026-12-17 · b11bbd1
+
+- Initial Phase A source, specification, decisions, migrations 0001–0005, authentication and founder screens, Edge Functions, tests, setup and Pages workflow. Deployment status has not been independently verified.
