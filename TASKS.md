@@ -5,7 +5,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] W1 — Reconcile source, migrations and tests. Establish shared checkpoints and isolated SQL tests.
 
 ## P0 · Phase A security and preservation
-- [ ] A2-recovery-audit — **Interrupted, released for pickup.** Last verified implementation 613f9b1. Resume d99076f on origin/wip/a2-recovery-0036-7515e4f from claim 7515e4f. Reserve 0036 for this work, then 0037. See PROGRESS for file inventory, tests and integration steps. Do not duplicate the migration.
+- [ ] A2-recovery-audit — **Interrupted, released for pickup.** Last verified implementation 613f9b1. Resume d99076f on origin/wip/a2-recovery-0036-7515e4f from claim 7515e4f. Reserve 0036 for this work, then 0037. Repeat Chromium (auth.spec.ts line 1069 failed during checkout changes) and Deno. See PROGRESS for file inventory, tests and integration steps. Do not duplicate the migration.
 - [x] A2-visibility — Isolated recovery codes in the account view with rotation confirmation, manual hiding, two-minute expiry and stale response protection.
 - [x] D1-gestures — Added anchored two-finger zoom and pointer dragging to PhotoLayout and Spiral with independent grid and keyboard controls.
 - [x] E1-publication — Separated publication from voting in Governance and 0035 and added vote closure audits.
