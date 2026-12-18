@@ -76,6 +76,7 @@ Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C
 - [ ] OD4 — Remaining work includes per-assessment moderation, explicit revision links and information replies. Immutable submissions, questions and participation controls landed in 0039 and OD4-client.
 - [x] OD5-energy — Added 0040 for versioned discovery terms and one immutable decision per discovery.
 - [x] OD5-client — Connected Founder reward policy settings, source selection, manual calculation revisions, separate energy outcomes and exact confirmation.
+- [ ] OD5-correction (Codex, d95369d) — Reserve 0042 to extend downward corrections to discovery credits.
 - [ ] OD5 — Remaining work includes duplicate image screening, downward discovery corrections, hosted wallet and aggregate reconciliation. Core decision and issuance are implemented in 0040 and OD5-client. Energy rejection does not unpublish.
 - [x] OD6-promotion — Added guarded 0041 for private, audited promotion to a reproducible inactive draft.
 - [x] OD6-client — Connected bilingual Designer to private approved calculations with manual mapping, required sources, exact preview and separate publication.
