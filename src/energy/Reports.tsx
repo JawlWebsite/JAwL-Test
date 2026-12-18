@@ -1,3 +1,4 @@
+import { SourceList, type Sources } from "./Sources";
 import { describe, type Expression } from "./expression";
 import { type PhotoCheck, Guidance, type Guide } from "./Guide";
 import { Questions, type Answers, type Question } from "./Questions";
@@ -183,7 +184,7 @@ type Report = {
   points: number;
   profiles: { display_name: string };
   action_versions: {
-    definition: {
+    definition: Sources & {
       name: Copy;
       fields: {
         label: Copy;
@@ -279,8 +280,9 @@ function Review({ r, t, admin }: Screen & { r: Report; admin: boolean }) {
       <details>
         <summary>{t("expression")}</summary>
         <p>{d.assumptions}</p>
+        <SourceList t={t} data={d} />
         <p className="formulaSummary" dir="ltr">
-          {describe(d.formula, d.fields, lang)}
+          {describe(d.formula, [...d.fields, ...(d.coefficients ?? [])], lang)}
         </p>
         <p>
           {t("rate")} · {d.rate}

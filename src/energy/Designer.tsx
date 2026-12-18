@@ -1,3 +1,4 @@
+import { SourceEditor, SourceList, type Sources } from "./Sources";
 import {
   photoOptions,
   type PhotoCheck,
@@ -28,7 +29,7 @@ type Field = {
   min: number;
   max: number;
 };
-type Definition = {
+type Definition = Sources & {
   name: Copy;
   fields: Field[];
   defaults?: Record<string, number>;
@@ -93,7 +94,7 @@ function fromTemplate(key: keyof typeof templates): Action {
 
 type FormulaProps = Screen & {
   value: Expression;
-  fields: Field[];
+  fields: Pick<Field, "key" | "label" | "unit">[];
   change: (expr: Expression) => void;
   level?: number;
 };
@@ -652,15 +653,16 @@ export function Designer({ t }: Screen) {
             show(null);
           }}
         />
+        <SourceEditor t={t} data={d} formula={d.formula} change={change} />
         <h3>{t("expression")}</h3>
         <p>{t("unitReminder")}</p>
         <p className="card formulaSummary" dir="ltr">
-          {describe(d.formula, d.fields, lang)}
+          {describe(d.formula, [...d.fields, ...(d.coefficients ?? [])], lang)}
         </p>
         <Formula
           t={t}
           value={d.formula}
-          fields={d.fields}
+          fields={[...d.fields, ...(d.coefficients ?? [])]}
           change={(formula) => change({ formula })}
         />
         <label>
@@ -826,13 +828,17 @@ export function Estimates({ t }: Screen) {
           <>
             <Guidance guide={action.definition.guide} t={t} />
             <p>{action.definition.assumptions}</p>
+            <SourceList t={t} data={action.definition} />
             <p className="formulaSummary">
               {t("expression")}
               <br />
               <bdi dir="ltr">
                 {describe(
                   action.definition.formula,
-                  action.definition.fields,
+                  [
+                    ...action.definition.fields,
+                    ...(action.definition.coefficients ?? []),
+                  ],
                   t("languageCode") as Language,
                 )}
               </bdi>

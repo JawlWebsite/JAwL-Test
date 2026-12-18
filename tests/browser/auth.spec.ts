@@ -879,6 +879,17 @@ test("founder publishes report questions and reviews private responses with a pr
   await editor.getByLabel("Entry unit name · he").fill("זוג");
   await editor.getByLabel("Formula units per entry unit").fill("2");
   await editor.getByLabel("Report default").fill("2");
+  await editor.getByLabel("Additional references").fill("Lab protocol 2025");
+  await editor.getByRole("button", { name: "Add coefficient" }).click();
+  await editor.getByLabel("Coefficient name · en").fill("Dryer saving");
+  await editor.getByLabel("Coefficient name · he").fill("חיסכון במייבש");
+  await editor.getByLabel("Coefficient value").fill("5040000");
+  await editor.getByLabel("Coefficient unit").fill("J/cycle");
+  await editor.getByLabel("Coefficient source").fill("Fixture table 3");
+  await editor.getByLabel("Energy formula in joules").nth(2).selectOption("@1");
+  await expect(
+    editor.locator(".sources").getByRole("button", { name: "Remove" }),
+  ).toBeDisabled();
   const guide = editor.locator(".guideEditor");
   await guide.locator("summary").click();
   await guide.getByLabel("Display order").fill("4");
@@ -938,6 +949,10 @@ test("founder publishes report questions and reviews private responses with a pr
   await expect(calculator.getByLabel("Cycles avoided · Pair")).toHaveValue("1");
   await calculator.getByLabel("Cycles avoided · Pair").fill("0.5");
   await expect(calculator.getByText("1 count", { exact: true })).toBeVisible();
+  await expect(calculator.locator(".sources")).toContainText(
+    "Lab protocol 2025",
+  );
+  await expect(calculator.locator(".sources")).toContainText("5040000 J/cycle");
   await calculator.getByLabel("Detail").fill("Private answer");
   await expect(
     calculator.getByRole("button", { name: "Calculate estimate" }),
@@ -981,8 +996,9 @@ test("founder publishes report questions and reviews private responses with a pr
   await expect(queue).toContainText("1 Pair = 2 count");
   await queue.getByText("Energy formula in joules").click();
   await expect(queue.locator(".formulaSummary")).toContainText(
-    "Cycles avoided [count] × 5040000",
+    "Cycles avoided [count] × Dryer saving [J/cycle]",
   );
+  await expect(queue.locator(".sources")).toContainText("Fixture table 3");
   await expect(queue.getByText(/Reward rounding/)).toContainText(
     "Nearest 0.001 JAwL",
   );

@@ -36,3 +36,9 @@ Under **Required photo details**, choose any combination of visible activity, qu
 In the designer select the formula unit first. Check **Add a custom entry unit**. Enter both labels and the number of formula units represented by one new unit. For example, select J and name the alternative MJ in both languages. Enter 1000000. In the sample choose MJ, enter 2 and confirm the formula receives 2000000 J. Document the conversion source. If you change the formula unit, re-enter the factor.
 
 Each field can have one alternative in addition to built-in choices. Use a distinct name up to 40 characters and a factor from 0.000000001 to 1000000000. This supports multiplication by a fixed factor. Never use a guessed energy equivalent for a non-energy measurement. The server validates the definition and the submitted quantity in formula units. It does not certify the scientific basis of a conversion. Reports retain the canonical quantity and pinned definition, without recording which display unit was selected.
+
+## Trace a calculation
+
+In Calculation sources record a public reference with author, date, publication and page or table. Add a coefficient, supply both names, its numeric value, unit and specific source. Choose the name in any formula selector. For example, multiply distance in km by the difference between two J/km factors for the same accounting boundary. State uncertainties and applicability in assumptions. The system validates numbers and structure. It cannot establish the scientific accuracy of a source.
+
+Preview using a known example. Publishing creates an immutable version. Edit the value and citation together when the evidence changes. Earlier reports use their original version at approval. Remove a coefficient from every formula position before deleting it. References are plain text visible to members. Keep private information out.

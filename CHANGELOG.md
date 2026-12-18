@@ -176,3 +176,7 @@
 ## 2026-12-18 · B2-sources
 
 - Implemented server-side named coefficients and source citations in 0031.
+
+## 2026-12-18 · B2-source-editor
+
+- Added a bilingual coefficient editor, formula selection and citations in estimates and report review.
