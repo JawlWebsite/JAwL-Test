@@ -26,7 +26,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] B1-appearance — Migration 0022 and bilingual presets for accent, mode, typography and text size. Preview contrast and narrow screen checks in Chromium.
 - [ ] B1-extension — Complete §18 image, statistics and layout blocks, uploaded branding, scheduled publication, accessibility review and optional statistics module. Verify remaining §77 Studio scenarios with D1.
 - [x] B2 — Added versioned numeric action designer, visual expression trees, server validation and generated member estimates in migration 0013 and src/energy.
-- [ ] B2-extension — Add nonnumeric fields, categories, evidence settings, named coefficients, unit-conversion and conditional templates, scheduled changes and full §33–35 validation. Ensure no retroactive changes.
+- [ ] B2-extension (Codex, ff5aff5, visual action templates and coefficient edits) — Add nonnumeric fields, categories, evidence settings, named coefficients, unit-conversion and conditional templates, scheduled changes and full §33–35 validation. Ensure no retroactive changes.
 
 ## P2 · Functional community release
 
