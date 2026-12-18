@@ -54,3 +54,5 @@ Use the original action for a revision. Separate actions have independent limits
 ### Browser preferences
 
 The Founder sets the community language and display mode. Guests and members can override them at the top of the page. **Community theme** follows the published theme. **Reset language and theme** follows both published defaults again. Choices are stored for this community in this browser, shared by people using the same browser profile. They do not change Studio previews or sync across devices. When browser storage is unavailable, choices last only for the current view.
+
+For approved discoveries use the [Designer promotion procedure](ADMIN_GUIDE.md#turn-an-approved-calculation-into-a-catalog-action). Mapping is manual. Free-text formulas never execute. Only the initial inactive draft must reproduce the original physical result.

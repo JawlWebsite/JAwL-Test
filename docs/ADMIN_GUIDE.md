@@ -122,3 +122,10 @@ Open Discovery energy review. Publish a separate reward policy first. Review the
 Check the original activity and proof for duplicates, including earlier catalog reports. Review estimates and questions. Copy a proposed calculation into the editor or write your own. Select additional estimates only when used as sources. Reconcile the assumptions, measurements, formula and scientific references manually. The software does not validate the science or evaluate free text. Enter the final physical joules and boundary. Read the exact reward in the confirmation before accepting. A Founder receives zero for their own activity. Decisions are final, so refresh after an uncertain response. Discovery reward adjustments are not yet supported.
 
 Rejection or insufficient evidence leaves energy unknown. Photo review remains separate. An approved private measurement counts in totals without making its image visible.
+
+### Turn an approved calculation into a catalog action
+
+1. In Designer start a new action, choose a template or reuse an action. Choose **Create draft from approved calculation** and link the reviewed example. Only unused approvals appear.
+2. Treat the displayed calculation as private. Enter a public bilingual name, measurement fields and units, named coefficients, formula, sources, photo requirements and reward limits. Use a synthetic sample. Review the boundary and check that your sample reproduces the approved joules exactly. Template defaults require independent scientific review.
+3. Choose **Calculate estimate**, then **Save draft**. If saving is unavailable check the required sources, answers and sample result. Only one draft can be linked per approval. The original photo, notes and credit stay separate.
+4. Review the inactive draft, enable it, preview again and publish when ready. This creates another catalog version. Check it with a regular member account.

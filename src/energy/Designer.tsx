@@ -1,3 +1,4 @@
+import { Promotion, type Origin } from "./Promotion";
 import { Limits, type RewardLimits } from "./RewardLimits";
 import { SourceEditor, SourceList, type Sources } from "./Sources";
 import {
@@ -331,8 +332,16 @@ async function catalog(publishedOnly: boolean) {
         a.action_id.localeCompare(b.action_id),
     );
 }
+// Compare decimal strings without losing precision above Number.MAX_SAFE_INTEGER.
+function decimal(value: string) {
+  return String(value)
+    .replace(/(\.\d*?)0+$/, "$1")
+    .replace(/\.$/, "");
+}
+
 export function Designer({ t }: Screen) {
   const lang = t("languageCode") as Language;
+  const [origin, link] = useState<Origin>();
   const [actions, list] = useState<Action[]>([]);
   const [action, edit] = useState<Action>(newAction);
   const [quote, show] = useState<Quote | null>(null);
@@ -362,13 +371,20 @@ export function Designer({ t }: Screen) {
         show(await must(sb.rpc("preview_action", args)));
       else {
         const version = await must(
-          sb.rpc("save_action", {
-            ...args,
-            a: action.action_id,
-            expected_version: action.version,
-            publish,
-          }),
+          origin
+            ? sb.rpc("promote_discovery", {
+                ...args,
+                a: action.action_id,
+                event_id: origin.discovery,
+              })
+            : sb.rpc("save_action", {
+                ...args,
+                a: action.action_id,
+                expected_version: action.version,
+                publish,
+              }),
         );
+        link(undefined);
         edit({ ...action, version, published: publish });
         show(null);
         list(await catalog(false));
@@ -385,6 +401,7 @@ export function Designer({ t }: Screen) {
       <summary>{t("designer")}</summary>
       <fieldset disabled={busy}>
         <select
+          disabled={!!origin}
           aria-label={t("action")}
           value={action.version ? action.action_id : ""}
           onChange={(e) => {
@@ -428,6 +445,7 @@ export function Designer({ t }: Screen) {
         <label>
           {t("startTemplate")}
           <select
+            disabled={!!origin}
             value=""
             onChange={(e) => {
               const key = e.target.value as keyof typeof templates;
@@ -447,6 +465,18 @@ export function Designer({ t }: Screen) {
             ))}
           </select>
         </label>
+        {!action.version && (
+          <Promotion
+            t={t}
+            origin={origin}
+            choose={(row) => {
+              link(row);
+              show(null);
+              fail(false);
+              if (row) change({ active: false, boundary: row.boundary });
+            }}
+          />
+        )}
         <p>{t("provisional")}</p>
         {locales.map((l) => (
           <label key={l}>
@@ -497,6 +527,7 @@ export function Designer({ t }: Screen) {
         <label>
           {t("boundary")}
           <select
+            disabled={!!origin}
             value={d.boundary}
             onChange={(e) => change({ boundary: e.target.value })}
           >
@@ -676,7 +707,13 @@ export function Designer({ t }: Screen) {
             show(null);
           }}
         />
-        <SourceEditor t={t} data={d} formula={d.formula} change={change} />
+        <SourceEditor
+          required={!!origin}
+          t={t}
+          data={d}
+          formula={d.formula}
+          change={change}
+        />
         <h3>{t("expression")}</h3>
         <p>{t("unitReminder")}</p>
         <p className="card formulaSummary" dir="ltr">
@@ -722,6 +759,7 @@ export function Designer({ t }: Screen) {
         <label>
           <input
             type="checkbox"
+            disabled={!!origin}
             checked={d.active}
             onChange={() => change({ active: !d.active })}
           />{" "}
@@ -747,12 +785,18 @@ export function Designer({ t }: Screen) {
         {quote && output(quote)}
         <div className="row">
           <button
-            disabled={missingAnswer(d.questions, action.sample)}
+            disabled={
+              missingAnswer(d.questions, action.sample) ||
+              (!!origin &&
+                (!d.references?.trim() ||
+                  !quote ||
+                  decimal(quote.joules) !== decimal(origin.joules)))
+            }
             onClick={() => run(false)}
           >
             {t("saveDraft")}
           </button>
-          <button disabled={!quote} onClick={() => run(true)}>
+          <button disabled={!quote || !!origin} onClick={() => run(true)}>
             {t("publish")}
           </button>
         </div>

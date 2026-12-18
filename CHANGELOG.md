@@ -288,3 +288,7 @@
 ## 2026-12-18 · OD6-promotion
 
 - Added guarded 0041 for private, audited promotion to a reproducible inactive draft.
+
+## 2026-12-18 · OD6-client
+
+- Connected bilingual Designer to private approved calculations with manual mapping, required sources, exact preview and separate publication.

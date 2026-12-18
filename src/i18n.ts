@@ -471,6 +471,25 @@ const rows = {
   addField: ["הוספת שדה", "Add field"],
   expression: ["נוסחת אנרגיה בג׳אול", "Energy formula in joules"],
   calculationSources: ["מקורות החישוב", "Calculation sources"],
+  promotion: [
+    "יצירת טיוטה מחישוב מאושר",
+    "Create draft from approved calculation",
+  ],
+  noPromotion: [
+    "אין חישובים זמינים בעמוד זה",
+    "No available calculations on this page",
+  ],
+  useDiscovery: ["קישור החישוב לטיוטה זו", "Link calculation to this draft"],
+  unlinkDiscovery: ["ניתוק החישוב", "Unlink calculation"],
+  privateCalculation: [
+    "חישוב פרטי לעיון בלבד",
+    "Private calculation for reference",
+  ],
+  requiredSources: ["מקורות מדעיים (חובה)", "Scientific references (required)"],
+  promotionGuide: [
+    "החישוב פרטי. הזינו רק פרטים המותרים לפרסום. הגדירו נוסחה, מקדמים, יחידות, מקורות ודרישות צילום. חשבו דוגמה שתואמת בדיוק לערך המאושר בג׳אול כדי לשמור טיוטה לא פעילה. הפרסום בנפרד.",
+    "Keep the calculation private. Enter only publishable details. Set the formula, coefficients, units, references and photo requirements. Preview a sample that exactly matches the approved joules to save an inactive draft. Publish separately.",
+  ],
   referenceList: [
     "מקורות נוספים (לא חובה)",
     "Additional references (optional)",

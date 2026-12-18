@@ -1894,3 +1894,73 @@ test("Founder combines estimates, revises the calculation and confirms exact cre
     "2750 J · 2.750 JAwL",
   );
 });
+
+test("discovery promotion keeps private notes out of the draft and requires an exact preview", async ({
+  page,
+}) => {
+  await founder(page);
+  const editor = page.locator(".designer");
+  const discovery = "42000000-0000-0000-0000-000000000005";
+  await page.route("**/rest/v1/discovery_energy?*", (r) => {
+    expect(
+      new URL(r.request().url()).searchParams.get("discovery_promotions"),
+    ).toBe("is.null");
+    return r.fulfill({
+      json: [
+        {
+          discovery,
+          reviewed_at: "2026-12-18T00:00:00Z",
+          boundary: "electricity",
+          joules: "5040000.00",
+          calculation: {
+            formula: "private equation",
+            assumptions: "private note",
+            measurements: "1 cycle",
+            references: "private research",
+          },
+        },
+      ],
+    });
+  });
+  let match = false;
+  await page.route("**/rpc/preview_action", (r) =>
+    r.fulfill({
+      json: { joules: match ? "5040000" : "5039999", points: "5040" },
+    }),
+  );
+  let saved: any;
+  await page.route("**/rpc/promote_discovery", (r) => {
+    saved = r.request().postDataJSON();
+    return r.fulfill({ json: 1 });
+  });
+  await editor.locator(":scope > summary").click();
+  await editor
+    .getByRole("combobox", { name: "New action from template" })
+    .selectOption("quantityCoeff");
+  await editor.getByText("Create draft from approved calculation").click();
+  await editor.getByText("Link calculation to this draft").click();
+  await expect(editor.getByText("private equation")).toBeVisible();
+  await editor
+    .getByLabel("Assumptions and sources")
+    .fill("Synthetic local check");
+  await editor
+    .getByLabel("Scientific references (required)")
+    .fill("Approved public source");
+  const preview = editor.getByRole("button", { name: "Calculate estimate" });
+  const save = editor.getByRole("button", { name: "Save draft", exact: true });
+  await preview.click();
+  await expect(editor.getByRole("status")).toContainText("5039999 J");
+  await expect(save).toBeDisabled();
+  match = true;
+  await preview.click();
+  await expect(save).toBeEnabled();
+  await expect(
+    editor.getByRole("button", { name: "Publish", exact: true }),
+  ).toBeDisabled();
+  await save.click();
+  await expect(editor.getByText("private equation")).toHaveCount(0);
+  expect(saved.event_id).toBe(discovery);
+  expect(saved.d.active).toBe(false);
+  expect(saved.d.references).toBe("Approved public source");
+  expect(JSON.stringify(saved)).not.toContain("private");
+});

@@ -21,7 +21,9 @@ export function SourceEditor({
   data,
   formula,
   change,
+  required,
 }: Screen & {
+  required?: boolean;
   data: Sources;
   formula: Expression;
   change: (data: Sources) => void;
@@ -35,7 +37,7 @@ export function SourceEditor({
       <h3>{t("calculationSources")}</h3>
       <p>{t("sourceHint")}</p>
       <label>
-        {t("referenceList")}
+        {t(required ? "requiredSources" : "referenceList")}
         <textarea
           dir="auto"
           maxLength={2000}
