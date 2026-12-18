@@ -4,7 +4,7 @@
 ## 0. Prepare
 1. Accounts: supabase.com, github.com, dash.cloudflare.com. Turn on two-factor login for each.
 2. Install Node.js LTS from nodejs.org and Git from git-scm.com (default options).
-3. Unzip jawl.zip to C:\jawl-test. Open that folder in File Explorer, right-click empty space, "Open in Terminal".
+3. Verify the package checksum. Extract the folder containing SETUP.md into a new C:\jawl-test directory. Open that folder in File Explorer, right-click empty space, "Open in Terminal".
 CHECK in PowerShell: `node -v` (22.12 or higher), `git --version`, `dir` (shows SETUP.md). If npm is blocked by "running scripts is disabled", type `npm.cmd` and `npx.cmd` instead.
 
 ## 1. Supabase project
@@ -36,8 +36,11 @@ github.com > New repository `jawl-test`, empty (no README). Site address will be
 ## 6. Server functions (PowerShell in C:\jawl-test)
     npx supabase login
     npx supabase link --project-ref REF
-    npx supabase secrets set TURNSTILE_SECRET=SECRETKEY ALLOWED_ORIGIN=https://YOURGITHUBNAME.github.io
-    npx supabase functions deploy register recover photo --no-verify-jwt
+Set TURNSTILE_SECRET and ALLOWED_ORIGIN through the protected Edge secret settings. Verify the isolated project ref in each command. See docs/RELEASE_CANDIDATE.md for runtime variables, proxy checks and why these functions accept requests from signed-out users.
+
+    npx supabase functions deploy register --project-ref REF --no-verify-jwt
+    npx supabase functions deploy recover --project-ref REF --no-verify-jwt
+    npx supabase functions deploy photo --project-ref REF --no-verify-jwt
 ALLOWED_ORIGIN has no path and no final slash. CHECK: Dashboard > Edge Functions lists register, recover and photo.
 
 ## 7. Publish the site

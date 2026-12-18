@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 import { clientAddress, readBody } from "./request.js";
 
 export const human = async (token: string, ip: string) => {

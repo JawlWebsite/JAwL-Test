@@ -28,7 +28,14 @@ for f in supabase/migrations/*.sql; do
   fi
 done
 $U -f tests/security.sql
-$U -v upgrade_script="$work/upgrade.sql" -v migration_count="$count" -f tests/upgrade.sql
+$U -f ops/preflight_0006.sql
+$U -At -f ops/reconcile.sql > "$work/before.txt"
+$U -v after_counts="$work/after.txt" -v upgrade_script="$work/upgrade.sql" -v migration_count="$count" -f tests/upgrade.sql
+cmp "$work/before.txt" "$work/after.txt"
+echo "PASS unchanged 0006 reconciliation totals"
+if $U -f ops/preflight_0006.sql >"$work/repeat.log" 2>&1; then echo "FAIL upgrade repeat allowed"; exit 1; fi
+grep -q 'Unexpected version history' "$work/repeat.log"
+echo "PASS repeat 0006 upgrade refused"
 createdb jawl_test
 P="psql -q -v ON_ERROR_STOP=1 -d jawl_test"
 $P -f tests/stub.sql; for f in supabase/migrations/*.sql; do $P -f $f; done
@@ -63,8 +70,13 @@ else
   echo "SKIP encryption rehearsal (gpg unavailable)"
 fi
 pg_restore --exit-on-error -d jawl_restore "$archive"
-q="select (select count(*) from ledger),(select sum(balance) from balances),(select count(*) from config_versions),(select count(*) from auth.users),(select count(*) from ballots),(select count(*) from reports),(select count(*) from storage.objects),(select sum(weight) from vote_weights)"
-[ "$(psql -tAc "$q" -d jawl_test)" = "$(psql -tAc "$q" -d jawl_restore)" ] && echo "PASS local dump/restore" || { echo "FAIL restore"; exit 1; }
+for db in jawl_test jawl_restore; do
+  psql -Xq -v ON_ERROR_STOP=1 -d "$db" -f ops/reconcile.sql -f ops/postflight.sql
+  psql -XqAt -v ON_ERROR_STOP=1 -d "$db" -f tests/restore_fingerprints.sql > "$work/$db.txt"
+  test -s "$work/$db.txt"
+done
+cmp "$work/jawl_test.txt" "$work/jawl_restore.txt"
+echo "PASS local dump/restore full table fingerprints"
 $P -c "insert into recovery_codes select h('race'),id from profiles where username='user3'"
 : > "$work/race"; for i in $(seq 10); do psql -tAc "select use_recovery_code('user3','race') is not null" -d jawl_test >>"$work/race" & done; wait
 [ "$(grep -c t "$work/race")" = 1 ] && echo "PASS one winner per recovery code" || { echo FAIL race; exit 1; }

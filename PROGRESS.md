@@ -1,10 +1,18 @@
 # JAwL handover
 
-**B2-catalog local checkpoint · pilot incomplete · next G2-candidate unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**G2-candidate · isolated rehearsal only · next B2-extension unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Claim G2-candidate for the consolidated release rehearsal and package. Next migration is 0026. See docs/proposals/README.md for the disposition of Claude’s findings.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. If isolated provider access is available, prioritize A3-live and A5-live under the release runbook. For independent local work, claim B2-extension and start with numeric defaults, duration and unit selectors. Keep existing expression and report snapshots compatible. Next migration is 0026. See docs/proposals/README.md for the disposition of Claude’s findings.
+
+## G2-candidate · based on a8f8e65
+
+Read [the release procedure](docs/RELEASE_CANDIDATE.md) and [hosted smoke plan](SMOKE_TESTS.md). Production release is on hold. No main changes, site deployment, live queries or Supabase changes were made. The archive includes the exact commit, checksums and ordered 0007–0025 list. Never apply 0001–0006 or bootstrap to an existing installation. Use ops/preflight_0006.sql only for the original 0006 state. Keep the old destructive handler retired.
+
+Local verification on Node 24.22, PostgreSQL 17.12 and Deno 2.9 passed via sh tests/verify.sh. Clean npm ci, build, 14 Node tests, PWA check, 328 SQL/shell PASS lines including repetitions, structural privilege rules and the separate 90-entry grant snapshot passed. The populated upgrade preserved the 11 original fixture tables, matched reconciliation output and rejected repeat preflight. The encrypted archive restored with matching table fingerprints. Storage bytes and managed Auth restore were outside this rehearsal.
+
+Mocked checks include 15 Chromium flows. Three Deno entry points type-checked and five synthetic photo tests passed, including access loss during processing. These did not contact hosted Supabase or prove deployed service behavior. The original 85 sections, decisions and migrations 0001–0022 match ea4f1b5. See the separate live evidence section below.
 
 ## B2-catalog · based on 7098609
 
@@ -126,7 +134,7 @@ Migration 0015, src/wallet and tests/wallet.sql. 11 Node tests, build, 180 SQL/s
 
 ## A1 · based on 63f8ff0
 
-Migration 0007 verifies 0006 and records versions 6 and 7. Ship the new register handler before switching SQL, then update the UI in a coordinated maintenance window. Old registration calls will fail closed after the change. Never run the old destructive handler against the new schema. The updated handler can leave an unfinished account. Sign in with the original credentials to resume. Founder sees counts older than one hour for marked accounts. Project owner can separately inspect orphan_auth_users() for legacy cases. Never remove those accounts. Consent records use published config version (0 for built-in bilingual defaults). Founder review of policy text is still required before public launch.
+Migration 0007 verifies 0006 and records versions 6 and 7. Pause writes and retire the old registration handler before switching SQL. Install the matched Edge handlers and then the UI under docs/RELEASE_CANDIDATE.md before reopening. Old registration calls will fail closed after the change. Never run the old destructive handler against the new schema. The updated handler can leave an unfinished account. Sign in with the original credentials to resume. Founder sees counts older than one hour for marked accounts. Project owner can separately inspect orphan_auth_users() for legacy cases. Never remove those accounts. Consent records use published config version (0 for built-in bilingual defaults). Founder review of policy text is still required before public launch.
 
 Verified 7 Node tests (replacement cases for destructive mocks), build and 67 SQL/shell checks including tests/registration.sql. Supabase Auth metadata, PostgREST, actual provider logins and the new screens remain unverified outside local fixtures.
 
@@ -146,4 +154,4 @@ Verified 7 Node tests (replacement cases for destructive mocks), build and 67 SQ
 | sh tests/run.sh | 50 PASS | PostgreSQL 17.12 with tests/stub.sql, all six migrations. Original 48 checks plus founder welcome and suspension protection |
 | SQL coverage | Local only | Selected RLS/MFA, invitations, rollback, ledger constraints, concurrent transfers, recovery race and dump/restore aggregate comparisons |
 
-The stub supplies synthetic sessions. Denial helpers accept any SQL exception. These checks do not establish hosted Auth permissions, exact rejection reasons or full recovery. SMOKE_TESTS.md remains unrun. Real provider browser flows, provider redirects, Turnstile, Edge runtime, actual session claims, backup of Auth and Storage, and Pages delivery remain unverified. Use isolated synthetic data. No live changes without explicit founder approval.
+The stub supplies synthetic sessions. Denial helpers accept any SQL exception. These checks do not establish hosted Auth permissions, exact rejection reasons or full recovery. This candidate has no hosted smoke results. Real provider browser flows, provider redirects, Turnstile, Edge runtime, actual session claims, backup of Auth and Storage, and Pages delivery remain unverified. Use isolated synthetic data. No live changes without explicit founder approval.

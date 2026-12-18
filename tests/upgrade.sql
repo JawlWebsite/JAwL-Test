@@ -9,6 +9,12 @@ begin
  end loop;
 end $$;
 \i :upgrade_script
+\o :after_counts
+\pset format unaligned
+\pset tuples_only on
+\i ops/reconcile.sql
+\o
+\i ops/postflight.sql
 do $$
 declare old record; current_rows jsonb;
 begin

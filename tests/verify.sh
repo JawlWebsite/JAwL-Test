@@ -11,4 +11,4 @@ sh tests/privileges.sh
 npm run test:browser
 deno check --node-modules-dir=none --no-lock supabase/functions/register/index.ts supabase/functions/recover/index.ts supabase/functions/photo/index.ts
 deno test --node-modules-dir=none --no-lock tests/photo.test.ts
-git diff --check
+if [ -d .git ]; then git diff --check; fi

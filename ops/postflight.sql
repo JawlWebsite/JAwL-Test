@@ -1,0 +1,35 @@
+-- Candidate schema checks, before enabling any writer.
+begin transaction isolation level repeatable read read only;
+do $$
+begin
+ if (select array_agg(version order by version) from public.schema_migrations)
+   is distinct from array(select generate_series(1,25)) then raise exception 'Expected 0001 through 0025'; end if;
+ if not exists(select 1 from pg_trigger t join pg_proc p on p.oid=t.tgfoid
+   where t.tgrelid='public.memberships'::regclass and t.tgname='founder_guard'
+   and t.tgenabled='O' and p.oid='public.guard_founder()'::regprocedure
+   and md5(replace(p.prosrc,chr(13),''))='935d8ae4cc67df502514130cbef781cc')
+   or not exists(select 1 from pg_trigger where tgrelid='auth.users'::regclass
+     and tgname='jawl_internal_login' and tgenabled='O' and tgfoid='public.guard_internal_login()'::regprocedure)
+   then raise exception 'Founder or Auth guard missing'; end if;
+ if exists(select 1 from public.config_versions where state='published' and public.valid_settings(data) is not true)
+ then raise exception 'Legacy publication requires private review. Preserve originals.'; end if;
+ if not exists(select 1 from storage.buckets where id='jawl-proof' and public=false
+   and file_size_limit=5242880 and allowed_mime_types=array['image/jpeg'])
+ then raise exception 'Private proof bucket mismatch'; end if;
+ if exists(select 1 from public.reports r where not exists(select 1 from storage.objects o
+      where o.bucket_id='jawl-proof' and o.name=r.proof))
+ then raise exception 'Report missing proof metadata'; end if;
+ if exists(select 1 from public.reports r where r.status='approved' and r.points>0
+    and not exists(select 1 from public.ledger l where l.event_key='report:'||r.id and l.community_id=r.community_id
+      and l.to_profile=r.contributor and l.amount=r.points and l.type='reward'))
+ then raise exception 'Approved credit is missing or inconsistent'; end if;
+ if exists(select 1 from public.ballots b left join public.vote_weights w using(proposal,profile_id)
+   where w.profile_id is null) then raise exception 'Ballot without frozen weight'; end if;
+end $$;
+select (select count(*) from public.reports) reports,
+ (select count(*) from storage.objects where bucket_id='jawl-proof') proof_objects,
+ (select count(*) from public.action_versions) action_versions,
+ (select count(*) from public.proposals) proposals,
+ (select count(*) from public.vote_weights) weights,
+ (select count(*) from public.ballots) ballots;
+commit;

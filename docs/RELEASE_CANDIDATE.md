@@ -1,0 +1,76 @@
+# JAwL rehearsal candidate · migrations 0001–0025
+
+**For isolated acceptance only. Production release is on hold.** The release ZIP includes the source revision in REVISION, an ordered UPGRADE_FROM_0006.txt and SHA256SUMS. Verify the archive digest against the handover, extract into a new folder, then run `sha256sum -c SHA256SUMS` there. The source has no project credentials, database dump or deployable site configuration.
+
+The candidate preserves the original specification and migrations 0001–0006. It includes registration and recovery fixes, Founder Studio, action definitions, proof and approval, wallet, Spiral, safety, governance, dashboard, adaptive presentation and the reviewed privileges and private questions. Consult [TASKS](../TASKS.md) for incomplete requirements. All hosted results need an environment, date, revision and evidence. Local verification cannot authorize release.
+
+## 1. Approvals and preparation
+
+1. Name the operator, reviewer, rollback contact, approved target and change window. Verify the project ref in the dashboard, connected database, Edge tooling and public frontend configuration separately. Stop if they disagree. Never infer a target from a previous CLI link. Use an isolated project and synthetic identities for rehearsal. A live backup, upgrade, secret or Edge change and website release each require explicit founder approval. A development commit grants none of these.
+2. Run `sh tests/verify.sh` under the conditions in [TESTING](TESTING.md). Require the encrypted archive check, both database paths and privilege comparison. Review all permission differences. Check the 85 sections, decisions, remaining issues, deployed client, Edge versions and current grants against source. Review supported settings privately. The new validators can reject old unsupported settings. Prepare a reviewed compatible version without overwriting history.
+3. Follow [BACKUP](BACKUP.md). Record verified restoration, asset-level reconciliation, recovery point and expected restoration time before any upgrade. Retain the previous frontend and Edge source, settings and database migration list. The old registration function has a deletion path and is excluded from rollback.
+4. Run the full sequence first in an isolated rehearsal. Use [SMOKE_TESTS](../SMOKE_TESTS.md) with separate founder, member, other-community and guest sessions. Avoid moving production identities or photographs to development. Record exceptions and obtain fixes before requesting approval.
+
+## 2. Freeze and verify a 0006 source
+
+Pause all writes including existing tabs, direct clients, RPCs, uploads, jobs, Auth signup, registration and recovery. Enforce the pause at the relevant ingress or platform controls. A maintenance banner alone cannot stop existing sessions. Drain in-flight requests. Retire the old register handler before changing SQL. If a reliable freeze is unavailable, stop. Take the final encrypted backup and record the exact recovery point.
+
+Use an owner connection to the verified target. Scripts under ops are read-only. Run with stop-on-error and save redacted output to private change records. An example for a preconfigured, isolated libpq service follows.
+
+```sh
+psql -X -v ON_ERROR_STOP=1 'service=jawl_rehearsal' -f ops/preflight_0006.sql
+psql -X -v ON_ERROR_STOP=1 'service=jawl_rehearsal' -f ops/reconcile.sql
+```
+
+- The original 0006 installation reports versions 1–5. The preflight checks the enabled founder guard and its function fingerprint, the initial founder, possible partial installations and a conflicting proof bucket. Investigate any mismatch. Never repair by inserting version numbers manually.
+- Compare the existing 0001–0006 definitions, the reserved username domain, aliases, custom grants, policies, Auth trigger permissions, exposed schemas and extensions with the rehearsal. A clean preflight alone does not prove an exact schema match.
+- Record counts, founder links, configuration versions, per-asset ledger and wallet totals and original audit rows. Reconciliation compares each individual balance with net ledger movements. Differences block the upgrade.
+- An installation already past 0006 requires its own inventory of applied versions and definitions. Apply only confirmed missing files. A new empty test project follows [SETUP](../SETUP.md). Never rerun bootstrap, a seed or the fresh-install instructions on an existing project.
+
+## 3. Apply the database changes in order
+
+Use the reviewed list in the package. Run **one SQL file at a time** in ascending filename order with stop-on-error. Each file owns its transaction. The following example runs the first file only after the preceding checks.
+
+```sh
+psql -X -v ON_ERROR_STOP=1 'service=jawl_rehearsal' -f supabase/migrations/0007_registration.sql
+```
+
+| Files | Expected changes and checks |
+|---|---|
+| 0007–0010 | 0007 verifies and records 6, then 7. Check sessions, consent, rate limits, provider readiness and internal alias guards. Confirm permitted Auth triggers before reopening signup. |
+| 0011–0013 | Verify branch metadata, draft history and numeric evaluator. Preserve original published settings. |
+| 0014–0017 | Check private jawl-proof bucket, object policies, report review and issuance, wallet reads, gallery visibility, notifications and safety. Never repurpose a conflicting bucket. |
+| 0018–0019 | Check policy versions, frozen ballots, MFA dashboard and audit reads. |
+| 0020–0022 | Check optional navigation, content and appearance validators against old publications. Use the matching new client before publishing new block types. |
+| 0023 | Verify closed direct sequence access, scope of vote closure and MFA-only registration counts. |
+| 0024–0025 | Require private answer validation and the numeric-only gallery projection. Confirm pinned guidance and all previous versions. Never restore a gallery that exposes all report inputs. |
+
+After **each** file compare committed versions with that file. At the end, run `ops/postflight.sql` and repeat `ops/reconcile.sql` using the same command pattern. Require versions 1–25, intact guards, private bucket policy, a clean ledger and identical pre/post reconciliation output before reopening. Compare protected history and Storage inventory separately. Review the grant inventory from `tests/privileges_snapshot.sql` under an owner connection in the authorized rehearsal. Separate provider-managed objects from JAwL objects. Inspect all differences, default ACLs, RLS, column grants, sequences and actual API responses. Never run fixture or mutation scripts against a hosted database.
+
+## 4. Update Edge Functions before the client
+
+Keep traffic paused. Use the exact package revision for all three functions and shared modules. Verify the installed Supabase CLI supports the flags and check the **isolated** project ref again. Provision secrets through a protected secret manager. Keep SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY in the Edge runtime. Set ALLOWED_ORIGIN to the exact site origin without path or trailing slash and TURNSTILE_SECRET to the matching site secret. If a verified proxy is used, set a private JAWL_PROXY_KEY of at least 32 characters and have that proxy overwrite both trusted headers. Otherwise verify the shared fallback limits. Never trust a browser-supplied IP.
+
+```sh
+npx supabase functions deploy register --project-ref "$REHEARSAL_REF" --no-verify-jwt
+npx supabase functions deploy recover  --project-ref "$REHEARSAL_REF" --no-verify-jwt
+npx supabase functions deploy photo    --project-ref "$REHEARSAL_REF" --no-verify-jwt
+```
+
+These three endpoints serve signed-out users. The gateway setting is specific to them. Registration and recovery validate Turnstile and apply quotas. Photo checks the calling identity and visibility both before and after processing, with privileged lookup isolated from the caller. Verify that the deployed bundles include register/request.js, register/serve.ts, the handlers, the shared community ID and photo renderer. Check origins, OPTIONS, failure behavior, revocation and no-store responses. Keep email and Google disabled until the namespace, provider redirects, mail routing and readiness checks pass. Never enable public signup on the strength of a Studio setting alone.
+
+## 5. Build and acceptance
+
+1. Set only the three public build variables named in .env.example for the intended target. Build from a clean checkout with `npm ci` and `npm run build`. Confirm the expected origin, repository path, public key and Turnstile site key. Never publish a build produced by the mock suite.
+2. Test the matched frontend in isolation, including cached clients, redirects, sign-out and mobile installation. Complete every applicable smoke case and reconcile again. Redact test evidence. Require review of [TESTING](TESTING.md) and remaining TASKS, an approved backup plan and a separate founder release decision before any live operation.
+3. After an authorized deployment only, verify read-only status first. Restrict write tests to the specifically approved environment and synthetic accounts. Reopen traffic gradually. Monitor Auth failures, Edge status, rate limits, approval replay, ledger discrepancies, stale registration counts and photo denials. Assign an operator for follow-up.
+
+## Stop and recovery
+
+On any error keep writes closed. Record the failing file, last committed version, time and sanitized error. Verify transaction state in a fresh connection before retry. Do not rerun a committed file. No reset, destructive down migration or account deletion. Prefer a reviewed additive correction. For settings, restore a compatible earlier version through Studio. This appends a publication and preserves history. Do not reconnect an incompatible frontend or legacy Edge handler.
+
+If restoration becomes necessary, validate the encrypted copy in a separate authorized recovery target. Reconcile later writes, identity mappings, consent withdrawals, object bytes and all ledger and voting history before requesting a founder-approved switch. Keep the original target intact. Document the incident and repeat all affected checks.
+
+## Release blockers
+
+Hosted Auth, Storage, real grants, CAPTCHA and proxy checks, provider delivery, actual Edge bundles, physical installation and off-site recovery need evidence for this revision. Upload abuse limits, action evidence policies, custom reports, additional form and calculation capabilities, remaining Studio controls and other open roadmap items still require development. The optional recovery proposal cannot expose tokens to a founder. There is no orphan deletion procedure in this package.

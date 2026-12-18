@@ -1,12 +1,56 @@
-# Live smoke tests (write Pass/Fail and date). All NOT RUN.
-Use a private browser window for test members.
-1. Register member1: shows "pending". 2. Wrong password: clear message. 3. Founder without the authenticator code sees no member list.
-4. Founder approves member1: member sees welcome once, not on next login.
-5. Modes, each with a new name: open = active; closed = no Register tab; invite+approval = pending; invite automatic = active.
-6. Codes: 1-use code fails the second time; expired fails; revoked fails; per-code "approval required" gives pending.
-7. Untick username: no new username registrations; old logins work. Tick again.
-8. Recovery: member creates codes; keep member logged in on window A; recover in window B. New password works, old fails, same code fails, window A reload is signed out.
-9. Six quick recovery attempts: "too many attempts".
-10. Founder lost-phone procedure.
-11. SQL Editor: `select * from orphan_auth_users();` returns no rows.
-12. Optional, if enabled: email signup, email reset, Google signup, Google linking (same member after linking).
+# Hosted acceptance and live smoke plan
+
+**No hosted passes are claimed for this candidate.** Prior activity is recorded separately in [PROGRESS](PROGRESS.md). Run the full plan on an authorized, isolated Supabase installation and matched HTTPS client with synthetic data. Never use real accounts, transactions or evidence. Obtain explicit founder approval for any live access or deployment. Follow [the release procedure](docs/RELEASE_CANDIDATE.md).
+
+## Evidence and stop conditions
+
+Record UTC time, environment label, source SHA, database versions, Edge revisions, browser/device, operator, expected result, observed result, PASS / FAIL / BLOCKED / NOT RUN and redacted evidence for each ID. Do not attach keys, tokens, challenge responses, recovery codes, MFA secrets, user identifiers or proof photos. A disabled provider is untested. Record retest dates separately.
+
+Use separate browser profiles for a guest, founder before and after MFA, two active members, a pending member, a suspended member and a founder in another community. Prepare synthetic records in the isolated installation only. Check actual network responses as well as the UI. Stop on any unintended identity, role, credit, privacy, access or historical change. Keep writes paused, preserve sanitized evidence and follow the recovery procedure.
+
+## Environment and upgrade
+
+| ID | Exercise and expected result |
+|---|---|
+| U1 | Verify target, revision, hashes, project origin and three public build settings. Confirm that no privileged key appears in client files, logs, the service worker or exports. |
+| U2 | Restore an authorized encrypted backup to a separate recovery environment. Compare file inventory, object checksums, logins, role assignments, published configuration, audit history and per-asset balances. |
+| U3 | Rehearse a populated 0006 upgrade through 0025. Preflight recognizes the missing version 6 row, rejects a repeated upgrade and stops on unexpected structure. Compare before and after totals and each populated history. |
+| U4 | Verify 25 sequential versions, both founder and Auth triggers, RLS, target-specific grants, provider flags, storage policies and the PostgREST schema cache. Compare role grants including sequences against the reviewed snapshot. |
+| U5 | Confirm register, recover and photo revisions and allowed origin. OPTIONS works for the approved site. Invalid input, unsupported methods, oversized requests and failed challenges produce safe failures. Observe no sensitive logs. |
+
+## Sign-in, membership and recovery
+
+| ID | Exercise and expected result |
+|---|---|
+| A1 | Username signup requires both consents and current version. Wrong or expired Turnstile and stale terms produce no membership. Retry an interrupted profile step with the same identity. Exactly one profile and application remain. |
+| A2 | Approval mode starts pending. Verify the restricted pending screen, founder approval, reason history, refresh and one-time welcome after first access. Reopen, reject and suspend separate synthetic applications and verify denied operations. |
+| A3 | Exercise approval, open, closed, invitation with approval and automatic invitation modes. Check per-invitation override, expiry, exhaustion, revocation and concurrent last use. Existing login survives disabling new signup. |
+| A4 | Verify wrong password, sign-out, expired links, revoked and missing sessions, cross-session identity mismatch and a fresh sign-in. Retained tokens cannot access private data or complete registration after revocation. |
+| A5 | Founder without MFA cannot read protected lists, audit, invitation details, proof or settings history. Verify two TOTP factors independently and recovery using the backup factor. Rehearse the owner-only lost-account path on disposable identities. The existing profile, history and balance remain intact and old sessions are invalid. |
+| A6 | Generate codes once, rotate and revoke, then redeem one in a second profile. Verify old password failure, new password success, old session denial, replay failure and one winner on simultaneous redemption. Test ambiguous responses and retry limits with synthetic accounts. |
+| A7 | Verify per-username and trusted proxy limits after successful CAPTCHA. A sixth recovery request for one username in the same hour must be limited. Confirm untrusted headers cannot select the IP bucket. Check shared fallback behavior separately. |
+| A8 | Confirm only MFA founders see the scoped incomplete signup counts over one hour and over 30 days. Verify a resumed account leaves the count. Never delete accounts. No founder-assisted bearer credential is exposed. |
+| A9 | Before optional provider activation verify internal aliases are reserved and cannot receive mail. In isolation test email confirmation, reset, expired PKCE links, Google sign-in and linking to an existing profile. Check redirects, provider withdrawal and retained wallet identity. |
+
+## Studio, reporting and governance
+
+| ID | Exercise and expected result |
+|---|---|
+| B1 | Publish bilingual text, FAQ, welcome, mark, palette, typography and display mode. Compare guest, member, mobile and desktop views in Hebrew RTL and English LTR. Verify screen reader labels, visible keyboard focus, large text and contrast. |
+| B2 | Rename, reorder, hide and restore tabs. Change default screen and gallery settings. Verify Account and founder access, reload persistence, anonymous guest Spiral and unchanged database authorization. |
+| B3 | Save and resume a private draft. Try a stale editor, invalid import and unsupported options. Verify a validated export, version comparison, restoration, version-linked audit and preservation of history. Ordinary members cannot publish or read drafts. |
+| B4 | Build an action from a template and a blank definition. Edit label, units, range, coefficient, cap and rate. Test known inputs, invalid units, negative output, overflow and division by zero. Estimates must match server evaluation. |
+| B5 | Add bilingual category, icon, display order, instructions, proof requirements, private text, required checkbox and dropdown. Confirm member filtering and mandatory answers. Change a choice after submission. The original report shows its original label and guidance. |
+| C1 | Upload a synthetic photo with sharing off. Check contributor and MFA reviewer access, contributor display name via PostgREST and direct denial for other users. Check malformed, oversized and unsupported payloads and verify the private bucket. Do not enable public sharing until upload safety and abuse checks are resolved. |
+| C2 | Exercise clarification, reply, rejection, correction with reason and approval with exact quote. Verify one reward under concurrent approval and none for founder self-reporting. A report with consent off cannot be published. |
+| C3 | Verify private wallet history, pending estimates, separate assets, per-boundary savings and balances against ledger. Test wrong recipient, self-transfer, excessive precision, insufficient funds, disabled branch, parallel sends and retry after a lost receipt. Each successful request ID has one ledger event. |
+| D1 | Use separate photo approval and both consent levels. Compare member attribution with anonymous guest data. Private question labels and answers must be absent from the gallery. Verify lazy loading, paging, zoom, grid, fullscreen, re-encoded images and no caching. |
+| D2 | Withdraw sharing and report a photo. Verify denial on subsequent requests and during processing, moderation reason, notifications and unchanged reward. Test a deletion request without deleting any records. Verify read-state and community isolation. |
+| E1 | A zero-balance member can propose. Check draft privacy, submit, clarify, reject and open. Compare immutable eligibility and weights before and after a transfer, policy change and repeat ballot. Test thresholds, quorum, ties, deadlines and change restrictions. |
+| E2 | Confirm inactive, revoked and other-community callers cannot close voting. An active member can close after deadline. Verify recorded results, implementation tracking, notifications, audit and absence of automatic transfer or code execution. |
+| F1 | Compare founder dashboard, monthly totals, CSV and JSON with synthetic source records. Verify ordinary users and founders without MFA cannot access them. Check private records and direct writes with separate real role sessions. |
+| G1 | Run the preservation matrix in docs/TESTING.md after edits, rollback and a simulated upgrade. Rehearse incident recovery from the off-site copy. Test HTTPS installation on actual supported devices, restart, offline behavior and logout. Check service worker scope and cache contents. |
+
+## Production observation after separate approval
+
+Use read-only checks first. Verify HTTPS and the intended revision, public landing and language, anonymous totals and gallery privacy, absence of privileged data, current Edge health, error rates, version sequence and balance reconciliation. Verify authenticated reads only with approved test identities. No destructive, forced-failure, concurrency, recovery, signup, publishing, voting or wallet tests on live data. Any separately authorized canary write requires defined scope and preservation of its audit history. Record results independently of rehearsal. Stop on a discrepancy and notify the approved release operator.

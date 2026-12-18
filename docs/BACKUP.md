@@ -1,15 +1,21 @@
-# Backup and restore (procedure, NOT yet rehearsed)
-1. Database incl. accounts: `supabase db dump` for roles, schema and data (--data-only), with the auth schema dumped explicitly (-s auth); keep encrypted, off-site.
-2. Photos: copy every Storage bucket separately; database dumps hold only file metadata.
-3. Secrets and dashboard settings: record separately.
-Restore into a NEW project: schema, data, buckets, secrets, settings. Then check user logins, row counts, balance = ledger sums, sample photos. Verify commands against current Supabase docs first.
+# Backup verification and recovery
 
-Rehearsed: local dump/restore of the test database only (tests/run.sh). NOT rehearsed: real Supabase, auth schema, Storage. Required before real data.
+**Only a synthetic PostgreSQL restore has been rehearsed here.** Obtain authorization before accessing an operational project. Never reset, overwrite or clear the source. Use the provider’s supported backup and recovery methods for the selected project and plan. A default CLI database dump alone cannot establish recovery of managed Auth identities or Storage bytes.
 
-Photos (once upload exists): copy each bucket with the Supabase Storage S3-compatible access, keep object paths, then compare object counts and sample checksums with the database records. No bucket exists yet, so not rehearsed.
+## Before a change
 
-## Local regression and operations checklist
+1. Record the approved source, UTC recovery point, database and migration versions, release revision, operator and separate recovery target. Agree on the recovery window and acceptable data loss with the founder. Inventory custom roles, grants, RLS, triggers, functions, redirects, provider settings, SMTP, TOTP, Turnstile, proxy and Edge revisions.
+2. Freeze writes for a consistent final capture. Save the private output of ops/reconcile.sql. Capture original identity-to-profile links, membership states, version history, ledger and balances per asset, reports, proof references, consent, vote snapshots, ballots and audit counts. Protect the record separately from this repository.
+3. Verify a restorable provider database backup including managed Auth users and identities. Verify roles, application schemas, policies and data coverage. If supplemental logical exports are needed, validate CLI support for the exact source version and confirm managed-schema exclusions with the provider. Stop if any required data cannot be recovered.
+4. Export every Storage bucket separately using approved access, including jawl-proof when present. Record original paths, sizes, content checksums and object ownership metadata. Check links to reports. Snapshot settings and secret references in the authorized vault. Never put secret values or exported records into a release package.
+5. Encrypt before off-site transfer using an approved recipient. Keep recovery keys separately under restricted access. Record signed or separately protected SHA-256 digests and sizes. Verify the off-site copies against that record. Configure scheduled backups, immutable retention where available and missed-job alerts before real use. No schedule has been established by this work.
 
-With GnuPG installed, tests/run.sh encrypts an isolated PostgreSQL custom archive, decrypts and byte-compares it, then restores into another new database. Its disposable key is only for synthetic fixtures. Never use that key workflow for operational backups.
+## Rehearsal and recovery
 
-Before accepting real data, arrange an automated off-site schedule with the owner. Use a separate encryption recipient whose private key is stored offline, a restricted destination and an alert for missed jobs. Back up before every upgrade. Record the revision, migration versions, UTC time, file counts, checksums and restoration result. Rehearse recovery from the off-site copy into a separate authorized project. A local test does not establish off-site recovery. No schedule or remote destination has been configured here.
+- Retrieve the off-site archive, verify the trusted checksums and prove decryption before the change. Restore into a separate, restricted project using a provider-supported path. Keep outbound mail, integrations and public access disabled. Restore identities and application data with original IDs, then private objects, policies, function versions and required configuration. Reconcile managed credentials and revocation state before enabling authentication.
+- Verify row counts and protected history against the original capture. Run ops/reconcile.sql and, for the 0025 candidate, ops/postflight.sql. Compare each object checksum and test authorized and denied reads. Test synthetic sign-in and MFA in the isolated rehearsal. Check grants, trigger definitions, per-asset totals, original proofs and consent withdrawals, votes and audits. Resolve every difference. Record elapsed recovery time and reviewer sign-off.
+- During incident recovery preserve the source, identify later writes and reconcile them in order without duplicating issuance or resurrecting withdrawn consent. Never point users at the recovered project without specific founder approval. Record the new recovery point, repeat smoke checks and rotate affected credentials.
+
+## Local evidence
+
+With GnuPG available, tests/run.sh creates a disposable key, encrypts the fixture archive, decrypts and byte-compares it, then restores into another fresh local database. It compares counts and sorted row fingerprints for every synthetic public, auth and storage table and rechecks totals. The fingerprints detect fixture changes. Operational archives require independently protected cryptographic checksums. Local Storage tables contain metadata only.

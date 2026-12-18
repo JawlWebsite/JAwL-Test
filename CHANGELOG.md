@@ -115,3 +115,8 @@
 ## 2026-12-18 · B2-catalog
 
 - Added editable bilingual categories, display order, icons, action descriptions and photo guidance with pinned version review in 0025. Added member filtering and tests for ordering and guidance changes.
+
+## 2026-12-18 · G2-candidate
+
+- Prepared the 0025 source candidate, ordered 0006 upgrade inventory, read-only preflight and postflight, ledger reconciliation, encrypted fixture restoration checks, release order and 28 hosted smoke cases.
+- Pinned the Supabase SDK for all three Edge endpoints. Tested photo request validation, CORS and withdrawal during image processing. No hosted deployment.
