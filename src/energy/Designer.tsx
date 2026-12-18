@@ -1,3 +1,4 @@
+import { Limits, type RewardLimits } from "./RewardLimits";
 import { SourceEditor, SourceList, type Sources } from "./Sources";
 import {
   photoOptions,
@@ -29,21 +30,22 @@ type Field = {
   min: number;
   max: number;
 };
-type Definition = Sources & {
-  name: Copy;
-  fields: Field[];
-  defaults?: Record<string, number>;
-  questions?: Question[];
-  guide?: Guide;
-  photoChecks?: PhotoCheck[];
-  formula: Expression;
-  rounding?: "nearest" | "down";
-  rate: number;
-  cap: number;
-  boundary: string;
-  active: boolean;
-  assumptions: string;
-};
+type Definition = Sources &
+  RewardLimits & {
+    name: Copy;
+    fields: Field[];
+    defaults?: Record<string, number>;
+    questions?: Question[];
+    guide?: Guide;
+    photoChecks?: PhotoCheck[];
+    formula: Expression;
+    rounding?: "nearest" | "down";
+    rate: number;
+    cap: number;
+    boundary: string;
+    active: boolean;
+    assumptions: string;
+  };
 type Action = {
   action_id: string;
   version: number;
@@ -695,6 +697,7 @@ export function Designer({ t }: Screen) {
             onChange={(e) => change({ cap: +e.target.value })}
           />
         </label>
+        <Limits data={d} t={t} change={change} />
         <label>
           <input
             type="checkbox"
@@ -829,6 +832,7 @@ export function Estimates({ t }: Screen) {
             <Guidance guide={action.definition.guide} t={t} />
             <p>{action.definition.assumptions}</p>
             <SourceList t={t} data={action.definition} />
+            <Limits data={action.definition} t={t} />
             <p className="formulaSummary">
               {t("expression")}
               <br />

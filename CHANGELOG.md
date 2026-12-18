@@ -184,3 +184,7 @@
 ## 2026-12-18 · B2-limits
 
 - Enforced optional daily and weekly per-member action caps in 0032.
+
+## 2026-12-18 · B2-limit-controls
+
+- Enabled bilingual daily and weekly limits with denial and inactive membership guidance.

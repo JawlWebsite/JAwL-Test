@@ -283,6 +283,24 @@ const rows = {
   addCoefficient: ["הוספת מקדם", "Add coefficient"],
   constant: ["קבוע", "Constant"],
   rate: ["ג׳אול לנקודה", "Joules per JAwL"],
+  dailyCap: ["תקרת JAwL ליום", "Daily JAwL limit"],
+  weeklyCap: ["תקרת JAwL לשבוע", "Weekly JAwL limit"],
+  limitScope: [
+    "התקרות חלות באישור, לכל חבר ופעולה בכל הגרסאות. היום מתחיל בחצות UTC והשבוע ביום שני. שדה ריק משאיר את התקופה ללא תקרה.",
+    "Limits apply at approval per member and action across versions. Days start at midnight UTC and weeks on Monday. A blank limit leaves that period uncapped.",
+  ],
+  dailyBlocked: [
+    "חריגה מהתקרה היומית. הדיווח נותר בהמתנה ולא ניתן תגמול.",
+    "Daily limit exceeded. The report remains pending and no reward was issued.",
+  ],
+  weeklyBlocked: [
+    "חריגה מהתקרה השבועית. הדיווח נותר בהמתנה ולא ניתן תגמול.",
+    "Weekly limit exceeded. The report remains pending and no reward was issued.",
+  ],
+  memberBlocked: [
+    "החברות אינה פעילה. בדקו את מצב החברות לפני אישור או דחו את הדיווח עם נימוק.",
+    "Membership is inactive. Review membership before approval or reject the report with a reason.",
+  ],
   cap: ["תקרת נקודות לפעולה", "JAwL cap per action"],
   enabled: ["הצגה לחברים", "Available to members"],
   sample: ["ערכי בדיקה", "Test inputs"],

@@ -5,7 +5,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] W1 — Reconcile source, migrations and tests. Establish shared checkpoints and isolated SQL tests.
 
 ## P0 · Phase A security and preservation
-- [ ] B2-limit-controls (Codex, 34a2748) — Founder limit controls and approval denial guidance
+- [x] B2-limit-controls — Enabled bilingual daily and weekly limits with denial and inactive membership guidance.
 - [x] B2-limits — Enforced optional daily and weekly per-member action caps in 0032.
 - [x] B2-source-editor — Added a bilingual coefficient editor, formula selection and citations in estimates and report review.
 - [x] B2-sources — Implemented server-side named coefficients and source citations in 0031.
@@ -52,7 +52,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 ## P2 · Functional community release
 
 - [x] C1 — Added catalog reporting, private proof and consent, clarification, atomic approval, review quotes and ledger issuance. Seeded 11 optional provisional drafts separately.
-- [ ] C1-extension — Custom actions, suspended contributor guidance, daily and weekly limits, duplicate detection, image content validation, upload quotas, abandoned upload reconciliation, custom action notifications and full isolated Storage verification remain required.
+- [ ] C1-extension — Custom actions, duplicate detection, image content validation, upload quotas, abandoned upload reconciliation, custom action notifications and full isolated Storage verification remain required.
 - [x] C2 — Added exact-recipient transfers, private paged wallet, balance and savings totals, confirmation and receipt retry handling.
 - [ ] C2-extension — Audited correction workflow, reconciliation of unresolved requests across devices and hosted verification of numeric precision and concurrent transfer retries.
 - [x] D1 — Added Energy Spiral and grid, public totals, consent-checked feed, anonymous guest photo viewer and JPEG re-encoding Edge Function.

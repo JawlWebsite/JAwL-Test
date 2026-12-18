@@ -1,3 +1,4 @@
+import { Limits, type RewardLimits } from "./RewardLimits";
 import { SourceList, type Sources } from "./Sources";
 import { describe, type Expression } from "./expression";
 import { type PhotoCheck, Guidance, type Guide } from "./Guide";
@@ -184,23 +185,24 @@ type Report = {
   points: number;
   profiles: { display_name: string };
   action_versions: {
-    definition: Sources & {
-      name: Copy;
-      fields: {
-        label: Copy;
-        unit: string;
-        key: string;
-        entryUnit?: { label: Copy; factor: number };
-      }[];
-      questions?: Question[];
-      guide?: Guide;
-      photoChecks?: PhotoCheck[];
-      formula: Expression;
-      rate: number;
-      cap: number;
-      rounding?: "down" | "nearest";
-      assumptions: string;
-    };
+    definition: Sources &
+      RewardLimits & {
+        name: Copy;
+        fields: {
+          label: Copy;
+          unit: string;
+          key: string;
+          entryUnit?: { label: Copy; factor: number };
+        }[];
+        questions?: Question[];
+        guide?: Guide;
+        photoChecks?: PhotoCheck[];
+        formula: Expression;
+        rate: number;
+        cap: number;
+        rounding?: "down" | "nearest";
+        assumptions: string;
+      };
   };
 };
 function Review({ r, t, admin }: Screen & { r: Report; admin: boolean }) {
@@ -209,16 +211,26 @@ function Review({ r, t, admin }: Screen & { r: Report; admin: boolean }) {
     [correction, joules] = useState(""),
     [allow, photo] = useState(false);
   const [busy, working] = useState(false),
-    [error, fail] = useState(false);
+    [error, fail] = useState("");
   const lang = t("languageCode") as Language,
     d = r.action_versions.definition;
   async function act(operation: () => Promise<void>) {
     working(true);
-    fail(false);
+    fail("");
     try {
       await operation();
-    } catch {
-      fail(true);
+    } catch (e) {
+      const message =
+        typeof e === "object" && e && "message" in e ? e.message : "";
+      fail(
+        message === "daily reward limit"
+          ? "dailyBlocked"
+          : message === "weekly reward limit"
+            ? "weeklyBlocked"
+            : message === "not an active member of this community"
+              ? "memberBlocked"
+              : "error",
+      );
     } finally {
       working(false);
     }
@@ -264,6 +276,7 @@ function Review({ r, t, admin }: Screen & { r: Report; admin: boolean }) {
           ))}
         </section>
       )}
+      <Limits data={d} t={t} />
       <p>{r.description}</p>
       {d.fields.map((f) => (
         <p key={f.key}>
@@ -397,7 +410,7 @@ function Review({ r, t, admin }: Screen & { r: Report; admin: boolean }) {
           </>
         )}
       </fieldset>
-      {error && <p role="alert">{t("error")}</p>}
+      {error && <p role="alert">{t(error)}</p>}
     </article>
   );
 }

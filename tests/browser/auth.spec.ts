@@ -879,6 +879,8 @@ test("founder publishes report questions and reviews private responses with a pr
   await editor.getByLabel("Entry unit name · he").fill("זוג");
   await editor.getByLabel("Formula units per entry unit").fill("2");
   await editor.getByLabel("Report default").fill("2");
+  await editor.getByLabel("Daily JAwL limit").fill("6000");
+  await editor.getByLabel("Weekly JAwL limit").fill("12000");
   await editor.getByLabel("Additional references").fill("Lab protocol 2025");
   await editor.getByRole("button", { name: "Add coefficient" }).click();
   await editor.getByLabel("Coefficient name · en").fill("Dryer saving");
@@ -1003,6 +1005,18 @@ test("founder publishes report questions and reviews private responses with a pr
     "Nearest 0.001 JAwL",
   );
   await expect(queue.locator(".questions")).toContainText("Private answer");
+  await expect(queue.locator(".rewardLimits")).toContainText(
+    "Weekly JAwL limit · 12000",
+  );
+  await page.route("**/rpc/review_quote", (r) => r.fulfill({ json: 5040 }));
+  await page.route("**/rpc/review_report", (r) =>
+    r.fulfill({
+      status: 400,
+      json: { code: "P0001", message: "daily reward limit" },
+    }),
+  );
+  await queue.getByRole("button", { name: "Approved", exact: true }).click();
+  await expect(queue.getByRole("alert")).toContainText("Daily limit exceeded");
   await expect(queue.locator(".questions")).toContainText("Location · Office");
 });
 
