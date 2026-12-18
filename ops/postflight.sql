@@ -3,7 +3,7 @@ begin transaction isolation level repeatable read read only;
 do $$
 begin
  if (select array_agg(version order by version) from public.schema_migrations)
-   is distinct from array(select generate_series(1,41)) then raise exception 'Expected 0001 through 0041'; end if;
+   is distinct from array(select generate_series(1,42)) then raise exception 'Expected 0001 through 0042'; end if;
  if not exists(select 1 from pg_trigger t join pg_proc p on p.oid=t.tgfoid
    where t.tgrelid='public.memberships'::regclass and t.tgname='founder_guard'
    and t.tgenabled='O' and p.oid='public.guard_founder()'::regprocedure
@@ -35,6 +35,15 @@ begin
     where l.event_key='discovery:'||e.discovery and l.community_id=e.community_id and l.to_profile=d.contributor
     and l.amount=e.points and l.type='reward' and l.policy_version=e.policy)))
  then raise exception 'Discovery credit missing or inconsistent'; end if;
+ if exists(select from public.ledger x where x.event_key like 'reward-correction:%' and not exists(
+   select from public.ledger l join public.audit_log a on a.community_id=l.community_id
+   and a.operation='correct_reward' and 'reward-correction:'||a.entity=x.event_key
+   and a.new_value->>'receipt'=x.id::text and a.old_value->>'receipt'=l.id::text
+   where l.event_key in ('report:'||a.entity,'discovery:'||a.entity)
+    and l.community_id=x.community_id and l.asset_id=x.asset_id and l.type='reward'
+    and x.type='correction' and l.to_profile=x.from_profile and x.to_profile is null
+    and x.amount between 0.001 and l.amount and x.policy_version=l.policy_version))
+ then raise exception 'Reward correction missing original credit or audit'; end if;
  if exists(select 1 from public.ballots b left join public.vote_weights w using(proposal,profile_id)
    where w.profile_id is null) then raise exception 'Ballot without frozen weight'; end if;
 end $$;

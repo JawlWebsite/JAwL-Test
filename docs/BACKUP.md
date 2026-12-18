@@ -13,7 +13,7 @@
 ## Rehearsal and recovery
 
 - Retrieve the off-site archive, verify the trusted checksums and prove decryption before the change. Restore into a separate, restricted project using a provider-supported path. Keep outbound mail, integrations and public access disabled. Restore identities and application data with original IDs, then private objects, policies, function versions and required configuration. Reconcile managed credentials and revocation state before enabling authentication.
-- Verify row counts and protected history against the original capture. Run ops/reconcile.sql and, for the 0041 candidate, ops/postflight.sql. Compare each object checksum and test authorized and denied reads. Test synthetic sign-in and MFA in the isolated rehearsal. Check grants, trigger definitions, per-asset totals, original proofs and consent withdrawals, votes and audits. Resolve every difference. Record elapsed recovery time and reviewer sign-off.
+- Verify row counts and protected history against the original capture. Run ops/reconcile.sql and, for the 0042 candidate, ops/postflight.sql. Compare each object checksum and test authorized and denied reads. Test synthetic sign-in and MFA in the isolated rehearsal. Check grants, trigger definitions, per-asset totals, original proofs and consent withdrawals, votes and audits. Resolve every difference. Record elapsed recovery time and reviewer sign-off.
 - During incident recovery preserve the source, identify later writes and reconcile them in order without duplicating issuance or resurrecting withdrawn consent. Never point users at the recovered project without specific founder approval. Record the new recovery point, repeat smoke checks and rotate affected credentials.
 
 ## Local evidence

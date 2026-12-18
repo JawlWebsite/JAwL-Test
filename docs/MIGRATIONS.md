@@ -1,6 +1,6 @@
 # Safe incremental updates
 
-Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0041 order, gates and checks. The ops SQL files only read the selected database.
+Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0042 order, gates and checks. The ops SQL files only read the selected database.
 
 These are instructions for isolated rehearsal. Live Supabase, secrets, functions and site changes require explicit founder approval. Never reset an existing installation or remove accounts to make an upgrade pass.
 
@@ -57,3 +57,5 @@ Local coverage uses PostgreSQL 17 with synthetic Supabase tables. tests/run.sh c
 0040 adds append-only discovery reward terms and energy outcomes. It does not infer any policy or issue retroactive credits. The private verified_energy view combines only approved catalog and discovery measurements for wallet, Spiral and dashboard. Postflight checks positive awards against the original contributor, policy and ledger. Existing catalog approvals retain their own limits.
 
 0041 adds a private link from an approved discovery to catalog version one. No prior actions are linked or updated.
+
+0042 extends existing reward_history and correct_reward to include approved discovery credits. No data backfill, new grants or changes to existing credits. Postflight reconciles correction records with original credits and audit receipts.

@@ -292,3 +292,8 @@
 ## 2026-12-18 · OD6-client
 
 - Connected bilingual Designer to private approved calculations with manual mapping, required sources, exact preview and separate publication.
+
+## 2026-12-18 · OD5-correction
+
+- Extended Founder reward history and one-time downward corrections to discovery credits in 0042.
+- Handover includes Claude recovery 0036, private discovery 0037, independent publication 0038, community assessments 0039, Founder energy decisions 0040 and Designer promotion 0041. Codex claims released. Hosted validation remains pending.

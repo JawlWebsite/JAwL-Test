@@ -73,5 +73,13 @@ for i in $(seq 1 10); do
  pids="$pids $!"
 done
 for pid in $pids; do wait "$pid"; done
-$P -f tests/discovery/outcomes.sql -f tests/discovery/promote.sql -f ops/postflight.sql
+$P -f tests/discovery/outcomes.sql -f tests/discovery/promote.sql -f tests/discovery/correction.sql
+pids=""
+for i in $(seq 1 10); do
+ $P -Atc "set role authenticated; set request.jwt.claims='{\"sub\":\"10000000-0000-0000-0000-000000000001\",\"aal\":\"aal2\"}'; select correct_reward('42000000-0000-0000-0000-000000000005',2.5,1.25,'fixture')" >"$work/debit$i" &
+ pids="$pids $!"
+done
+for pid in $pids; do wait "$pid"; done
+test "$(sort -u "$work"/debit* | wc -l)" = 1
+$P -f tests/discovery/corrected.sql -f ops/postflight.sql
 SUITE
