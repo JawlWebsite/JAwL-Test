@@ -12,6 +12,7 @@ type Original = {
   submitted_at: string;
   share_members: boolean;
   share_guests: boolean;
+  discovery_publications?: { approved: boolean; reason: string } | null;
   discovery_withdrawals: { withdrawn_at: string } | null;
 };
 const changed = "discovery-policy";
@@ -146,7 +147,7 @@ export function Discoveries({ t }: Screen) {
           sb
             .from("discoveries")
             .select(
-              "id,proof,description,submitted_at,share_members,share_guests,discovery_withdrawals(withdrawn_at)",
+              "id,proof,description,submitted_at,share_members,share_guests,discovery_publications(approved,reason),discovery_withdrawals(withdrawn_at)",
             )
             .eq("community_id", C)
             .eq("contributor", owner)
@@ -196,6 +197,16 @@ export function Discoveries({ t }: Screen) {
       {items.map((row) => (
         <article key={row.id} className="card">
           <strong>{t("energyPending")}</strong>
+          {row.discovery_publications && (
+            <p>
+              {t(
+                row.discovery_publications.approved
+                  ? "discoveryShared"
+                  : "discoveryDeclined",
+              )}{" "}
+              · <bdi>{row.discovery_publications.reason}</bdi>
+            </p>
+          )}
           <p>{new Date(row.submitted_at).toLocaleString()}</p>
           <p dir="auto">{row.description}</p>
           <button onClick={() => view(row.proof)}>{t("viewProof")}</button>
@@ -233,6 +244,145 @@ export function Discoveries({ t }: Screen) {
         <button onClick={() => go(page + 1)}>{t("olderReports")}</button>
       )}
       {path && <ProofViewer t={t} path={path} close={() => view("")} />}
+    </details>
+  );
+}
+
+function PhotoDecision({ t, row }: Screen & { row: Original }) {
+  const [why, reason] = useState("");
+  const [busy, working] = useState(false);
+  const [failed, fail] = useState(false);
+  const [viewing, show] = useState(false);
+  const [inspected, inspect] = useState(false);
+  const audience = t(row.share_guests ? "guestConsent" : "membersOnly");
+  async function review(approve: boolean) {
+    if (!why.trim() || (approve && !inspected) || busy) return;
+    if (
+      !confirm(
+        [
+          t(approve ? "publishDiscoveryPhoto" : "declineDiscoveryPhoto"),
+          approve ? audience : t("proofOnly"),
+          t("publicationOnly"),
+        ].join("\n"),
+      )
+    )
+      return;
+    working(true);
+    fail(false);
+    try {
+      await must(
+        sb.rpc("review_discovery_photo", {
+          event_id: row.id,
+          approve,
+          why: why.trim(),
+        }),
+      );
+      window.dispatchEvent(new Event("reports-change"));
+    } catch {
+      fail(true);
+    } finally {
+      working(false);
+    }
+  }
+  return (
+    <article className="card">
+      <p>
+        {new Date(row.submitted_at).toLocaleString()} · {audience}
+      </p>
+      <p dir="auto">{row.description}</p>
+      <button onClick={() => show(true)}>{t("viewProof")}</button>
+      {viewing && (
+        <ProofViewer
+          t={t}
+          path={row.proof}
+          close={() => show(false)}
+          loaded={() => inspect(true)}
+        />
+      )}
+      <fieldset disabled={busy}>
+        <label>
+          {t("photoReason")}
+          <textarea
+            maxLength={1000}
+            value={why}
+            onChange={(e) => reason(e.target.value)}
+          />
+        </label>
+        <button
+          disabled={!inspected || !why.trim()}
+          onClick={() => review(true)}
+        >
+          {t("publishDiscoveryPhoto")}
+        </button>
+        <button disabled={!why.trim()} onClick={() => review(false)}>
+          {t("declineDiscoveryPhoto")}
+        </button>
+      </fieldset>
+      {failed && <p role="alert">{t("error")}</p>}
+    </article>
+  );
+}
+export function DiscoveryQueue({ t }: Screen) {
+  const [rows, list] = useState<Original[]>([]);
+  const [failed, fail] = useState(false);
+  const [open, expand] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    let revision = 0;
+    const load = async () => {
+      const current = ++revision;
+      try {
+        const result = await must(
+          sb
+            .from("discoveries")
+            .select(
+              "id,description,submitted_at,proof,share_guests,discovery_publications(),discovery_withdrawals()",
+            )
+            .eq("community_id", C)
+            .eq("share_members", true)
+            .is("discovery_publications", null)
+            .is("discovery_withdrawals", null)
+            .order("submitted_at", { ascending: true })
+            .order("id", { ascending: true })
+            .limit(20),
+        );
+        if (current === revision) {
+          list(result);
+          fail(false);
+        }
+      } catch {
+        if (current === revision) {
+          list([]);
+          fail(true);
+        }
+      }
+    };
+    load();
+    window.addEventListener("reports-change", load);
+    return () => {
+      revision++;
+      window.removeEventListener("reports-change", load);
+    };
+  }, [open]);
+  return (
+    <details
+      className="discoveryQueue"
+      onToggle={(e) => expand(e.currentTarget.open)}
+    >
+      <summary>{t("discoveryQueue")}</summary>
+      <p>{t("publicationOnly")}</p>
+      <button onClick={() => window.dispatchEvent(new Event("reports-change"))}>
+        {t("refreshNotices")}
+      </button>
+      {failed ? (
+        <p role="alert">{t("error")}</p>
+      ) : (
+        <p>
+          {t("oldestDiscoveries")} · {rows.length}
+        </p>
+      )}
+      {open &&
+        rows.map((row) => <PhotoDecision key={row.id} row={row} t={t} />)}
     </details>
   );
 }

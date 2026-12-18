@@ -1,6 +1,6 @@
 # JAwL handover
 
-**OD3-publication · isolated rehearsal only · Next OD3-client, then OD4. Next migration 0039.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**OD3-client · isolated rehearsal only · Next OD4. Next migration 0039.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
@@ -8,7 +8,7 @@ Read AGENTS.md and check git status before switching. Fetch origin and fast-forw
 
 ### Founder-approved discovery extension · OD0
 
-Read the 15-point decision in docs/DECISIONS.md and the additions in docs/SPEC.md. OD1 read contract and OD2 private discovery storage are complete. OD2-client provides intake. Next connect the publication queue to 0038. Smoke OD1–OD6 remain pending.
+Read the 15-point decision in docs/DECISIONS.md and the additions in docs/SPEC.md. OD1 read contract and OD2 private discovery storage are complete. OD2-client provides intake. OD3-client connects the publication queue. Next build OD4 community assessment settings and submissions. Smoke OD1–OD6 remain pending.
 
 ### Recovery checkpoint disposition
 
@@ -22,6 +22,12 @@ Claude completed A2 using d99076f as the starting point. The integrated source s
 - Claude only — resume A2-recovery-audit on dev with the current base SHA. Inspect git diff 7515e4f..d99076f and intervening work. Apply git cherry-pick -n d99076f on a clean development checkout, retaining this newer handover in PROGRESS.md if it conflicts. Do not replace the current roadmap or replay older WIP. Verify the 0036 slot is still free first.
 - Review locking, reserved aliases and replacement identity checks, confirm both old sessions fail and a fresh MFA login works. Assert exact failure reasons and recipient isolation. Add explicit 0036 cases to SMOKE_TESTS.md, docs/MIGRATIONS.md and the docs/RELEASE_CANDIDATE.md matrix. The WIP has version bumps only in those guides. Check backup, postflight and package bounds. Run sh tests/verify.sh per docs/TESTING.md and review all permission changes. Update the three handover files, commit and push dev only after verification.
 - Keep Founder-assisted member recovery and orphan disposition separate pending proof and retention decisions in docs/proposals. Never delete accounts. Real Auth session behavior requires separately authorized isolated testing. No deployment or hosted changes. Resume D1-extension personal photo filtering after this checkpoint.
+
+## OD3-client · based on 9cee93e
+
+Added independent photo review with an inspection gate, contributor-visible reasons and separate private decisions. Safety uses the authenticated ProofViewer for both photo paths. Updated Discovery, ProofViewer, Founder, Safety, i18n, guide and browser tests. Build and four focused browser tests passed. Vite warned of a main chunk over 500 kB. Hosted RLS, anti-join filtering and photo inspection remain unverified.
+
+Next OD4. Next migration 0039. No hosted changes.
 
 ## OD3-publication · based on b4ad23e
 

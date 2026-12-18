@@ -111,6 +111,23 @@ const rows = {
   explainDecision: ["הסבר שיוצג למבקש", "Reason visible to the requester"],
   spiral: ["ספירלת האנרגיה", "Energy Spiral"],
   grid: ["גלריה", "Grid"],
+  discoveryQueue: ["בדיקת תמונות לפעולות חדשות", "Discovery photo review"],
+  discoveryShared: ["פרסום התמונה אושר", "Photo publication approved"],
+  discoveryDeclined: ["פרסום התמונה נדחה", "Photo publication declined"],
+  publicationOnly: [
+    "בדקו את התמונה ואת פרטיות המצולמים. החלטה זו נוגעת לפרסום התמונה בלבד ואינה מאשרת אנרגיה או תגמול.",
+    "Inspect the photo for identifying details. This decision concerns photo publication only. It grants no energy approval or reward.",
+  ],
+  publishDiscoveryPhoto: ["אישור פרסום התמונה בלבד", "Approve photo only"],
+  declineDiscoveryPhoto: ["דחיית פרסום התמונה", "Decline photo publication"],
+  photoReason: [
+    "נימוק להחלטה שיוצג למגיש",
+    "Decision reason visible to contributor",
+  ],
+  oldestDiscoveries: [
+    "עד 20 התמונות הוותיקות ביותר בהמתנה",
+    "Oldest pending photos (up to 20)",
+  ],
   discoveryPolicy: ["הגדרות פעולות חדשות", "Discovery settings"],
   discoveryPolicyHint: [
     "ההגשה פרטית. אין פרסום או תגמול אוטומטי. יש לבדוק את אבטחת התמונות לפני הפעלה.",

@@ -6,7 +6,8 @@ export function ProofViewer({
   t,
   path,
   close,
-}: Screen & { path: string; close: () => void }) {
+  loaded,
+}: Screen & { path: string; close: () => void; loaded?: () => void }) {
   const modal = useRef<HTMLDialogElement>(null);
   const [src, set] = useState("");
   const [failed, fail] = useState(false);
@@ -62,6 +63,7 @@ export function ProofViewer({
               src={src}
               className={large ? "enlarged" : ""}
               alt={t("proof")}
+              onLoad={loaded}
               onError={() => fail(true)}
             />
           </div>

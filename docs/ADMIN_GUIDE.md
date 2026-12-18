@@ -106,3 +106,7 @@ Insufficient funds block the operation. Never edit balances or rewrite approved 
 Discovery settings in the Founder area are independent of catalog definitions. Submission is off initially. In an authorized isolated test, choose a daily submission limit per member (UTC), allow discovery submissions and publish. Check the new version number before leaving. A new policy affects future submissions. Keep this off on hosted systems pending photo, moderation and abuse checks.
 
 Under Report, choose Environmental discovery. Describe the activity and attach a photo. No calculator or catalog selection is needed. Member sharing is optional and guest sharing requires it. The choices are permission to review for publication. Submission alone publishes nothing and awards nothing. View evidence and withdraw sharing in the same section. Previously downloaded images cannot be recalled.
+
+### Discovery photo review
+
+Open Discovery photo review for up to 20 of the oldest consented photos awaiting a decision. Inspect the full image, including faces and identifying details. Check the permitted audience, enter a reason suitable for the contributor and confirm the photo decision. The contributor sees this reason. The decision grants no energy or reward. Use Safety to inspect reported images and hide inappropriate content. Withdrawal always overrides publication approval. A stored approval is historical and does not guarantee current visibility.

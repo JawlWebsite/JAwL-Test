@@ -1,3 +1,4 @@
+import { ProofViewer } from "../energy/ProofViewer";
 import { useState, useEffect } from "react";
 import { sb, C, must } from "../api";
 import type { Screen } from "../core/types";
@@ -64,7 +65,6 @@ export function Safety({
   const [notices, set] = useState<Notice[]>([]);
   const [requests, list] = useState<Request[]>([]);
   const [failed, fail] = useState(false);
-  const [selected, select] = useState("");
   const [url, display] = useState("");
   async function load() {
     try {
@@ -109,14 +109,18 @@ export function Safety({
   }
   async function inspect(r: Request) {
     try {
-      const row = await must(
-        sb.from("reports").select("proof").eq("photo_key", r.target).single(),
-      );
-      const signed = await must(
-        sb.storage.from("jawl-proof").createSignedUrl(row.proof, 45),
-      );
-      display(signed.signedUrl);
-      select(r.id);
+      const find = (table: string) =>
+        must(
+          sb
+            .from(table)
+            .select("proof")
+            .eq("community_id", C)
+            .eq("photo_key", r.target)
+            .maybeSingle(),
+        );
+      const row = (await find("reports")) ?? (await find("discoveries"));
+      if (!row) throw Error();
+      display(row.proof);
     } catch {
       fail(true);
     }
@@ -169,9 +173,6 @@ export function Safety({
                       <button onClick={() => inspect(r)}>
                         {t("viewProof")}
                       </button>
-                      {selected === r.id && url && (
-                        <img src={url} alt={t("proof")} />
-                      )}
                       <button onClick={() => resolve(r, true)}>
                         {t("hidePhoto")}
                       </button>
@@ -185,6 +186,9 @@ export function Safety({
             )}
           </article>
         ))}
+        {admin && url && (
+          <ProofViewer t={t} path={url} close={() => display("")} />
+        )}
         {failed && <p role="alert">{t("error")}</p>}
       </details>
     </>

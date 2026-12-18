@@ -264,3 +264,7 @@
 ## 2026-12-18 · OD3-publication
 
 - Added independent MFA photo decisions, private reasons, anonymous guest keys and pending member projections in 0038.
+
+## 2026-12-18 · OD3-client
+
+- Added independent photo review with an inspection gate, contributor-visible reasons and separate private decisions.

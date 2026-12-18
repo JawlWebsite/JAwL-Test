@@ -1584,18 +1584,16 @@ test("Founder enables discovery and a description plus photo suffices without a 
   const form = page.locator(".discoveries");
   await form.locator("summary").click();
   const send = form.getByRole("button", { name: "Submit for review" });
-  await form
-    .getByLabel("Required proof photo")
-    .setInputFiles({
-      name: "fixture.png",
-      mimeType: "image/png",
-      buffer: Buffer.from(
-        await page.evaluate(
-          () => document.createElement("canvas").toDataURL().split(",")[1],
-        ),
-        "base64",
+  await form.getByLabel("Required proof photo").setInputFiles({
+    name: "fixture.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(
+      await page.evaluate(
+        () => document.createElement("canvas").toDataURL().split(",")[1],
       ),
-    });
+      "base64",
+    ),
+  });
   await expect(send).toBeDisabled();
   await form.getByLabel("Action description").fill("Collected garden waste");
   await expect(form.getByLabel("Allow sharing with members")).not.toBeChecked();
@@ -1614,4 +1612,61 @@ test("Founder enables discovery and a description plus photo suffices without a 
   await expect(form.locator("article")).toContainText(
     "הערכת החיסכון באנרגיה ממתינה לבדיקה",
   );
+});
+
+test("Founder must inspect a discovery before approving photo alone", async ({
+  page,
+}) => {
+  await founder(page);
+  let approved = false;
+  const jpeg = await page.evaluate(
+    () =>
+      document.createElement("canvas").toDataURL("image/jpeg").split(",")[1],
+  );
+  await page.route("**/storage/v1/object/jawl-proof/example.jpg", (r) =>
+    r.fulfill({ contentType: "image/jpeg", body: Buffer.from(jpeg, "base64") }),
+  );
+  await page.route("**/rest/v1/discoveries?*", (r) => {
+    const q = new URL(r.request().url()).searchParams;
+    if (q.has("contributor")) return r.fulfill({ json: [] });
+    expect(q.get("share_members")).toBe("eq.true");
+    expect(q.get("discovery_publications")).toBe("is.null");
+    expect(q.get("discovery_withdrawals")).toBe("is.null");
+    return r.fulfill({
+      json: approved
+        ? []
+        : [
+            {
+              id: "fixture",
+              submitted_at: "2026-12-14",
+              description: "Unmeasured garden activity",
+              share_guests: false,
+              proof: "example.jpg",
+            },
+          ],
+    });
+  });
+  await page.route("**/rpc/review_discovery_photo", (r) => {
+    expect(r.request().postDataJSON()).toEqual({
+      event_id: "fixture",
+      approve: true,
+      why: "Checked privacy",
+    });
+    approved = true;
+    return r.fulfill({ status: 204 });
+  });
+  const queue = page.locator(".discoveryQueue");
+  await queue.locator("summary").click();
+  await expect(queue).toContainText("Members only");
+  const approve = queue.getByText("Approve photo only");
+  await queue
+    .getByLabel("Decision reason visible to contributor")
+    .fill("Checked privacy");
+  await expect(approve).toBeDisabled();
+  await queue.getByText("View proof").click();
+  await expect(page.getByRole("dialog").getByRole("img")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await approve.click();
+  await expect(queue.locator("article")).toHaveCount(0);
+  expect(approved).toBe(true);
 });

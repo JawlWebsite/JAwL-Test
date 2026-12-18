@@ -61,7 +61,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 
 ## Priority · Open Environmental Action Discovery and Community Energy Assessment
 
-Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C1-extension and C1-audit custom actions, alongside B2, D1/D2 and F1. Claude completed 0036 and retains A2 ownership. Codex integrated discovery foundations in **0037**. Claim 0038 before extending the schema. Antigravity has no implementation assignment. Check GitHub before claiming work, avoid concurrent edits to the same files and never integrate research data without Founder approval.
+Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C1-extension and C1-audit custom actions, alongside B2, D1/D2 and F1. Claude completed 0036 and retains A2 ownership. Codex integrated discovery foundations in **0037**. 0038 adds separate publication. Claim 0039 before extending the schema. Antigravity has no implementation assignment. Check GitHub before claiming work, avoid concurrent edits to the same files and never integrate research data without Founder approval.
 
 - [x] OD0 — Record scope, dependencies and test gates. Original 85 numbered sections retained.
 - [x] OD1 — Added the member Spiral discovery status contract in Spiral, i18n and docs/API.md with one photo per key and no placeholder amounts.
@@ -69,8 +69,8 @@ Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C
 - [x] OD2-integration — Integrated guarded migration 0037 for private discoveries, optional unverified measurements, separate withdrawal history and a shared proof registry.
 - [x] OD2-client — Added bilingual opt-in discovery settings, a photo-plus-description form and private history with withdrawal.
 - [x] OD3-publication — Added independent MFA photo decisions, private reasons, anonymous guest keys and pending member projections in 0038.
-- [ ] OD3-client (Codex, 2f654d0) — Independent Founder photo queue, private status and safety inspection. No migration.
-- [ ] OD3 — Private proof and no-code moderation, granular participation permissions, photo and upload abuse limits, withdrawal, separate guest consent, member-only information access and safety requests. Extend visible_photo, photo_path, Spiral, photo Edge recheck and paging together. Provide bilingual reporting, independent publication queue and viewer. Never expose raw submission text in the guest API.
+- [x] OD3-client — Added independent photo review with an inspection gate, contributor-visible reasons and separate private decisions.
+- [ ] OD3 — Remaining work includes upload quotas, server image validation, duplicate image review, granular participation settings and isolated PostgREST and Edge verification. Never expose raw submission text in the guest API.
 - [ ] OD4 — Multiple immutable member assessments and information requests from authorized details. Validate scientific fields, allow non-numeric requests, retain revisions, provenance and moderation reasons. Add configurable limits and recipient-only notifications. No arbitrary execution.
 - [ ] OD5 — Founder MFA review with reasoned rejection, revision, combination and independent calculation. Freeze validated measurement, references, conversion and limits. Serialize approval, prevent self-awards, bind exactly one reward and energy record to the original event and update existing Spiral key. Include caps, duplicate screening, corrections, wallet and aggregate reconciliation. Energy rejection does not unpublish.
 - [ ] OD6 — Founder Studio promotion into an inactive action draft through Designer with validated formula tree, named coefficients, units, references and evidence rules. Exclude private identifiers and text. Require preview and explicit publication. Retain versioned origin without re-crediting.
