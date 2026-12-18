@@ -56,4 +56,5 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [ ] G1-extension — Full verification of §77–80 against an isolated provider environment, image bytes, mobile installation, authorization review and every remaining matrix item in docs/TESTING.md.
 - [x] G2 — Added README and remaining guide set, PWA manifest, icons, scoped service worker and production bundle test. Development package only.
 - [x] G2-candidate — Prepared 0025 source candidate, read-only upgrade checks, release and backup runbooks, Edge handler checks, hosted smoke plan and checksum packaging. Production approval and hosted verification remain open.
+- [ ] G2-history (Codex, 6eacb86, founder test evidence and both 0006 source states) — Reconcile historical hosted tests and RTL registration usability.
 - [ ] G2-extension — Verify setup and restore with isolated Supabase, real mobile installation and the completed acceptance matrix. Update the final release report before requesting founder deployment approval.
