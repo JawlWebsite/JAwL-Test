@@ -1,13 +1,21 @@
 on:
-  push: { branches: [main] }
   workflow_dispatch:
+    inputs:
+      approved_sha:
+        description: "Enter the founder-approved full main commit SHA after database and Edge verification"
+        required: true
+        type: string
 permissions: { contents: read, pages: write, id-token: write }
 jobs:
   deploy:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.approved_sha == github.sha && vars.JAWL_APPROVED_SHA == github.sha
     runs-on: ubuntu-latest
     environment: github-pages
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci && npm test && npm run build

@@ -46,6 +46,7 @@ ALLOWED_ORIGIN has no path and no final slash. CHECK: Dashboard > Edge Functions
 ## 7. Publish the site
 GitHub repository > Settings > Secrets and variables > Actions > Variables > New: VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY (public key), VITE_TURNSTILE_SITE_KEY.
 For this separate test repository only, set Pages source to GitHub Actions. Use a development branch for the first commit and push. The workflow supports manual deployment from Actions once present on the default branch. Review the selected repository and target before running it. Never dispatch the live workflow without explicit founder approval.
+Follow the [Pages release gate](docs/RELEASE_CANDIDATE.md#pages-release-gate). Older main workflows can deploy automatically. The new workflow requires main and matching approved revision values.
 
 ## 8. Founder
 Register `founder_test` on the site. Supabase > Authentication > Users: copy its User UID. SQL Editor:

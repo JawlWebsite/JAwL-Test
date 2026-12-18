@@ -144,3 +144,7 @@
 ## 2026-12-18 · R1
 
 - Replaced separate 0006 upgrade steps with a single guarded transaction in the release ZIP.
+
+## 2026-12-18 · R3
+
+- Restricted deploy.yml to manual dispatch on main with matching full commit input and repository approval variable.

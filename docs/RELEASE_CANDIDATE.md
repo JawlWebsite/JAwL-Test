@@ -77,3 +77,9 @@ If restoration becomes necessary, validate the encrypted copy in a separate auth
 ## Release blockers
 
 Hosted Auth, Storage, real grants, CAPTCHA and proxy checks, provider delivery, actual Edge bundles, physical installation and off-site recovery need evidence for this revision. Upload abuse limits, action evidence policies, custom reports, additional form and calculation capabilities, remaining Studio controls and other open roadmap items still require development. The optional recovery proposal cannot expose tokens to a founder. There is no orphan deletion procedure in this package.
+
+## Pages release gate
+
+The workflow on main at f41ac94 still auto-deploys. Before any separately approved integration, the repository owner should disable the old workflow in Actions and restrict Settings → Environments → github-pages to main only, with founder review where available. Protect main against unreviewed changes. Confirm these controls separately. Repository changes cannot enforce hosted environment settings or protect an older workflow.
+
+Only after approval, integration and verification of SQL and Edge handlers, check the workflow on main has only workflow_dispatch. Enable the reviewed workflow. Set the repository Actions variable JAWL_APPROVED_SHA to the founder-approved 40-character main commit. Use Actions → deploy.yml → Run workflow, choose main and enter the same SHA. A missing or different value skips deployment. Check the deployed revision, remove the approval variable and complete the smoke plan. The SHA check prevents mistakes. Access controls and founder review enforce authority.
