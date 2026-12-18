@@ -887,6 +887,9 @@ test("founder publishes report questions and reviews private responses with a pr
     });
     reports.push({
       id: request_id,
+      proof: "fixture.jpg",
+      share_members,
+      share_guests,
       status: "pending",
       inputs,
       estimate: quote,
@@ -1038,6 +1041,35 @@ test("founder publishes report questions and reviews private responses with a pr
   await expect(queue.locator(".rewardLimits")).toContainText(
     "Weekly JAwL limit · 12000",
   );
+  const jpeg = await page.evaluate(
+    () =>
+      document.createElement("canvas").toDataURL("image/jpeg").split(",")[1],
+  );
+  let reads = 0;
+  await page.route("**/storage/v1/object/jawl-proof/fixture.jpg", (route) => {
+    expect(route.request().method()).toBe("GET");
+    reads++;
+    return route.fulfill({
+      contentType: "image/jpeg",
+      body: reads === 1 ? Buffer.from(jpeg, "base64") : Buffer.from("invalid"),
+    });
+  });
+  await queue.getByText("View proof").click();
+  const proof = page.getByRole("dialog", { name: "View proof" });
+  await expect(proof.getByRole("img")).toBeVisible();
+  await proof.getByText("Enlarge proof").click();
+  await expect(proof.getByRole("img")).toHaveClass("enlarged");
+  await page.keyboard.press("Escape");
+  await expect(proof).toHaveCount(0);
+  await queue.getByText("View proof").click();
+  await expect(proof.getByRole("alert")).toBeVisible();
+  await proof.getByText("Close").click();
+  await expect(queue.getByText("Approve photo publication")).toHaveCount(0);
+  const approve = queue.getByRole("button", { name: "Approved", exact: true });
+  await queue.getByLabel("Optional corrected joules").fill("1000");
+  await expect(approve).toBeDisabled();
+  await queue.getByLabel("Optional corrected joules").fill("");
+  await expect(queue.getByRole("button", { name: "Rejected" })).toBeDisabled();
   await page.route("**/rpc/review_quote", (r) => r.fulfill({ json: 5040 }));
   await page.route("**/rpc/review_report", (r) =>
     r.fulfill({

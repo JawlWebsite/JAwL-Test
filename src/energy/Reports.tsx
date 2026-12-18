@@ -1,3 +1,4 @@
+import { ProofViewer } from "./ProofViewer";
 import { Limits, type RewardLimits } from "./RewardLimits";
 import { SourceList, type Sources } from "./Sources";
 import { describe, type Expression } from "./expression";
@@ -211,7 +212,7 @@ function Review({
   admin,
   matches,
 }: Screen & { r: Report; admin: boolean; matches?: number }) {
-  const [url, show] = useState("");
+  const [viewing, show] = useState(false);
   const [reason, note] = useState(""),
     [correction, joules] = useState(""),
     [allow, photo] = useState(false);
@@ -248,7 +249,22 @@ function Review({
             sb.rpc("review_quote", { report_id: r.id, joules: energy }),
           )
         : 0;
-    if (!confirm(t(decision) + " · " + amount + " JAwL?")) return;
+    const publish = decision === "approved" && allow && r.share_members;
+    const audience = !publish
+      ? "proofOnly"
+      : r.share_guests
+        ? "guestConsent"
+        : "membersOnly";
+    const summary = [
+      d.name[lang] + " · " + r.profiles.display_name,
+      t(decision),
+    ];
+    if (decision === "approved")
+      summary.push(
+        (energy ?? r.estimate.joules) + " J · " + amount + " JAwL",
+        t(audience),
+      );
+    if (!confirm(summary.join("\n"))) return;
     await must(
       sb.rpc("review_report", {
         report_id: r.id,
@@ -256,7 +272,7 @@ function Review({
         reason,
         joules: energy,
         expected_points: amount,
-        allow_photo: decision === "approved" && allow,
+        allow_photo: publish,
       }),
     );
     refresh();
@@ -332,22 +348,11 @@ function Review({
       {r.note && <p>{r.note}</p>}
       {r.reply && <p>{r.reply}</p>}
       <fieldset disabled={busy}>
-        <button
-          onClick={() =>
-            act(async () =>
-              show(
-                (
-                  await must(
-                    sb.storage.from(bucket).createSignedUrl(r.proof, 45),
-                  )
-                ).signedUrl,
-              ),
-            )
-          }
-        >
-          {t("viewProof")}
-        </button>
-        {url && <img alt={t("proof")} src={url} />}
+        <button onClick={() => show(true)}>{t("viewProof")}</button>
+        {viewing && (
+          <ProofViewer t={t} path={r.proof} close={() => show(false)} />
+        )}
+        {!r.share_members && <p>{t("proofOnly")}</p>}
         {r.share_members && (
           <p>
             {t("shareMembers")} {r.share_guests && t("shareGuests")}
@@ -394,8 +399,13 @@ function Review({
                 {t("approvePhoto")}
               </label>
             )}
+            {!reason.trim() && <small>{t("reasonNeeded")}</small>}
             {["approved", "clarify", "rejected"].map((k) => (
-              <button key={k} onClick={() => act(() => decide(k))}>
+              <button
+                key={k}
+                disabled={!reason.trim() && (k !== "approved" || !!correction)}
+                onClick={() => act(() => decide(k))}
+              >
                 {t(k)}
               </button>
             ))}
@@ -563,12 +573,18 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
             end.setDate(end.getDate() + 1);
             query = query.lt("submitted_at", end.toISOString());
           }
-          query = query.range(page * pageSize, (page + 1) * pageSize - 1);
         } else query = query.eq("status", "pending");
         const result = await query
+          .range(page * pageSize, (page + 1) * pageSize - 1)
           .order("submitted_at", { ascending: false })
           .order("id", { ascending: false });
-        if (result.error) throw result.error;
+        if (result.error) {
+          if (result.status === 416 && page > 0 && current === generation) {
+            go(0);
+            return;
+          }
+          throw result.error;
+        }
         const rows = result.data as unknown as Report[];
         let counts: Record<string, number> | null = {};
         if (admin && rows.length) {
@@ -604,7 +620,7 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
   return (
     <details>
       <summary>
-        {t(admin ? "reviewQueue" : "myReports")} · {admin ? rows.length : total}
+        {t(admin ? "reviewQueue" : "myReports")} · {total}
       </summary>
       {!admin && (
         <>
@@ -615,26 +631,26 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
               go(0);
             }}
           />
-          <div className="row">
-            {page > 0 && (
-              <button disabled={loading} onClick={() => go(page - 1)}>
-                {t("newerReports")}
-              </button>
-            )}
-            {!loading && !failed && (
-              <span role="status">
-                {rows.length ? page * pageSize + 1 : 0}–
-                {page * pageSize + rows.length} / {total}
-              </span>
-            )}
-            {(page + 1) * pageSize < total && (
-              <button disabled={loading} onClick={() => go(page + 1)}>
-                {t("olderReports")}
-              </button>
-            )}
-          </div>
         </>
       )}
+      <div className="row">
+        {page > 0 && (
+          <button disabled={loading} onClick={() => go(page - 1)}>
+            {t("newerReports")}
+          </button>
+        )}
+        {(!admin || total > pageSize) && !loading && !failed && (
+          <span role="status">
+            {rows.length ? page * pageSize + 1 : 0}–
+            {page * pageSize + rows.length} / {total}
+          </span>
+        )}
+        {(page + 1) * pageSize < total && (
+          <button disabled={loading} onClick={() => go(page + 1)}>
+            {t("olderReports")}
+          </button>
+        )}
+      </div>
       {failed && <p role="alert">{t("error")}</p>}
       {admin && !matches && <p role="alert">{t("repeatUnavailable")}</p>}
       {(admin || !loading) &&

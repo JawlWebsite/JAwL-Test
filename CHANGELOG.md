@@ -232,3 +232,7 @@
 ## 2026-12-18 · B1-preferences
 
 - Guests and members can persist language and theme locally and return to the current Founder defaults.
+
+## 2026-12-18 · C1-review
+
+- Added paged review, a private full-size proof dialog and explicit energy, reward and sharing confirmation with note guards.

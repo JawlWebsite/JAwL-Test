@@ -458,3 +458,18 @@ main label > input[type="checkbox"] {
   block-size: 1.15em;
   margin: 0.17em 0 0;
 }
+.privateProof {
+  max-height: 65vh;
+  overflow: auto;
+}
+.privateProof img {
+  display: block;
+  width: 100%;
+  max-height: 65vh;
+  object-fit: contain;
+}
+.privateProof img.enlarged {
+  max-width: none;
+  max-height: none;
+  width: 200%;
+}

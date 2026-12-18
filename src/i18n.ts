@@ -152,6 +152,8 @@ const rows = {
   submitted: ["נשלח לבדיקה", "Submitted for review"],
   proofFailed: ["בדקו את התמונה ונסו שוב.", "Check the photo and retry."],
   approved: ["אושר", "Approved"],
+  enlargeProof: ["הגדלת התמונה", "Enlarge proof"],
+  reasonNeeded: ["יש לנמק תיקון, בקשת הבהרה או דחייה.", "Add a note to correct, request clarification or reject."],
   viewProof: ["הצגת תמונה", "View proof"],
   withdraw: ["ביטול שיתוף", "Withdraw sharing"],
   reviewNote: [

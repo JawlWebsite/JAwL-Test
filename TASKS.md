@@ -59,7 +59,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [ ] B2-extension — Add independent reward policies and limits, conditional operations, additional unit checks, fixed and individually reviewed outcomes, scheduled changes and full §33–35 validation. Ensure no retroactive changes.
 
 ## P2 · Functional community release
-- [ ] C1-review (Codex, cb1c691) — Enlarge private proofs on demand, guard review confirmations and paginate pending work. No migration.
+- [x] C1-review — Added paged review, a private full-size proof dialog and explicit energy, reward and sharing confirmation with note guards.
 - [x] E1-policy — Fixed voting policy publication by allowing only the seven RPC parameters and validating whole days and asymmetric percent limits.
 - [x] D1-gallery — Added paged personal reports with status, consent, local date and exact category filtering against the original action version.
 
