@@ -1,10 +1,21 @@
 # JAwL handover
 
-**A2-visibility · isolated rehearsal only · Next A2-recovery-audit, migration 0036.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+> Incomplete WIP branch. The development branch handover below describes the base. This checkout already contains d99076f. Do not cherry-pick it here.
+
+**Interrupted · A2-recovery-audit released · 613f9b1 last verified feature · 0036 reserved in GitHub WIP.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. If isolated provider access is available, prioritize A3-live and A5-live under the release runbook. For independent local work, claim A2-extension and start with recovery code visibility and security notifications. Keep a private proof photo mandatory under §§30–32. Test old versions and both approval and clarification. Keep existing expression and report snapshots compatible. Next migration is 0037. See docs/proposals/README.md for the disposition of Claude’s findings.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The last verified feature is 613f9b1 (recovery code visibility), followed by the task claim 7515e4f. Development schema ends at 0035. Next migration is 0036, already drafted in d99076f on origin/wip/a2-recovery-0036-7515e4f. After integration the next free number is 0037. No active owner.
+
+### Interrupted 0036 checkpoint
+
+- Draft file list from git diff 7515e4f..d99076f includes supabase/migrations/0036_recovery_notices.sql, src/i18n.ts, tests/recovery.sql, tests/review.sql, ops/package.py, ops/postflight.sql, ops/status.sql, AGENTS.md, PROGRESS.md, README.md, SETUP.md, SMOKE_TESTS.md and docs/{BACKUP,DATA_MODEL,MIGRATIONS,RELEASE_CANDIDATE}.md.
+- The draft preserves old code hashes as invalidated during owner-only Founder reassignment, revokes both logins’ sessions, serializes code changes and adds private bilingual notices. Code consumption occurs before the separate Edge password change. The notice cannot promise a password change succeeded.
+- Local synthetic verification at interruption passed 15 Node tests, build, PWA, PostgreSQL including populated upgrade and recovery scenarios, migration order, independent review and unchanged privilege snapshot. Mock Chromium was in progress. Full browser and Deno results pending confirmation. No hosted checks, package or approval for 0036.
+- Claim A2-recovery-audit on dev with the current base SHA. Inspect git diff 7515e4f..d99076f and intervening work. Apply git cherry-pick -n d99076f on a clean development checkout, retaining this newer handover in PROGRESS.md if it conflicts. Do not replace the current roadmap or replay older WIP. Verify the 0036 slot is still free first.
+- Review locking, reserved aliases and replacement identity checks, confirm both old sessions fail and a fresh MFA login works. Assert exact failure reasons and recipient isolation. Add explicit 0036 cases to SMOKE_TESTS.md, docs/MIGRATIONS.md and the docs/RELEASE_CANDIDATE.md matrix. The WIP has version bumps only in those guides. Check backup, postflight and package bounds. Run sh tests/verify.sh per docs/TESTING.md and review all permission changes. Update the three handover files, commit and push dev only after verification.
+- Keep Founder-assisted member recovery and orphan disposition separate pending proof and retention decisions in docs/proposals. Never delete accounts. Real Auth session behavior requires separately authorized isolated testing. No deployment or hosted changes. Resume D1-extension personal photo filtering after this checkpoint.
 
 ## A2-visibility · based on 09e1519
 

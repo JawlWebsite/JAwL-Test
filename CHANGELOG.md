@@ -212,3 +212,7 @@
 ## 2026-12-18 · A2-visibility
 
 - Isolated recovery codes in the account view with rotation confirmation, manual hiding, two-minute expiry and stale response protection.
+
+## A2-recovery-audit · interruption
+
+- Reserved 0036 on a separate incomplete WIP branch at d99076f. Development remains at schema 0035. See PROGRESS.md before resuming.
