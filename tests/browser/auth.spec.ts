@@ -786,3 +786,121 @@ test("a template becomes a new action and coefficient edits require a fresh prev
   ).toHaveValue("");
   await expect(publish).toBeDisabled();
 });
+
+test("founder publishes report questions and reviews private responses with a proof upload", async ({
+  page,
+}) => {
+  await founder(page);
+  const catalog: any[] = [];
+  const reports: any[] = [];
+  const quote = { joules: "5040000", points: "5040", boundary: "electricity" };
+  await page.route("**/rest/v1/action_versions?*", (r) =>
+    r.fulfill({ json: catalog }),
+  );
+  await page.route("**/rest/v1/reports?*", (r) => {
+    expect(new URL(r.request().url()).searchParams.get("select")).toContain(
+      "profiles!reports_contributor_fkey",
+    );
+    return r.fulfill({ json: reports });
+  });
+  await page.route("**/rpc/preview_action", (r) => r.fulfill({ json: quote }));
+  await page.route("**/rpc/save_action", (r) => {
+    const { a, d, inputs } = r.request().postDataJSON();
+    catalog.push({
+      action_id: a,
+      version: 1,
+      published: true,
+      definition: d,
+      sample: inputs,
+    });
+    return r.fulfill({ json: 1 });
+  });
+  await page.route("**/rpc/estimate_action", (r) => r.fulfill({ json: quote }));
+  let uploaded = false;
+  await page.route("**/storage/v1/object/jawl-proof/**", (r) => {
+    expect(
+      r
+        .request()
+        .postDataBuffer()
+        ?.includes(Buffer.from([255, 216, 255])),
+    ).toBeTruthy();
+    uploaded = true;
+    return r.fulfill({ json: { Key: "fixture.jpg" } });
+  });
+  await page.route("**/rpc/submit_report", (r) => {
+    const { inputs, request_id, share_members, share_guests } = r
+      .request()
+      .postDataJSON();
+    expect(uploaded).toBeTruthy();
+    expect([share_members, share_guests]).toEqual([false, false]);
+    expect(inputs).toEqual({ x1: 1, q1: "Private answer", q2: true, q3: "1" });
+    reports.push({
+      id: request_id,
+      status: "pending",
+      inputs,
+      estimate: quote,
+      version: 1,
+      profiles: { display_name: "Tester" },
+      action_versions: catalog[0],
+      submitted_at: new Date().toISOString(),
+    });
+    return r.fulfill({ json: request_id });
+  });
+  const editor = page.locator(".designer");
+  await editor.locator("summary").click();
+  await editor
+    .getByRole("combobox", { name: "New action from template" })
+    .selectOption("quantityCoeff");
+  await editor.getByLabel("Assumptions and sources").fill("Reviewed fixture");
+  const builder = editor.locator("section.questions");
+  for (const label of ["Add text", "Add checkbox", "Add dropdown"])
+    await builder.getByRole("button", { name: label }).click();
+  const names = ["Detail", "Confirmed", "Location", "Home", "Office"];
+  for (let i = 0; i < names.length; i++) {
+    await builder.getByLabel("English").nth(i).fill(names[i]);
+    await builder
+      .getByLabel("עברית")
+      .nth(i)
+      .fill(["פרט", "אישור", "מיקום", "בית", "משרד"][i]);
+  }
+  await builder.getByLabel("Must be checked").check();
+  await editor.getByLabel("Confirmed").check();
+  await editor.getByRole("button", { name: "Calculate estimate" }).click();
+  await editor.getByRole("button", { name: "Publish", exact: true }).click();
+  await page.getByRole("button", { name: "Report", exact: true }).click();
+  const calculator = page.locator("details").filter({
+    has: page.locator("summary", { hasText: "Energy savings estimate" }),
+  });
+  await calculator.locator("summary").click();
+  await calculator
+    .getByRole("combobox", { name: "Action", exact: true })
+    .selectOption({ index: 1 });
+  await calculator.getByLabel("Cycles avoided").fill("1");
+  await calculator.getByLabel("Detail").fill("Private answer");
+  await expect(
+    calculator.getByRole("button", { name: "Calculate estimate" }),
+  ).toBeDisabled();
+  await calculator.getByLabel("Confirmed").check();
+  await calculator.getByLabel("Location").selectOption({ label: "Office" });
+  await calculator.getByRole("button", { name: "Calculate estimate" }).click();
+  await calculator.getByLabel("Required proof photo").setInputFiles({
+    name: "proof.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(
+      await page.evaluate(
+        () => document.createElement("canvas").toDataURL().split(",")[1],
+      ),
+      "base64",
+    ),
+  });
+  await calculator.getByRole("button", { name: "Submit for review" }).click();
+  await expect(
+    calculator.getByText("Submitted for review", { exact: true }),
+  ).toBeVisible();
+  const queue = page
+    .locator("details")
+    .filter({ has: page.locator("summary", { hasText: "Review queue · 1" }) });
+  await queue.locator("summary").first().click();
+  await expect(queue.locator(".questions")).toContainText("Private answer");
+  await expect(queue.locator(".questions")).toContainText("Location · Office");
+});

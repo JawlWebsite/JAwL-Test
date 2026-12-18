@@ -107,3 +107,7 @@
 ## 2026-12-18 · A3-review
 
 - Integrated Claude’s privilege and direct-access tests. Added 0023 to restrict identity sequences, check membership before a vote lock and expose aggregate incomplete-registration ages to the MFA founder. Documented every snapshot change and held the recovery and cleanup drafts for review.
+
+## 2026-12-18 · B2-questions
+
+- Added bilingual text, checkbox and dropdown fields from design through reporting and review. Migration 0024 keeps answers out of formulas and the Spiral. Pinned the report contributor join and added tests for private answers and proof submission.

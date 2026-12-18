@@ -23,3 +23,5 @@ The original close_vote calls tally, which already rejected nonmembers before ch
 The founder can see counts older than an hour and the subset older than 30 days, with no addresses, login identifiers or deletion action. A user can still resume. The proposed cleanup is incompatible with the current preservation requirement. Do not implement deletion from these drafts.
 
 Founder-assisted recovery is optional. The draft's founder-visible bearer token conflicts with §26. A revised design needs an approved reliable proof standard and a separate verified delivery mechanism controlled by the member. The founder may authorize a verified request but must never receive its reset credential. Keep the existing recovery codes and protected owner recovery path. Do not move balances, merge identities or recover accounts on username knowledge alone.
+
+0024 adds an owner-only evaluator wrapper. The earlier evaluator stays private under its new name. The Spiral signature and permissions are unchanged. The 90-entry comparison passed with no differences.

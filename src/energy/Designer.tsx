@@ -1,3 +1,10 @@
+import {
+  Questions,
+  QuestionEditor,
+  missingAnswer,
+  type Answers,
+  type Question,
+} from "./Questions";
 import templates from "./templates.json";
 import { Evidence } from "./Reports";
 import { useEffect, useState } from "react";
@@ -18,6 +25,7 @@ type Field = {
 type Definition = {
   name: Copy;
   fields: Field[];
+  questions?: Question[];
   formula: Expression;
   rate: number;
   cap: number;
@@ -29,7 +37,7 @@ type Action = {
   action_id: string;
   version: number;
   definition: Definition;
-  sample: Record<string, number>;
+  sample: Answers;
   published: boolean;
 };
 type Quote = { joules: string; points: string; boundary: string };
@@ -175,10 +183,12 @@ function Inputs({
   action,
   values,
   change,
+  example,
 }: Screen & {
+  example?: boolean;
   action: Action;
-  values: Record<string, number>;
-  change: (v: Record<string, number>) => void;
+  values: Answers;
+  change: (v: Answers) => void;
 }) {
   const lang = t("languageCode") as Language;
   return (
@@ -192,7 +202,7 @@ function Inputs({
             min={f.min}
             max={f.max}
             step={f.integer ? 1 : "any"}
-            value={values[f.key] ?? ""}
+            value={String(values[f.key] ?? "")}
             onChange={(e) => {
               const v = { ...values };
               if (e.target.value === "") delete v[f.key];
@@ -202,6 +212,13 @@ function Inputs({
           />
         </label>
       ))}
+      <Questions
+        t={t}
+        example={example}
+        questions={action.definition.questions}
+        values={values}
+        change={change}
+      />
     </>
   );
 }
@@ -430,6 +447,17 @@ export function Designer({ t }: Screen) {
         >
           {t("addField")}
         </button>
+        <QuestionEditor
+          t={t}
+          questions={d.questions ?? []}
+          used={d.fields.map((f) => f.key)}
+          change={(questions, clear) => {
+            const sample = { ...action.sample };
+            if (clear) delete sample[clear];
+            edit({ ...action, sample, definition: { ...d, questions } });
+            show(null);
+          }}
+        />
         <h3>{t("expression")}</h3>
         <p>{t("unitReminder")}</p>
         <p className="card formulaSummary" dir="ltr">
@@ -469,16 +497,27 @@ export function Designer({ t }: Screen) {
         <Inputs
           t={t}
           action={action}
+          example
           values={action.sample}
           change={(sample) => {
             edit({ ...action, sample });
             show(null);
           }}
         />
-        <button onClick={() => run()}>{t("estimate")}</button>
+        <button
+          disabled={missingAnswer(d.questions, action.sample)}
+          onClick={() => run()}
+        >
+          {t("estimate")}
+        </button>
         {quote && output(quote)}
         <div className="row">
-          <button onClick={() => run(false)}>{t("saveDraft")}</button>
+          <button
+            disabled={missingAnswer(d.questions, action.sample)}
+            onClick={() => run(false)}
+          >
+            {t("saveDraft")}
+          </button>
           <button disabled={!quote} onClick={() => run(true)}>
             {t("publish")}
           </button>
@@ -492,7 +531,7 @@ export function Designer({ t }: Screen) {
 export function Estimates({ t }: Screen) {
   const [actions, list] = useState<Action[]>([]);
   const [id, choose] = useState("");
-  const [values, change] = useState<Record<string, number>>({});
+  const [values, change] = useState<Answers>({});
   const [quote, show] = useState<Quote | null>(null);
   const [error, fail] = useState(false);
   const [busy, working] = useState(false);
@@ -556,6 +595,7 @@ export function Estimates({ t }: Screen) {
               }}
             />
             <button
+              disabled={missingAnswer(action.definition.questions, values)}
               onClick={async () => {
                 working(true);
                 fail(false);

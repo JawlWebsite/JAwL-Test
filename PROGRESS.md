@@ -1,10 +1,16 @@
 # JAwL handover
 
-**A3-review local checkpoint · pilot incomplete · next B2-extension unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**B2-questions local checkpoint · pilot incomplete · next B2-extension unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Claim B2-extension for §33 nonnumeric reporting fields. Start with optional text, checkbox and dropdown definitions. Keep private answers out of public Spiral payloads and only pass approved numeric variables to formula_value. Check action_quote, submit_report, review_report, the 0016 gallery projection, Designer.tsx and Reports.tsx together. Extend populated preservation tests before changing the schema. Next migration is 0024. See docs/proposals/README.md for the disposition of Claude’s findings.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Claim B2-extension for action categories, ordering and bilingual evidence instructions, then prepare the G2 candidate. Next migration is 0025. See docs/proposals/README.md for the disposition of Claude’s findings.
+
+## B2-questions · based on a80f176
+
+0024 and src/energy add text, checkbox and dropdown questions. Reports pin the choice labels and private answers. Numeric-only calculations and member gallery projection exclude answers. Review selects the contributor relationship explicitly. Gallery projection must remain in place even after a UI rollback. Published designer samples must be fictional.
+
+Clean install, build, 14 Node tests, 322 SQL/shell PASS lines including repetitions, unchanged 90-entry privilege snapshot, PWA, three Deno checks and two Deno image tests passed. The 15 mocked Chromium flows include synthetic image conversion, upload and review. Test the contributor join with hosted PostgREST separately.
 
 ## Previously completed live Supabase tests · reported separately
 

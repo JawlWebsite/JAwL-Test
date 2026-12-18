@@ -1,3 +1,4 @@
+import { Questions, type Answers, type Question } from "./Questions";
 import { useEffect, useState } from "react";
 import { C, must, sb } from "../api";
 import type { Screen, Language, Copy } from "../core/types";
@@ -37,7 +38,7 @@ async function normalize(file: File) {
 type EvidenceProps = Screen & {
   action: string;
   version: number;
-  inputs: Record<string, number>;
+  inputs: Answers;
 };
 export function Evidence({ t, action, version, inputs }: EvidenceProps) {
   const [description, describe] = useState("");
@@ -146,7 +147,7 @@ type Report = {
   share_members: boolean;
   share_guests: boolean;
   photo_approved: boolean;
-  inputs: Record<string, number>;
+  inputs: Answers;
   estimate: { joules: string; points: string };
   approved_j: number;
   points: number;
@@ -155,6 +156,7 @@ type Report = {
     definition: {
       name: Copy;
       fields: { label: Copy; unit: string; key: string }[];
+      questions?: Question[];
       formula: unknown;
       assumptions: string;
     };
@@ -216,6 +218,7 @@ function Review({ r, t, admin }: Screen & { r: Report; admin: boolean }) {
           {f.label[lang]} · {r.inputs[f.key]} {f.unit}
         </p>
       ))}
+      <Questions t={t} questions={d.questions} values={r.inputs} />
       <details>
         <summary>{t("expression")}</summary>
         <p>{d.assumptions}</p>
@@ -335,7 +338,9 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
       try {
         let query = sb
           .from("reports")
-          .select("*,profiles(display_name),action_versions(definition)")
+          .select(
+            "*,profiles!reports_contributor_fkey(display_name),action_versions(definition)",
+          )
           .eq("community_id", C);
         if (!admin) query = query.eq("contributor", await must(sb.rpc("me")));
         else query = query.eq("status", "pending");

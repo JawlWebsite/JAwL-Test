@@ -47,7 +47,11 @@ The formula editor for a blank action starts with a multiplication. Select a fie
 
 Set joules per JAwL and a per-action ceiling. Enter realistic test inputs and calculate an estimate before publishing. The same database evaluator checks member inputs. Test values are visible on published definitions, so never use actual personal data. Saving a draft leaves the previous publication available. To retire a definition, turn off availability and publish a new version. Editing does not change earlier versions. An estimate alone never credits a wallet.
 
-The initial editor handles required numeric inputs and six arithmetic operations. The author must review physical units and scientific assumptions. Unit selection does not perform automatic dimensional analysis.
+Under **Report questions**, add up to eight text, checkbox and dropdown questions. Supply both translations. Text answers allow 500 characters. A required checkbox must be checked. Give each dropdown two to eight distinct choices in both languages. Answer required questions in the sample before preview. Use fictional sample answers because the published action definition includes them.
+
+A member’s actual report answers are available to that member and the MFA founder. The Spiral receives only the numeric measurements. Editing choices later leaves previous reports attached to their original labels. Avoid asking for personal information. Use numeric fields for all calculations.
+
+The editor supports required numeric inputs and six arithmetic operations. The author must review physical units and scientific assumptions. Unit selection does not perform automatic dimensional analysis.
 
 ## Reports and proof
 

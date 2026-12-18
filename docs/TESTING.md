@@ -27,7 +27,7 @@ Local evidence is scoped to the files below. A browser mock verifies UI behavior
 | 3 Branding | Chromium publishes name, palette, leaf mark, accent, dark theme, serif and extra large text. Preview checks body, heading and selected tab contrast at 4.5:1 or higher across 18 combinations of mode, palette and accent. Checks page width in both languages at 360px. Physical devices, assistive technology and uploaded marks remain open. |
 | 4 Tab order | Chromium renames Report in both languages, moves it first, selects it as home and checks after publish. navigation.sql checks published order. |
 | 5 Module visibility | Chromium hides and reactivates Wallet across reloads. navigation.sql rejects hidden home and account. |
-| 6 Field and unit | Browser action builder exercises two fields with distinct units. |
+| 6 Field and unit | Browser action builder exercises two units and all three question kinds through a synthetic upload and mocked review. questions.sql verifies input denials, historic labels, credit and gallery privacy. |
 | 7 Coefficient | Chromium starts from a template, edits a coefficient and repeats the preview. templates.sql verifies both versions. |
 | 8 New action | Browser fixture creates one, SQL checks version publication. |
 | 9 Multivariable expression | Browser and SQL cover two fields. templates.sql loads the same seven examples as Studio and checks expected joules, three-variable power, unit conversion, negative savings rejection and member estimate parity. |

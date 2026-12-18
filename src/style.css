@@ -413,3 +413,17 @@ dialog .picture img {
 select {
   min-inline-size: 0;
 }
+
+.questions label {
+  display: block;
+  margin-block: 0.6rem;
+}
+.questions input[type="checkbox"] {
+  margin-inline: 0.5rem;
+}
+.questions .row {
+  flex-wrap: wrap;
+}
+.questions .row > button {
+  flex: 1 1 7rem;
+}

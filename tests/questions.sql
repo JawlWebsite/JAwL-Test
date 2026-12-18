@@ -1,0 +1,50 @@
+begin;
+\set c '''00000000-0000-0000-0000-000000000001'''
+select gen_random_uuid() as id,gen_random_uuid() as proof,
+ '{"name":{"en":"Example","he":"דוגמה"},"assumptions":"fixture","active":true,"boundary":"electricity","rate":1000,"cap":20000,
+ "fields":[{"key":"x1","label":{"en":"Cycles","he":"מחזורים"},"unit":"count","min":1,"max":10,"integer":true}],
+ "formula":["*","x1",1000],"questions":[
+ {"key":"q1","kind":"text","required":false,"label":{"en":"Private detail","he":"פרט"}},
+ {"key":"q2","kind":"checkbox","required":true,"label":{"en":"Verified","he":"אושר"}},
+ {"key":"q3","kind":"dropdown","required":true,"label":{"en":"Site","he":"אתר"},
+ "options":[{"en":"Home","he":"בית"},{"en":"Work","he":"עבודה"}]}]}'::jsonb as d,
+ '{"x1":2,"q2":true,"q3":"0"}'::jsonb as sample,
+ '{"x1":2,"q1":"private fixture","q2":true,"q3":"1"}'::jsonb as answers \gset
+set role authenticated;
+set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000007","aal":"aal2"}';
+select ok(preview_action(:c,:'d',:'sample')=preview_action(:c,:'d',:'answers'),'questions never change reward');
+select denied(format('select preview_action(%L,%L,%L)',:c,:'d',input),reason) from (values
+ (:'answers'::jsonb-'q2','missing answer'),
+ (jsonb_set(:'answers','{q2}','false'),'invalid checkbox'),
+ (jsonb_set(:'answers','{q1}','null'),'invalid text'),
+ (jsonb_set(:'answers','{q1}',to_jsonb(repeat('a',501))),'invalid text'),
+ (jsonb_set(:'answers','{q3}','1'),'invalid choice'),
+ (jsonb_set(:'answers','{q3}','"2"'),'invalid choice'),
+ (:'answers'::jsonb||'{"extra":"x"}','unexpected input')
+) x(input,reason);
+select denied(format('select preview_action(%L,%L,%L)',:c,definition,:'answers'),reason) from (values
+ (jsonb_set(:'d','{formula}','"q1"'),'unknown variable'),
+ (jsonb_set(:'d','{questions,1,key}','"q1"'),'invalid question'),
+ (jsonb_set(:'d','{questions,0,kind}','"script"'),'invalid question'),
+ (jsonb_set(:'d','{questions,0,key}','"x1"'),'invalid question'),
+ (jsonb_set(:'d','{questions,2,options,1,en}','"HOME"'),'invalid options'),
+ (:'d'::jsonb#-'{questions,2,options,1,he}','invalid options')
+) x(definition,reason);
+select save_action(:c,:'id',0,:'d',:'sample',true);
+set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000002"}';
+insert into storage.objects values('jawl-proof',:c||'/'||:'proof'||'.jpg',auth.uid()::text,'{"mimetype":"image/jpeg","size":32}');
+select submit_report(:c,:'id',1,:'answers','fixture',:'proof',true,true);
+select ok((select inputs=:'answers'::jsonb from reports where id=:'proof'),'reporter sees own answers');
+set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000007","aal":"aal2"}';
+select save_action(:c,:'id',1,jsonb_set(:'d','{questions,2,options,1,en}','"Garden"'),:'sample',true);
+select ok((select inputs=:'answers'::jsonb and definition#>>'{questions,2,options,1,en}'='Work'
+ from reports join action_versions using(community_id,action_id,version) where id=:'proof'),'review keeps original choice labels and answers');
+select ok(review_report(:'proof','approved',null,null,2,true)=2,'approval uses original numeric estimate');
+set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000003"}';
+select ok(not exists(select 1 from reports where id=:'proof'),'other member cannot read answers');
+set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000002"}';
+select ok(spiral(:c)#>'{photos,0,quantities}'='{"x1":2}' and spiral(:c)::text not like '%private fixture%','member gallery projects numeric fields only');
+set role anon;
+set request.jwt.claims='{}';
+select ok((spiral(:c)#>'{photos,0}')-'key'='{}','guest gallery only shows key');
+rollback;
