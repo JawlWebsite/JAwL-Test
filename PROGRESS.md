@@ -4,7 +4,7 @@
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0038. Next migration is 0039, currently free. Claude owns any further account recovery implementation. Antigravity has no implementation claim. Gemini data remains excluded pending Founder approval.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0038. Next migration is 0039, reserved by Codex for OD4-assess. Claude owns any further account recovery implementation. Antigravity has no implementation claim. Gemini data remains excluded pending Founder approval.
 
 ### Founder-approved discovery extension · OD0
 
