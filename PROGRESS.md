@@ -8,6 +8,8 @@ Read AGENTS.md and check git status before switching. Fetch origin and fast-forw
 
 ### Founder-approved discovery extension · OD0
 
+OD2 in progress. Use only the disposable test harness for the pre-integration SQL under tests/discovery. Do not run a staged body in the SQL editor. Wait for the real 0036 before adding 0037 to the ordered chain. No migrations or schema history changes in this milestone.
+
 Verified prior checkpoint 3ed5b62. Read the 15-point decision and marked SPEC additions. Codex owns OD1 in Spiral, i18n and browser tests. Implement the read contract first. Then coordinate OD2 with Claude through TASKS and check the actual migration chain. Keep 0036 untouched. Never ship a gap or invent a schema record. Antigravity has no assigned code. The other contributors need only this branch. Smoke cases OD1–OD6 are pending. No changes to hosted environments.
 
 ### Interrupted 0036 checkpoint
