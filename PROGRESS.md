@@ -1,14 +1,14 @@
 # JAwL handover
 
-**OD6-client · isolated rehearsal only · Next OD5 discovery corrections. Free migration 0042.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**OD6-client · isolated rehearsal only · OD5-correction incomplete pending full verification, 0042 reserved.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0041. Next migration is 0042. Claude owns any further account recovery implementation. Antigravity has no implementation claim. Gemini data remains excluded pending Founder approval.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0042. Next migration is 0043. Claude owns any further account recovery implementation. Antigravity has no implementation claim. Gemini data remains excluded pending Founder approval.
 
 ### Founder-approved discovery extension · OD0
 
-Read the 15-point decision in docs/DECISIONS.md and the additions in docs/SPEC.md. OD1 read contract and OD2 private discovery storage are complete. OD2-client provides intake. OD3-client connects the publication queue. OD4 connects participation settings and submissions. OD5-client connects Founder review. OD6-client connects safe Designer promotion. Smoke OD1–OD6 remain pending.
+Read the 15-point decision in docs/DECISIONS.md and the additions in docs/SPEC.md. OD1 read contract and OD2 private discovery storage are complete. OD2-client provides intake. OD3-client connects the publication queue. OD4 connects participation settings and submissions. OD5-client connects Founder review. OD6-client connects safe Designer promotion. Smoke OD1–OD7 remain pending.
 
 ### Recovery checkpoint disposition
 
@@ -27,7 +27,7 @@ Claude completed A2 using d99076f as the starting point. The integrated source s
 
 Connected bilingual Designer to private approved calculations with manual mapping, required sources, exact preview and separate publication. Production build and three mocked Chromium tests passed for promotion, combined estimates and template regression. See src/energy/Promotion.tsx and docs/ADMIN_GUIDE.md. Check PostgREST filtering in OD6 before release.
 
-Next OD5 discovery corrections. Free migration 0042. No hosted changes.
+OD5-correction incomplete pending full verification, 0042 reserved. No hosted changes.
 
 ## OD6-promotion · based on 3f1e39b
 

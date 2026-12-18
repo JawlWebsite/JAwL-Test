@@ -129,3 +129,5 @@ Rejection or insufficient evidence leaves energy unknown. Photo review remains s
 2. Treat the displayed calculation as private. Enter a public bilingual name, measurement fields and units, named coefficients, formula, sources, photo requirements and reward limits. Use a synthetic sample. Review the boundary and check that your sample reproduces the approved joules exactly. Template defaults require independent scientific review.
 3. Choose **Calculate estimate**, then **Save draft**. If saving is unavailable check the required sources, answers and sample result. Only one draft can be linked per approval. The original photo, notes and credit stay separate.
 4. Review the inactive draft, enable it, preview again and publish when ready. This creates another catalog version. Check it with a regular member account.
+
+Reward corrections also include **Open discovery**. Match the receipt, contributor, time and original reward policy before reducing a credit. The corrected amount is the amount the member should keep. An identical retry returns the same receipt. The original assessment, photo and physical savings are unchanged.
