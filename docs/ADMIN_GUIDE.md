@@ -100,3 +100,9 @@ Check **Possible repeat claims** when reviewing. The count covers matching numer
 In Reward corrections load history. Match the username, action version, approval date and receipt to the case. Use Reduce reward only for a verified mistaken credit. Enter the final total (zero for full reversal), add a reason without private information and confirm the exact deduction. A credit can be reduced once. No new credit can be created here. A failed or uncertain response requires checking history before retrying the same details.
 
 Insufficient funds block the operation. Never edit balances or rewrite approved measurements. The member sees a separate debit and notification. Gross issuance remains historical. Net earned and future votes reflect the debit. Votes already opened are unaffected.
+
+### Environmental discovery
+
+Discovery settings in the Founder area are independent of catalog definitions. Submission is off initially. In an authorized isolated test, choose a daily submission limit per member (UTC), allow discovery submissions and publish. Check the new version number before leaving. A new policy affects future submissions. Keep this off on hosted systems pending photo, moderation and abuse checks.
+
+Under Report, choose Environmental discovery. Describe the activity and attach a photo. No calculator or catalog selection is needed. Member sharing is optional and guest sharing requires it. The choices are permission to review for publication. Submission alone publishes nothing and awards nothing. View evidence and withdraw sharing in the same section. Previously downloaded images cannot be recalled.

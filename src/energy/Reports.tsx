@@ -40,13 +40,25 @@ async function normalize(file: File) {
   }
 }
 
-type EvidenceProps = Screen & {
-  photoChecks?: PhotoCheck[];
-  action: string;
-  version: number;
-  inputs: Answers;
-};
+type EvidenceProps = Screen &
+  (
+    | {
+        discovery: () => void;
+        photoChecks?: never;
+        action?: never;
+        version?: never;
+        inputs?: never;
+      }
+    | {
+        discovery?: never;
+        photoChecks?: PhotoCheck[];
+        action: string;
+        version: number;
+        inputs: Answers;
+      }
+  );
 export function Evidence({
+  discovery,
   t,
   action,
   version,
@@ -63,7 +75,7 @@ export function Evidence({
   const [busy, working] = useState(false),
     [msg, message] = useState("");
   async function submit() {
-    if (!file || !complete) return;
+    if (!file || !complete || (discovery && !description.trim())) return;
     working(true);
     try {
       const id = request || crypto.randomUUID();
@@ -79,11 +91,11 @@ export function Evidence({
         uploaded(id);
       }
       await must(
-        sb.rpc("submit_report", {
+        sb.rpc(discovery ? "submit_discovery" : "submit_report", {
           c: C,
-          a: action,
-          v: version,
-          inputs: { ...inputs, ...confirmed },
+          ...(discovery
+            ? {}
+            : { a: action, v: version, inputs: { ...inputs, ...confirmed } }),
           description,
           request_id: id,
           share_members: members,
@@ -92,13 +104,28 @@ export function Evidence({
       );
       message("submitted");
       refresh();
-    } catch {
-      message("proofFailed");
+    } catch (e) {
+      const reason = (e as { message?: string })?.message;
+      message(
+        reason === "daily discovery limit"
+          ? "discoveryBlocked"
+          : reason === "discovery disabled"
+            ? "discoveryDisabled"
+            : "proofFailed",
+      );
     } finally {
       working(false);
     }
   }
-  if (msg === "submitted") return <p role="status">{t(msg)}</p>;
+  if (msg === "submitted")
+    return (
+      <>
+        <p role="status">{t(msg)}</p>
+        {discovery && (
+          <button onClick={discovery}>{t("anotherDiscovery")}</button>
+        )}
+      </>
+    );
   return (
     <fieldset disabled={busy}>
       <legend>{t("report")}</legend>
@@ -106,7 +133,8 @@ export function Evidence({
         {t("description")}
         <textarea
           value={description}
-          maxLength={1000}
+          required={!!discovery}
+          maxLength={discovery ? 2000 : 1000}
           onChange={(e) => describe(e.target.value)}
         />
       </label>
@@ -160,7 +188,10 @@ export function Evidence({
         />
         {t("shareGuests")}
       </label>
-      <button disabled={!file || !complete} onClick={submit}>
+      <button
+        disabled={!file || !complete || (!!discovery && !description.trim())}
+        onClick={submit}
+      >
         {t("report")}
       </button>
       {msg && <p role="alert">{t(msg)}</p>}

@@ -1527,3 +1527,91 @@ test("Spiral discovery separates pending energy from zero and updates the same p
     await page.keyboard.press("Escape");
   }
 });
+
+test("Founder enables discovery and a description plus photo suffices without a catalog", async ({
+  page,
+}) => {
+  await founder(page);
+  let policy: any;
+  let original: any;
+  let uploads = 0;
+  await page.route("**/rest/v1/discovery_policies?*", (r) =>
+    r.fulfill({ json: policy ? [policy] : [] }),
+  );
+  await page.route("**/rest/v1/discoveries?*", (r) =>
+    r.fulfill({ json: original ? [original] : [] }),
+  );
+  await page.route("**/rpc/set_discovery_policy", (r) => {
+    const body = r.request().postDataJSON();
+    expect(body).toMatchObject({ expected: 0, enabled: true, daily_limit: 2 });
+    policy = { ...body, version: 1 };
+    return r.fulfill({ json: 1 });
+  });
+  await page.route("**/storage/v1/object/jawl-proof/**", (r) => {
+    uploads++;
+    return r.fulfill({ json: { Key: "fixture.jpg" } });
+  });
+  await page.route("**/rpc/submit_discovery", (r) => {
+    const body = r.request().postDataJSON();
+    expect(body).toEqual({
+      c: expect.any(String),
+      request_id: expect.any(String),
+      description: "Collected garden waste",
+      share_members: true,
+      share_guests: false,
+    });
+    original = {
+      ...body,
+      id: body.request_id,
+      submitted_at: new Date().toISOString(),
+      discovery_withdrawals: null,
+    };
+    return r.fulfill({ json: body.request_id });
+  });
+  await page.route("**/rpc/withdraw_discovery", (r) => {
+    expect(r.request().postDataJSON()).toEqual({ event_id: original.id });
+    original.discovery_withdrawals = { withdrawn_at: new Date().toISOString() };
+    return r.fulfill({ status: 204 });
+  });
+  const settings = page.locator(".discoveryPolicy");
+  await settings.locator("summary").click();
+  await expect(settings.getByRole("checkbox")).not.toBeChecked();
+  await settings.getByRole("checkbox").check();
+  await settings.getByRole("spinbutton").fill("2");
+  await settings.getByText("Publish discovery settings").click();
+  await expect(settings.locator("summary")).toContainText("v1");
+  await page.getByRole("button", { name: "Report", exact: true }).click();
+  const form = page.locator(".discoveries");
+  await form.locator("summary").click();
+  const send = form.getByRole("button", { name: "Submit for review" });
+  await form
+    .getByLabel("Required proof photo")
+    .setInputFiles({
+      name: "fixture.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(
+        await page.evaluate(
+          () => document.createElement("canvas").toDataURL().split(",")[1],
+        ),
+        "base64",
+      ),
+    });
+  await expect(send).toBeDisabled();
+  await form.getByLabel("Action description").fill("Collected garden waste");
+  await expect(form.getByLabel("Allow sharing with members")).not.toBeChecked();
+  await expect(form.getByLabel("Also allow guest viewing")).toBeDisabled();
+  await form.getByLabel("Allow sharing with members").check();
+  await send.click();
+  await expect(form.locator("article")).toContainText(
+    "Energy assessment pending",
+  );
+  expect(uploads).toBe(1);
+  await form.getByText("Withdraw sharing").click();
+  await expect(form.locator("article")).toContainText("Private proof");
+  await form.getByText("Submit another discovery").click();
+  await expect(form.getByLabel("Action description")).toHaveValue("");
+  await page.locator(".locale").click();
+  await expect(form.locator("article")).toContainText(
+    "הערכת החיסכון באנרגיה ממתינה לבדיקה",
+  );
+});

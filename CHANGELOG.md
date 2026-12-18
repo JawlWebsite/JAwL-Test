@@ -256,3 +256,7 @@
 ## 2026-12-18 · OD2-integration
 
 - Integrated guarded migration 0037 for private discoveries, optional unverified measurements, separate withdrawal history and a shared proof registry.
+
+## 2026-12-18 · OD2-client
+
+- Added bilingual opt-in discovery settings, a photo-plus-description form and private history with withdrawal.

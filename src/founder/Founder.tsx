@@ -1,6 +1,7 @@
 import { Corrections } from "./Corrections";
 import { Dashboard } from "./Dashboard";
 import { Reports } from "../energy/Reports";
+import { DiscoveryPolicy } from "../energy/Discovery";
 import { Designer } from "../energy/Designer";
 import { Studio } from "../configuration/Studio";
 import type { Screen, ActionScreen, Version } from "../core/types";
@@ -160,6 +161,7 @@ export function Founder({ t }: Screen) {
       />
       <Dashboard t={t} />
       {versions && <Studio t={t} versions={versions} ready={ready} />}
+      <DiscoveryPolicy t={t} />
       <Designer t={t} />
       <Reports t={t} admin />
       <Corrections t={t} />

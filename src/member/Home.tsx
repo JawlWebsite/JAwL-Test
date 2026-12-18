@@ -6,6 +6,7 @@ const Governance = lazy(() => import("../governance/Governance"));
 import { Safety } from "./Safety";
 import { Spiral } from "../spiral/Spiral";
 import { Wallet } from "../wallet/Wallet";
+import { Discoveries } from "../energy/Discovery";
 import { Reports } from "../energy/Reports";
 import { Estimates } from "../energy/Designer";
 import { useEffect, useState } from "react";
@@ -86,6 +87,7 @@ export function Home({ t, user }: AccountScreen) {
           {tab === "spiral" && <Spiral t={t} nav={nav} />}
           {visible("report") && (
             <div hidden={tab !== "report"}>
+              <Discoveries t={t} />
               <Estimates t={t} />
               <Reports t={t} />
             </div>

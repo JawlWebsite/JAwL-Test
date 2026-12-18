@@ -111,6 +111,33 @@ const rows = {
   explainDecision: ["הסבר שיוצג למבקש", "Reason visible to the requester"],
   spiral: ["ספירלת האנרגיה", "Energy Spiral"],
   grid: ["גלריה", "Grid"],
+  discoveryPolicy: ["הגדרות פעולות חדשות", "Discovery settings"],
+  discoveryPolicyHint: [
+    "ההגשה פרטית. אין פרסום או תגמול אוטומטי. יש לבדוק את אבטחת התמונות לפני הפעלה.",
+    "Submissions are private. There is no automatic publication or reward. Verify photo safeguards before enabling.",
+  ],
+  enableDiscovery: ["אפשר הגשת פעולות חדשות", "Allow discovery submissions"],
+  discoveryLimit: [
+    "הגשות לחבר ביום לפי UTC",
+    "Submissions per member per UTC day",
+  ],
+  publishDiscovery: [
+    "פרסום הגדרות הפעולות החדשות",
+    "Publish discovery settings",
+  ],
+  discoveryHint: [
+    "תארו מה עשיתם והוסיפו תמונה. אין צורך בנוסחה או באומדן אנרגיה. שיתוף דורש אישור נפרד.",
+    "Describe what you did and add a photo. No formula or energy estimate is needed. Sharing requires separate approval.",
+  ],
+  discoveryBlocked: [
+    "הגעת למכסת ההגשות היומית.",
+    "Daily discovery limit reached.",
+  ],
+  discoveryDisabled: [
+    "הגשת פעולות חדשות סגורה.",
+    "Discovery submissions are closed.",
+  ],
+  anotherDiscovery: ["הגשת פעולה נוספת", "Submit another discovery"],
   discovery: ["פעולה סביבתית חדשה", "Environmental discovery"],
   energyPending: [
     "הערכת החיסכון באנרגיה ממתינה לבדיקה",
