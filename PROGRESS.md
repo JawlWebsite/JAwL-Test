@@ -1,10 +1,14 @@
 # JAwL handover
 
-**C1-review · isolated rehearsal only · Next record the Founder discovery extension. Claude owns 0036.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**OD1 active · Codex · 0037 reserved for discovery. Claude owns recovery and 0036.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. Before the interruption the last verified feature was 613f9b1 (recovery code visibility), followed by the task claim 7515e4f. Development schema ends at 0035. Next migration is 0036, already drafted in d99076f on origin/wip/a2-recovery-0036-7515e4f. After integration the next free number is 0037. Claude owns all account recovery work including 0036 until explicitly released. Independent client work needs no migration. 0037 is unclaimed. Gemini research is excluded pending Founder approval.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. Before the interruption the last verified feature was 613f9b1 (recovery code visibility), followed by the task claim 7515e4f. Development schema ends at 0035. Next migration is 0036, already drafted in d99076f on origin/wip/a2-recovery-0036-7515e4f. After integration the next free number is 0037. Claude owns all account recovery work including 0036 until explicitly released. Independent client work needs no migration. 0037 is reserved for Codex discovery foundations. 0038 is the next unreserved number. Gemini research is excluded pending Founder approval.
+
+### Founder-approved discovery extension · OD0
+
+Verified prior checkpoint 3ed5b62. Read the 15-point decision and marked SPEC additions. Codex owns OD1 in Spiral, i18n and browser tests. Implement the read contract first. Then coordinate OD2 with Claude through TASKS and check the actual migration chain. Keep 0036 untouched. Never ship a gap or invent a schema record. Antigravity has no assigned code. The other contributors need only this branch. Smoke cases OD1–OD6 are pending. No changes to hosted environments.
 
 ### Interrupted 0036 checkpoint
 

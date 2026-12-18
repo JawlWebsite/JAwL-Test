@@ -58,6 +58,19 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] B2-proof — Added versioned photo confirmations to submission and review in 0029, Designer, Guide, Reports and i18n.
 - [ ] B2-extension — Add independent reward policies and limits, conditional operations, additional unit checks, fixed and individually reviewed outcomes, scheduled changes and full §33–35 validation. Ensure no retroactive changes.
 
+## Priority · Open Environmental Action Discovery and Community Energy Assessment
+
+Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C1-extension and C1-audit custom actions, alongside B2, D1/D2 and F1. Keep the existing release on 0035 until the chain is verified. Claude exclusively owns A2 recovery and 0036. Codex reserves **0037** for discovery foundations, without claiming later numbers. Antigravity has no implementation assignment. Check GitHub before claiming work, avoid concurrent edits to the same files and never integrate research data without Founder approval.
+
+- [x] OD0 — Record scope, dependencies and test gates. Original 85 numbered sections retained.
+- [ ] OD1 (Codex, 3ed5b62) — Define and test bilingual Spiral energy states and stable identity contract without a schema dependency. Keep anonymous guest output and legacy catalog entries compatible.
+- [ ] OD2 — 0037 reservation for Codex. Private discovery identity, original description, optional measurements, immutable history, separate photo and energy decisions, live role checks, default-off configurable gates, upload binding, cross-path deduplication and idempotent photo-plus-description submission. Coordinate final numbering after 0036. No placeholder migrations.
+- [ ] OD3 — Private proof and no-code moderation, granular participation permissions, photo and upload abuse limits, withdrawal, separate guest consent, member-only information access and safety requests. Extend visible_photo, photo_path, Spiral, photo Edge recheck and paging together. Provide bilingual reporting, independent publication queue and viewer. Never expose raw submission text in the guest API.
+- [ ] OD4 — Multiple immutable member assessments and information requests from authorized details. Validate scientific fields, allow non-numeric requests, retain revisions, provenance and moderation reasons. Add configurable limits and recipient-only notifications. No arbitrary execution.
+- [ ] OD5 — Founder MFA review with reasoned rejection, revision, combination and independent calculation. Freeze validated measurement, references, conversion and limits. Serialize approval, prevent self-awards, bind exactly one reward and energy record to the original event and update existing Spiral key. Include caps, duplicate screening, corrections, wallet and aggregate reconciliation. Energy rejection does not unpublish.
+- [ ] OD6 — Founder Studio promotion into an inactive action draft through Designer with validated formula tree, named coefficients, units, references and evidence rules. Exclude private identifiers and text. Require preview and explicit publication. Retain versioned origin without re-crediting.
+- [ ] OD7 — Complete SMOKE_TESTS OD1–OD6, role and privilege diffs, concurrency, browser, no-code and catalog regressions, populated upgrade and backup restoration. Update release order for SQL, Storage and photo Edge, client, then optional activation. Obtain explicit approval before any hosted operation.
+
 ## P2 · Functional community release
 - [x] C1-review — Added paged review, a private full-size proof dialog and explicit energy, reward and sharing confirmation with note guards.
 - [x] E1-policy — Fixed voting policy publication by allowing only the seven RPC parameters and validating whole days and asymmetric percent limits.

@@ -798,6 +798,8 @@ The Founder must never be able to view user passwords or recovery secrets.
 
 ## 27. Energy Spiral home screen
 
+> **Founder-approved discovery extension (§27, 2026-12-18).** A discovery has one stable Spiral photograph. Publication can precede assessment and survive rejected or indeterminate energy. Approved energy updates that entry in place. Exclude unknown energy from totals. See [the decision](DECISIONS.md).
+
 The Energy Spiral is the default home screen after login.
 
 Hebrew:
@@ -835,6 +837,8 @@ Give the spiral most of the available screen space.
 Keep wallet information visible but visually secondary.
 
 ## 28. Photo viewer
+
+> **Founder-approved discovery extension (§28, 2026-12-18).** Show bilingual pending, rejected, undetermined or approved energy status where authorized. Unknown energy and rewards are never zero placeholders. Active members can assess from the photo detail view. Permit scoped scientific explanations and information requests only. Keep guest views anonymous. See [the decision](DECISIONS.md).
 
 Clicking a photo opens an enlarged viewer.
 
@@ -893,6 +897,8 @@ Hiding a tab must not replace backend authorization.
 # PART VIII – ENVIRONMENTAL ACTIONS AND CALCULATIONS
 
 ## 30. Action reporting
+
+> **Founder-approved discovery extension (§30, 2026-12-18).** Offer a discovery path for active members alongside catalog reporting. A photograph and free-text description suffice. Do not require a catalog selection, formula or estimate. See [the decision](DECISIONS.md).
 
 Provide a visual action-selection screen.
 
@@ -1001,6 +1007,8 @@ New action types may remain drafts until the Founder approves their calculation 
 
 ## 32. Custom action reporting
 
+> **Founder-approved discovery extension (§32, 2026-12-18).** The additional fields below are optional for discovery, except proof and description. Sharing is opt-in. Multiple active members may independently submit proposed physical joules, formula, measurements, assumptions, scientific references and explanatory comments, or request additional information. Keep every revision and its provenance. See [the decision](DECISIONS.md).
+
 Allow users to submit activities not listed in the action catalog.
 
 Fields:
@@ -1023,6 +1031,8 @@ Preserve original and approved values.
 Allow successful custom action types to be promoted into reusable action definitions.
 
 ## 33. No-code action builder
+
+> **Founder-approved discovery extension (§33, 2026-12-18).** Founder Studio can promote a successfully assessed discovery to a reusable draft with its formula, coefficients, units, sources and evidence rules. Map to the safe builder, validate, preview and explicitly publish without rewarding the original event again. See [the decision](DECISIONS.md).
 
 This is a mandatory production feature.
 
@@ -1074,6 +1084,8 @@ Adding a new action must not require a frontend deployment.
 
 ## 34. Safe visual formula builder
 
+> **Founder-approved discovery extension (§34, 2026-12-18).** Community formula text is evidence, never executable input. Validate any adopted formula through the restricted builder and backend. See [the decision](DECISIONS.md).
+
 Provide a visual calculation builder supporting:
 
 - Addition.
@@ -1119,6 +1131,8 @@ Provide calculation previews and test inputs.
 Store immutable calculation versions with approved actions.
 
 ## 35. Environmental measurements and reward accounting
+
+> **Founder-approved discovery extension (§35, 2026-12-18).** Distinguish proposed quantities from approved physical joules. Only explicit Founder energy approval applies a versioned, approved conversion and reward policy to the original contributor. See [the decision](DECISIONS.md).
 
 Separate physical environmental measurements from reward points.
 
@@ -1280,6 +1294,8 @@ Do not expose passwords or recovery codes.
 
 ## 40. Action and photo approval
 
+> **Founder-approved discovery extension (§40, 2026-12-18).** For discoveries maintain independent publication and energy decisions. The Founder may approve, reject, revise or combine assessments or supply an independent calculation. Record sources and rationale without overwriting member submissions. Publication never authorizes payment, and energy approval never authorizes publication. See [the decision](DECISIONS.md).
+
 Each review screen displays:
 
 - Contributor.
@@ -1383,6 +1399,8 @@ Prepare the wallet interface to display multiple asset balances in future.
 Do not combine different asset types into an unexplained financial total.
 
 ## 43. Transaction ledger
+
+> **Founder-approved discovery extension (§43, 2026-12-18).** Use one immutable issuance identity per discovery. Serialize concurrent decisions, prevent duplicate measurement and rewards, forbid self-awards and preserve immutable assessment, approval and ledger history. See [the decision](DECISIONS.md).
 
 Use an append-only transaction ledger.
 
@@ -1622,6 +1640,8 @@ Guests cannot see contributor identities or profile links.
 
 ## 52. Privacy controls
 
+> **Founder-approved discovery extension (§52, 2026-12-18).** For discovery, approval of the action for publication is a content decision independent of energy verification. Require Founder publication approval plus contributor consent and separate guest consent as applicable. Maintain withdrawal and all private photo safeguards. See [the decision](DECISIONS.md).
+
 Default to private information and no automatic photo publication.
 
 Provide independent controls for:
@@ -1657,6 +1677,8 @@ Strip unnecessary EXIF and GPS information.
 
 ## 53. Notifications
 
+> **Founder-approved discovery extension (§53, 2026-12-18).** Provide configurable discovery decision, assessment and information-request notices. Respect permissions and avoid private data in notifications. See [the decision](DECISIONS.md).
+
 Implement in-app notifications for:
 
 - Membership decisions.
@@ -1676,6 +1698,8 @@ Support read/unread status.
 Notifications must function without email.
 
 ## 54. Moderation
+
+> **Founder-approved discovery extension (§54, 2026-12-18).** Expose no-code Founder controls for discovery moderation, participant permissions and community assessment settings. No setting may grant assessors issuance, balance editing or approval powers. See [the decision](DECISIONS.md).
 
 Provide reporting and moderation tools for:
 
@@ -2216,6 +2240,8 @@ Prevent privilege escalation and unauthorized direct database writes.
 
 ## 75. Required security protections
 
+> **Founder-approved discovery extension (§75, 2026-12-18).** Enforce discovery authorization on the server including live sessions, active membership, community scope, Founder MFA, proof access, withdrawal, tamper resistance, abuse controls and race-safe issuance. See [the decision](DECISIONS.md).
+
 Explicitly prevent:
 
 - Self-assigned Founder privileges.
@@ -2267,6 +2293,8 @@ Document secure credential rotation.
 
 ## 77. Mandatory no-code acceptance tests
 
+> **Founder-approved discovery extension (§77, 2026-12-18).** In Hebrew RTL and English LTR configure discovery permissions, moderation and notices. Promote an approved assessment and verify its reusable catalog draft without code. See [the decision](DECISIONS.md).
+
 Demonstrate these scenarios using Founder Studio only, without changing code, running SQL or redeploying the frontend.
 
 1. Change landing-page text and publish it.
@@ -2292,6 +2320,8 @@ Every control must perform real persistent operations.
 Visual demonstrations alone do not satisfy these tests.
 
 ## 78. Mandatory data-preservation tests
+
+> **Founder-approved discovery extension (§78, 2026-12-18).** Preserve discovery photos, original submissions, assessment revisions, decisions, policy snapshots and ledger entries across upgrade, restore and retries. See [the decision](DECISIONS.md).
 
 Create test users, actions, photographs, balances, transfers and votes.
 
@@ -2323,6 +2353,8 @@ These are mandatory acceptance tests.
 
 ## 79. Mandatory extensibility tests
 
+> **Founder-approved discovery extension (§79, 2026-12-18).** Prove that adding discovery leaves the catalog, wallet, governance and existing photo permissions compatible. See [the decision](DECISIONS.md).
+
 Demonstrate that the architecture can support an additional mock branch without rewriting JAwL Core.
 
 Use test fixtures, not active real-money functionality.
@@ -2351,6 +2383,8 @@ Test:
 Do not enable the mock branch or integration in production.
 
 ## 80. Functional testing
+
+> **Founder-approved discovery extension (§80, 2026-12-18).** Test discovery database integrity, direct authorization, concurrent issuance, multiple assessments, publication before measurement, withdrawal, anonymous guest output, unchanged photo identity, browser flows in both directions and catalog regressions. See [the decision](DECISIONS.md).
 
 Test:
 

@@ -236,3 +236,7 @@
 ## 2026-12-18 · C1-review
 
 - Added paged review, a private full-size proof dialog and explicit energy, reward and sharing confirmation with note guards.
+
+## 2026-12-18 · OD0
+
+- Recorded the Founder-approved discovery and assessment extension in DECISIONS and SPEC with ordered dependencies, ownership and acceptance gates.

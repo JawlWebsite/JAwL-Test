@@ -41,3 +41,25 @@ Modes: approval (default), open, invite (+approval), invite_open (automatic), cl
 - Database access requires a live session (me() checks auth.sessions), so revocation is immediate for data. The token itself stays cryptographically valid until expiry: any future Edge Function or Storage policy must use me() too.
 - Email/Google are optional and off; enabling them requires public sign-up ON. Risk to review then: someone could occupy a username's internal address through public sign-up.
 - Adding a real email to a username-only account is not supported (would break username login). Google linking is offered.
+
+## Founder approval · Open Environmental Action Discovery and Community Energy Assessment · 2026-12-18
+
+Approved product scope, effective immediately. This extends the original 85 sections. See the marked additions in SPEC §§27–28, 30, 32–35, 40, 43, 52–54, 75, 77–80 and TASKS discovery milestones. Approval of scope does not authorize a live change.
+
+1. Active members can submit just a photograph and free-text description. No catalog action, formula, quantity or energy estimate is required.
+2. Founder publication moderation and Founder energy approval are independent. For discovery, the approved-action condition in §52 means the Founder has reviewed the submission for publication. The original catalog workflow remains supported.
+3. With contributor consent a publication-approved photo can enter the Spiral before measurement. Guest consent remains additional.
+4. Represent unknown energy and reward as absent or null. Display “Energy assessment pending” / “הערכת החיסכון באנרגיה ממתינה לבדיקה”. Zero is a known quantity.
+5. From an authorized photo detail view, active members can propose physical joules, formula, measurements, assumptions, scientific references and explanatory comments, or ask for more information without guessing a number. This scoped scientific exchange is the only exception here to §28’s general comment restriction.
+6. Keep multiple independent submissions. Assessors cannot approve, issue rewards or change balances.
+7. The Founder can approve, reject, revise or combine submissions or calculate independently. Preserve originals, source links, reasoning and decisions.
+8. Only explicit Founder energy approval can award the original contributor JAwL Energy using an approved versioned conversion and reward policy. Publication, voting and community estimates never issue units.
+9. Prevent self-awards, tampering, multiple issuance and duplicate counting. Preserve immutable assessment, approval and ledger history.
+10. Update the same Spiral entry on energy approval. Never duplicate the photograph.
+11. Rejected or scientifically undetermined energy does not remove an authorized photograph. Private submissions can be assessed independently.
+12. Founder Studio can turn a successfully assessed discovery into a reusable catalog definition with formula, coefficients, measurement units, references and evidence requirements. Review a draft before publishing. Never run submitted text as code.
+13. Provide no-code controls for assessment participation, permissions, moderation, notifications and community assessment settings within the security invariants.
+14. Retain private defaults, consent withdrawal, moderation, safe photo processing and anonymous guest projections. Submission text, assessment details and private metadata are not public by default.
+15. Provide Hebrew RTL and English LTR throughout, including accessibility, status, errors, notices and confirmations.
+
+Gemini Neon research remains unapproved for production use. No new scientific factor, reward rate, membership privilege or live access is authorized by this decision.

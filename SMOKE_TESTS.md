@@ -69,3 +69,16 @@ Use separate browser profiles for a guest, founder before and after MFA, two act
 ## Production observation after separate approval
 
 Use read-only checks first. Verify HTTPS and the intended revision, public landing and language, anonymous totals and gallery privacy, absence of privileged data, current Edge health, error rates, version sequence and balance reconciliation. Verify authenticated reads only with approved test identities. No destructive, forced-failure, concurrency, recovery, signup, publishing, voting or wallet tests on live data. Any separately authorized canary write requires defined scope and preservation of its audit history. Record results independently of rehearsal. Stop on a discrepancy and notify the approved release operator.
+
+## Discovery extension · pending implementation and separate approval
+
+Use only synthetic examples and the isolated environment gates above. Keep disabled until all layers are verified.
+
+| ID | Required check |
+|---|---|
+| OD1 | Submit only a photo and description as active member. Reject guest, revoked, pending, suspended and cross-community direct calls. Test disabled settings, upload quotas, forged paths, duplicate requests and private defaults. |
+| OD2 | Authorize photo separately with consent. Check one stable key, pending status in both languages and no zero placeholders. Verify separate guest permission, anonymous network output, rejection without removal and withdrawal during download. |
+| OD3 | Two members independently assess and request details. Test moderation, notifications, permissions, malformed fields, text escaping, private data and attempts to edit another assessment, issue credits or change balances. |
+| OD4 | Founder without MFA is denied. With MFA revise, combine, reject and calculate independently. Verify immutable sources, versions, units and evidence. Check private approval never shares a photo. |
+| OD5 | Race approvals, retries, rejection and withdrawal. Verify no self-award, one original contributor, exactly one eligible credit and one physical total, same photo key, frozen policy, enforced caps and reconciled corrections. |
+| OD6 | Promote to an inactive bilingual draft, preview and publish independently. Verify original history and balances, no private data copied, legacy catalog flows, backup and populated upgrade. |
