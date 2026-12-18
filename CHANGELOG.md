@@ -168,3 +168,7 @@
 ## 2026-12-18 · B2-custom-units
 
 - Added bilingual alternative entry units and conversion factors to numeric fields in 0030, Designer, Reports and i18n.
+
+## 2026-12-18 · G2-package
+
+- Fixed a name collision between the archive reader and SQL builder in ops/package.py.

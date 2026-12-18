@@ -24,8 +24,8 @@ def package(destination):
     revision = git("rev-parse", "HEAD").decode().strip()
     prefix = f"JAwL-RC-{revision[:7]}"
     files = {}
-    with tarfile.open(fileobj=BytesIO(git("archive", "--format=tar", revision))) as bundle:
-        for entry in bundle:
+    with tarfile.open(fileobj=BytesIO(git("archive", "--format=tar", revision))) as archive:
+        for entry in archive:
             if entry.isdir():
                 continue
             path = Path(entry.name)
@@ -35,7 +35,7 @@ def package(destination):
                 or path.suffix in {".pem", ".key", ".dump", ".log", ".zip"}
                 or path.parts[0] in {"backups", "dist", "node_modules"}):
                 raise SystemExit(f"Review excluded file {entry.name}")
-            files[entry.name] = bundle.extractfile(entry).read()
+            files[entry.name] = archive.extractfile(entry).read()
     migrations = sorted(f for f in files if f.startswith("supabase/migrations/") and f.endswith(".sql"))
     if [Path(f).name[:5] for f in migrations] != [f"{i:04d}_" for i in range(1,31)]:
         raise SystemExit("Check migration sequence and update candidate runbook")
