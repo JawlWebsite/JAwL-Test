@@ -40,15 +40,31 @@ select denied(format('select preview_action(%L,%L,%L)',:c,definition,:'answers')
  (jsonb_set(:'d','{questions,2,options,1,en}','"HOME"'),'invalid options'),
  (:'d'::jsonb#-'{questions,2,options,1,he}','invalid options')
 ) x(definition,reason);
-select save_action(:c,:'id',0,:'d',:'sample',true);
+select denied(format('select preview_action(%L,%L,%L)',:c,jsonb_set(:'d','{photoChecks}',rules),:'answers'),'invalid proof rules')
+from (values ('["photoQuantity","photoQuantity"]'::jsonb),('["disableProof"]'),('null'),('[null]')) x(rules);
+select (:'d'::jsonb||'{"photoChecks":["photoActivity","photoQuantity"]}') as checked_d,
+ (:'answers'::jsonb||'{"_photoActivity":true,"_photoQuantity":true}') as checked_inputs \gset
+select ok(preview_action(:c,:'checked_d',:'checked_inputs')=preview_action(:c,:'d',:'answers'),'photo confirmations cannot affect calculations');
+select save_action(:c,:'id',0,:'checked_d',:'sample',true);
 set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000002"}';
 insert into storage.objects values('jawl-proof',:c||'/'||:'proof'||'.jpg',auth.uid()::text,'{"mimetype":"image/jpeg","size":32}');
-select submit_report(:c,:'id',1,:'answers','fixture',:'proof',true,true);
-select ok((select inputs=:'answers'::jsonb from reports where id=:'proof'),'reporter sees own answers');
+select denied(format('select submit_report(%L,%L,1,%L,%L,%L,true,true)',:c,:'id',v,'fixture',:'proof'),reason) from (values
+ (:'answers'::jsonb,'missing photo confirmation'),
+ (:'checked_inputs'::jsonb-'_photoActivity','missing photo confirmation'),
+ (:'checked_inputs'::jsonb||'{"_photoActivity":"true"}','invalid proof answers'),
+ (:'checked_inputs'::jsonb||'{"_photoQuantity":false}','invalid proof answers'),
+ (:'checked_inputs'::jsonb||'{"_photoReading":true}','unexpected input')) x(v,reason);
+select submit_report(:c,:'id',1,:'checked_inputs','fixture',:'proof',true,true);
+select ok((select inputs=:'checked_inputs'::jsonb from reports where id=:'proof'),'reporter sees own answers');
 set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000007","aal":"aal2"}';
 select save_action(:c,:'id',1,jsonb_set(jsonb_set(:'d','{questions,2,options,1,en}','"Garden"'),'{guide,evidence,en}','"Replacement"'),:'sample',true);
-select ok((select inputs=:'answers'::jsonb and definition#>>'{questions,2,options,1,en}'='Work' and definition#>>'{guide,evidence,en}'='Rack'
+select ok((select inputs=:'checked_inputs'::jsonb and definition#>>'{questions,2,options,1,en}'='Work' and definition#>>'{guide,evidence,en}'='Rack'
  from reports join action_versions using(community_id,action_id,version) where id=:'proof'),'review keeps original choice labels and answers');
+select review_report(:'proof','clarify','confirm count',null,null,false);
+set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000002"}';
+select reply_report(:'proof','confirmed');
+set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000007","aal":"aal2"}';
+select ok((select inputs=:'checked_inputs'::jsonb from reports where id=:'proof'),'clarification retains private confirmations');
 select ok(review_report(:'proof','approved',null,null,2,true)=2,'approval uses original numeric estimate');
 set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000003"}';
 select ok(not exists(select 1 from reports where id=:'proof'),'other member cannot read answers');

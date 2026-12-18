@@ -1,6 +1,6 @@
 # JAwL handover
 
-**G2-audit · isolated rehearsal only · Next B2 evidence controls and review usability.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**B2-proof incomplete and unverified on wip/b2-proof-e79f6f1. 0029 and tests/questions.sql started. Complete form, reviewer UI and verification.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
