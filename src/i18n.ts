@@ -283,6 +283,15 @@ const rows = {
   addCoefficient: ["הוספת מקדם", "Add coefficient"],
   constant: ["קבוע", "Constant"],
   rate: ["ג׳אול לנקודה", "Joules per JAwL"],
+  possibleRepeat: ["דיווחים דומים", "Possible repeat claims"],
+  repeatCheck: [
+    "אותו חבר דיווח על מדידות זהות באותה גרסת פעולה בטווח של 24 שעות. בדקו את התמונה ובקשו הבהרה במקרה הצורך.",
+    "The same member reported identical measurements on this action version within 24 hours. Check the photo and ask for clarification if needed.",
+  ],
+  repeatUnavailable: [
+    "בדיקת כפילויות אינה זמינה. בדקו ידנית לפני אישור.",
+    "Duplicate checks unavailable. Check manually before approval.",
+  ],
   dailyCap: ["תקרת JAwL ליום", "Daily JAwL limit"],
   weeklyCap: ["תקרת JAwL לשבוע", "Weekly JAwL limit"],
   limitScope: [

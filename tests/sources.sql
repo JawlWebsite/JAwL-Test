@@ -26,6 +26,17 @@ set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000002"}';
 select denied(format('select estimate_action(%L,%L,1,%L)',:c,:'id','{"x1":10,"@1":9000000}'),'unexpected input');
 insert into storage.objects values('jawl-proof',:c||'/'||:'proof'||'.jpg',auth.uid()::text,'{"mimetype":"image/jpeg","size":32}');
 select submit_report(:c,:'id',1,:'sample','fixture',:'proof',false,false);
+select gen_random_uuid() as again,gen_random_uuid() as different \gset
+insert into storage.objects select 'jawl-proof',:c||'/'||id||'.jpg',auth.uid()::text,'{"mimetype":"image/jpeg","size":32}' from (values (:'again'),(:'different')) t(id);
+select submit_report(:c,:'id',1,:'sample','second',:'again',false,false);
+select submit_report(:c,:'id',1,'{"x1":8}','third',:'different',false,false);
+select denied(format('select report_matches(%L,array[%L]::uuid[])',:c,:'proof'),'founder with MFA required');
+set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000007","aal":"aal1"}';
+select denied(format('select report_matches(%L,array[%L]::uuid[])',:c,:'proof'),'founder with MFA required');
+set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000007","aal":"aal2"}';
+select ok(report_matches(:c,array[:'proof',:'different']::uuid[])=jsonb_build_object(:'proof',1),'duplicate count ignores different measurements');
+select review_report(:'again','rejected','duplicate',null,null,false);
+select ok(report_matches(:c,array[:'proof']::uuid[])='{}','rejected reports no longer warn');
 set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000007","aal":"aal2"}';
 select save_action(:c,:'id',1,jsonb_set(jsonb_set(:'d','{coefficients,1,value}','900000'),'{coefficients,1,source}','"Revised"'),:'sample',true);
 select ok((estimate_action(:c,:'id',2,:'sample')->>'points')::numeric=11000,'updated coefficient only affects new version');

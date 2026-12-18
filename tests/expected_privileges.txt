@@ -35,6 +35,7 @@ F|read_notice(n uuid)|authenticated
 F|register_username(c uuid, auth_id uuid, uname text, dname text, invite text, accepted boolean, accepted_version integer, reason text)|service_role
 F|registration_backlog(c uuid)|authenticated
 F|reply_report(report_id uuid, answer text)|authenticated
+F|report_matches(c uuid, ids uuid[])|authenticated
 F|resolve_request(request_id uuid, hide boolean, why text)|authenticated
 F|review_proposal(p uuid, decision text, why text)|authenticated
 F|review_quote(report_id uuid, joules numeric)|authenticated

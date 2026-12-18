@@ -14,7 +14,7 @@ Use separate browser profiles for a guest, founder before and after MFA, two act
 |---|---|
 | U1 | Verify target, revision, hashes, project origin and three public build settings. Confirm that no privileged key appears in client files, logs, the service worker or exports. |
 | U2 | Restore an authorized encrypted backup to a separate recovery environment. Compare file inventory, object checksums, logins, role assignments, published configuration, audit history and per-asset balances. |
-| U3 | Rehearse a populated 0006 upgrade through 0032. Preflight accepts the verified guard with or without the version 6 row, rejects a repeated upgrade and stops on unexpected structure. Compare before and after totals and each populated history. |
+| U3 | Rehearse a populated 0006 upgrade through 0033. Preflight accepts the verified guard with or without the version 6 row, rejects a repeated upgrade and stops on unexpected structure. Compare before and after totals and each populated history. |
 | U4 | Verify 25 sequential versions, both founder and Auth triggers, RLS, target-specific grants, provider flags, storage policies and the PostgREST schema cache. Compare role grants including sequences against the reviewed snapshot. |
 | U5 | Confirm register, recover and photo revisions and allowed origin. OPTIONS works for the approved site. Invalid input, unsupported methods, oversized requests and failed challenges produce safe failures. Observe no sensitive logs. |
 
@@ -47,6 +47,7 @@ Use separate browser profiles for a guest, founder before and after MFA, two act
 | B9 | Add a custom Pair entry unit with factor 2 to a count field. Verify that 3 pairs store 6 items, editing the unit requires preview, and an older report still shows its original factor. Check both languages. |
 | B10 | Create named Car and Bus coefficients of 2,000,000 and 800,000 J/km with sources. At 10 km verify 12 MJ. Submit, revise Bus to 900,000 and confirm 11 MJ for new reports and 12 MJ with the original citations during approval. |
 | B11 | Set daily and weekly caps. Submit two claims exceeding the combined allowance, verify refusal and intact pending state. Check UTC boundaries, newer versions and simultaneous approvals. |
+| B12 | Submit equal measurements twice under one version within 24 hours. Check the Founder warning, then reject one. Check the count clears. Test a different member and deny direct calls without MFA. |
 | C1 | Upload a synthetic photo with sharing off. Check contributor and MFA reviewer access, contributor display name via PostgREST and direct denial for other users. Check malformed, oversized and unsupported payloads and verify the private bucket. Do not enable public sharing until upload safety and abuse checks are resolved. |
 | C2 | Exercise clarification, reply, rejection, correction with reason and approval with exact quote. Verify one reward under concurrent approval and none for founder self-reporting. A report with consent off cannot be published. |
 | C3 | Verify private wallet history, pending estimates, separate assets, per-boundary savings and balances against ledger. Test wrong recipient, self-transfer, excessive precision, insufficient funds, disabled branch, parallel sends and retry after a lost receipt. Each successful request ID has one ledger event. |

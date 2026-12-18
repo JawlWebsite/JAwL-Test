@@ -798,6 +798,9 @@ test("founder publishes report questions and reviews private responses with a pr
   await founder(page);
   const catalog: any[] = [];
   const reports: any[] = [];
+  await page.route("**/rpc/report_matches", (r) =>
+    r.fulfill({ json: { [r.request().postDataJSON().ids[0]]: 1 } }),
+  );
   const quote = { joules: "5040000", points: "5040", boundary: "electricity" };
   await page.route("**/rest/v1/action_versions?*", (r) =>
     r.fulfill({ json: catalog }),
@@ -1016,7 +1019,8 @@ test("founder publishes report questions and reviews private responses with a pr
     }),
   );
   await queue.getByRole("button", { name: "Approved", exact: true }).click();
-  await expect(queue.getByRole("alert")).toContainText("Daily limit exceeded");
+  await expect(queue.getByText(/Possible repeat claims/)).toBeVisible();
+  await expect(queue.getByText(/Daily limit exceeded/)).toBeVisible();
   await expect(queue.locator(".questions")).toContainText("Location · Office");
 });
 

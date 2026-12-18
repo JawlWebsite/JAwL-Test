@@ -4,7 +4,7 @@ JAwL is a Hebrew-first, bilingual environmental community application. This is a
 
 ## Release rehearsal
 
-Read the [0032 candidate runbook](docs/RELEASE_CANDIDATE.md) before planning an upgrade from 0006. The [hosted test matrix](SMOKE_TESTS.md) and [backup verification](docs/BACKUP.md) remain required. The development branch and any attached ZIP are for controlled rehearsal.
+Read the [0033 candidate runbook](docs/RELEASE_CANDIDATE.md) before planning an upgrade from 0006. The [hosted test matrix](SMOKE_TESTS.md) and [backup verification](docs/BACKUP.md) remain required. The development branch and any attached ZIP are for controlled rehearsal.
 
 ## Start here
 

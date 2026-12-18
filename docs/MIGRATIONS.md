@@ -1,6 +1,6 @@
 # Safe incremental updates
 
-Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0032 order, gates and checks. The ops SQL files only read the selected database.
+Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0033 order, gates and checks. The ops SQL files only read the selected database.
 
 These are instructions for isolated rehearsal. Live Supabase, secrets, functions and site changes require explicit founder approval. Never reset an existing installation or remove accounts to make an upgrade pass.
 
@@ -40,3 +40,5 @@ Local coverage uses PostgreSQL 17 with synthetic Supabase tables. tests/run.sh c
 0031 adds optional plain-text references and up to twelve bilingual coefficients, each with value, unit and citation. A private bounded resolver replaces named leaves with numbers before the existing validator runs. Saved versions keep the original names and sources.
 
 0032 validates optional per-action daily and weekly JAwL limits and serializes approval checks by member, action and community. Requires READ COMMITTED for limited approvals. A refusal aborts the whole decision. The count spans approved versions and uses reviewed_at in UTC.
+
+0033 adds an index and a Founder-only aggregate for possible repeated measurements. Reports with different versions, contributors or quantities, or rejected matches, are excluded. A count is a review prompt only.

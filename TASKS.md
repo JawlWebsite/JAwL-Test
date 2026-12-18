@@ -5,7 +5,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] W1 — Reconcile source, migrations and tests. Establish shared checkpoints and isolated SQL tests.
 
 ## P0 · Phase A security and preservation
-- [ ] C1-duplicates (Codex, 180abcb) — Founder-only duplicate measurement warnings for pending reports
+- [x] C1-duplicates — Added same-version repeated measurement counts to Founder review with 0033 and Reports.tsx.
 - [x] B2-limit-controls — Enabled bilingual daily and weekly limits with denial and inactive membership guidance.
 - [x] B2-limits — Enforced optional daily and weekly per-member action caps in 0032.
 - [x] B2-source-editor — Added a bilingual coefficient editor, formula selection and citations in estimates and report review.
@@ -53,7 +53,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 ## P2 · Functional community release
 
 - [x] C1 — Added catalog reporting, private proof and consent, clarification, atomic approval, review quotes and ledger issuance. Seeded 11 optional provisional drafts separately.
-- [ ] C1-extension — Custom actions, duplicate detection, image content validation, upload quotas, abandoned upload reconciliation, custom action notifications and full isolated Storage verification remain required.
+- [ ] C1-extension — Custom actions, duplicate photo detection, image content validation, upload quotas, abandoned upload reconciliation, custom action notifications and full isolated Storage verification remain required.
 - [x] C2 — Added exact-recipient transfers, private paged wallet, balance and savings totals, confirmation and receipt retry handling.
 - [ ] C2-extension — Audited correction workflow, reconciliation of unresolved requests across devices and hosted verification of numeric precision and concurrent transfer retries.
 - [x] D1 — Added Energy Spiral and grid, public totals, consent-checked feed, anonymous guest photo viewer and JPEG re-encoding Edge Function.
@@ -89,7 +89,7 @@ Claude’s [85-section inventory](docs/proposals/audit/spec-audit.md), [Founder 
 - [ ] A2-extension — Founder-assisted recovery without exposing credentials, recovery settings and non-destructive orphan handling per §26 and docs/proposals. Keep the approved username linking limits.
 - [ ] B1-audit — §§2–11,16–18,29,71. Add announcements, arbitrary accessible colours, uploaded logo, visibility controls and persistent personal appearance/language with guest theme choice. Verify module dependencies and manual guidance.
 - [ ] B2-audit — §§31–35,40. Add typed formula choices, configurable review criteria, measurement type/method/status and reward policies. Preserve mandatory proof and Founder approval.
-- [ ] C1-audit — §§32,40,75. Custom submissions with individual calculation and promotion to a reusable definition. Add reviewer duplicate warnings and enforce abuse controls. C2-extension must specify how corrections affect earned voting weights.
+- [ ] C1-audit — §§32,40,75. Custom submissions with individual calculation and promotion to a reusable definition. Add cross-version and duplicate-image review and enforce abuse controls. C2-extension must specify how corrections affect earned voting weights.
 - [ ] D1/D2-audit — §§27–28,50–54. Date and category gallery filters, contributor links, public profiles with private defaults, profile/wallet/statistics privacy, notification preferences and personal account settings.
 - [ ] E1-audit — §§45–48,79. Review requirements, explicit publication, source weights and rule versions. Preserve proposal snapshots.
 - [ ] F1/F2-audit — §§37–39,60–70,72. Branch and asset availability, inactive roles, Connect directory, client and trust administration, versioned recognition rules, adapter proofs, event retries, governance participation and export verification. Keep §§55–59, real partnerships, production identity linking and money features inactive.

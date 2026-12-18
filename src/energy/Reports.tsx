@@ -205,7 +205,12 @@ type Report = {
       };
   };
 };
-function Review({ r, t, admin }: Screen & { r: Report; admin: boolean }) {
+function Review({
+  r,
+  t,
+  admin,
+  matches,
+}: Screen & { r: Report; admin: boolean; matches?: number }) {
   const [url, show] = useState("");
   const [reason, note] = useState(""),
     [correction, joules] = useState(""),
@@ -265,6 +270,14 @@ function Review({ r, t, admin }: Screen & { r: Report; admin: boolean }) {
         {r.profiles.display_name} · {new Date(r.submitted_at).toLocaleString()}{" "}
         · v{r.version}
       </p>
+      {!!matches && (
+        <p role="alert">
+          <strong>
+            {t("possibleRepeat")} · {matches}
+          </strong>{" "}
+          {t("repeatCheck")}
+        </p>
+      )}
       <Guidance t={t} guide={d.guide} />
       {!!d.photoChecks?.length && (
         <section className="proofChecks">
@@ -415,10 +428,13 @@ function Review({ r, t, admin }: Screen & { r: Report; admin: boolean }) {
   );
 }
 export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
+  const [matches, mark] = useState<Record<string, number> | null>({});
   const [rows, set] = useState<Report[]>([]),
     [failed, fail] = useState(false);
   useEffect(() => {
+    let generation = 0;
     const load = async () => {
+      const current = ++generation;
       try {
         let query = sb
           .from("reports")
@@ -428,15 +444,35 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
           .eq("community_id", C);
         if (!admin) query = query.eq("contributor", await must(sb.rpc("me")));
         else query = query.eq("status", "pending");
-        set(await must(query.order("submitted_at", { ascending: false })));
+        const rows: Report[] = await must(
+          query.order("submitted_at", { ascending: false }),
+        );
+        let counts: Record<string, number> | null = {};
+        if (admin && rows.length) {
+          try {
+            counts = await must(
+              sb.rpc("report_matches", { c: C, ids: rows.map((r) => r.id) }),
+            );
+          } catch {
+            counts = null;
+          }
+        }
+        if (current !== generation) return;
+        mark(counts);
+        set(rows);
         fail(false);
       } catch {
+        if (current !== generation) return;
+        set([]);
         fail(true);
       }
     };
     load();
     window.addEventListener("reports-change", load);
-    return () => window.removeEventListener("reports-change", load);
+    return () => {
+      generation++;
+      window.removeEventListener("reports-change", load);
+    };
   }, [admin]);
   return (
     <details>
@@ -444,8 +480,15 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
         {t(admin ? "reviewQueue" : "myReports")} · {rows.length}
       </summary>
       {failed && <p role="alert">{t("error")}</p>}
+      {admin && !matches && <p role="alert">{t("repeatUnavailable")}</p>}
       {rows.map((r) => (
-        <Review key={r.id + r.status} t={t} admin={admin} r={r} />
+        <Review
+          key={r.id + r.status}
+          t={t}
+          admin={admin}
+          r={r}
+          matches={matches?.[r.id]}
+        />
       ))}
     </details>
   );

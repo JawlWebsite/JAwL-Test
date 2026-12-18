@@ -188,3 +188,7 @@
 ## 2026-12-18 · B2-limit-controls
 
 - Enabled bilingual daily and weekly limits with denial and inactive membership guidance.
+
+## 2026-12-18 · C1-duplicates
+
+- Added same-version repeated measurement counts to Founder review with 0033 and Reports.tsx.

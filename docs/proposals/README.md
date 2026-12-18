@@ -43,3 +43,5 @@ Read the [audit reconciliation](../../TASKS.md#audit-reconciliation) before the 
 0031 adds private bind_coefficients and unit_action_quote helpers. No new API grants.
 
 0032 adds private sourced_action_quote and check_reward_window functions. No new client privileges.
+
+0033 adds exactly one grant, authenticated EXECUTE on report_matches(c uuid, ids uuid[]). need_founder(c) enforces active Founder membership and MFA. It returns counts keyed by requested pending report IDs within that community. No new table, sequence, anonymous or service grants.
