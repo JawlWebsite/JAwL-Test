@@ -1,6 +1,9 @@
--- Disposable rehearsal only. Never run as an upgrade.
+begin;
+lock table public.schema_migrations in exclusive mode;
 do $$ begin
- if current_database()<>'jawl_discovery_fixture' then raise exception 'fixture only'; end if;
+ if (select array_agg(version order by version) from public.schema_migrations)
+    is distinct from array(select generate_series(1,36))
+ then raise exception 'Migration order error before 0037'; end if;
 end $$;
 
 -- One proof and routing key across both paths. Backfill without editing reports.
@@ -22,6 +25,17 @@ create table public.discoveries(
  policy int not null, submitted_at timestamptz not null default now(),
  photo_key uuid not null unique default gen_random_uuid(), proof text not null unique,
  description text not null check(length(description) between 1 and 2000 and description ~ '[^[:space:]]'),
+ details jsonb not null default '{}' check (
+   jsonb_typeof(details)='object' and details-array['title','quantity','unit','joules','explanation']='{}'
+   and (not details?'title' or (jsonb_typeof(details->'title')='string' and length(details->>'title') between 1 and 120))
+   and (not details?'explanation' or (jsonb_typeof(details->'explanation')='string' and length(details->>'explanation') between 1 and 2000))
+   and (details?'quantity')=(details?'unit')
+   and (not details?'quantity' or (jsonb_typeof(details->'quantity')='number'
+     and (details->>'quantity')::numeric between 0 and 1e18
+     and jsonb_typeof(details->'unit')='string' and length(btrim(details->>'unit')) between 1 and 60))
+   and (not details?'joules' or (jsonb_typeof(details->'joules')='number' and (details->>'joules')::numeric between 0 and 1e18))
+   and length(details::text)<=10000
+ ),
  share_members boolean not null default false, share_guests boolean not null default false,
  check(not share_guests or share_members),
  foreign key(community_id,contributor) references public.memberships,
@@ -69,7 +83,7 @@ begin
 end $$;
 
 create function public.submit_discovery(c uuid,request_id uuid,description text,
- share_members boolean default false,share_guests boolean default false)
+ share_members boolean default false,share_guests boolean default false, details jsonb default '{}')
 returns uuid language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
 declare p uuid:=me(); prior discoveries; cfg discovery_policies;
  path text:=c::text||'/'||request_id::text||'.jpg';
@@ -80,7 +94,7 @@ begin
  if not found or me() is distinct from p then raise exception 'active membership required'; end if;
  select * into prior from discoveries where id=request_id;
  if found then
-  if prior.community_id=c and prior.contributor=p and prior.description=description
+  if prior.community_id=c and prior.contributor=p and prior.description=description and prior.details=details
     and prior.share_members=share_members and prior.share_guests=share_guests then return request_id; end if;
   raise exception 'conflicting request';
  end if;
@@ -92,11 +106,34 @@ begin
  if not exists(select 1 from storage.objects where bucket_id='jawl-proof' and name=path
    and owner_id=auth.uid()::text and metadata->>'mimetype'='image/jpeg'
    and (metadata->>'size')::bigint between 1 and 5242880) then raise exception 'private proof required'; end if;
- insert into discoveries(id,community_id,contributor,policy,proof,description,share_members,share_guests)
- values(request_id,c,p,cfg.version,path,description,share_members,share_guests);
+ insert into discoveries(id,community_id,contributor,policy,proof,description,details,share_members,share_guests)
+ values(request_id,c,p,cfg.version,path,description,details,share_members,share_guests);
  return request_id;
 end $$;
 revoke all on function public.set_discovery_policy(uuid,int,boolean,int),
- public.submit_discovery(uuid,uuid,text,boolean,boolean) from public,anon,authenticated,service_role;
+ public.submit_discovery(uuid,uuid,text,boolean,boolean,jsonb) from public,anon,authenticated,service_role;
 grant execute on function public.set_discovery_policy(uuid,int,boolean,int),
- public.submit_discovery(uuid,uuid,text,boolean,boolean) to authenticated;
+ public.submit_discovery(uuid,uuid,text,boolean,boolean,jsonb) to authenticated;
+
+-- Original consent is immutable. Withdrawal always overrides both audiences.
+create table public.discovery_withdrawals(
+ discovery uuid primary key references public.discoveries, withdrawn_at timestamptz not null default now()
+);
+alter table public.discovery_withdrawals enable row level security;
+revoke all on public.discovery_withdrawals from public,anon,authenticated,service_role;
+grant select on public.discovery_withdrawals to authenticated;
+create policy discovery_withdrawn on public.discovery_withdrawals for select to authenticated
+ using(exists(select 1 from public.discoveries d where d.id=discovery));
+create trigger fixed_withdrawal before update or delete or truncate on public.discovery_withdrawals
+ for each statement execute function public.forbid_change();
+create function public.withdraw_discovery(event_id uuid) returns void language plpgsql security definer
+set search_path=pg_catalog,public,pg_temp as $$
+begin
+ perform 1 from discoveries where id=event_id and contributor=me() for update;
+ if not found then raise exception 'unavailable'; end if;
+ insert into discovery_withdrawals(discovery) values(event_id) on conflict do nothing;
+end $$;
+revoke all on function public.withdraw_discovery(uuid) from public,anon,authenticated,service_role;
+grant execute on function public.withdraw_discovery(uuid) to authenticated;
+insert into public.schema_migrations(version) values(37);
+commit;

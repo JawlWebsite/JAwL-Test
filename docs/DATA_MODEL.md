@@ -1,4 +1,4 @@
-# Data model at migration 0036
+# Data model at migration 0037
 
 | Domain | Records and invariants |
 |---|---|
@@ -13,3 +13,5 @@
 | Safety | notifications is private to its recipient. safety_requests stores the reported issue, responsible community, requester and decision. Hiding an image preserves the original reward. |
 
 Physical quantities and reward points have different meanings. Always group energy by accounting boundary. The starter policy is 1 JAwL per 1,000 approved J, with three decimal places. Founders configure per-definition rates and caps. Changing a definition never recalculates a previous approval.
+
+Discovery uses an immutable original with optional details, a per-community settings version and an append-only withdrawal. A withdrawal overrides both original permissions forever for this photo. Always consult it before delivering a shared image. The unique proof_claims registry binds a Storage path, opaque photo key and event ID across catalog and discovery. Different uploads of the same bytes still require separate abuse review. Original details contain no approved amount or issuance authority.

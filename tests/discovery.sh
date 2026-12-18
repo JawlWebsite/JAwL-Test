@@ -11,12 +11,23 @@ createdb jawl_discovery_fixture
 P="psql -q -v ON_ERROR_STOP=1 -d jawl_discovery_fixture"
 $P -f tests/stub.sql
 $P -c 'alter default privileges in schema public grant all on functions to anon,authenticated,service_role'
+# Take a real populated 0036 catalog report through 0037.
+createdb jawl_prior
+B="psql -q -v ON_ERROR_STOP=1 -d jawl_prior"
+$B -f tests/stub.sql
+for f in supabase/migrations/*.sql; do
+  case "$f" in
+    */0037_*) break ;;
+  esac
+  $B -f "$f"
+done
+$B -f tests/security.sql -f tests/review.sql -f tests/modes.sql -f tests/catalog.sql -f tests/prepare_approval.sql
+$B -c 'create table before_discovery as select * from reports'
+$B -f supabase/migrations/0037_*.sql
+$B -c "select ok((select count(*)=1 from proof_claims k join reports r on (r.proof,r.photo_key,r.id)=(k.proof,k.photo_key,k.event_id))
+ and not exists(table before_discovery except table reports),'populated proof backfill unchanged')"
 for f in supabase/migrations/*.sql; do $P -f "$f"; done
-$P -f tests/privileges.sql -1 -f tests/discovery/foundation.sql -f tests/privileges.sql
-$P -tA -f tests/privileges_snapshot.sql > "$work/grants"
-cat tests/expected_privileges.txt tests/discovery/additions.txt | LC_ALL=C sort > "$work/expected"
-LC_ALL=C sort "$work/grants" > "$work/actual"
-diff -u "$work/expected" "$work/actual"
+$P -f tests/privileges.sql
 $P -f tests/security.sql -f tests/catalog.sql -f tests/discovery/access.sql
 submit() {
   $P -Atc "set role authenticated; set request.jwt.claims='{\"sub\":\"10000000-0000-0000-0000-000000000002\"}'; select submit_discovery('00000000-0000-0000-0000-000000000001','41000000-0000-0000-0000-00000000000$1','race')"
@@ -33,3 +44,4 @@ if wait "$b"; then wins=$((wins+1)); else grep -q 'daily discovery limit' "$work
 test "$wins" = 1
 $P -c "select ok((select count(*)=3 from discoveries) and (select count(*)=4 from proof_claims) and (select count(*)=1 from ledger),'eight retries, one remaining slot, no new credit')"
 SUITE
+$P -f ops/postflight.sql

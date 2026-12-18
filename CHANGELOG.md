@@ -252,3 +252,7 @@
 ## 2026-12-18 · A2-integrate
 
 - Integrated Claude’s 0036 recovery history, rotation limit, private notices and owner-only login replacement with matching SQL tests and release guards.
+
+## 2026-12-18 · OD2-integration
+
+- Integrated guarded migration 0037 for private discoveries, optional unverified measurements, separate withdrawal history and a shared proof registry.

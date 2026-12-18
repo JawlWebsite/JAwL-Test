@@ -50,6 +50,6 @@ Read the [audit reconciliation](../../TASKS.md#audit-reconciliation) before the 
 
 0035 retains the same RPC grants. The proposals_member read policy now includes published proposals for active members of that community. No anonymous visibility or voting before opening.
 
-### OD2 rehearsal only
+### OD2 · 0037 reviewed differences
 
-The isolated discovery harness compares the current release privilege snapshot plus exactly four reviewed additions in tests/discovery/additions.txt. Authenticated callers may read active-community discovery policy versions and only their own active or MFA-Founder-scoped originals via RLS. set_discovery_policy requires Founder MFA and an expected version. submit_discovery requires active membership, opt-in and ownership of the bound upload. The registry and trigger are private. The Storage select policy uses the same discovery RLS. No grant goes to guests or service_role. These additions must be compared again when moving the body into the real ordered migration.
+Exactly six additions in tests/expected_privileges.txt after the four-entry isolated trial. Authenticated callers can read active-community discovery policy versions and their own active or MFA-Founder-scoped originals under RLS. The third SELECT, discovery_withdrawals, is scoped to those visible originals. set_discovery_policy requires Founder MFA and an expected version. submit_discovery requires active membership, opt-in and ownership of the upload and accepts optional details. withdraw_discovery checks the actual contributor with a live session. The registry and trigger are private. The Storage select policy uses discovery RLS. No new grant goes to guests or service_role.

@@ -1,6 +1,6 @@
 # Safe incremental updates
 
-Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0036 order, gates and checks. The ops SQL files only read the selected database.
+Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0037 order, gates and checks. The ops SQL files only read the selected database.
 
 These are instructions for isolated rehearsal. Live Supabase, secrets, functions and site changes require explicit founder approval. Never reset an existing installation or remove accounts to make an upgrade pass.
 
@@ -47,3 +47,5 @@ Local coverage uses PostgreSQL 17 with synthetic Supabase tables. tests/run.sh c
 
 0035 widens the proposal state constraint and read policy for published proposals. No existing rows are reclassified. The authenticated Founder can still publish and open together from legacy clients. The new interface separates publication from the snapshot. Closing writes an audit event.
 0036 keeps recovery code history (used codes are marked, never deleted), writes private notices for rotation, revocation, redemption and founder login replacement, bounds rotations to protect the table, and tightens the owner-only founder login replacement (reason required, unlinked non-internal identity, both sessions revoked). No existing rows change. Migration order is checked at the start.
+
+0037 adds immutable discovery originals, versioned default-off submission settings, consent withdrawals and a private proof registry shared with catalog reports. It locks report writes during proof backfill. Check lock availability, proof inventory and sizes before upgrade. Every existing proof, photo key and event ID must map to one claim. Verify counts and postflight before resuming. The guarded 0006 upgrade includes this change. No seed, new Edge handler or separately runnable fixture is required.

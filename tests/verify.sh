@@ -7,6 +7,7 @@ npm test
 npm run build
 npm run test:pwa
 sh tests/run.sh
+sh tests/discovery.sh
 sh tests/migration_order.sh
 sh tests/independent_review.sh
 sh tests/privileges.sh
