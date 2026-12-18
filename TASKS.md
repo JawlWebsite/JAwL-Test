@@ -5,6 +5,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] W1 — Reconcile source, migrations and tests. Establish shared checkpoints and isolated SQL tests.
 
 ## P0 · Phase A security and preservation
+- [ ] B2-sources (Codex, 36510ef) — 0031 source citations and named coefficient validation
 - [x] G2-package — Fixed a name collision between the archive reader and SQL builder in ops/package.py.
 - [x] G2-audit — Reconciled all 85 numbered rows against the current roadmap and retained the final independent documents in docs/proposals/audit.
 - [x] R2 — Added a Windows owner guide, settings inventory, status query and separate fresh install bundle.
