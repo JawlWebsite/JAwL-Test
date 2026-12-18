@@ -224,3 +224,7 @@
 ## 2026-12-18 · D1-gallery
 
 - Added paged personal reports with status, consent, local date and exact category filtering against the original action version.
+
+## 2026-12-18 · E1-policy
+
+- Fixed voting policy publication by allowing only the seven RPC parameters and validating whole days and asymmetric percent limits.

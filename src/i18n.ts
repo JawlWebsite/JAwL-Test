@@ -31,6 +31,10 @@ const rows = {
   monthly: ["חיסכון לפי חודש ופעולה", "Monthly savings by action"],
   audit: ["יומן ניהול", "Administrative audit"],
   governance: ["ממשל קהילתי", "Governance"],
+  policyBounds: [
+    "יש להזין 1 עד 365 ימים שלמים, מניין של 0% עד 100% וסף תמיכה של 0% עד פחות מ־100%.",
+    "Enter 1–365 whole days, 0–100% quorum and a support threshold from 0% to below 100%.",
+  ],
   votingPolicy: ["מדיניות הצבעה", "Voting policy"],
   model: ["שיטת הצבעה", "Weighting method"],
   futureOnly: [

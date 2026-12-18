@@ -1350,3 +1350,57 @@ test("personal gallery scopes date, category and consent before paging", async (
     page.getByText("My reports · 25", { exact: true }),
   ).toBeVisible();
 });
+
+test("Founder publishes only voting policy arguments and validates strict thresholds", async ({
+  page,
+}) => {
+  await founder(page);
+  let policy = {
+    community_id: "fixture",
+    version: 2,
+    model: "linear",
+    days: 7,
+    threshold: 50,
+    quorum: 20,
+    changes: true,
+  };
+  await page.route("**/rest/v1/voting_policies?*", (r) =>
+    r.fulfill({ json: [policy] }),
+  );
+  await page.route("**/rpc/set_voting_policy", (r) => {
+    const body = r.request().postDataJSON();
+    expect(body).toEqual({
+      c: expect.any(String),
+      expected: 2,
+      model: "earned",
+      days: 365,
+      threshold: 50.5,
+      quorum: 100,
+      changes: false,
+    });
+    policy = { ...policy, ...body, version: 3 };
+    return r.fulfill({ json: 3 });
+  });
+  await page.getByRole("button", { name: "Votes", exact: true }).click();
+  await page.getByText("Governance", { exact: true }).click();
+  await page.getByText("Voting policy · v2").click();
+  const panel = page
+    .locator("details")
+    .filter({ has: page.getByText("Voting policy · v2") })
+    .last();
+  const save = panel.getByRole("button", { name: "Publish", exact: true });
+  await panel.getByLabel("Weighting method").selectOption("earned");
+  for (const [name, bad, good] of [
+    ["Days", "1.5", "365"],
+    ["Quorum (%)", "", "100"],
+    ["Support threshold (%)", "100", "50.5"],
+  ]) {
+    await panel.getByLabel(name).fill(bad);
+    await expect(save).toBeDisabled();
+    await panel.getByLabel(name).fill(good);
+    await expect(save).toBeEnabled();
+  }
+  await panel.getByLabel("Allow vote changes").uncheck();
+  await save.click();
+  await expect(page.getByText("Voting policy · v3")).toBeVisible();
+});

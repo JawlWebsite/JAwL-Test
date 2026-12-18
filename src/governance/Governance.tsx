@@ -44,6 +44,15 @@ type Run = (
 
 function Policy({ t, rule, run }: Screen & { rule: Rule; run: Run }) {
   const [draft, edit] = useState(rule);
+  const { version, model, days, quorum, threshold, changes } = draft;
+  const valid =
+    Number.isInteger(days) &&
+    days >= 1 &&
+    days <= 365 &&
+    quorum >= 0 &&
+    quorum <= 100 &&
+    threshold >= 0 &&
+    threshold < 100;
   return (
     <details>
       <summary>
@@ -67,8 +76,12 @@ function Policy({ t, rule, run }: Screen & { rule: Rule; run: Run }) {
           {t(k)}
           <input
             type="number"
-            value={draft[k]}
-            onChange={(e) => edit({ ...draft, [k]: +e.target.value })}
+            min={k === "days" ? 1 : 0}
+            max={k === "days" ? 365 : 100}
+            step={k === "days" ? 1 : "any"}
+            required
+            value={Number.isFinite(draft[k]) ? draft[k] : ""}
+            onChange={(e) => edit({ ...draft, [k]: e.target.valueAsNumber })}
           />
         </label>
       ))}
@@ -80,11 +93,26 @@ function Policy({ t, rule, run }: Screen & { rule: Rule; run: Run }) {
         />
         {t("allowChange")}
       </label>
+      {valid ? (
+        <p>
+          {t("threshold")} &gt; {threshold}% · {t("quorum")} ≥ {quorum}%
+        </p>
+      ) : (
+        <p role="alert">{t("policyBounds")}</p>
+      )}
       <button
+        disabled={!valid}
         onClick={() => {
-          const { version, ...fields } = draft;
-          if (confirm(t("confirmPublish")))
-            run("set_voting_policy", { c: C, expected: version, ...fields });
+          if (valid && confirm(t("confirmPublish")))
+            run("set_voting_policy", {
+              c: C,
+              expected: version,
+              model,
+              days,
+              quorum,
+              threshold,
+              changes,
+            });
         }}
       >
         {t("publish")}
@@ -311,7 +339,7 @@ export default function Governance({ t, admin }: Panel) {
       const rules = await must(
         sb
           .from("voting_policies")
-          .select("*")
+          .select("version,model,days,quorum,threshold,changes")
           .eq("community_id", C)
           .order("version", { ascending: false })
           .limit(1),

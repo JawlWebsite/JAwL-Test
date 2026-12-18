@@ -59,4 +59,8 @@ set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000007","aal":"aal
 select fails(format('select track_decision(%L,''infeasible'',null)',:'p'));
 select track_decision(:'p','planned','reviewed');
 select ok((select count(*)=1 from audit_log where entity=:'p' and operation='close_vote'),'one closure audit');
+select denied(format('select set_voting_policy(%L,1,''equal'',1,0,0,false)',:c),'stale policy');
+select ok(set_voting_policy(:c,2,'earned',365,100,50.5,false)=3,'maximum quorum and fractional support saved');
+select ok((select quorum=100 and threshold=50.5 and not changes from voting_policies where community_id=:c and version=3),'published policy fields persisted');
+select ok((select policy=1 from proposals where id=:'p'),'policy edits preserve prior proposal rule');
 rollback;
