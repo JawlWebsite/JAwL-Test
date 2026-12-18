@@ -6,6 +6,8 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 
 ## P0 · Phase A security and preservation
 
+- [ ] A3-review (Codex, ea4f1b5, Claude privilege review, direct access and session checks) — Verify grants and address independent findings.
+
 - [x] A1 — Registration integrity (§§19–24, 74–75). Local tests cover retained identity, retry, session checks, validated applications and versioned consent. Hosted verification remains in A5.
 - [x] A2 — Local recovery and abuse controls (§§20, 25–26, 36, 75). Owner reassignment tested in review.sql. See A5 for hosted rehearsal.
 - [ ] A3-live — Inspect actual Supabase grants, provider withdrawal and default privileges during isolated setup.
