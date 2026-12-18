@@ -3,7 +3,7 @@ begin transaction isolation level repeatable read read only;
 do $$
 begin
  if (select array_agg(version order by version) from public.schema_migrations)
-   is distinct from array(select generate_series(1,39)) then raise exception 'Expected 0001 through 0039'; end if;
+   is distinct from array(select generate_series(1,40)) then raise exception 'Expected 0001 through 0040'; end if;
  if not exists(select 1 from pg_trigger t join pg_proc p on p.oid=t.tgfoid
    where t.tgrelid='public.memberships'::regclass and t.tgname='founder_guard'
    and t.tgenabled='O' and p.oid='public.guard_founder()'::regprocedure
@@ -30,6 +30,11 @@ begin
     and not exists(select 1 from public.ledger l where l.event_key='report:'||r.id and l.community_id=r.community_id
       and l.to_profile=r.contributor and l.amount=r.points and l.type='reward'))
  then raise exception 'Approved credit is missing or inconsistent'; end if;
+ if exists(select 1 from public.discovery_energy e join public.discoveries d on e.discovery=d.id
+   where e.points>0 and (d.contributor=e.reviewer or not exists(select from public.ledger l
+    where l.event_key='discovery:'||e.discovery and l.community_id=e.community_id and l.to_profile=d.contributor
+    and l.amount=e.points and l.type='reward' and l.policy_version=e.policy)))
+ then raise exception 'Discovery credit missing or inconsistent'; end if;
  if exists(select 1 from public.ballots b left join public.vote_weights w using(proposal,profile_id)
    where w.profile_id is null) then raise exception 'Ballot without frozen weight'; end if;
 end $$;

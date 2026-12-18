@@ -66,4 +66,12 @@ if wait "$a"; then wins=$((wins+1)); else grep -q 'daily assessment limit' "$wor
 if wait "$b"; then wins=$((wins+1)); else grep -q 'daily assessment limit' "$work/q2"; fi
 test "$wins" = 1
 echo "PASS assessment limit under concurrent submissions"
+$P -f tests/discovery/energy.sql
+pids=""
+for i in $(seq 1 10); do
+ $P -Atc "set role authenticated; set request.jwt.claims='{\"sub\":\"10000000-0000-0000-0000-000000000001\",\"aal\":\"aal2\"}'; select test_approve()" >"$work/approval$i" &
+ pids="$pids $!"
+done
+for pid in $pids; do wait "$pid"; done
+$P -f tests/discovery/outcomes.sql -f ops/postflight.sql
 SUITE

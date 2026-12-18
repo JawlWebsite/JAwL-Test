@@ -1,14 +1,14 @@
 # JAwL handover
 
-**OD4-client · isolated rehearsal only · Next OD5. Migration 0040 free.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**OD5-energy · isolated rehearsal only · Next OD5-client. Next migration 0041.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0039. Next migration is 0040, reserved by Codex for OD5-energy. Claude owns any further account recovery implementation. Antigravity has no implementation claim. Gemini data remains excluded pending Founder approval.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0040. Next migration is 0041, currently free. Claude owns any further account recovery implementation. Antigravity has no implementation claim. Gemini data remains excluded pending Founder approval.
 
 ### Founder-approved discovery extension · OD0
 
-Read the 15-point decision in docs/DECISIONS.md and the additions in docs/SPEC.md. OD1 read contract and OD2 private discovery storage are complete. OD2-client provides intake. OD3-client connects the publication queue. OD4 connects participation settings and submissions. Next build OD5 independent energy review. Smoke OD1–OD6 remain pending.
+Read the 15-point decision in docs/DECISIONS.md and the additions in docs/SPEC.md. OD1 read contract and OD2 private discovery storage are complete. OD2-client provides intake. OD3-client connects the publication queue. OD4 connects participation settings and submissions. Next connect the OD5 Founder review interface. Smoke OD1–OD6 remain pending.
 
 ### Recovery checkpoint disposition
 
@@ -22,6 +22,12 @@ Claude completed A2 using d99076f as the starting point. The integrated source s
 - Claude only — resume A2-recovery-audit on dev with the current base SHA. Inspect git diff 7515e4f..d99076f and intervening work. Apply git cherry-pick -n d99076f on a clean development checkout, retaining this newer handover in PROGRESS.md if it conflicts. Do not replace the current roadmap or replay older WIP. Verify the 0036 slot is still free first.
 - Review locking, reserved aliases and replacement identity checks, confirm both old sessions fail and a fresh MFA login works. Assert exact failure reasons and recipient isolation. Add explicit 0036 cases to SMOKE_TESTS.md, docs/MIGRATIONS.md and the docs/RELEASE_CANDIDATE.md matrix. The WIP has version bumps only in those guides. Check backup, postflight and package bounds. Run sh tests/verify.sh per docs/TESTING.md and review all permission changes. Update the three handover files, commit and push dev only after verification.
 - Keep Founder-assisted member recovery and orphan disposition separate pending proof and retention decisions in docs/proposals. Never delete accounts. Real Auth session behavior requires separately authorized isolated testing. No deployment or hosted changes. Resume D1-extension personal photo filtering after this checkpoint.
+
+## OD5-energy · based on 25103f7
+
+Added 0040 for versioned discovery terms and one immutable decision per discovery. A reasoned decision freezes selected sources, final calculation, measurement and policy. Updated release scripts, postflight, docs, notifications and five reviewed grants. Discovery suite, regression, order, independent races, privileges and build passed. Ten simultaneous approvals gave one credit, one decision audit and one measured total. Tested zero self-award, no policy, stale amounts, undetermined publication and daily cap. Discovery corrections, image deduplication and hosted verification remain open.
+
+Next OD5-client. Next migration 0041. No hosted changes.
 
 ## OD4-client · based on 1257bf3
 

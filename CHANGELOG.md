@@ -276,3 +276,7 @@
 ## 2026-12-18 · OD4-client
 
 - Added Founder participation controls, scientific estimate and information-request forms in the member photo viewer and a private contributor history.
+
+## 2026-12-18 · OD5-energy
+
+- Added 0040 for versioned discovery terms and one immutable decision per discovery.

@@ -148,6 +148,7 @@ const rows = {
   ],
   sendAssessment: ["שליחה לבדיקת המייסד", "Send for Founder review"],
   newQuestion: ["בקשה לפרטים נוספים", "More information requested"],
+  energyDecision: ["התקבלה החלטה על החיסכון באנרגיה", "Energy review completed"],
   newAssessment: ["הוצעה הערכת חיסכון חדשה", "New energy assessment proposed"],
   discoveryQueue: ["בדיקת תמונות לפעולות חדשות", "Discovery photo review"],
   discoveryShared: ["פרסום התמונה אושר", "Photo publication approved"],

@@ -61,7 +61,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 
 ## Priority · Open Environmental Action Discovery and Community Energy Assessment
 
-Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C1-extension and C1-audit custom actions, alongside B2, D1/D2 and F1. Claude completed 0036 and retains A2 ownership. Codex integrated discovery foundations in **0037**. 0038 adds separate publication. 0039 adds community assessments. Claim 0040 before extending the schema. Antigravity has no implementation assignment. Check GitHub before claiming work, avoid concurrent edits to the same files and never integrate research data without Founder approval.
+Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C1-extension and C1-audit custom actions, alongside B2, D1/D2 and F1. Claude completed 0036 and retains A2 ownership. Codex integrated discovery foundations in **0037**. 0038 adds separate publication. 0039 adds community assessments. 0040 adds independent energy decisions. Claim 0041 before extending the schema. Antigravity has no implementation assignment. Check GitHub before claiming work, avoid concurrent edits to the same files and never integrate research data without Founder approval.
 
 - [x] OD0 — Record scope, dependencies and test gates. Original 85 numbered sections retained.
 - [x] OD1 — Added the member Spiral discovery status contract in Spiral, i18n and docs/API.md with one photo per key and no placeholder amounts.
@@ -74,7 +74,7 @@ Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C
 - [x] OD4-assess — Added 0039 assessment permissions, scientific proposal validation, separate nonnumeric questions, notification settings and immutable history.
 - [x] OD4-client — Added Founder participation controls, scientific estimate and information-request forms in the member photo viewer and a private contributor history.
 - [ ] OD4 — Remaining work includes per-assessment moderation, explicit revision links and information replies. Immutable submissions, questions and participation controls landed in 0039 and OD4-client.
-- [ ] OD5-energy (Codex, 4d46fff) — Reserve 0040 for versioned discovery rewards and atomic energy decisions.
+- [x] OD5-energy — Added 0040 for versioned discovery terms and one immutable decision per discovery.
 - [ ] OD5 — Founder MFA review with reasoned rejection, revision, combination and independent calculation. Freeze validated measurement, references, conversion and limits. Serialize approval, prevent self-awards, bind exactly one reward and energy record to the original event and update existing Spiral key. Include caps, duplicate screening, corrections, wallet and aggregate reconciliation. Energy rejection does not unpublish.
 - [ ] OD6 — Founder Studio promotion into an inactive action draft through Designer with validated formula tree, named coefficients, units, references and evidence rules. Exclude private identifiers and text. Require preview and explicit publication. Retain versioned origin without re-crediting.
 - [ ] OD7 — Complete SMOKE_TESTS OD1–OD6, role and privilege diffs, concurrency, browser, no-code and catalog regressions, populated upgrade and backup restoration. Update release order for SQL, Storage and photo Edge, client, then optional activation. Obtain explicit approval before any hosted operation.

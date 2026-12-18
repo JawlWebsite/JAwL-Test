@@ -37,7 +37,7 @@ set role authenticated;
 set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000003"}';
 select ok(not exists(select from discoveries) and not exists(select from discovery_publications)
  and not exists(select from storage.objects),'member sees no original or review');
-select ok((select count(*)=2 and bool_and(item->>'assessment'='pending' and not item ?| array['joules','points','description','details','proof'])
+select ok((select count(*)=2 and bool_and(item->>'assessment'='pending' and item->>'joules' is null and item->>'points' is null and not item ?| array['description','details','proof'])
  from jsonb_array_elements(spiral(:c)->'photos') item),'member pending projections exclude estimates and private content');
 select ask_review(:c,'photo',:'k','safety');
 select id as req from safety_requests where target=:'k' \gset

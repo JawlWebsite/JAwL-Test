@@ -5,6 +5,8 @@ F|close_vote(p uuid)|authenticated
 F|complete_registration(c uuid, uname text, dname text, invite text, accepted boolean, accepted_version integer, reason text)|authenticated
 F|correct_reward(report_id uuid, expected_points numeric, corrected_points numeric, why text)|authenticated
 F|create_invite(c uuid, n integer, expires timestamp with time zone, needs_approval boolean)|authenticated,service_role
+F|decide_energy(event_id uuid, decision text, why text, sources uuid[], calculation jsonb, boundary text, energy numeric, expected integer, expected_points numeric)|authenticated
+F|discovery_quote(event_id uuid, energy numeric, expected integer)|authenticated
 F|estimate_action(c uuid, a uuid, v integer, inputs jsonb)|authenticated
 F|find_recipient(c uuid, username_query text)|authenticated
 F|forbid_change()|service_role
@@ -51,6 +53,7 @@ F|save_action(c uuid, a uuid, expected_version integer, d jsonb, inputs jsonb, p
 F|save_config_draft(c uuid, new_data jsonb, expected_version integer)|authenticated
 F|set_assessment_policy(c uuid, expected integer, estimates boolean, questions boolean, notices boolean, daily_limit integer)|authenticated
 F|set_discovery_policy(c uuid, expected integer, enabled boolean, daily_limit integer)|authenticated
+F|set_discovery_rewards(c uuid, expected integer, rate numeric, cap numeric, rounding text, daily numeric, weekly numeric)|authenticated
 F|set_membership(c uuid, p uuid, s text, why text)|authenticated,service_role
 F|set_voting_policy(c uuid, expected integer, model text, days integer, quorum numeric, threshold numeric, changes boolean)|authenticated
 F|spiral(c uuid, after_key uuid)|anon,authenticated
@@ -83,8 +86,10 @@ T|community_roles|service_role|select,insert,update,delete,truncate
 T|config_versions|authenticated|select
 T|config_versions|service_role|select,insert,update,delete,truncate
 T|discoveries|authenticated|select
+T|discovery_energy|authenticated|select
 T|discovery_policies|authenticated|select
 T|discovery_publications|authenticated|select
+T|discovery_rewards|authenticated|select
 T|discovery_withdrawals|authenticated|select
 T|energy_assessments|authenticated|select
 T|invites|service_role|select,insert,update,delete,truncate
