@@ -5,6 +5,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] W1 — Reconcile source, migrations and tests. Establish shared checkpoints and isolated SQL tests.
 
 ## P0 · Phase A security and preservation
+- [ ] C1-duplicates (Codex, 180abcb) — Founder-only duplicate measurement warnings for pending reports
 - [x] B2-limit-controls — Enabled bilingual daily and weekly limits with denial and inactive membership guidance.
 - [x] B2-limits — Enforced optional daily and weekly per-member action caps in 0032.
 - [x] B2-source-editor — Added a bilingual coefficient editor, formula selection and citations in estimates and report review.
