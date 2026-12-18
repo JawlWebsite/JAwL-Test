@@ -240,3 +240,7 @@
 ## 2026-12-18 · OD0
 
 - Recorded the Founder-approved discovery and assessment extension in DECISIONS and SPEC with ordered dependencies, ownership and acceptance gates.
+
+## 2026-12-18 · OD1
+
+- Added the member Spiral discovery status contract in Spiral, i18n and docs/API.md with one photo per key and no placeholder amounts.

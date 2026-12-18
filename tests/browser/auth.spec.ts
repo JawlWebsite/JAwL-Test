@@ -1463,3 +1463,67 @@ test("guest preferences survive reload and reset to current Founder defaults", a
   await expect(root).toHaveAttribute("lang", "en");
   await expect(page.getByLabel("Theme in this browser")).toHaveValue("");
 });
+
+test("Spiral discovery separates pending energy from zero and updates the same photo", async ({
+  page,
+}) => {
+  await founder(page);
+  await gallery(page);
+  let state = "pending";
+  await page.route("**/rpc/spiral", (route) => {
+    const photo = {
+      key: "same",
+      name: "Synthetic",
+      submitted: "2026-12-01",
+      assessment: state,
+      joules: state === "approved" ? "2100" : null,
+      points: state === "approved" ? "0" : null,
+    };
+    const legacy = {
+      ...photo,
+      assessment: undefined,
+      joules: "4800",
+      points: "4.8",
+      action: { he: "הליכה", en: "Walking" },
+    };
+    return route.fulfill({
+      json: {
+        photos: [legacy, photo],
+        members: 1,
+        actions: 0,
+        issued: "0",
+        energy: {},
+      },
+    });
+  });
+  await page.evaluate(() => window.dispatchEvent(new Event("reports-change")));
+  const entry = page.locator(".spiral .orbit button");
+  const modal = page.getByRole("dialog");
+  await expect(entry).toHaveCount(1);
+  await entry.click();
+  await expect(modal).toContainText("Energy assessment pending");
+  await expect(modal).not.toContainText("JAwL");
+  await page.keyboard.press("Escape");
+  await page.locator(".locale").click();
+  await entry.click();
+  await expect(modal).toContainText("הערכת החיסכון באנרגיה ממתינה לבדיקה");
+  await page.keyboard.press("Escape");
+  await page.locator(".locale").click();
+  for (const [next, label] of [
+    ["rejected", "Energy assessment rejected"],
+    ["undetermined", "Energy savings could not be established"],
+    ["approved", "2100 J · 0 JAwL"],
+  ]) {
+    state = next;
+    const refreshed = page.waitForResponse("**/rpc/spiral");
+    await page.evaluate(() =>
+      window.dispatchEvent(new Event("reports-change")),
+    );
+    await refreshed;
+    await expect(entry).toHaveCount(1);
+    await entry.click();
+    await expect(modal).toContainText(label);
+    if (next !== "approved") await expect(modal).not.toContainText("JAwL");
+    await page.keyboard.press("Escape");
+  }
+});

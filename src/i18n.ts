@@ -107,6 +107,16 @@ const rows = {
   explainDecision: ["הסבר שיוצג למבקש", "Reason visible to the requester"],
   spiral: ["ספירלת האנרגיה", "Energy Spiral"],
   grid: ["גלריה", "Grid"],
+  discovery: ["פעולה סביבתית חדשה", "Environmental discovery"],
+  energyPending: [
+    "הערכת החיסכון באנרגיה ממתינה לבדיקה",
+    "Energy assessment pending",
+  ],
+  energyRejected: ["הערכת החיסכון באנרגיה נדחתה", "Energy assessment rejected"],
+  energyUndetermined: [
+    "לא ניתן לקבוע את החיסכון באנרגיה",
+    "Energy savings could not be established",
+  ],
   sharedPhoto: ["תמונה משותפת", "Shared photo"],
   unavailable: ["לא זמין", "Unavailable"],
   firstPhoto: [
@@ -153,7 +163,10 @@ const rows = {
   proofFailed: ["בדקו את התמונה ונסו שוב.", "Check the photo and retry."],
   approved: ["אושר", "Approved"],
   enlargeProof: ["הגדלת התמונה", "Enlarge proof"],
-  reasonNeeded: ["יש לנמק תיקון, בקשת הבהרה או דחייה.", "Add a note to correct, request clarification or reject."],
+  reasonNeeded: [
+    "יש לנמק תיקון, בקשת הבהרה או דחייה.",
+    "Add a note to correct, request clarification or reject.",
+  ],
   viewProof: ["הצגת תמונה", "View proof"],
   withdraw: ["ביטול שיתוף", "Withdraw sharing"],
   reviewNote: [
@@ -196,7 +209,10 @@ const rows = {
   proofOnly: ["פרטי", "Private proof"],
   membersOnly: ["חברים בלבד", "Members only"],
   guestConsent: ["גם אורחים", "Guests included"],
-  categoryExact: ["שם קטגוריה מדויק בשפה הנוכחית", "Exact category in current language"],
+  categoryExact: [
+    "שם קטגוריה מדויק בשפה הנוכחית",
+    "Exact category in current language",
+  ],
   submittedFrom: ["מתאריך הגשה", "Submitted from"],
   submittedThrough: ["עד תאריך הגשה", "Submitted through"],
   dateOrder: ["תאריך הסיום קודם לתאריך ההתחלה", "End date precedes start date"],

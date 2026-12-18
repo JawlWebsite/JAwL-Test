@@ -10,8 +10,9 @@ type Photo = {
   name?: string;
   action?: Copy;
   submitted?: string;
-  joules?: string;
-  points?: string;
+  assessment?: "pending" | "rejected" | "undetermined" | "approved";
+  joules?: string | null;
+  points?: string | null;
   fields?: { key: string; unit: string; label: Copy }[];
   quantities?: Record<string, number>;
 };
@@ -73,6 +74,28 @@ function Picture({
   );
 }
 
+function EnergyStatus({ item, t }: Screen & { item: Photo }) {
+  // Older catalog projections have no assessment field. A known zero is valid.
+  if (item.assessment === "pending") return <p>{t("energyPending")}</p>;
+  if (item.assessment === "rejected") return <p>{t("energyRejected")}</p>;
+  if (item.assessment === "undetermined")
+    return <p>{t("energyUndetermined")}</p>;
+  if (
+    (item.assessment !== undefined && item.assessment !== "approved") ||
+    !item.joules?.trim() ||
+    !item.points?.trim()
+  )
+    return <p>{t("unavailable")}</p>;
+  return (
+    <p>
+      {t("approved")} ·{" "}
+      <bdi dir="ltr">
+        {item.joules} J · {item.points} JAwL
+      </bdi>
+    </p>
+  );
+}
+
 function Viewer({
   item,
   close,
@@ -90,7 +113,7 @@ function Viewer({
       {item.name && <RequestReview t={t} kind="photo" photo={item.key} />}
       {item.name && (
         <>
-          <h2>{item.action?.[lang]}</h2>
+          <h2>{item.action?.[lang] ?? t("discovery")}</h2>
           <p>
             {item.name} · {new Date(item.submitted!).toLocaleDateString()}
           </p>
@@ -99,9 +122,7 @@ function Viewer({
               {f.label[lang]} · {item.quantities?.[f.key]} {f.unit}
             </p>
           ))}
-          <p>
-            {t("approved")} · {item.joules} J · {item.points} JAwL
-          </p>
+          <EnergyStatus item={item} t={t} />
         </>
       )}
     </dialog>
@@ -112,7 +133,7 @@ export function Spiral({ t, nav }: Screen & { nav?: Navigation }) {
   const [feed, set] = useState<Feed>();
   const [grid, toggle] = useState(nav?.layout === "grid"),
     [zoom, scale] = useState(nav?.scale ?? 1);
-  const [item, view] = useState<Photo>();
+  const [selected, view] = useState<string>();
   const [error, fail] = useState(false);
   const [more, hasMore] = useState(false);
   const root = useRef<HTMLElement>(null);
@@ -126,11 +147,13 @@ export function Spiral({ t, nav }: Screen & { nav?: Navigation }) {
       if (sequence !== request.current) return;
       if (!Array.isArray(data?.photos)) throw Error();
       hasMore(data.photos.length === 24);
-      set((old) =>
-        after && old
-          ? { ...data, photos: [...old.photos, ...data.photos] }
-          : data,
-      );
+      set((old) => {
+        const byKey = new Map(
+          (after ? old?.photos : [])?.map((p) => [p.key, p]),
+        );
+        for (const photo of data.photos) byKey.set(photo.key, photo);
+        return { ...data, photos: [...byKey.values()] };
+      });
       fail(false);
     } catch {
       fail(true);
@@ -149,6 +172,7 @@ export function Spiral({ t, nav }: Screen & { nav?: Navigation }) {
     };
   }, []);
   const photos = feed?.photos ?? [];
+  const item = photos.find((photo) => photo.key === selected);
 
   return (
     <section ref={root} className="spiral">
@@ -242,7 +266,7 @@ export function Spiral({ t, nav }: Screen & { nav?: Navigation }) {
               key={photos[i].key}
               aria-label={t("sharedPhoto") + " " + (i + 1)}
               style={style}
-              onClick={() => view(photos[i])}
+              onClick={() => view(photos[i].key)}
             >
               <Picture item={photos[i]} t={t} />
             </button>
