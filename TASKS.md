@@ -5,6 +5,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] W1 — Reconcile source, migrations and tests. Establish shared checkpoints and isolated SQL tests.
 
 ## P0 · Phase A security and preservation
+- [ ] B2-review (Codex, aef876e) — readable review calculations and in-product founder guidance
 - [x] B2-proof — Added versioned photo confirmations to submission and review in 0029, Designer, Guide, Reports and i18n.
 - [x] G2-audit — Reconciled all 85 numbered rows against the current roadmap and retained the final independent documents in docs/proposals/audit.
 - [x] R2 — Added a Windows owner guide, settings inventory, status query and separate fresh install bundle.
