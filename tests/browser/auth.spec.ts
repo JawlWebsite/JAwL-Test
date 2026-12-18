@@ -605,7 +605,12 @@ test("submit proposal and review frozen voting figures", async ({ page }) => {
     return r.fulfill({ json: body.proposal_id });
   });
   await page.route("**/rpc/review_proposal", (r) => {
-    proposals[0].state = "voting";
+    const { decision } = r.request().postDataJSON();
+    expect(decision).toBe(
+      proposals[0].state === "submitted" ? "published" : "voting",
+    );
+    proposals[0].state = decision;
+    if (decision === "published") return r.fulfill({ status: 204 });
     proposals[0].deadline = new Date(Date.now() + 600000).toISOString();
     return r.fulfill({ status: 204 });
   });
@@ -631,7 +636,10 @@ test("submit proposal and review frozen voting figures", async ({ page }) => {
   await page.getByLabel("Proposal description").fill("Plant trees");
   await page.getByLabel("Rationale").fill("Shade");
   await page.getByText("Submit proposal").click();
-  await page.getByRole("button", { name: "Voting", exact: true }).click();
+  await page.getByRole("button", { name: "Publish proposal" }).click();
+  await expect(page.getByText(/Voting has not opened yet/)).toBeVisible();
+  await expect(page.getByText(/Your weight/)).toHaveCount(0);
+  await page.getByRole("button", { name: "Open voting" }).click();
   await expect(page.getByText(/Your weight/)).toContainText("0 / 12");
   await expect(
     page.getByRole("button", { name: "For", exact: true }),

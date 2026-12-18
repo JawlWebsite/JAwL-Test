@@ -200,3 +200,7 @@
 ## 2026-12-18 · C2-correction-ui
 
 - Added Founder reward history, exact decimal confirmation, paged receipts and bilingual wallet labels.
+
+## 2026-12-18 · E1-publication
+
+- Separated publication from voting in Governance and 0035 and added vote closure audits.

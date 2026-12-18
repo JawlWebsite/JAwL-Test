@@ -186,7 +186,7 @@ function Item({
             {t("reviewNote")}
             <textarea value={why} onChange={(e) => note(e.target.value)} />
           </label>
-          {["voting", "clarify", "rejected"].map((decision) => (
+          {["published", "clarify", "rejected"].map((decision) => (
             <button
               key={decision}
               onClick={() => {
@@ -194,9 +194,28 @@ function Item({
                   run("review_proposal", { p: r.id, decision, why });
               }}
             >
-              {t(decision)}
+              {t(decision === "published" ? "publishProposal" : decision)}
             </button>
           ))}
+        </>
+      )}
+      {r.state === "published" && (
+        <>
+          <p>{t("publishedWaiting")}</p>
+          {admin && (
+            <button
+              onClick={() => {
+                if (confirm(t("freezeVote")))
+                  run("review_proposal", {
+                    p: r.id,
+                    decision: "voting",
+                    why: null,
+                  });
+              }}
+            >
+              {t("openVoting")}
+            </button>
+          )}
         </>
       )}
       {failed && <p role="alert">{t("error")}</p>}

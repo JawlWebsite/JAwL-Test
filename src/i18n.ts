@@ -55,6 +55,16 @@ const rows = {
   proposalBody: ["פירוט ההצעה", "Proposal description"],
   rationale: ["נימוקים", "Rationale"],
   submitProposal: ["הגשה לבדיקה", "Submit proposal"],
+  publishProposal: ["פרסום ההצעה", "Publish proposal"],
+  publishedWaiting: [
+    "ההצעה גלויה לחברים. ההצבעה טרם נפתחה.",
+    "Members can read this proposal. Voting has not opened yet.",
+  ],
+  freezeVote: [
+    "לפתוח את ההצבעה ולקבע כעת את משקלי ההצבעה?",
+    "Open voting and freeze voting weights now?",
+  ],
+  openVoting: ["פתיחת ההצבעה", "Open voting"],
   voting: ["הצבעה", "Voting"],
   deadline: ["מועד סיום", "Deadline"],
   yourWeight: ["משקל אישי מתוך הסך", "Your weight / eligible weight"],

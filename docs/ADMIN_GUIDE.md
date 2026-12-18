@@ -75,7 +75,7 @@ With founder MFA, review the request and inspect the proof if needed. Hide photo
 
 ## Governance
 
-Every active member can submit a proposal regardless of points. Provide a category, description and rationale. A draft is private. After submission the founder may ask for clarification, reject with a reason or open voting. Opening publishes the proposal and freezes eligible members and voting weights.
+Every active member can submit a proposal regardless of points. Provide a category, description and rationale. A draft is private. After submission the founder may ask for clarification, reject with a reason or publish for active members to read. Choose Open voting when ready. This freezes eligible members and voting weights and starts the deadline.
 
 The first policy uses linear JAwL weight, seven days, 20% quorum and strictly more than 50% support. Change settings under Voting policy for new proposals. The policy attaches when a proposal is first saved, even as a draft. Opening an equal or square-root vote requires approval-based admission. Review duplicate-account risks before use.
 

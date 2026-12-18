@@ -5,7 +5,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] W1 — Reconcile source, migrations and tests. Establish shared checkpoints and isolated SQL tests.
 
 ## P0 · Phase A security and preservation
-- [ ] E1-publication (Codex, 426da65) — 0035 proposal publication before voting and closure audits
+- [x] E1-publication — Separated publication from voting in Governance and 0035 and added vote closure audits.
 - [x] C2-correction-ui — Added Founder reward history, exact decimal confirmation, paged receipts and bilingual wallet labels.
 - [x] C2-correction — Added one audited downward adjustment per report reward in 0034.
 - [x] C1-duplicates — Added same-version repeated measurement counts to Founder review with 0033 and Reports.tsx.
@@ -64,7 +64,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] D2 — Added notifications, photo reports, safety and deletion requests, audited moderation and consent enforcement.
 - [ ] D2-extension — Complete moderation categories, notifications for announcements and security events, request processing, privacy controls and member profiles. Confirm age and privacy requirements before launch.
 - [x] E1 — Added proposal drafts and review, versioned governance settings, immutable weights, ballots, results and decision tracking.
-- [ ] E1-extension — Publication, draft quotas, source weights, closure audit and scheduling, category and eligibility editor, multi-asset policy interfaces, proposal moderation and additional threshold, race and duplicate-account tests.
+- [ ] E1-extension — Draft quotas, source weights and closure scheduling, category and eligibility editor, multi-asset policy interfaces, proposal moderation and additional threshold, race and duplicate-account tests.
 
 ## P3 · Complete administration and validate delivery
 
@@ -94,6 +94,6 @@ Claude’s [85-section inventory](docs/proposals/audit/spec-audit.md), [Founder 
 - [ ] B2-audit — §§31–35,40. Add typed formula choices, configurable review criteria, measurement type/method/status and reward policies. Preserve mandatory proof and Founder approval.
 - [ ] C1-audit — §§32,40,75. Custom submissions with individual calculation and promotion to a reusable definition. Add cross-version and duplicate-image review and enforce abuse controls. 0034 adjusts only future earned weights.
 - [ ] D1/D2-audit — §§27–28,50–54. Date and category gallery filters, contributor links, public profiles with private defaults, profile/wallet/statistics privacy, notification preferences and personal account settings.
-- [ ] E1-audit — §§45–48,79. Review requirements, explicit publication, source weights and rule versions. Preserve proposal snapshots.
+- [ ] E1-audit — §§45–48,79. Review requirements, source weights and rule versions. Preserve proposal snapshots.
 - [ ] F1/F2-audit — §§37–39,60–70,72. Branch and asset availability, inactive roles, Connect directory, client and trust administration, versioned recognition rules, adapter proofs, event retries, governance participation and export verification. Keep §§55–59, real partnerships, production identity linking and money features inactive.
 - [ ] G2-audit-final — §§81–85. Verify documentation against actual interfaces, hosted safeguards and all 15 success criteria. Produce the final delivery report only after acceptance. Single-Founder recovery and review remain operational dependencies.

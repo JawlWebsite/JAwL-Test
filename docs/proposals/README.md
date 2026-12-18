@@ -47,3 +47,5 @@ Read the [audit reconciliation](../../TASKS.md#audit-reconciliation) before the 
 0033 adds exactly one grant, authenticated EXECUTE on report_matches(c uuid, ids uuid[]). need_founder(c) enforces active Founder membership and MFA. It returns counts keyed by requested pending report IDs within that community. No new table, sequence, anonymous or service grants.
 
 0034 adds only authenticated EXECUTE on correct_reward(uuid,numeric,numeric,text) and reward_history(uuid,bigint). Both are Founder MFA gated and scoped to a single community. The correction binds to the original Energy credit and cannot select a recipient or increase supply. net_earned is internal. Existing wallet and voting grants are unchanged.
+
+0035 retains the same RPC grants. The proposals_member read policy now includes published proposals for active members of that community. No anonymous visibility or voting before opening.
