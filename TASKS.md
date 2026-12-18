@@ -5,6 +5,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] W1 — Reconcile source, migrations and tests. Establish shared checkpoints and isolated SQL tests.
 
 ## P0 · Phase A security and preservation
+- [ ] E1-publication (Codex, 426da65) — 0035 proposal publication before voting and closure audits
 - [x] C2-correction-ui — Added Founder reward history, exact decimal confirmation, paged receipts and bilingual wallet labels.
 - [x] C2-correction — Added one audited downward adjustment per report reward in 0034.
 - [x] C1-duplicates — Added same-version repeated measurement counts to Founder review with 0033 and Reports.tsx.
