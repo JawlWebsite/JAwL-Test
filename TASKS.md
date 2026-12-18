@@ -5,6 +5,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] W1 — Reconcile source, migrations and tests. Establish shared checkpoints and isolated SQL tests.
 
 ## P0 · Phase A security and preservation
+- [ ] G2-package (Codex, d3d25de) — fix archive reader collision and verify exported SQL
 - [x] G2-audit — Reconciled all 85 numbered rows against the current roadmap and retained the final independent documents in docs/proposals/audit.
 - [x] R2 — Added a Windows owner guide, settings inventory, status query and separate fresh install bundle.
 - [x] R3 — Restricted deploy.yml to manual dispatch on main with matching full commit input and repository approval variable.
