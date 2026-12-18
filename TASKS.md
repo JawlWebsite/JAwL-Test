@@ -5,6 +5,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] W1 — Reconcile source, migrations and tests. Establish shared checkpoints and isolated SQL tests.
 
 ## P0 · Phase A security and preservation
+- [ ] B2-limits (Codex, 4cd9718) — 0032 per-member daily and weekly action reward limits
 - [x] B2-source-editor — Added a bilingual coefficient editor, formula selection and citations in estimates and report review.
 - [x] B2-sources — Implemented server-side named coefficients and source citations in 0031.
 - [x] G2-package — Fixed a name collision between the archive reader and SQL builder in ops/package.py.
