@@ -1,10 +1,16 @@
 # JAwL handover
 
-**R3 · isolated rehearsal only · Next R2 owner guide. Verify hosted environment protections separately.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**R2 · isolated rehearsal only · Next reconcile the 85-section audit and founder controls.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
 Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. If isolated provider access is available, prioritize A3-live and A5-live under the release runbook. For independent local work, claim B2-extension and start with structured evidence rules for the action designer, report submission and pinned review. Keep a private proof photo mandatory under §§30–32. Test old versions and both approval and clarification. Keep existing expression and report snapshots compatible. Next migration is 0029. See docs/proposals/README.md for the disposition of Claude’s findings.
+
+## R2 · based on d7bd286
+
+Added a Windows owner guide, settings inventory, status query and separate fresh install bundle. docs/OWNER_UPGRADE.md covers R2, R4 and R6–R8. tests/migration_order.sh passed ten checks including fresh installation, refusal on an existing project and both status recommendations. R5 remains A4-live.
+
+Next reconcile the 85-section audit and founder controls. No hosted changes.
 
 ## R3 · based on ad49c5f
 

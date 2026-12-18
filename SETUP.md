@@ -16,8 +16,9 @@ Collect in a private note:
 CHECK: project status is healthy.
 
 ## 2. Database
-Dashboard > SQL Editor > New query. Open C:\jawl-test\supabase\migrations\0001_core.sql in Notepad, copy all, paste, Run. Repeat for 0002, 0003, 0004, 0005, 0006, 0007, 0008, 0009, 0010, 0011, 0012, 0013, 0014, 0015, 0016, 0017, 0018, 0019, 0020, 0021, 0022, 0023, 0024, 0025, 0026, 0027, 0028, in order, once each. Stop at any error.
-CHECK (SQL Editor): `select version from schema_migrations order by 1;` shows 1 to 28. Migration 0007 verifies and records 0006. Also check that `select pg_get_functiondef('public.guard_founder()'::regprocedure);` mentions welcomed_at. Never infer the next filename from that table alone.
+For a **new empty test project only**, use the verified release ZIP. Open FRESH_INSTALL.sql in Notepad. Copy the entire file into Dashboard → SQL Editor → New query and run once. Stop at any error. Run ops/status.sql and ops/postflight.sql to confirm the complete installation. Do not run individual files.
+
+For an existing installation follow the [owner upgrade guide](docs/OWNER_UPGRADE.md) instead.
 
 ## 3. Turnstile (human check)
 Cloudflare > Turnstile > Add widget. Hostnames: YOURGITHUBNAME.github.io. Copy Site key and Secret key.

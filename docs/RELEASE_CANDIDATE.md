@@ -1,4 +1,6 @@
 # JAwL rehearsal candidate · migrations 0001–0028
+For a synthetic test project see the [Windows owner checklist](OWNER_UPGRADE.md). For real data require a documented freeze plan for Auth, REST, RPC, Storage, Edge and scheduled workers. Verify blocked writes with controlled probes and drained requests in logs. There is no single hosted switch. Stop if any channel remains writable.
+
 
 **For isolated acceptance only. Production release is on hold.** The release ZIP includes the source revision in REVISION, an ordered UPGRADE_FROM_0006.txt and SHA256SUMS. Verify the archive digest against the handover, extract into a new folder, then run `sha256sum -c SHA256SUMS` there. The source has no project credentials, database dump or deployable site configuration.
 

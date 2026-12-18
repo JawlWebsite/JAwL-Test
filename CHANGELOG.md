@@ -148,3 +148,7 @@
 ## 2026-12-18 · R3
 
 - Restricted deploy.yml to manual dispatch on main with matching full commit input and repository approval variable.
+
+## 2026-12-18 · R2
+
+- Added a Windows owner guide, settings inventory, status query and separate fresh install bundle.

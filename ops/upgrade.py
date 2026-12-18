@@ -1,6 +1,7 @@
 """Build the single SQL Editor transaction from the reviewed migration sources."""
 from pathlib import Path
 import re
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -17,7 +18,7 @@ def body(source, start="begin;"):
     return sql
 
 
-def bundle(files):
+def bundle(files, fresh=False):
     paths = sorted(p for p in files if p.startswith("supabase/migrations/") and p.endswith(".sql"))
     if len(paths) < 7 or any(not Path(p).name.startswith(f"{n:04d}_") for n, p in enumerate(paths, 1)):
         raise ValueError("Unexpected migration sequence")
@@ -29,6 +30,19 @@ def bundle(files):
              "begin;", "set local lock_timeout='5s';",
              "lock table public.schema_migrations in exclusive mode;",
              checks("preflight_0006")]
+    if fresh:
+        parts = ["-- Empty isolated project only.", "begin;",
+                 "do $$ begin if to_regclass('public.schema_migrations') is not null then raise exception 'Existing installation'; end if; end $$;"]
+        for n, path in enumerate(paths[:6], 1):
+            if n > 1:
+                parts.append(f"""do $$ begin
+ if (select array_agg(version order by version) from public.schema_migrations)
+    is distinct from array(select generate_series(1,{n-1})) then raise exception 'Fresh install order error'; end if;
+end $$;""")
+            source = files[path].decode()
+            # 0006 is a single function definition without transaction delimiters.
+            parts.append(source if n == 6 else body(source))
+
     for n, path in enumerate(paths[6:], 7):
         expected = f"array(select generate_series(1,{n-1}))"
         if n == 7:
@@ -45,4 +59,4 @@ end $$;
 
 if __name__ == "__main__":
     sources = [*ROOT.glob("supabase/migrations/*.sql"), *ROOT.glob("ops/*.sql")]
-    print(bundle({p.relative_to(ROOT).as_posix(): p.read_bytes() for p in sources}), end="")
+    print(bundle({p.relative_to(ROOT).as_posix(): p.read_bytes() for p in sources}, fresh=sys.argv[1:] == ["--fresh"]), end="")
