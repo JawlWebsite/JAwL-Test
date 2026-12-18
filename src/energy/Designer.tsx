@@ -18,9 +18,7 @@ import { useEffect, useState } from "react";
 import { C, must, sb } from "../api";
 import type { Copy, Language, Screen } from "../core/types";
 
-const operators = ["+", "-", "*", "/", "min", "max"] as const;
-type Op = (typeof operators)[number];
-type Expression = string | number | [Op, Expression, Expression];
+import { describe, operators, type Op, type Expression } from "./expression";
 type Field = {
   key: string;
   label: Copy;
@@ -90,28 +88,6 @@ function fromTemplate(key: keyof typeof templates): Action {
       formula: formula as Expression,
     },
   };
-}
-
-// Display only. The database evaluates the expression and enforces all bounds.
-function describe(node: Expression, fields: Field[], lang: Language): string {
-  if (typeof node === "number") return String(node);
-  if (typeof node === "string") {
-    const f = fields.find((x) => x.key === node);
-    return f ? (f.label[lang] || node) + " [" + f.unit + "]" : node;
-  }
-  const [op, a, b] = node;
-  const left = describe(a, fields, lang),
-    right = describe(b, fields, lang);
-  if (op === "min" || op === "max") return op + "(" + left + ", " + right + ")";
-  return (
-    "(" +
-    left +
-    " " +
-    { "*": "×", "/": "÷", "+": "+", "-": "−" }[op] +
-    " " +
-    right +
-    ")"
-  );
 }
 
 type FormulaProps = Screen & {

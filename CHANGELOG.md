@@ -160,3 +160,7 @@
 ## 2026-12-18 · B2-proof
 
 - Added versioned photo confirmations to submission and review in 0029, Designer, Guide, Reports and i18n.
+
+## 2026-12-18 · B2-review
+
+- Added bilingual Studio help and shared readable formulas with pinned rate, cap and rounding in Reports.

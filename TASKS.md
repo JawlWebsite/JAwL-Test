@@ -5,7 +5,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] W1 — Reconcile source, migrations and tests. Establish shared checkpoints and isolated SQL tests.
 
 ## P0 · Phase A security and preservation
-- [ ] B2-review (Codex, aef876e) — readable review calculations and in-product founder guidance
+- [x] B2-review — Added bilingual Studio help and shared readable formulas with pinned rate, cap and rounding in Reports.
 - [x] B2-proof — Added versioned photo confirmations to submission and review in 0029, Designer, Guide, Reports and i18n.
 - [x] G2-audit — Reconciled all 85 numbered rows against the current roadmap and retained the final independent documents in docs/proposals/audit.
 - [x] R2 — Added a Windows owner guide, settings inventory, status query and separate fresh install bundle.
@@ -80,8 +80,8 @@ Claude’s [85-section inventory](docs/proposals/audit/spec-audit.md), [Founder 
 - [x] §§31–35 and 43 — 0026 protects finite amounts and seeds policies. 0027 defaults and 0028 rounding have tests/questions.sql coverage. cbb4a22 adds entry-unit selection only. See the duration browser test.
 - [x] §§53,71 — 0017 notice_ledger enqueues incoming transfers. Studio has Reset branding and Spiral backgrounds. See tests/browser/auth.spec.ts for the preset reset. This leaves notification preferences and custom branding open.
 - [ ] A2-extension — Founder-assisted recovery without exposing credentials, recovery settings and non-destructive orphan handling per §26 and docs/proposals. Keep the approved username linking limits.
-- [ ] B1-audit — §§2–11,16–18,29,71. Add in-product no-code boundaries, announcements, arbitrary accessible colours, uploaded logo, visibility controls and persistent personal appearance/language with guest theme choice. Verify module dependencies and manual guidance.
-- [ ] B2-audit — §§31–35,40. Add versioned bilingual user-defined units with validated conversions, separate references, typed formula choices, understandable review formulas, configurable review criteria, measurement type/method/status and reward policies. Preserve mandatory proof and Founder approval.
+- [ ] B1-audit — §§2–11,16–18,29,71. Add announcements, arbitrary accessible colours, uploaded logo, visibility controls and persistent personal appearance/language with guest theme choice. Verify module dependencies and manual guidance.
+- [ ] B2-audit — §§31–35,40. Add versioned bilingual user-defined units with validated conversions, separate references, typed formula choices, configurable review criteria, measurement type/method/status and reward policies. Preserve mandatory proof and Founder approval.
 - [ ] C1-audit — §§32,40,75. Custom submissions with individual calculation and promotion to a reusable definition. Add reviewer duplicate warnings and enforce abuse controls. C2-extension must specify how corrections affect earned voting weights.
 - [ ] D1/D2-audit — §§27–28,50–54. Date and category gallery filters, contributor links, public profiles with private defaults, profile/wallet/statistics privacy, notification preferences and personal account settings.
 - [ ] E1-audit — §§45–48,79. Review requirements, explicit publication, source weights and rule versions. Preserve proposal snapshots.

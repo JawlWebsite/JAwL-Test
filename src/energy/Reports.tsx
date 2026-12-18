@@ -1,3 +1,4 @@
+import { describe, type Expression } from "./expression";
 import { type PhotoCheck, Guidance, type Guide } from "./Guide";
 import { Questions, type Answers, type Question } from "./Questions";
 import { useEffect, useState } from "react";
@@ -188,7 +189,10 @@ type Report = {
       questions?: Question[];
       guide?: Guide;
       photoChecks?: PhotoCheck[];
-      formula: unknown;
+      formula: Expression;
+      rate: number;
+      cap: number;
+      rounding?: "down" | "nearest";
       assumptions: string;
     };
   };
@@ -264,7 +268,19 @@ function Review({ r, t, admin }: Screen & { r: Report; admin: boolean }) {
       <details>
         <summary>{t("expression")}</summary>
         <p>{d.assumptions}</p>
-        <pre dir="ltr">{JSON.stringify(d.formula)}</pre>
+        <p className="formulaSummary" dir="ltr">
+          {describe(d.formula, d.fields, lang)}
+        </p>
+        <p>
+          {t("rate")} · {d.rate}
+        </p>
+        <p>
+          {t("cap")} · {d.cap}
+        </p>
+        <p>
+          {t("rounding")} ·{" "}
+          {t(d.rounding === "down" ? "floorPoint" : "nearestPoint")}
+        </p>
       </details>
       <p dir="ltr">
         {r.estimate.joules} J · {r.estimate.points} JAwL

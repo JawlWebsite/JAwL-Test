@@ -271,6 +271,15 @@ const rows = {
   published: ["פורסם", "Published"],
   draft: ["טיוטה", "Draft"],
   retired: ["גרסה קודמת", "Earlier version"],
+  studioHelp: ["מה אפשר לשנות בלי קוד?", "What can I change without code?"],
+  studioCapabilities: [
+    "אפשר לערוך דפים, ניווט, הרשמה וכללי הצבעה. בעורך הפעולות אפשר להוסיף שדות, לבחור יחידות, להגדיר דרישות צילום ולשנות נוסחאות ותגמולים. בדקו דוגמה לפני הפרסום. דיווחים קודמים שומרים על הגרסה המקורית.",
+    "Edit pages, navigation, registration and voting rules. In the action designer, add fields, select units, set photo requirements and change formulas and rewards. Test a sample before publishing. Earlier reports keep their original version.",
+  ],
+  studioLimits: [
+    "פעולות חישוב חדשות וחיבור ציוד חיצוני דורשים פיתוח. הגדרת ספקי כניסה, גיבויים ושדרוגים דורשים גישה נפרדת למערכות הניהול. אין להזין כאן סיסמאות או קודי שחזור.",
+    "New calculation operators and hardware integrations require development. Login provider setup, backups and upgrades need separate administrator access. Never enter passwords or recovery codes here.",
+  ],
   scope: [
     "הפרסום מעדכן את התצוגה בטעינה הבאה ומשפיע על הרשמות עתידיות. אין להזין סודות.",
     "Publishing updates the next page load and future registrations. Keep secrets out of all fields.",

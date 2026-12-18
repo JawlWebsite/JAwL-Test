@@ -188,6 +188,11 @@ export function Studio({ t, versions, ready }: Props) {
         )}
       </p>
       <p>{t("scope")}</p>
+      <details>
+        <summary>{t("studioHelp")}</summary>
+        <p>{t("studioCapabilities")}</p>
+        <p>{t("studioLimits")}</p>
+      </details>
       <fieldset disabled={busy}>
         <details open>
           <summary>{t("appearance")}</summary>

@@ -182,6 +182,8 @@ test("founder saves, resumes and publishes a branded draft", async ({
   await expect(
     page.getByText("Of these, older than 30 days", { exact: false }),
   ).toContainText("· 1");
+  await page.getByText("What can I change without code?").click();
+  await expect(page.getByText(/New calculation operators/)).toBeVisible();
   await page.getByLabel("Application name").fill("Garden");
   await page
     .getByRole("combobox", { name: "Palette", exact: true })
@@ -964,6 +966,13 @@ test("founder publishes report questions and reviews private responses with a pr
   );
   await expect(queue.locator(".proofChecks")).toContainText(
     "The action or result is visible",
+  );
+  await queue.getByText("Energy formula in joules").click();
+  await expect(queue.locator(".formulaSummary")).toContainText(
+    "Cycles avoided [count] × 5040000",
+  );
+  await expect(queue.getByText(/Reward rounding/)).toContainText(
+    "Nearest 0.001 JAwL",
   );
   await expect(queue.locator(".questions")).toContainText("Private answer");
   await expect(queue.locator(".questions")).toContainText("Location · Office");
