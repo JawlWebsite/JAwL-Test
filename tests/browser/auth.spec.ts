@@ -944,3 +944,54 @@ test("founder publishes report questions and reviews private responses with a pr
   await expect(queue.locator(".questions")).toContainText("Private answer");
   await expect(queue.locator(".questions")).toContainText("Location · Office");
 });
+
+test("consent follows reading order and unavailable login methods stay hidden", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "הרשמה", exact: true }).click();
+  const checkbox = page.getByRole("checkbox");
+  const atStart = () =>
+    checkbox.evaluate((input) => {
+      const label = input.closest("label")!;
+      const box = input.getBoundingClientRect();
+      const bounds = label.getBoundingClientRect();
+      const start =
+        getComputedStyle(label).direction === "rtl"
+          ? bounds.right - box.right
+          : box.left - bounds.left;
+      return (
+        start < 2 &&
+        bounds.height >= 44 &&
+        document.body.scrollWidth <= innerWidth
+      );
+    });
+  await expect(checkbox).toBeVisible();
+  expect(await atStart()).toBeTruthy();
+  await page.locator(".locale").click();
+  expect(await atStart()).toBeTruthy();
+  await expect(
+    page.getByPlaceholder("Username", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /Google/ })).toHaveCount(0);
+  await checkbox.locator("..").click();
+  await expect(checkbox).toBeChecked();
+});
+
+test("unconfigured email and Google are off for a new community", async ({
+  page,
+}) => {
+  await founder(page);
+  const studio = page.locator(".studio");
+  await studio.getByText("Registration mode", { exact: true }).click();
+  for (const name of ["Email", "Continue with Google"]) {
+    const method = studio.getByRole("checkbox", { name, exact: true });
+    await expect(method).toBeDisabled();
+    await expect(method).not.toBeChecked();
+  }
+  await page.getByRole("button", { name: "Account", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Link Google account" }),
+  ).toHaveCount(0);
+});

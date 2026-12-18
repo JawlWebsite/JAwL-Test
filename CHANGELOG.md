@@ -120,3 +120,7 @@
 
 - Prepared the 0025 source candidate, ordered 0006 upgrade inventory, read-only preflight and postflight, ledger reconciliation, encrypted fixture restoration checks, release order and 28 hosted smoke cases.
 - Pinned the Supabase SDK for all three Edge endpoints. Tested photo request validation, CORS and withdrawal during image processing. No hosted deployment.
+
+## 2026-12-18 · G2-history
+
+- Recorded founder-reported 0006 tests separately. Verified both migration histories locally, aligned bilingual checkboxes and clarified unavailable provider settings.

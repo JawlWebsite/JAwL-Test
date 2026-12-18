@@ -372,6 +372,10 @@ const rows = {
     "הקישור פג או אינו תקין. בקשו קישור חדש ופתחו אותו באותו דפדפן.",
     "This link expired or is invalid. Request a new link and open it in the same browser.",
   ],
+  blockedProvider: [
+    "לא פעיל. בטלו את הסימון לפני שמירה או השלימו את הגדרת הספק.",
+    "Unavailable. Uncheck before saving or complete provider setup.",
+  ],
   providerSetup: [
     "אפשרויות מושבתות דורשות הגדרת ספק ובדיקה.",
     "Disabled methods require provider setup and testing.",

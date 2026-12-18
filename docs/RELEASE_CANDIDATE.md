@@ -22,7 +22,7 @@ psql -X -v ON_ERROR_STOP=1 'service=jawl_rehearsal' -f ops/preflight_0006.sql
 psql -X -v ON_ERROR_STOP=1 'service=jawl_rehearsal' -f ops/reconcile.sql
 ```
 
-- The original 0006 installation reports versions 1–5. The preflight checks the enabled founder guard and its function fingerprint, the initial founder, possible partial installations and a conflicting proof bucket. Investigate any mismatch. Never repair by inserting version numbers manually.
+- Expect versions 1–5 from the files alone or 1–6 for a manually recorded fix as in JAwL-Test. Both require the same verified guard. The preflight checks the enabled founder guard and its function fingerprint, the initial founder, possible partial installations and a conflicting proof bucket. Investigate any mismatch. Never repair by inserting version numbers manually.
 - Compare the existing 0001–0006 definitions, the reserved username domain, aliases, custom grants, policies, Auth trigger permissions, exposed schemas and extensions with the rehearsal. A clean preflight alone does not prove an exact schema match.
 - Record counts, founder links, configuration versions, per-asset ledger and wallet totals and original audit rows. Reconciliation compares each individual balance with net ledger movements. Differences block the upgrade.
 - An installation already past 0006 requires its own inventory of applied versions and definitions. Apply only confirmed missing files. A new empty test project follows [SETUP](../SETUP.md). Never rerun bootstrap, a seed or the fresh-install instructions on an existing project.

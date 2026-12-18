@@ -28,14 +28,22 @@ for f in supabase/migrations/*.sql; do
   fi
 done
 $U -f tests/security.sql
-$U -f ops/preflight_0006.sql
-$U -At -f ops/reconcile.sql > "$work/before.txt"
-$U -v after_counts="$work/after.txt" -v upgrade_script="$work/upgrade.sql" -v migration_count="$count" -f tests/upgrade.sql
-cmp "$work/before.txt" "$work/after.txt"
-echo "PASS unchanged 0006 reconciliation totals"
-if $U -f ops/preflight_0006.sql >"$work/repeat.log" 2>&1; then echo "FAIL upgrade repeat allowed"; exit 1; fi
-grep -q 'Unexpected version history' "$work/repeat.log"
-echo "PASS repeat 0006 upgrade refused"
+# Clone the synthetic 0006 state before upgrading. The founder recorded 6
+# separately in the hosted rehearsal, whereas the original SQL file does not.
+createdb -T jawl_upgrade jawl_recorded
+psql -q -v ON_ERROR_STOP=1 -d jawl_recorded -c "insert into schema_migrations(version,applied_at) values(6,'2026-12-17 00:00:00+00')"
+for source in jawl_upgrade jawl_recorded; do
+  U="psql -q -v ON_ERROR_STOP=1 -d $source"
+  $U -f ops/preflight_0006.sql
+  $U -At -f ops/reconcile.sql > "$work/before.txt"
+  $U -v after_counts="$work/after.txt" -v upgrade_script="$work/upgrade.sql" -v migration_count="$count" -f tests/upgrade.sql
+  cmp "$work/before.txt" "$work/after.txt"
+  echo "PASS unchanged 0006 reconciliation totals on $source"
+  if $U -f ops/preflight_0006.sql >"$work/repeat.log" 2>&1; then echo "FAIL upgrade repeat allowed"; exit 1; fi
+  grep -q 'Unexpected version history' "$work/repeat.log"
+  echo "PASS repeat 0006 upgrade refused on $source"
+done
+$U -c "select ok((select applied_at='2026-12-17 00:00:00+00' from schema_migrations where version=6),'preserved original version 6 timestamp')"
 createdb jawl_test
 P="psql -q -v ON_ERROR_STOP=1 -d jawl_test"
 $P -f tests/stub.sql; for f in supabase/migrations/*.sql; do $P -f $f; done

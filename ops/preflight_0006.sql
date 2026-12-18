@@ -2,8 +2,9 @@
 begin transaction isolation level repeatable read read only;
 do $$
 begin
- if (select array_agg(version order by version) from public.schema_migrations)
-   is distinct from array[1,2,3,4,5]
+ -- The SQL file omits version 6. The founder recorded it separately in JAwL-Test.
+ if coalesce((select array_agg(version order by version) from public.schema_migrations),'{}')
+   not in (array[1,2,3,4,5],array[1,2,3,4,5,6])
  then raise exception 'Unexpected version history. Check the actual installation before selecting a migration.'; end if;
  if not exists(select 1 from pg_trigger t join pg_proc p on p.oid=t.tgfoid
    where t.tgrelid='public.memberships'::regclass and t.tgname='founder_guard'
@@ -20,5 +21,6 @@ begin
  then raise exception 'Expected active founder is missing'; end if;
 end $$;
 select current_database() as database_name, current_setting('server_version') as postgres_version,
+ (select max(version) from public.schema_migrations) as last_recorded,
  (select count(*) from public.config_versions where state='published') as publications;
 commit;

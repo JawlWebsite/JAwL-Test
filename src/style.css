@@ -431,3 +431,21 @@ select {
 .guidance p {
   white-space: pre-wrap;
 }
+
+/* Logical alignment keeps wrapped text beside its checkbox in both directions. */
+main label:has(> input[type="checkbox"]) {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  text-align: start;
+  min-height: 44px;
+  padding-block: 0.45rem;
+  cursor: pointer;
+}
+main label > input[type="checkbox"] {
+  order: -1;
+  flex: none;
+  inline-size: 1.15em;
+  block-size: 1.15em;
+  margin: 0.17em 0 0;
+}

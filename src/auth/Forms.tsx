@@ -43,7 +43,6 @@ function Consent({
       <label>
         <input
           type="checkbox"
-          style={{ width: "auto" }}
           checked={!!f.rules}
           onChange={(e) => setF({ ...f, rules: e.target.checked })}
         />{" "}

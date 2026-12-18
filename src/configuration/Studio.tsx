@@ -412,7 +412,12 @@ export function Studio({ t, versions, ready }: Props) {
                   set({ ...data, methods: { ...methods, [k]: !methods[k] } })
                 }
               />{" "}
-              {t(k)}
+              <span>
+                {t(k)}
+                {k !== "username" && !ready[k] && methods[k] && (
+                  <strong> · {t("blockedProvider")}</strong>
+                )}
+              </span>
             </label>
           ))}
         </details>
