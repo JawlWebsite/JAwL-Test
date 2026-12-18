@@ -1763,3 +1763,134 @@ test("community estimates and requests use a pending photo and never issue rewar
   await expect(modal).toContainText("<strong>Plain text</strong>");
   await expect(modal).toContainText("Energy assessment pending");
 });
+
+test("Founder combines estimates, revises the calculation and confirms exact credit", async ({
+  page,
+}) => {
+  await founder(page);
+  let terms: any;
+  let decision: any;
+  const jpeg = await page.evaluate(
+    () =>
+      document.createElement("canvas").toDataURL("image/jpeg").split(",")[1],
+  );
+  await page.route("**/storage/v1/object/jawl-proof/test.jpg", (r) =>
+    r.fulfill({ contentType: "image/jpeg", body: Buffer.from(jpeg, "base64") }),
+  );
+  await page.route("**/rest/v1/discovery_rewards?*", (r) =>
+    r.fulfill({ json: terms ? [terms] : [] }),
+  );
+  await page.route("**/rpc/set_discovery_rewards", (r) => {
+    const body = r.request().postDataJSON();
+    expect(body).toMatchObject({
+      expected: 0,
+      rate: "1000",
+      cap: "5",
+      rounding: "nearest",
+      daily: "10",
+      weekly: "30",
+    });
+    terms = { ...body, version: 1 };
+    return r.fulfill({ json: 1 });
+  });
+  await page.route("**/rest/v1/discoveries?*", (r) => {
+    const q = new URL(r.request().url()).searchParams;
+    const row = {
+      id: "event",
+      photo_key: "key",
+      proof: "test.jpg",
+      description: "Synthetic activity",
+      submitted_at: "2026-12-18",
+      details: {},
+      memberships: { profiles: { display_name: "Synthetic member" } },
+    };
+    if (q.has("contributor"))
+      return r.fulfill({
+        json: decision
+          ? [
+              {
+                ...row,
+                discovery_energy: {
+                  outcome: "approved",
+                  joules: "2750",
+                  points: "2.750",
+                  policy: 1,
+                  why: decision.why,
+                },
+              },
+            ]
+          : [],
+      });
+    return r.fulfill({ json: decision ? [] : [row] });
+  });
+  const evidence = {
+    formula: "25 x 100",
+    assumptions: "25 W",
+    measurements: "100 s",
+    references: "fixture",
+  };
+  await page.route("**/rest/v1/energy_assessments?*", (r) =>
+    r.fulfill({
+      json: ["one", "two"].map((id) => ({
+        id,
+        kind: "estimate",
+        created_at: "2026-12-17",
+        joules: "2500",
+        evidence,
+      })),
+    }),
+  );
+  await page.route("**/rpc/discovery_quote", (r) => {
+    expect(r.request().postDataJSON()).toEqual({
+      event_id: "event",
+      energy: "2750",
+      expected: 1,
+    });
+    return r.fulfill({ json: "2.750" });
+  });
+  await page.route("**/rpc/decide_energy", (r) => {
+    decision = r.request().postDataJSON();
+    return r.fulfill({ json: "2.750" });
+  });
+  const review = page.locator(".energyReview");
+  await review.locator(":scope > summary").click();
+  await review.getByText("Discovery reward policy · v0").click();
+  await review.getByLabel("JAwL cap per action").fill("5");
+  await review.getByLabel("Daily JAwL limit").fill("10");
+  await review.getByLabel("Weekly JAwL limit").fill("30");
+  await review.getByText("Publish reward policy").click();
+  await expect(review).toContainText("Discovery reward policy · v1");
+  await review.getByText("View proof").click();
+  await expect(page.getByRole("dialog").getByRole("img")).toBeVisible();
+  await page.keyboard.press("Escape");
+  const records = review.locator(".assessmentRecord");
+  await records.first().locator("summary").click();
+  await records.first().getByText("Copy into final calculation").click();
+  await records.last().locator("summary").click();
+  await records.last().getByLabel("Use estimate as a source").check();
+  await review.getByLabel("Final joules saved").fill("2750");
+  await review.getByLabel("Calculation formula").fill("25 x 110");
+  await review.getByLabel("Measurements and units").fill("110 s");
+  await review.getByLabel("Decision reason").fill("Corrected duration");
+  const dialogs: string[] = [];
+  page.on("dialog", (d) => dialogs.push(d.message()));
+  await review.getByText("Review and confirm decision").click();
+  await expect(review.locator("article")).toHaveCount(0);
+  expect(dialogs.join(" ")).toContain("2750 J · 2.750 JAwL");
+  expect(decision).toEqual({
+    decision: "approved",
+    energy: "2750",
+    expected: 1,
+    expected_points: "2.750",
+    sources: ["one", "two"],
+    event_id: "event",
+    boundary: "electricity",
+    why: "Corrected duration",
+    calculation: { ...evidence, formula: "25 x 110", measurements: "110 s" },
+  });
+  await page.getByRole("button", { name: "Report", exact: true }).click();
+  await page.locator(".discoveries > summary").click();
+  await expect(page.locator(".discoveries article")).toContainText(
+    "2750 J · 2.750 JAwL",
+  );
+});

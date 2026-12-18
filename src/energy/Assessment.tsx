@@ -16,10 +16,10 @@ const fields = [
   "references",
   "comments",
 ] as const;
-type Entry = {
+export type Entry = {
   id: string;
   kind: "estimate" | "question";
-  joules: number | null;
+  joules: string | null;
   created_at: string;
   evidence: Record<string, string>;
 };
@@ -149,7 +149,16 @@ export function AssessmentList({
   t,
   photo,
   revision = 0,
-}: Screen & { photo: string; revision?: number }) {
+  selection,
+}: Screen & {
+  photo: string;
+  revision?: number;
+  selection?: {
+    selected: string[];
+    toggle: (row: Entry) => void;
+    copy: (row: Entry) => void;
+  };
+}) {
   const [entries, list] = useState<Entry[]>([]);
   const [failed, fail] = useState(false);
   const [page, go] = useState(0);
@@ -158,7 +167,7 @@ export function AssessmentList({
     must(
       sb
         .from("energy_assessments")
-        .select("id,kind,joules,created_at,evidence")
+        .select("id,kind,joules::text,created_at,evidence")
         .eq("community_id", C)
         .eq("photo_key", photo)
         .order("created_at", { ascending: false })
@@ -192,6 +201,21 @@ export function AssessmentList({
               : t("askDetails")}{" "}
             · {new Date(row.created_at).toLocaleString()}
           </summary>
+          {selection && row.kind === "estimate" && (
+            <>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={selection.selected.includes(row.id)}
+                  onChange={() => selection.toggle(row)}
+                />
+                {t("useEstimate")}
+              </label>
+              <button type="button" onClick={() => selection.copy(row)}>
+                {t("copyEstimate")}
+              </button>
+            </>
+          )}
           {(row.kind === "estimate" ? fields : ["question"]).map(
             (k) =>
               row.evidence[k] && (
@@ -204,10 +228,14 @@ export function AssessmentList({
         </details>
       ))}
       {page > 0 && (
-        <button onClick={() => go(page - 1)}>{t("newerReports")}</button>
+        <button type="button" onClick={() => go(page - 1)}>
+          {t("newerReports")}
+        </button>
       )}
       {entries.length > 10 && (
-        <button onClick={() => go(page + 1)}>{t("olderReports")}</button>
+        <button type="button" onClick={() => go(page + 1)}>
+          {t("olderReports")}
+        </button>
       )}
     </>
   );

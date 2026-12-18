@@ -280,3 +280,7 @@
 ## 2026-12-18 · OD5-energy
 
 - Added 0040 for versioned discovery terms and one immutable decision per discovery.
+
+## 2026-12-18 · OD5-client
+
+- Connected Founder reward policy settings, source selection, manual calculation revisions, separate energy outcomes and exact confirmation.

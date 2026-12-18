@@ -14,6 +14,13 @@ type Original = {
   submitted_at: string;
   share_members: boolean;
   share_guests: boolean;
+  discovery_energy?: {
+    outcome: string;
+    joules: string | null;
+    points: string | null;
+    why: string;
+    policy: number | null;
+  } | null;
   discovery_publications?: { approved: boolean; reason: string } | null;
   discovery_withdrawals: { withdrawn_at: string } | null;
 };
@@ -150,7 +157,7 @@ export function Discoveries({ t }: Screen) {
           sb
             .from("discoveries")
             .select(
-              "id,photo_key,proof,description,submitted_at,share_members,share_guests,discovery_publications(approved,reason),discovery_withdrawals(withdrawn_at)",
+              "id,photo_key,proof,description,submitted_at,share_members,share_guests,discovery_energy(outcome,joules::text,points::text,why,policy),discovery_publications(approved,reason),discovery_withdrawals(withdrawn_at)",
             )
             .eq("community_id", C)
             .eq("contributor", owner)
@@ -199,7 +206,31 @@ export function Discoveries({ t }: Screen) {
       {(error || failed) && <p role="alert">{t("error")}</p>}
       {items.map((row) => (
         <article key={row.id} className="card">
-          <strong>{t("energyPending")}</strong>
+          {row.discovery_energy ? (
+            <>
+              <strong>
+                {row.discovery_energy.outcome === "approved" ? (
+                  <>
+                    {t("approved")} ·{" "}
+                    <bdi>
+                      {row.discovery_energy.joules} J ·{" "}
+                      {row.discovery_energy.points} JAwL · v
+                      {row.discovery_energy.policy}
+                    </bdi>
+                  </>
+                ) : (
+                  t(
+                    row.discovery_energy.outcome === "rejected"
+                      ? "energyRejected"
+                      : "energyUndetermined",
+                  )
+                )}
+              </strong>
+              <p dir="auto">{row.discovery_energy.why}</p>
+            </>
+          ) : (
+            <strong>{t("energyPending")}</strong>
+          )}
           {row.discovery_publications && (
             <p>
               {t(

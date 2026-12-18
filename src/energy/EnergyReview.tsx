@@ -1,0 +1,376 @@
+import { useEffect, useState } from "react";
+import { C, must, sb } from "../api";
+import type { Screen } from "../core/types";
+import { ProofViewer } from "./ProofViewer";
+import { AssessmentList, type Entry } from "./Assessment";
+
+type Terms = {
+  version: number;
+  rate: string;
+  cap: string;
+  rounding: string;
+  daily: string;
+  weekly: string;
+};
+type Item = {
+  id: string;
+  photo_key: string;
+  proof: string;
+  description: string;
+  submitted_at: string;
+  details: Record<string, string | number>;
+  memberships: { profiles: { display_name: string } };
+};
+const fields = [
+  "formula",
+  "measurements",
+  "assumptions",
+  "references",
+] as const;
+
+function Decide({ t, item, rule }: Screen & { item: Item; rule?: Terms }) {
+  const [busy, working] = useState(false);
+  const [error, fail] = useState(false);
+  const [inspected, inspect] = useState(false);
+  const [view, show] = useState(false);
+  const [choice, choose] = useState("approved");
+  const [selected, link] = useState<string[]>([]);
+  const [draft, edit] = useState<Record<string, string>>({});
+  const [why, reason] = useState("");
+  const member = item.memberships.profiles.display_name;
+  const approve = choice === "approved";
+  const label = t(
+    approve
+      ? "approveEnergy"
+      : choice === "rejected"
+        ? "energyRejected"
+        : "energyUndetermined",
+  );
+  const blocked =
+    !why.trim() ||
+    (approve &&
+      (!rule ||
+        !inspected ||
+        !draft.joules ||
+        !fields.every((k) => draft[k]?.trim())));
+  async function decide() {
+    if (blocked || busy) return;
+    working(true);
+    fail(false);
+    try {
+      const expected = approve ? rule!.version : null;
+      const energy = approve ? draft.joules : null;
+      const boundary = approve ? (draft.boundary ?? "electricity") : null;
+      const calculation = approve
+        ? Object.fromEntries(fields.map((k) => [k, draft[k].trim()]))
+        : null;
+      const expected_points = approve
+        ? await must(
+            sb.rpc("discovery_quote", { event_id: item.id, energy, expected }),
+          )
+        : null;
+      if (
+        approve &&
+        (typeof expected_points !== "string" ||
+          !/^\d+(\.\d+)?$/.test(expected_points))
+      )
+        throw Error();
+      if (
+        !confirm(
+          [
+            member,
+            label,
+            ...(approve
+              ? [energy + " J · " + expected_points + " JAwL · v" + expected]
+              : []),
+            t("finalEnergy"),
+          ].join("\n"),
+        )
+      )
+        return;
+      await must(
+        sb.rpc("decide_energy", {
+          event_id: item.id,
+          decision: choice,
+          why: why.trim(),
+          sources: selected,
+          calculation,
+          boundary,
+          energy,
+          expected,
+          expected_points,
+        }),
+      );
+      window.dispatchEvent(new Event("reports-change"));
+    } catch {
+      fail(true);
+    } finally {
+      working(false);
+    }
+  }
+  function toggle(row: Entry) {
+    link(
+      selected.includes(row.id)
+        ? selected.filter((id) => id !== row.id)
+        : [...selected, row.id],
+    );
+  }
+  return (
+    <article className="card">
+      <h3>
+        {member} · {new Date(item.submitted_at).toLocaleDateString()}
+      </h3>
+      <p dir="auto">{item.description}</p>
+      {Object.entries(item.details).map(([k, v]) => (
+        <p key={k}>
+          {t("detail_" + k)} · <bdi>{v}</bdi>
+        </p>
+      ))}
+      <button onClick={() => show(true)}>{t("viewProof")}</button>
+      {view && (
+        <ProofViewer
+          path={item.proof}
+          t={t}
+          close={() => show(false)}
+          loaded={() => inspect(true)}
+        />
+      )}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void decide();
+        }}
+      >
+        <fieldset disabled={busy}>
+          <p>{t("sourceChoice")}</p>
+          <AssessmentList
+            t={t}
+            photo={item.photo_key}
+            selection={{
+              selected,
+              toggle,
+              copy: (row) => {
+                if (
+                  Object.keys(draft).length &&
+                  !confirm(t("replaceCalculation"))
+                )
+                  return;
+                if (!selected.includes(row.id)) toggle(row);
+                edit({ ...row.evidence, joules: String(row.joules) });
+              },
+            }}
+          />
+          <p>
+            {t("selectedEstimates")} · {selected.length}
+          </p>
+          <label>
+            {t("energyOutcome")}
+            <select value={choice} onChange={(e) => choose(e.target.value)}>
+              <option value="approved">{t("approveEnergy")}</option>
+              <option value="rejected">{t("energyRejected")}</option>
+              <option value="undetermined">{t("energyUndetermined")}</option>
+            </select>
+          </label>
+          {approve && (
+            <>
+              {!rule ? (
+                <p>{t("needTerms")}</p>
+              ) : (
+                <p>
+                  {t("rewardTerms")} · v{rule.version} · {rule.rate} J / JAwL ·{" "}
+                  {t("cap")} {rule.cap}
+                </p>
+              )}
+              <label>
+                {t("boundary")}
+                <select
+                  value={draft.boundary ?? "electricity"}
+                  onChange={(e) => edit({ ...draft, boundary: e.target.value })}
+                >
+                  {["electricity", "transport", "thermal"].map((k) => (
+                    <option key={k} value={k}>
+                      {t(k)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                {t("finalJoules")}
+                <input
+                  type="number"
+                  min="0"
+                  max="1000000000000000000"
+                  step="any"
+                  required
+                  value={draft.joules ?? ""}
+                  onChange={(e) => edit({ ...draft, joules: e.target.value })}
+                />
+              </label>
+              {fields.map((k) => (
+                <label key={k}>
+                  {t("assessment_" + k)}
+                  <textarea
+                    dir="auto"
+                    value={draft[k] ?? ""}
+                    required
+                    maxLength={2000}
+                    onChange={(e) => edit({ ...draft, [k]: e.target.value })}
+                  />
+                </label>
+              ))}
+            </>
+          )}
+          <label>
+            {t("photoReason")}
+            <textarea
+              dir="auto"
+              required
+              maxLength={1000}
+              value={why}
+              onChange={(e) => reason(e.target.value)}
+            />
+          </label>
+          <button disabled={blocked}>{t("confirmEnergy")}</button>
+        </fieldset>
+      </form>
+      {error && <p role="alert">{t("decisionFailed")}</p>}
+    </article>
+  );
+}
+
+export function EnergyReview({ t }: Screen) {
+  const [rule, set] = useState<Terms>();
+  const [rows, list] = useState<Item[]>([]);
+  const [busy, working] = useState(false);
+  const [failed, fail] = useState(false);
+  const [open, expand] = useState(false);
+  const [version, reload] = useState(0);
+  const [page, go] = useState(0);
+  useEffect(() => {
+    if (!open) return;
+    let generation = 0;
+    const load = async () => {
+      const current = ++generation;
+      try {
+        const terms = await must(
+          sb
+            .from("discovery_rewards")
+            .select(
+              "version,rate::text,cap::text,daily::text,weekly::text,rounding",
+            )
+            .eq("community_id", C)
+            .order("version", { ascending: false })
+            .limit(1),
+        );
+        const items = await must(
+          sb
+            .from("discoveries")
+            .select(
+              "id,photo_key,proof,description,submitted_at,details,memberships(profiles(display_name)),discovery_energy()",
+            )
+            .eq("community_id", C)
+            .is("discovery_energy", null)
+            .order("submitted_at", { ascending: true })
+            .order("id", { ascending: true })
+            .range(page * 10, page * 10 + 10),
+        );
+        if (current !== generation) return;
+        set(terms[0]);
+        list(items);
+        fail(false);
+      } catch {
+        if (current === generation) {
+          list([]);
+          fail(true);
+        }
+      }
+    };
+    load();
+    window.addEventListener("reports-change", load);
+    return () => {
+      generation++;
+      window.removeEventListener("reports-change", load);
+    };
+  }, [open, version, page]);
+  return (
+    <details
+      className="energyReview"
+      onToggle={(e) => expand(e.currentTarget.open)}
+    >
+      <summary>{t("reviewEnergy")}</summary>
+      <button onClick={() => reload((v) => v + 1)}>
+        {t("refreshNotices")}
+      </button>
+      {failed && <p role="alert">{t("decisionFailed")}</p>}
+      <details>
+        <summary>
+          {t("rewardTerms")} · v{rule?.version ?? 0}
+        </summary>
+        <p>{t("discoveryWindows")}</p>
+        <form
+          key={rule?.version ?? 0}
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (busy || !confirm(t("confirmPublish"))) return;
+            const data = new FormData(e.currentTarget);
+            working(true);
+            try {
+              await must(
+                sb.rpc("set_discovery_rewards", {
+                  c: C,
+                  expected: rule?.version ?? 0,
+                  ...Object.fromEntries(data),
+                }),
+              );
+              reload((v) => v + 1);
+            } catch {
+              fail(true);
+            } finally {
+              working(false);
+            }
+          }}
+        >
+          <fieldset disabled={busy}>
+            {(["rate", "cap", "daily", "weekly"] as const).map((k) => (
+              <label key={k}>
+                {t(k === "daily" || k === "weekly" ? k + "Cap" : k)}
+                <input
+                  name={k}
+                  type="number"
+                  min="0.001"
+                  max="1000000000000"
+                  step={k === "rate" ? "any" : "0.001"}
+                  required
+                  defaultValue={rule?.[k] ?? (k === "rate" ? "1000" : "")}
+                />
+              </label>
+            ))}
+            <label>
+              {t("rounding")}
+              <select
+                name="rounding"
+                defaultValue={rule?.rounding ?? "nearest"}
+              >
+                <option value="nearest">{t("nearestPoint")}</option>
+                <option value="down">{t("floorPoint")}</option>
+              </select>
+            </label>
+            <button>{t("saveTerms")}</button>
+          </fieldset>
+        </form>
+      </details>
+      {open &&
+        rows
+          .slice(0, 10)
+          .map((item) => (
+            <Decide key={item.id} t={t} item={item} rule={rule} />
+          ))}
+      {page > 0 && (
+        <button onClick={() => go(page - 1)}>{t("olderReports")}</button>
+      )}
+      {rows.length > 10 && (
+        <button onClick={() => go(page + 1)}>{t("newerReports")}</button>
+      )}
+    </details>
+  );
+}

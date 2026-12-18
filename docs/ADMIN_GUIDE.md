@@ -114,3 +114,11 @@ Open Discovery photo review for up to 20 of the oldest consented photos awaiting
 ### Community assessment settings
 
 Enable proposed estimates, information requests and private notices separately. Choose a daily per-member participation limit covering both kinds of submission. The limit uses UTC. In an active member view, open a discovery with pending energy from the Spiral. Choose **Request more information** without entering joules or **Propose energy savings** and provide a formula, measurements with units, assumptions and scientific references. The contributor can read submissions under Report → Environmental discovery. Submitted text is permanent. Avoid personal details. Only Founder energy approval can issue credits.
+
+### Discovery energy review
+
+Open Discovery energy review. Publish a separate reward policy first. Review the proposed 1000 J per JAwL, choose the per-discovery cap, daily and weekly limits and rounding. No reward policy is active by default. A change applies when a new decision is made. The quoted version and award are frozen together.
+
+Check the original activity and proof for duplicates, including earlier catalog reports. Review estimates and questions. Copy a proposed calculation into the editor or write your own. Select additional estimates only when used as sources. Reconcile the assumptions, measurements, formula and scientific references manually. The software does not validate the science or evaluate free text. Enter the final physical joules and boundary. Read the exact reward in the confirmation before accepting. A Founder receives zero for their own activity. Decisions are final, so refresh after an uncertain response. Discovery reward adjustments are not yet supported.
+
+Rejection or insufficient evidence leaves energy unknown. Photo review remains separate. An approved private measurement counts in totals without making its image visible.
