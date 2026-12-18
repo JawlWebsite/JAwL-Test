@@ -1,10 +1,18 @@
 # JAwL handover
 
-**B1-appearance local checkpoint · pilot incomplete · next B2-extension unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**B2-templates local checkpoint · pilot incomplete · next B2-extension unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Claim B2-extension for no-code formula templates, unit conversions and coefficient edits in §34. Next migration is 0023. Claude is reviewing security, permissions, wallet and governance separately. Await the findings before planning recovery or orphan-account changes.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Claim B2-extension for §33 nonnumeric reporting fields. Start with optional text, checkbox and dropdown definitions. Keep private answers out of public Spiral payloads and only pass approved numeric variables to formula_value. Check action_quote, submit_report, review_report, the 0016 gallery projection, Designer.tsx and Reports.tsx together. Extend populated preservation tests before changing the schema. Next migration is 0023. Claude is reviewing security, permissions, wallet and governance separately. Await the findings before planning recovery or orphan-account changes.
+
+## B2-templates · based on 96b876b
+
+src/energy/templates.json provides seven editable examples. Designer.tsx creates a new action for each use, clears stale previews and displays the formula in both designer and member calculator. Tests load the actual examples into temporary PostgreSQL, compare expected joules against founder previews and member estimates and verify that a new coefficient and reward rate leave the first version intact. See tests/templates.sql, tests/browser/auth.spec.ts and docs/ADMIN_GUIDE.md.
+
+Clean npm ci and build, 14 Node tests, 288 SQL/shell PASS lines including repetitions, 14 mocked Chromium flows, production PWA check, 3 Deno entry checks and 2 Deno JPEG tests passed. All 85 specification sections, founder decisions and migrations 0001–0019 are unchanged from the start of this work. No changes to live services, main or existing data. Test installations need migrations through 0022. No migration for templates.
+
+Template examples require local review of assumptions and limits. Units are displayed without automatic dimensional analysis. See TASKS.md for remaining B1, B2 and later work. Hosted verification still requires an isolated test project.
 
 ## B1-appearance · based on 97f2c18
 

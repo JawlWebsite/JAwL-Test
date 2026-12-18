@@ -25,11 +25,11 @@ Local evidence is scoped to the files below. A browser mock verifies UI behavior
 | 4 Tab order | Chromium renames Report in both languages, moves it first, selects it as home and checks after publish. navigation.sql checks published order. |
 | 5 Module visibility | Chromium hides and reactivates Wallet across reloads. navigation.sql rejects hidden home and account. |
 | 6 Field and unit | Browser action builder exercises two fields with distinct units. |
-| 7 Coefficient | Expression constants editable. Verify edit across versions. |
+| 7 Coefficient | Chromium starts from a template, edits a coefficient and repeats the preview. templates.sql verifies both versions. |
 | 8 New action | Browser fixture creates one, SQL checks version publication. |
-| 9 Multivariable expression | Two-input browser and database cases. |
+| 9 Multivariable expression | Browser and SQL cover two fields. templates.sql loads the same seven examples as Studio and checks expected joules, three-variable power, unit conversion, negative savings rejection and member estimate parity. |
 | 10 Test and publish | Browser requires preview. SQL checks estimate parity. |
-| 11 Reward conversion | Editable per action. preservation.sql checks historical retention. |
+| 11 Reward conversion | Chromium and templates.sql change joules per JAwL on the next version. preservation.sql checks historical retention. |
 | 12 Governance | voting.sql and preservation.sql change policy. Browser checks opening and weight display. |
 | 13 Registration | modes.sql checks five modes and invitations. Verify actual provider controls. |
 | 14 Bilingual FAQ | Chromium checks a bilingual FAQ entry as a guest, including literal markup. pages.sql checks publication, invalid targets, incomplete translations and rollback. |

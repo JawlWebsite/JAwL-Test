@@ -29,7 +29,21 @@ Choose Spiral or Grid, the starting Spiral zoom, thumbnail size, spacing and bac
 
 Choose a saved action or start a new one. Enter names and field labels in both languages. Record the source, assumptions and accounting boundary. Give each numeric input a unit and range. The field code stays stable when you rename a label.
 
-The formula editor starts with a multiplication. Select a field, a constant, or another operation for each operand. Nested operations are parentheses. The final value must be joules. For example, for avoided electric dryer cycles, select the cycle count on the left and enter 5040000 on the right. This provisional coefficient assumes 1.4 kWh per avoided cycle. It needs local review.
+To start with a worked example, select **New action from template** and confirm. Save any current work first. A template starts a separate action with a fresh identifier. It does not edit the saved action or issue any points. Review the suggested labels, units, ranges, rate and cap. Fill in assumptions and sources before saving. Use only verified savings for real activity.
+
+| Example | How the template computes joules |
+|---|---|
+| Electric dryer cycles avoided | Multiply the number of genuinely avoided cycles by a provisional 5,040,000 J per cycle. Drying time is irrelevant. |
+| Measured reduction | Subtract actual use from the baseline, both in joules. A negative result fails validation. |
+| Bus instead of car | Multiply displaced car distance by the provisional difference between 2,000,000 and 800,000 J per passenger-km. Document occupancy and use the operational transport boundary. Exclude manufacturing and metabolic energy. |
+| Power and hours | Multiply watts avoided by hours and 3,600 seconds per hour. |
+| Power and minutes | Multiply watts avoided by minutes and 60 seconds per minute. |
+| Measured electricity | Multiply kWh saved by 3,600,000 J per kWh. |
+| Identical devices | Multiply device count by watts avoided per device, hours and 3,600. |
+
+Changing a field unit leaves the formula unchanged. Review each conversion and test the result again. Use the same action selector to edit an existing version and change a coefficient by editing its constant. Review the displayed expression, then calculate the estimate again before publication.
+
+The formula editor for a blank action starts with a multiplication. Select a field, a constant, or another operation for each operand. Nested operations are parentheses. The final value must be joules. For example, for avoided electric dryer cycles, select the cycle count on the left and enter 5040000 on the right. This provisional coefficient assumes 1.4 kWh per avoided cycle. It needs local review.
 
 Set joules per JAwL and a per-action ceiling. Enter realistic test inputs and calculate an estimate before publishing. The same database evaluator checks member inputs. Test values are visible on published definitions, so never use actual personal data. Saving a draft leaves the previous publication available. To retire a definition, turn off availability and publish a new version. Editing does not change earlier versions. An estimate alone never credits a wallet.
 

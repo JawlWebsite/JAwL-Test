@@ -1,0 +1,230 @@
+{
+  "quantityCoeff": {
+    "name": {
+      "he": "מחזורי מייבש שנחסכו",
+      "en": "Electric dryer cycles avoided"
+    },
+    "boundary": "electricity",
+    "fields": [
+      {
+        "key": "x1",
+        "label": {
+          "en": "Cycles avoided",
+          "he": "מחזורים שנחסכו"
+        },
+        "unit": "count",
+        "min": 1,
+        "max": 5,
+        "integer": true
+      }
+    ],
+    "formula": ["*", "x1", 5040000],
+    "sample": {
+      "x1": 1
+    }
+  },
+  "energyDifference": {
+    "name": {
+      "he": "הפחתת אנרגיה מדודה",
+      "en": "Measured energy reduction"
+    },
+    "boundary": "electricity",
+    "fields": [
+      {
+        "key": "x1",
+        "label": {
+          "en": "Baseline",
+          "he": "צריכת הבסיס"
+        },
+        "unit": "J",
+        "min": 0.01,
+        "max": 180000000,
+        "integer": false
+      },
+      {
+        "key": "x2",
+        "label": {
+          "en": "Actual use",
+          "he": "צריכה בפועל"
+        },
+        "unit": "J",
+        "min": 0,
+        "max": 180000000,
+        "integer": false
+      }
+    ],
+    "formula": ["-", "x1", "x2"],
+    "sample": {
+      "x1": 3000000,
+      "x2": 1200000
+    }
+  },
+  "travelDifference": {
+    "name": {
+      "he": "אוטובוס במקום רכב",
+      "en": "Bus instead of car"
+    },
+    "boundary": "transport",
+    "fields": [
+      {
+        "key": "x1",
+        "label": {
+          "en": "Car distance replaced",
+          "he": "מרחק נסיעה ברכב שהוחלף"
+        },
+        "unit": "km",
+        "min": 0.01,
+        "max": 200,
+        "integer": false
+      }
+    ],
+    "formula": ["*", "x1", ["-", 2000000, 800000]],
+    "sample": {
+      "x1": 2.5
+    }
+  },
+  "powerHours": {
+    "name": {
+      "he": "חשמל שנחסך לאורך שעות",
+      "en": "Electricity saved over hours"
+    },
+    "boundary": "electricity",
+    "fields": [
+      {
+        "key": "x1",
+        "label": {
+          "en": "Power avoided",
+          "he": "הספק שנחסך"
+        },
+        "unit": "W",
+        "min": 0.01,
+        "max": 5000,
+        "integer": false
+      },
+      {
+        "key": "x2",
+        "label": {
+          "en": "Duration",
+          "he": "משך"
+        },
+        "unit": "h",
+        "min": 0.01,
+        "max": 24,
+        "integer": false
+      }
+    ],
+    "formula": ["*", ["*", "x1", "x2"], 3600],
+    "sample": {
+      "x1": 50,
+      "x2": 2
+    }
+  },
+  "powerMinutes": {
+    "name": {
+      "he": "חשמל שנחסך לאורך דקות",
+      "en": "Electricity saved over minutes"
+    },
+    "boundary": "electricity",
+    "fields": [
+      {
+        "key": "x1",
+        "label": {
+          "en": "Power avoided",
+          "he": "הספק שנחסך"
+        },
+        "unit": "W",
+        "min": 0.01,
+        "max": 5000,
+        "integer": false
+      },
+      {
+        "key": "x2",
+        "label": {
+          "en": "Duration",
+          "he": "משך"
+        },
+        "unit": "min",
+        "min": 0.01,
+        "max": 1440,
+        "integer": false
+      }
+    ],
+    "formula": ["*", ["*", "x1", "x2"], 60],
+    "sample": {
+      "x1": 50,
+      "x2": 30
+    }
+  },
+  "kilowattHours": {
+    "name": {
+      "he": "חיסכון חשמל מדוד",
+      "en": "Measured electricity saved"
+    },
+    "boundary": "electricity",
+    "fields": [
+      {
+        "key": "x1",
+        "label": {
+          "en": "Electricity saved",
+          "he": "חשמל שנחסך"
+        },
+        "unit": "kWh",
+        "min": 0.01,
+        "max": 50,
+        "integer": false
+      }
+    ],
+    "formula": ["*", "x1", 3600000],
+    "sample": {
+      "x1": 1.4
+    }
+  },
+  "multiPower": {
+    "name": {
+      "he": "חיסכון במספר מכשירים זהים",
+      "en": "Savings across identical devices"
+    },
+    "boundary": "electricity",
+    "fields": [
+      {
+        "key": "x1",
+        "label": {
+          "en": "Devices",
+          "he": "מכשירים"
+        },
+        "unit": "count",
+        "min": 1,
+        "max": 10,
+        "integer": true
+      },
+      {
+        "key": "x2",
+        "label": {
+          "en": "Power avoided per device",
+          "he": "הספק שנחסך לכל מכשיר"
+        },
+        "unit": "W",
+        "min": 0.01,
+        "max": 5000,
+        "integer": false
+      },
+      {
+        "key": "x3",
+        "label": {
+          "en": "Duration",
+          "he": "משך"
+        },
+        "unit": "h",
+        "min": 0.01,
+        "max": 24,
+        "integer": false
+      }
+    ],
+    "formula": ["*", "x1", ["*", ["*", "x2", "x3"], 3600]],
+    "sample": {
+      "x1": 3,
+      "x2": 10,
+      "x3": 2
+    }
+  }
+}

@@ -701,3 +701,85 @@ test("appearance presets maintain text contrast and publish on mobile", async ({
   await expect(preview).toHaveCSS("font-size", "17px");
   await expect(main).toHaveCSS("color-scheme", "dark");
 });
+
+test("a template becomes a new action and coefficient edits require a fresh preview", async ({
+  page,
+}) => {
+  await founder(page);
+  const editor = page.locator(".designer");
+  await editor.locator("summary").click();
+  const template = editor.getByRole("combobox", {
+    name: "New action from template",
+  });
+  const versions: any[] = [];
+  await page.route("**/rest/v1/action_versions?*", (r) =>
+    r.fulfill({ json: versions }),
+  );
+  await page.route("**/rpc/save_action", (r) => {
+    const { a, d, expected_version, publish, inputs } = r
+      .request()
+      .postDataJSON();
+    expect(publish).toBe(true);
+    expect(expected_version).toBe(versions.length);
+    versions.unshift({
+      action_id: a,
+      version: expected_version + 1,
+      definition: d,
+      sample: inputs,
+      published: true,
+    });
+    return r.fulfill({ json: versions.length });
+  });
+  await page.route("**/rpc/preview_action", (r) => {
+    const { d, inputs } = r.request().postDataJSON();
+    expect(d.formula).toEqual(["*", "x1", versions.length ? 4000000 : 5040000]);
+    expect(inputs).toEqual({ x1: 1 });
+    return r.fulfill({
+      json: {
+        joules: String(d.formula[2]),
+        points: String(d.formula[2] / d.rate),
+      },
+    });
+  });
+  const formula = editor.locator(".formulaSummary");
+  await template.selectOption("powerHours");
+  await expect(formula).toContainText("Power avoided [W] × Duration [h]");
+  await expect(formula).toContainText("3600");
+  await template.selectOption("quantityCoeff");
+  await expect(editor.getByLabel("Action · en")).toHaveValue(
+    "Electric dryer cycles avoided",
+  );
+  await editor
+    .getByLabel("Assumptions and sources")
+    .fill("Synthetic local check");
+  const calculate = editor.getByRole("button", { name: "Calculate estimate" });
+  const publish = editor.getByRole("button", { name: "Publish", exact: true });
+  await calculate.click();
+  await expect(editor.getByRole("status")).toContainText(
+    "5040000 J · 5040 JAwL",
+  );
+  await publish.click();
+  await expect(
+    editor.getByRole("combobox", { name: "Action", exact: true }),
+  ).toHaveValue(/.+/);
+  await editor
+    .getByRole("spinbutton", { name: "Constant", exact: true })
+    .fill("4000000");
+  await editor.getByLabel("Joules per JAwL").fill("2000");
+  await expect(publish).toBeDisabled();
+  await calculate.click();
+  await expect(editor.getByRole("status")).toContainText(
+    "4000000 J · 2000 JAwL",
+  );
+  await publish.click();
+  await expect.poll(() => versions.length).toBe(2);
+  expect(versions[0].action_id).toBe(versions[1].action_id);
+  expect(versions[1].definition.formula).toEqual(["*", "x1", 5040000]);
+  expect(versions[0].definition.rate).toBe(2000);
+  await template.selectOption("powerMinutes");
+  await expect(formula).toContainText("Duration [min]");
+  await expect(
+    editor.getByRole("combobox", { name: "Action", exact: true }),
+  ).toHaveValue("");
+  await expect(publish).toBeDisabled();
+});

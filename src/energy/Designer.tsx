@@ -1,3 +1,4 @@
+import templates from "./templates.json";
 import { Evidence } from "./Reports";
 import { useEffect, useState } from "react";
 import { C, must, sb } from "../api";
@@ -57,6 +58,42 @@ const newAction = (): Action => ({
     assumptions: "",
   },
 });
+
+function fromTemplate(key: keyof typeof templates): Action {
+  const base = newAction();
+  const { sample, formula, ...definition } = templates[key];
+  return {
+    ...base,
+    sample: { ...sample },
+    definition: {
+      ...base.definition,
+      ...definition,
+      formula: formula as Expression,
+    },
+  };
+}
+
+// Display only. The database evaluates the expression and enforces all bounds.
+function describe(node: Expression, fields: Field[], lang: Language): string {
+  if (typeof node === "number") return String(node);
+  if (typeof node === "string") {
+    const f = fields.find((x) => x.key === node);
+    return f ? (f.label[lang] || node) + " [" + f.unit + "]" : node;
+  }
+  const [op, a, b] = node;
+  const left = describe(a, fields, lang),
+    right = describe(b, fields, lang);
+  if (op === "min" || op === "max") return op + "(" + left + ", " + right + ")";
+  return (
+    "(" +
+    left +
+    " " +
+    { "*": "×", "/": "÷", "+": "+", "-": "−" }[op] +
+    " " +
+    right +
+    ")"
+  );
+}
 
 type FormulaProps = Screen & {
   value: Expression;
@@ -265,6 +302,29 @@ export function Designer({ t }: Screen) {
             </option>
           ))}
         </select>
+        <label>
+          {t("startTemplate")}
+          <select
+            value=""
+            onChange={(e) => {
+              const key = e.target.value as keyof typeof templates;
+              if (!key || !confirm(t("templateConfirm"))) return;
+              edit(fromTemplate(key));
+              show(null);
+              fail(false);
+            }}
+          >
+            <option value="" disabled>
+              {t("templateChoice")}
+            </option>
+            {Object.keys(templates).map((k) => (
+              <option key={k} value={k}>
+                {t(k)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p>{t("provisional")}</p>
         {locales.map((l) => (
           <label key={l}>
             {t("action")} · {l}
@@ -371,6 +431,10 @@ export function Designer({ t }: Screen) {
           {t("addField")}
         </button>
         <h3>{t("expression")}</h3>
+        <p>{t("unitReminder")}</p>
+        <p className="card formulaSummary" dir="ltr">
+          {describe(d.formula, d.fields, lang)}
+        </p>
         <Formula
           t={t}
           value={d.formula}
@@ -471,6 +535,17 @@ export function Estimates({ t }: Screen) {
         {action && (
           <>
             <p>{action.definition.assumptions}</p>
+            <p className="formulaSummary">
+              {t("expression")}
+              <br />
+              <bdi dir="ltr">
+                {describe(
+                  action.definition.formula,
+                  action.definition.fields,
+                  t("languageCode") as Language,
+                )}
+              </bdi>
+            </p>
             <Inputs
               t={t}
               action={action}

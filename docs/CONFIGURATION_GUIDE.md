@@ -17,4 +17,6 @@ Use [Founder Studio](ADMIN_GUIDE.md) for routine changes. This reference describ
 
 The configuration export contains the Studio settings object. It excludes identities, assets, ledger, evidence, action definitions, policy tables and votes. Import requires MFA and server validation before editing. A saved draft is private. Publishing takes effect for subsequent reads. A stale expected version fails. Existing activity and old policy snapshots survive restoration. Settings unsupported by the current schema require review before republication.
 
+The seven examples in src/energy/templates.json create ordinary independent action definitions. Only the saved expression tree and fields determine later estimates. Existing actions keep their own versions when the templates change.
+
 New calculation operators, new field types, new storage mechanisms and external adapters require reviewed development. No setting can execute code. See TASKS.md for missing editors.

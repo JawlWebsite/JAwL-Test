@@ -99,3 +99,7 @@
 ## 2026-12-18 · B1-appearance
 
 - Added validated theme, accent, typeface and text size presets in 0022. Shared defaults between preview and publication. Verified text contrast across all supported theme and color combinations.
+
+## 2026-12-18 · B2-templates
+
+- Added seven editable action templates and formula summaries for founders and members. Verified the bundled examples using the database evaluator and tested coefficient and conversion rate changes across versions.

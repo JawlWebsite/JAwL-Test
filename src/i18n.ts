@@ -150,6 +150,36 @@ const rows = {
   reply: ["שליחת הבהרה", "Send clarification"],
   reviewQueue: ["בקשות לבדיקה", "Review queue"],
   myReports: ["הדיווחים שלי", "My reports"],
+  startTemplate: ["פעולה חדשה מתבנית", "New action from template"],
+  templateChoice: ["בחירת תבנית חישוב", "Choose a calculation template"],
+  templateConfirm: [
+    "לפתוח פעולה חדשה במקום העריכות שלא נשמרו? הגרסאות השמורות יישארו ללא שינוי.",
+    "Start a new action and replace unsaved edits? Saved versions will stay unchanged.",
+  ],
+  provisional: [
+    "אלו דוגמאות בלבד. בדקו את המקדמים, היחידות, הגבולות וכללי התגמול ותעדו את ההנחות והמקורות לפני שמירה.",
+    "Examples are provisional. Check coefficients, units, limits and rewards. Document assumptions and sources before saving.",
+  ],
+  quantityCoeff: [
+    "כמות × מקדם · מחזורי מייבש שנחסכו",
+    "Quantity × coefficient · avoided dryer cycles",
+  ],
+  energyDifference: [
+    "בסיס פחות צריכה בפועל · ג׳אול",
+    "Baseline minus actual use · joules",
+  ],
+  travelDifference: [
+    "מרחק × הפרש מקדמים · אוטובוס במקום רכב",
+    "Distance × coefficient difference · bus instead of car",
+  ],
+  powerHours: ["הספק × שעות · ואט לשעות", "Power × time · watts and hours"],
+  powerMinutes: ["הספק × דקות · ואט לדקות", "Power × time · watts and minutes"],
+  kilowattHours: ["המרת קוט״ש לג׳אול", "Kilowatt-hours to joules"],
+  multiPower: ["מספר מכשירים × הספק × שעות", "Device count × power × hours"],
+  unitReminder: [
+    "שינוי יחידה אינו משנה את הנוסחה. בדקו את מקדמי ההמרה.",
+    "Changing a unit leaves the formula unchanged. Check the conversion factors.",
+  ],
   designer: ["בניית פעולה", "Action designer"],
   action: ["פעולה", "Action"],
   newAction: ["פעולה חדשה", "New action"],
