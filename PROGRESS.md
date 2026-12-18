@@ -1,10 +1,16 @@
 # JAwL handover
 
-**C2-correction · isolated rehearsal only · Next C2-correction-ui in Founder Studio.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**C2-correction-ui · isolated rehearsal only · Next E1-publication and closure audit, migration 0035.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. If isolated provider access is available, prioritize A3-live and A5-live under the release runbook. For independent local work, claim C2-extension and start with audited reward corrections. Keep a private proof photo mandatory under §§30–32. Test old versions and both approval and clarification. Keep existing expression and report snapshots compatible. Next migration is 0035. See docs/proposals/README.md for the disposition of Claude’s findings.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. If isolated provider access is available, prioritize A3-live and A5-live under the release runbook. For independent local work, claim E1-extension and start with the separate publication stage and vote closure audit. Keep a private proof photo mandatory under §§30–32. Test old versions and both approval and clarification. Keep existing expression and report snapshots compatible. Next migration is 0035. See docs/proposals/README.md for the disposition of Claude’s findings.
+
+## C2-correction-ui · based on 4d9dc64
+
+Added Founder reward history, exact decimal confirmation, paged receipts and bilingual wallet labels. Founder, Corrections.tsx, Wallet and i18n passed the build and focused browser tests for transfers and the one-time deduction. Gross totals remain labelled separately.
+
+Next E1-publication and closure audit, migration 0035. No hosted changes.
 
 ## C2-correction · based on e017043
 

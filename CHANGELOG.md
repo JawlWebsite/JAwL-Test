@@ -196,3 +196,7 @@
 ## 2026-12-18 · C2-correction
 
 - Added one audited downward adjustment per report reward in 0034.
+
+## 2026-12-18 · C2-correction-ui
+
+- Added Founder reward history, exact decimal confirmation, paged receipts and bilingual wallet labels.

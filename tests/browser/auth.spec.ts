@@ -1108,3 +1108,52 @@ test("duration and power entry units preserve the formula quantities", async ({
     editor.getByRole("button", { name: "Publish", exact: true }),
   ).toBeDisabled();
 });
+
+test("Founder confirms an exact one-time debit and retains the receipt", async ({
+  page,
+}) => {
+  await founder(page);
+  const region = page.locator(".corrections");
+  await page.route("**/rpc/reward_history", (r) =>
+    r.fulfill({
+      json: [
+        {
+          receipt: "9007199254740993",
+          report: "fixture",
+          member: "Test",
+          username: "synthetic",
+          action: { he: "הליכה", en: "Walk" },
+          version: 1,
+          approved: "2026-12-01",
+          points: "12000.000",
+          corrected: null,
+        },
+      ],
+    }),
+  );
+  await page.route("**/rpc/correct_reward", (r) => {
+    expect(r.request().postDataJSON()).toEqual({
+      report_id: "fixture",
+      expected_points: "12000.000",
+      corrected_points: "11000.125",
+      why: "Duplicate portion",
+    });
+    return r.fulfill({ json: "9007199254740994" });
+  });
+  await region.locator("summary").click();
+  await region.getByText("Load reward history").click();
+  await region.getByText("Reduce reward", { exact: true }).click();
+  const submit = region.getByText("Review correction");
+  const value = region.getByLabel("Final corrected JAwL");
+  await value.fill("12000.001");
+  await expect(submit).toBeDisabled();
+  await value.fill("11000.125");
+  await expect(submit).toBeDisabled();
+  await region.getByLabel("Reason for correction").fill("Duplicate portion");
+  await expect(region).toContainText("999.875 JAwL");
+  await submit.click();
+  await expect(region.getByRole("status")).toContainText("#9007199254740994");
+  await expect(region.getByText("Reduce reward", { exact: true })).toHaveCount(
+    0,
+  );
+});

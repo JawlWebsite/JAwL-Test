@@ -258,7 +258,7 @@ export function Wallet({ t, sender }: Screen & { sender: string }) {
           {data.activity.map((x) => (
             <p key={x.id}>
               #{x.id} · {new Date(x.created_at).toLocaleDateString()} ·{" "}
-              {t(x.type)}{" "}
+              {t(x.type === "correction" ? "rewardCorrected" : x.type)}{" "}
               <bdi>
                 {x.incoming ? "+" : "−"}
                 {x.amount} {x.symbol}

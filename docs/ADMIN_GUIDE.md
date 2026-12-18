@@ -94,3 +94,9 @@ Use Studio to publish bilingual pages, change navigation, manage registration an
 New operators, new measurement dimensions, hardware adapters and external services still need development. Provider credentials, backups, upgrades and owner account recovery require protected operator access. Never share recovery codes. Only the Founder can approve reports. If access is lost, pause approvals and follow the owner recovery procedure.
 
 Check **Possible repeat claims** when reviewing. The count covers matching numeric answers within 24 hours on either side of submission, for the same member and action version. Rejected reports are excluded. Repeated activities can be legitimate. Compare evidence and ask for clarification. Photo similarity and different versions are outside this check.
+
+## Correct an issued reward
+
+In Reward corrections load history. Match the username, action version, approval date and receipt to the case. Use Reduce reward only for a verified mistaken credit. Enter the final total (zero for full reversal), add a reason without private information and confirm the exact deduction. A credit can be reduced once. No new credit can be created here. A failed or uncertain response requires checking history before retrying the same details.
+
+Insufficient funds block the operation. Never edit balances or rewrite approved measurements. The member sees a separate debit and notification. Gross issuance remains historical. Net earned and future votes reflect the debit. Votes already opened are unaffected.

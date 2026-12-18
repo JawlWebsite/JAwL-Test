@@ -1,3 +1,4 @@
+import { Corrections } from "./Corrections";
 import { Dashboard } from "./Dashboard";
 import { Reports } from "../energy/Reports";
 import { Designer } from "../energy/Designer";
@@ -161,6 +162,7 @@ export function Founder({ t }: Screen) {
       {versions && <Studio t={t} versions={versions} ready={ready} />}
       <Designer t={t} />
       <Reports t={t} admin />
+      <Corrections t={t} />
       <h3>{t("members")}</h3>
       {unfinished && (
         <p>
