@@ -5,6 +5,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] W1 — Reconcile source, migrations and tests. Establish shared checkpoints and isolated SQL tests.
 
 ## P0 · Phase A security and preservation
+- [ ] A2-recovery-audit (Codex, 613f9b1) — 0036 preserve recovery history and notify account owners
 - [x] A2-visibility — Isolated recovery codes in the account view with rotation confirmation, manual hiding, two-minute expiry and stale response protection.
 - [x] D1-gestures — Added anchored two-finger zoom and pointer dragging to PhotoLayout and Spiral with independent grid and keyboard controls.
 - [x] E1-publication — Separated publication from voting in Governance and 0035 and added vote closure audits.
