@@ -1,3 +1,4 @@
+import { RecoveryCodes } from "./RecoveryCodes";
 import { Tabs, defaultNavigation } from "../configuration/Navigation";
 import type { ModuleId, Language, Navigation, Settings } from "../core/types";
 import { lazy, Suspense } from "react";
@@ -17,7 +18,6 @@ export function Home({ t, user }: AccountScreen) {
   const [selected, selectTab] = useState<ModuleId>();
   const [settings, setSettings] = useState<Settings>({});
   const [m, setM] = useState<Membership | null | undefined>(undefined),
-    [codes, setCodes] = useState<string[]>([]),
     [msg, setMsg] = useState(""),
     [aal, setAal] = useState("");
   const fail = () => setMsg(t("error"));
@@ -80,7 +80,6 @@ export function Home({ t, user }: AccountScreen) {
             lang={language}
             current={tab}
             choose={(id) => {
-              setCodes([]);
               selectTab(id);
             }}
           />
@@ -127,26 +126,7 @@ export function Home({ t, user }: AccountScreen) {
         (m.status !== "active" || tab === "account") &&
         (m.role !== "founder" || aal === "aal2") && (
           <>
-            <button
-              onClick={() =>
-                must(sb.rpc("new_recovery_codes")).then(setCodes).catch(fail)
-              }
-            >
-              {t("codes")}
-            </button>
-            <button
-              onClick={() => {
-                if (confirm(t("sure")))
-                  must(sb.rpc("revoke_recovery_codes"))
-                    .then(() => {
-                      setCodes([]);
-                      setMsg(t("done"));
-                    })
-                    .catch(fail);
-              }}
-            >
-              {t("revokeCodes")}
-            </button>
+            <RecoveryCodes key={user.id} t={t} />
             {settings.methods?.google && (
               <button
                 onClick={() =>
@@ -163,7 +143,6 @@ export function Home({ t, user }: AccountScreen) {
             )}
           </>
         )}
-      <pre dir="ltr">{codes.join("\n")}</pre>
       <p role="status">{msg}</p>
       {out}
     </>

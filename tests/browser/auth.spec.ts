@@ -1216,3 +1216,39 @@ test("Spiral pinch, drag and tap stay distinct", async ({ page }) => {
   await button.click();
   await expect(page.getByRole("dialog")).toBeVisible();
 });
+
+test("recovery codes clear on hide and late results cannot reappear after navigation", async ({
+  page,
+}) => {
+  await founder(page);
+  let resolve!: () => void;
+  const hold = new Promise<void>((r) => {
+    resolve = r;
+  });
+  let requests = 0;
+  await page.route("**/rpc/new_recovery_codes", async (r) => {
+    if (++requests === 2) await hold;
+    await r.fulfill({ json: ["synthetic-recovery-fixture"] });
+  });
+  const account = page.getByRole("button", { name: "Account", exact: true });
+  await account.click();
+  const create = page.getByRole("button", { name: /Create recovery codes/ });
+  await create.click();
+  const secret = page.getByText("synthetic-recovery-fixture");
+  await expect(secret).toBeVisible();
+  await page.getByText("Hide codes now").click();
+  await expect(secret).toHaveCount(0);
+  await create.click();
+  await expect.poll(() => requests).toBe(2);
+  await expect(create).toBeDisabled();
+  await page.getByRole("button", { name: "Wallet", exact: true }).click();
+  const done = page.waitForResponse("**/rpc/new_recovery_codes");
+  resolve();
+  await done;
+  await account.click();
+  await expect(secret).toHaveCount(0);
+  await create.click();
+  await expect(secret).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+  await expect(secret).toHaveCount(0);
+});

@@ -500,6 +500,23 @@ const rows = {
     "Disabled methods require provider setup and testing.",
   ],
   secondFactor: ["הוספת מאמת גיבוי", "Add a backup authenticator"],
+  confirmRotate: [
+    "יצירת קודים חדשים תבטל מיד את כל הקודים הקודמים. להמשיך?",
+    "Creating new codes immediately revokes all previous codes. Continue?",
+  ],
+  codePrivacy: [
+    "שמרו את הקודים במקום פרטי ובטוח. כל קוד חד־פעמי. התצוגה תימחק לאחר שתי דקות או בעת עזיבת המסך.",
+    "Save these single-use codes privately. They disappear in two minutes or when you leave this screen.",
+  ],
+  hideCodes: ["הסתרת הקודים כעת", "Hide codes now"],
+  codesHidden: [
+    "התצוגה נסגרה. אם לא שמרתם את הקודים, צרו קבוצה חדשה.",
+    "The codes were hidden. Generate a new set if you did not save them.",
+  ],
+  codesUncertain: [
+    "לא ניתן לאמת את מצב הקודים. לאחר חידוש החיבור צרו קודים חדשים או בטלו את כולם.",
+    "Code status is uncertain. When reconnected, generate a new set or revoke all codes.",
+  ],
   revokeCodes: ["ביטול כל קודי השחזור", "Revoke all recovery codes"],
   retryLogout: ["נסו שוב לנתק את כל המכשירים", "Retry signing out all devices"],
   recovery_uncertain: [

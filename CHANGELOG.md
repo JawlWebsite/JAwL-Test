@@ -208,3 +208,7 @@
 ## 2026-12-18 · D1-gestures
 
 - Added anchored two-finger zoom and pointer dragging to PhotoLayout and Spiral with independent grid and keyboard controls.
+
+## 2026-12-18 · A2-visibility
+
+- Isolated recovery codes in the account view with rotation confirmation, manual hiding, two-minute expiry and stale response protection.
