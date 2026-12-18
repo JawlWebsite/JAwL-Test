@@ -1,6 +1,6 @@
 # Independent review and disposition
 
-The three other files in this directory preserve Claude’s supplied proposals and findings at c1bc79d for context. They describe drafts, not operational instructions or authorizations. The current decisions and §26 take precedence.
+The first review files in this directory preserve Claude’s supplied proposals and findings at c1bc79d for context. They describe drafts, not operational instructions or authorizations. The current decisions and §26 take precedence.
 
 ## Privilege comparison
 
@@ -27,3 +27,11 @@ Founder-assisted recovery is optional. The draft's founder-visible bearer token 
 0024 adds an owner-only evaluator wrapper. The earlier evaluator stays private under its new name. The Spiral signature and permissions are unchanged. The 90-entry comparison passed with no differences.
 
 0025 introduces a private action guide validator around the prior private evaluator. No new callable API or permission changes were detected.
+
+## Second package · ea4f1b5
+
+The [historical review](review-wallet-governance.md) repeats the first privilege suite and proposals. Retained the stronger current runners and baseline. Compared all entries again. All 89 supplied grants match. The only extra entry is authenticated EXECUTE on registration_backlog(uuid) from 0023. It calls need_founder for the selected community before returning aggregate counts. No new table, sequence or helper access in 0026.
+
+Adapted the three independent_review files for tests/verify.sh. SQL errors and missing race outcomes now fail the run. NaN, both infinities and new-community proposals have required assertions. Existing action versions retain their nearest-thousandth calculation pending a selectable §35 policy. §47 currently treats creation of a draft as creation of the proposal. Leave draft and vote snapshots intact. No changes to historical issuance, balances or votes.
+
+Track correction effects on earned weight under C2-extension, duplicate claims, photo checks, daily and weekly limits and suspended contributor guidance under C1-extension. B2-extension covers versioned reward policies. E1-extension covers policy timing, publication, draft quotas, source weights, closure audit and scheduling. No draft recovery or cleanup procedure is authorized.

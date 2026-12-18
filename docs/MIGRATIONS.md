@@ -1,6 +1,6 @@
 # Safe incremental updates
 
-Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0025 order, gates and checks. The ops SQL files only read the selected database.
+Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0026 order, gates and checks. The ops SQL files only read the selected database.
 
 These are instructions for isolated rehearsal. Live Supabase, secrets, functions and site changes require explicit founder approval. Never reset an existing installation or remove accounts to make an upgrade pass.
 
@@ -26,3 +26,5 @@ Local coverage uses PostgreSQL 17 with synthetic Supabase tables. tests/run.sh c
 0024 preserves numeric-only versions. Use a matched client before enabling actions with required questions. Never revert the gallery to the original 0016 projection once private answers exist. Verify the numeric projection, both profile relationships and snapshot approval in isolation.
 
 0025 extends action validation with optional guidance and catalog settings. Existing definitions continue through the same evaluator. Use the matched editor to publish new guidance. Earlier submissions keep the evidence instructions from their pinned version.
+
+0026 validates finite ledger and balance values and initializes the 0018 voting defaults only where a community has no policy. A validation error rolls the migration back. Preserve historical data and investigate before resuming.

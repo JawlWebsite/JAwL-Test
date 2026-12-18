@@ -1,10 +1,14 @@
 # JAwL handover
 
-**G2-history · isolated rehearsal only · next B2-extension unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**A3-review2 · isolated rehearsal only · next B2-extension unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. If isolated provider access is available, prioritize A3-live and A5-live under the release runbook. For independent local work, claim B2-extension and start with numeric defaults, duration and unit selectors. Keep existing expression and report snapshots compatible. Next migration is 0026. See docs/proposals/README.md for the disposition of Claude’s findings.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. If isolated provider access is available, prioritize A3-live and A5-live under the release runbook. For independent local work, claim B2-extension and start with numeric defaults, duration and unit selectors. Keep existing expression and report snapshots compatible. Next migration is 0027. See docs/proposals/README.md for the disposition of Claude’s findings.
+
+## A3-review2 · based on db4b7f4
+
+0026 and tests/independent_review* enforce finite balances and amounts, default policies and race invariants. See docs/proposals/README.md for findings, deferred policy work and the one intentional permission difference. Local tests/verify.sh passed including 14 Node tests, build and PWA, 348 core SQL/shell PASS lines and 79 independent checks including six concurrency and reconciliation checks, unchanged privileges, 17 mocked browser flows, three Deno checks and five photo tests. Both populated upgrade paths passed. No hosted verification.
 
 ## G2-history · based on 4524b6a
 
@@ -37,7 +41,7 @@ Clean install, build, 14 Node tests, 322 SQL/shell PASS lines including repetiti
 - Passed username/password registration without email and login, founder initialization with one active founder, TOTP dashboard access and founder recovery code generation. Founder approval of pending members, welcome to active membership, distinct founder/member interfaces and dashboard configuration of username-only registration passed.
 - Member code generation and password recovery without email worked. Login succeeded with the new password and failed with the old one. Reuse of the consumed code failed.
 - Created a single-use invitation and switched to invitation plus approval. Missing and reused invitations were rejected. A valid invitation worked through approval and login. Restored founder approval mode. Turnstile worked during the exercised flows.
-- Founder welcome initially failed with P0001 because guard_founder blocked welcomed_at. The live fix passed retesting and became 0006. Hebrew checkbox alignment was confusing, email initially enabled and unavailable Google linking displayed. Later local checks are separate below the release gate.
+- Founder welcome initially failed with P0001 because guard_founder blocked welcomed_at. The live fix passed retesting and became 0006. Hebrew checkbox alignment was confusing, email initially enabled and unavailable Google linking displayed. See G2-history for subsequent local checks.
 - This was functional testing only. No comprehensive security audit, direct API or RLS coverage, registration/invitation/recovery races, issued-token revocation, founder-assisted recovery, secondary TOTP, email or Google authentication, invitation expiry/revocation, individual coverage of all five modes, backup/restore or post-0006 features were verified live.
 
 ## A3-review · based on 565c2ae

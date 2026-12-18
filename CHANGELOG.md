@@ -124,3 +124,7 @@
 ## 2026-12-18 · G2-history
 
 - Recorded founder-reported 0006 tests separately. Verified both migration histories locally, aligned bilingual checkboxes and clarified unavailable provider settings.
+
+## 2026-12-18 · A3-review2
+
+- Integrated Claude’s independent wallet and governance suite. Migration 0026 enforces finite amounts and initializes missing community voting policies. Existing grants and policy versions are unchanged.

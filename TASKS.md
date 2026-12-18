@@ -7,7 +7,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 ## P0 · Phase A security and preservation
 
 - [x] A3-review — Integrated Claude’s privilege and direct-access tests, reconciled permissions through 0023, restricted identity sequences, guarded vote closure and added a read-only registration age summary. See docs/proposals/README.md.
-- [ ] A3-review2 (Codex, 1f212cd) — Adapt independent wallet and governance tests, enforce finite amounts and seed new community policy.
+- [x] A3-review2 — Integrated independent tests, enforced finite amounts and seeded missing voting policies in 0026.
 
 - [x] A1 — Registration integrity (§§19–24, 74–75). Local tests cover retained identity, retry, session checks, validated applications and versioned consent. Hosted verification remains in A5.
 - [x] A2 — Local recovery and abuse controls (§§20, 25–26, 36, 75). Owner reassignment tested in review.sql. See A5 for hosted rehearsal.
@@ -32,12 +32,12 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] B2-templates — Added seven editable action templates, formula summaries, unit conversion examples and tests of coefficient and reward changes across versions.
 - [x] B2-questions — Migration 0024 adds private bilingual report questions, numeric-only calculations and explicit gallery projection. Includes answer validation and review against pinned choices.
 - [x] B2-catalog — Migration 0025 adds versioned bilingual categories, description, instructions and photo guidance, icon choices, ordering and a member filter.
-- [ ] B2-extension — Add editable numeric defaults, duration and unit selectors, structured evidence settings, named coefficients, conditional operations, additional unit checks, fixed and individually reviewed outcomes, scheduled changes and full §33–35 validation. Ensure no retroactive changes.
+- [ ] B2-extension — Add editable numeric defaults, duration and unit selectors, versioned reward policies and rounding, structured evidence settings, named coefficients, conditional operations, additional unit checks, fixed and individually reviewed outcomes, scheduled changes and full §33–35 validation. Ensure no retroactive changes.
 
 ## P2 · Functional community release
 
 - [x] C1 — Added catalog reporting, private proof and consent, clarification, atomic approval, review quotes and ledger issuance. Seeded 11 optional provisional drafts separately.
-- [ ] C1-extension — Custom actions, daily limits, duplicate detection, image content validation, upload quotas, abandoned upload reconciliation, custom action notifications and full isolated Storage verification remain required.
+- [ ] C1-extension — Custom actions, suspended contributor guidance, daily and weekly limits, duplicate detection, image content validation, upload quotas, abandoned upload reconciliation, custom action notifications and full isolated Storage verification remain required.
 - [x] C2 — Added exact-recipient transfers, private paged wallet, balance and savings totals, confirmation and receipt retry handling.
 - [ ] C2-extension — Audited correction workflow, reconciliation of unresolved requests across devices and hosted verification of numeric precision and concurrent transfer retries.
 - [x] D1 — Added Energy Spiral and grid, public totals, consent-checked feed, anonymous guest photo viewer and JPEG re-encoding Edge Function.
@@ -45,7 +45,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] D2 — Added notifications, photo reports, safety and deletion requests, audited moderation and consent enforcement.
 - [ ] D2-extension — Complete moderation categories, notifications for announcements and security events, request processing, privacy controls and member profiles. Confirm age and privacy requirements before launch.
 - [x] E1 — Added proposal drafts and review, versioned governance settings, immutable weights, ballots, results and decision tracking.
-- [ ] E1-extension — Category and eligibility editor, multi-asset policy interfaces, proposal moderation and additional threshold, race and duplicate-account tests.
+- [ ] E1-extension — Publication, draft quotas, source weights, closure audit and scheduling, category and eligibility editor, multi-asset policy interfaces, proposal moderation and additional threshold, race and duplicate-account tests.
 
 ## P3 · Complete administration and validate delivery
 
