@@ -8,6 +8,7 @@ npm test
 npm run build
 npm run test:pwa
 sh tests/run.sh
+sh tests/independent_review.sh
 sh tests/privileges.sh
 npm run test:browser
 deno check --node-modules-dir=none --no-lock supabase/functions/{register,recover,photo}/index.ts

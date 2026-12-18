@@ -136,3 +136,7 @@
 ## 2026-12-18 · B2-rounding
 
 - Migration 0028 adds a choice of nearest or downward rounding for future action versions. SQL tests cover exact reward confirmation, caps, reviewer adjustments and approval across a policy change.
+
+## 2026-12-18 · B2-units
+
+- Added alternate duration, distance, energy and power input units to generated previews and reports. Conversions preserve formula units and leave the SQL contract unchanged.

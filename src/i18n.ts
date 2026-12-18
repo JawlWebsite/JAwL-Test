@@ -226,6 +226,8 @@ const rows = {
   thermal: ["חום", "Thermal"],
   transport: ["תחבורה", "Transport"],
   fieldName: ["שם השדה", "Field label"],
+  entryUnit: ["יחידת קלט", "Entry unit"],
+  formulaInput: ["ערך לחישוב", "Formula input"],
   unit: ["יחידה", "Unit"],
   rounding: ["עיגול התגמול", "Reward rounding"],
   nearestPoint: ["לאלפית הקרובה", "Nearest 0.001 JAwL"],

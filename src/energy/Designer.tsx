@@ -182,6 +182,92 @@ function Formula({ t, value, fields, change, level = 0 }: FormulaProps) {
   );
 }
 
+// Only canonical numbers cross the RPC boundary. A display switch alone
+// never re-converts a stored number or changes an existing estimate.
+const units: Record<string, Record<string, number>> = {
+  h: { h: 3600, min: 60, s: 1 },
+  min: { min: 60, h: 3600, s: 1 },
+  km: { km: 1000, m: 1 },
+  kWh: { kWh: 3600000, Wh: 3600, J: 1 },
+  J: { J: 1, kWh: 3600000, Wh: 3600 },
+  W: { W: 1, kW: 1000 },
+};
+
+function Quantity({
+  t,
+  field,
+  values,
+  change,
+}: Screen & { field: Field; values: Answers; change: (v: Answers) => void }) {
+  const { key, unit, label, min, max, integer } = field;
+  const name = label[t("languageCode") as Language] || key;
+  const [entry, setEntry] = useState(unit);
+  const [typed, setTyped] = useState<string>();
+  const choices = units[unit];
+  const scale = choices ? choices[unit] / choices[entry] : 1;
+  const canonical = values[key];
+  const display = (n: number) => Number((n * scale).toPrecision(15));
+  return (
+    <div>
+      <label>
+        {name} · {entry}
+        <input
+          type="number"
+          required
+          min={display(integer ? Math.ceil(min) : min)}
+          max={display(max)}
+          step={integer ? scale : "any"}
+          value={
+            typed ??
+            (typeof canonical === "number"
+              ? entry === unit
+                ? canonical
+                : display(canonical)
+              : "")
+          }
+          onChange={(e) => {
+            const v = { ...values };
+            const { value, valueAsNumber } = e.target;
+            setTyped(value);
+            if (value === "") delete v[key];
+            else
+              v[key] =
+                entry === unit
+                  ? valueAsNumber
+                  : Number((valueAsNumber / scale).toPrecision(15));
+            change(v);
+          }}
+        />
+      </label>
+      {choices && (
+        <label>
+          {t("entryUnit")} · {name}
+          <select
+            value={entry}
+            onChange={(e) => {
+              setTyped(undefined);
+              setEntry(e.target.value);
+            }}
+          >
+            {Object.keys(choices).map((u) => (
+              <option key={u}>{u}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      {entry !== unit && (
+        <small>
+          {t("formulaInput")} ·{" "}
+          <bdi dir="ltr">
+            {canonical ?? "—"} {unit}
+          </bdi>
+          {integer && <> · {t("whole")}</>}
+        </small>
+      )}
+    </div>
+  );
+}
+
 function Inputs({
   t,
   action,
@@ -194,27 +280,21 @@ function Inputs({
   values: Answers;
   change: (v: Answers) => void;
 }) {
-  const lang = t("languageCode") as Language;
   return (
     <>
       {action.definition.fields.map((f) => (
-        <label key={f.key}>
-          {f.label[lang] || f.key} · {f.unit}
-          <input
-            type="number"
-            required
-            min={f.min}
-            max={f.max}
-            step={f.integer ? 1 : "any"}
-            value={String(values[f.key] ?? "")}
-            onChange={(e) => {
-              const v = { ...values };
-              if (e.target.value === "") delete v[f.key];
-              else v[f.key] = +e.target.value;
-              change(v);
-            }}
-          />
-        </label>
+        <Quantity
+          key={JSON.stringify([
+            action.action_id,
+            action.version,
+            f.key,
+            f.unit,
+          ])}
+          t={t}
+          field={f}
+          values={values}
+          change={change}
+        />
       ))}
       <Questions
         t={t}
@@ -511,7 +591,11 @@ export function Designer({ t }: Screen) {
           {t("rounding")}
           <select
             value={d.rounding ?? "nearest"}
-            onChange={(e) => change({ rounding: e.target.value === "down" ? "down" : "nearest" })}
+            onChange={(e) =>
+              change({
+                rounding: e.target.value === "down" ? "down" : "nearest",
+              })
+            }
           >
             <option value="nearest">{t("nearestPoint")}</option>
             <option value="down">{t("floorPoint")}</option>
@@ -638,7 +722,9 @@ export function Estimates({ t }: Screen) {
           value={id}
           aria-label={t("action")}
           onChange={(e) => {
-            const selected = visible.find((x) => x.action_id === e.target.value);
+            const selected = visible.find(
+              (x) => x.action_id === e.target.value,
+            );
             choose(e.target.value);
             change({ ...selected?.definition.defaults });
             show(null);

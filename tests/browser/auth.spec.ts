@@ -1000,3 +1000,37 @@ test("unconfigured email and Google are off for a new community", async ({
     page.getByRole("button", { name: "Link Google account" }),
   ).toHaveCount(0);
 });
+
+test("duration and power entry units preserve the formula quantities", async ({
+  page,
+}) => {
+  await founder(page);
+  const editor = page.locator(".designer");
+  await editor.locator(":scope > summary").click();
+  await editor
+    .getByRole("combobox", { name: "New action from template" })
+    .selectOption("powerHours");
+  const duration = editor.getByLabel("Entry unit · Duration");
+  await duration.selectOption("min");
+  await expect(editor.getByLabel("Duration · min")).toHaveValue("120");
+  await editor.getByLabel("Duration · min").fill("90");
+  await duration.selectOption("h");
+  await expect(editor.getByLabel("Duration · h")).toHaveValue("1.5");
+  await editor.getByLabel("Entry unit · Power avoided").selectOption("kW");
+  await editor.getByLabel("Power avoided · kW").fill("0.075");
+  await editor.getByLabel("Assumptions and sources").fill("Fixture");
+  await page.route("**/rpc/preview_action", (r) => {
+    const { d, inputs } = r.request().postDataJSON();
+    expect(d.fields.map((f: { unit: string }) => f.unit)).toEqual(["W", "h"]);
+    expect(inputs).toEqual({ x1: 75, x2: 1.5 });
+    return r.fulfill({ json: { joules: "405000", points: "405" } });
+  });
+  await editor.getByRole("button", { name: "Calculate estimate" }).click();
+  await expect(editor.getByRole("status")).toContainText("405000 J");
+  await duration.selectOption("min");
+  await expect(editor.getByRole("status")).toContainText("405000 J");
+  await editor.getByLabel("Duration · min").fill("");
+  await expect(
+    editor.getByRole("button", { name: "Publish", exact: true }),
+  ).toBeDisabled();
+});
