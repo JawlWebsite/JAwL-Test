@@ -39,3 +39,5 @@ Track correction effects on earned weight under C2-extension, duplicate claims, 
 ## Consolidated specification audit
 
 Read the [audit reconciliation](../../TASKS.md#audit-reconciliation) before the historical notes. The current 90-entry grant list is unchanged through 0030. The confirmation trigger and internal formula validators in 0029 and 0030 have no client EXECUTE grants. Continue to inspect deployed grants separately.
+
+0031 adds private bind_coefficients and unit_action_quote helpers. No new API grants.

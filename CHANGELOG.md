@@ -172,3 +172,7 @@
 ## 2026-12-18 · G2-package
 
 - Fixed a name collision between the archive reader and SQL builder in ops/package.py.
+
+## 2026-12-18 · B2-sources
+
+- Implemented server-side named coefficients and source citations in 0031.

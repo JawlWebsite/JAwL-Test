@@ -37,7 +37,7 @@ def package(destination):
                 raise SystemExit(f"Review excluded file {entry.name}")
             files[entry.name] = archive.extractfile(entry).read()
     migrations = sorted(f for f in files if f.startswith("supabase/migrations/") and f.endswith(".sql"))
-    if [Path(f).name[:5] for f in migrations] != [f"{i:04d}_" for i in range(1,31)]:
+    if [Path(f).name[:5] for f in migrations] != [f"{i:04d}_" for i in range(1,32)]:
         raise SystemExit("Check migration sequence and update candidate runbook")
     files["UPGRADE_FROM_0006.sql"] = bundle(files).encode()
     files["FRESH_INSTALL.sql"] = bundle(files, fresh=True).encode()

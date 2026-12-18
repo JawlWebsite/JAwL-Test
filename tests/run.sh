@@ -45,7 +45,7 @@ $U -c "select ok((select applied_at='2026-12-17 00:00:00+00' from schema_migrati
 createdb jawl_test
 P="psql -q -v ON_ERROR_STOP=1 -d jawl_test"
 $P -f tests/stub.sql; for f in supabase/migrations/*.sql; do $P -f $f; done
-$P -f tests/security.sql -f tests/review.sql -f tests/modes.sql -f tests/registration.sql -f tests/recovery.sql -f tests/config.sql -f tests/identity.sql -f tests/registry.sql -f tests/studio.sql -f tests/actions.sql -f tests/templates.sql -f tests/questions.sql -f tests/catalog.sql -f tests/wallet.sql -f tests/voting.sql -f tests/dashboard.sql -f tests/extensibility.sql -f tests/navigation.sql -f tests/pages.sql -f tests/appearance.sql
+$P -f tests/security.sql -f tests/review.sql -f tests/modes.sql -f tests/registration.sql -f tests/recovery.sql -f tests/config.sql -f tests/identity.sql -f tests/registry.sql -f tests/studio.sql -f tests/actions.sql -f tests/templates.sql -f tests/questions.sql -f tests/sources.sql -f tests/catalog.sql -f tests/wallet.sql -f tests/voting.sql -f tests/dashboard.sql -f tests/extensibility.sql -f tests/navigation.sql -f tests/pages.sql -f tests/appearance.sql
 # concurrency: 20 parallel transfers of 1 from a balance of 10
 $P -c "update memberships set status='active' where role='member'"
 for i in $(seq 20); do $P -c "set request.jwt.claims='{\"sub\":\"10000000-0000-0000-0000-000000000002\"}'; select transfer('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000003',(select id from profiles where username='user3'),1,gen_random_uuid())" >/dev/null 2>&1 & done; wait

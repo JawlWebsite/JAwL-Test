@@ -1,4 +1,4 @@
-# Data model at migration 0030
+# Data model at migration 0031
 
 | Domain | Records and invariants |
 |---|---|
