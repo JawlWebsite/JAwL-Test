@@ -34,6 +34,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [ ] A4-live — Configure off-site schedule and rehearse full Auth, DB and Storage recovery in isolation before accepting real data.
 
 ## P1 · Finish Phase A and founder independence
+- [ ] B1-preferences (Codex, d7ea13c) — Guest and member device language and theme with Founder defaults. No migration.
 - [x] B2-reuse — Founder Studio can reuse the current action as an independently limited, initially disabled draft with a fresh ID and blank names.
 
 - [x] A5 — Added reserved login protections, PKCE link cleanup, animated welcome, status refresh, decision history and bilingual browser fixtures.
