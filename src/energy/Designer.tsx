@@ -404,6 +404,27 @@ export function Designer({ t }: Screen) {
             </option>
           ))}
         </select>
+        {!!action.version && (
+          <button
+            type="button"
+            onClick={() => {
+              if (!confirm(t("reuseConfirm"))) return;
+              const copy = structuredClone(action);
+              copy.definition.name = { he: "", en: "" };
+              copy.definition.active = false;
+              edit({
+                ...copy,
+                action_id: crypto.randomUUID(),
+                version: 0,
+                published: false,
+              });
+              show(null);
+              fail(false);
+            }}
+          >
+            {t("reuseAction")}
+          </button>
+        )}
         <label>
           {t("startTemplate")}
           <select

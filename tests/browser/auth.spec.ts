@@ -732,16 +732,17 @@ test("a template becomes a new action and coefficient edits require a fresh prev
     const { a, d, expected_version, publish, inputs } = r
       .request()
       .postDataJSON();
-    expect(publish).toBe(true);
-    expect(expected_version).toBe(versions.length);
+    const prior = versions.filter((v) => v.action_id === a);
+    expect(publish).toBe(versions.length < 2);
+    expect(expected_version).toBe(prior.length);
     versions.unshift({
       action_id: a,
       version: expected_version + 1,
       definition: d,
       sample: inputs,
-      published: true,
+      published: publish,
     });
-    return r.fulfill({ json: versions.length });
+    return r.fulfill({ json: expected_version + 1 });
   });
   await page.route("**/rpc/preview_action", (r) => {
     const { d, inputs } = r.request().postDataJSON();
@@ -792,6 +793,22 @@ test("a template becomes a new action and coefficient edits require a fresh prev
   expect(versions[0].definition.rate).toBe(2000);
   expect(versions[0].definition.rounding).toBe("down");
   expect(versions[1].definition.rounding).toBeUndefined();
+  await calculate.click();
+  await editor.getByText("Use as a new action").click();
+  await expect(publish).toBeDisabled();
+  await expect(editor.getByLabel("Available to members")).not.toBeChecked();
+  await expect(editor.getByLabel("Action · en")).toHaveValue("");
+  await editor.getByLabel("Action · en").fill("Second dryer");
+  await editor.getByLabel("Action · he").fill("מייבש שני");
+  await editor.getByText("Save draft", { exact: true }).click();
+  await expect.poll(() => versions.length).toBe(3);
+  expect(versions[0].action_id).not.toBe(versions[1].action_id);
+  expect(versions[0].definition).toEqual({
+    ...versions[1].definition,
+    name: { en: "Second dryer", he: "מייבש שני" },
+    active: false,
+  });
+  expect(versions[1].definition.active).toBe(true);
   await template.selectOption("powerMinutes");
   await expect(formula).toContainText("Duration [min]");
   await expect(

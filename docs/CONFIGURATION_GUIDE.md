@@ -44,3 +44,9 @@ In Calculation sources record a public reference with author, date, publication 
 Preview using a known example. Publishing creates an immutable version. Edit the value and citation together when the evidence changes. Earlier reports use their original version at approval. Remove a coefficient from every formula position before deleting it. References are plain text visible to members. Keep private information out.
 
 **Daily JAwL limit** and **Weekly JAwL limit** are optional. Set either for each action. Limits apply separately per member. Approval counts all versions of that action since midnight UTC or Monday midnight UTC. Each submitted version keeps its configured limits. A later price or limit change cannot rewrite a pending report. A blocked approval leaves the report pending without credit. Check duplicate claims before trying again. Do not reduce measured joules just to fit an allowance.
+
+### Reuse an action
+
+Select a saved action in the designer and choose **Use as a new action**. This copies current edits, sample inputs, questions, citations, formula, evidence rules and limits. Save any changes you want in the original first. The new form starts with blank names and availability switched off. Name both languages, review sources and limits, and save a draft. Enable availability, calculate again and publish when ready.
+
+Use the original action for a revision. Separate actions have independent limits and duplicate checks. Publishing two copies for the same activity may allow extra rewards.

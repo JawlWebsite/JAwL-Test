@@ -1,10 +1,10 @@
 # JAwL handover
 
-**Claude owns recovery · Codex owns B2-reuse · 613f9b1 last verified feature · 0036 reserved in GitHub WIP.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**B2-reuse · isolated rehearsal only · Next D1-gallery, no migration. Claude owns 0036.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The last verified feature is 613f9b1 (recovery code visibility), followed by the task claim 7515e4f. Development schema ends at 0035. Next migration is 0036, already drafted in d99076f on origin/wip/a2-recovery-0036-7515e4f. After integration the next free number is 0037. Claude owns all account recovery work including 0036 until explicitly released. Codex needs no migration for B2-reuse. 0037 is unclaimed. Gemini research is excluded pending Founder approval.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. Before the interruption the last verified feature was 613f9b1 (recovery code visibility), followed by the task claim 7515e4f. Development schema ends at 0035. Next migration is 0036, already drafted in d99076f on origin/wip/a2-recovery-0036-7515e4f. After integration the next free number is 0037. Claude owns all account recovery work including 0036 until explicitly released. Independent client work needs no migration. 0037 is unclaimed. Gemini research is excluded pending Founder approval.
 
 ### Interrupted 0036 checkpoint
 
@@ -14,6 +14,12 @@ Read AGENTS.md and check git status before switching. Fetch origin and fast-forw
 - Claude only — resume A2-recovery-audit on dev with the current base SHA. Inspect git diff 7515e4f..d99076f and intervening work. Apply git cherry-pick -n d99076f on a clean development checkout, retaining this newer handover in PROGRESS.md if it conflicts. Do not replace the current roadmap or replay older WIP. Verify the 0036 slot is still free first.
 - Review locking, reserved aliases and replacement identity checks, confirm both old sessions fail and a fresh MFA login works. Assert exact failure reasons and recipient isolation. Add explicit 0036 cases to SMOKE_TESTS.md, docs/MIGRATIONS.md and the docs/RELEASE_CANDIDATE.md matrix. The WIP has version bumps only in those guides. Check backup, postflight and package bounds. Run sh tests/verify.sh per docs/TESTING.md and review all permission changes. Update the three handover files, commit and push dev only after verification.
 - Keep Founder-assisted member recovery and orphan disposition separate pending proof and retention decisions in docs/proposals. Never delete accounts. Real Auth session behavior requires separately authorized isolated testing. No deployment or hosted changes. Resume D1-extension personal photo filtering after this checkpoint.
+
+## B2-reuse · based on faae592
+
+Founder Studio can reuse the current action as an independently limited, initially disabled draft with a fresh ID and blank names. Designer, i18n, configuration guide, smoke B13 and browser coverage updated. npm ci, 15 Node tests, build and three focused Chromium checks passed on schema 0035 client code. The prior provider and correction browser failures did not recur here. Claude must still verify 0036 separately.
+
+Next D1-gallery, no migration. Claude owns 0036. No hosted changes.
 
 ## A2-visibility · based on 09e1519
 

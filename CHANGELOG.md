@@ -216,3 +216,7 @@
 ## A2-recovery-audit · interruption
 
 - Reserved 0036 on a separate incomplete WIP branch at d99076f. Development remains at schema 0035. See PROGRESS.md before resuming.
+
+## 2026-12-18 · B2-reuse
+
+- Founder Studio can reuse the current action as an independently limited, initially disabled draft with a fresh ID and blank names.

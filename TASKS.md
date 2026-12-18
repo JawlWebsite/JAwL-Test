@@ -34,7 +34,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [ ] A4-live — Configure off-site schedule and rehearse full Auth, DB and Storage recovery in isolation before accepting real data.
 
 ## P1 · Finish Phase A and founder independence
-- [ ] B2-reuse (Codex, 088e02f) — Create independent unpublished actions from existing definitions. No SQL migration required.
+- [x] B2-reuse — Founder Studio can reuse the current action as an independently limited, initially disabled draft with a fresh ID and blank names.
 
 - [x] A5 — Added reserved login protections, PKCE link cleanup, animated welcome, status refresh, decision history and bilingual browser fixtures.
 - [ ] A5-live — Run SMOKE_TESTS.md in isolated Supabase, including confirmation email delivery controls, redirects, synthetic namespace trigger, both TOTP factors and stable Google linking.

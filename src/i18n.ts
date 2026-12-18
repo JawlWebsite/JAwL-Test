@@ -271,6 +271,11 @@ const rows = {
   chooseAnswer: ["בחירת תשובה", "Select an answer"],
   designer: ["בניית פעולה", "Action designer"],
   action: ["פעולה", "Action"],
+  reuseAction: ["יצירת פעולה מעותק", "Use as a new action"],
+  reuseConfirm: [
+    "להעתיק את הטופס הנוכחי כולל שינויים שלא נשמרו? המקור יישאר ללא שינוי. יש לבחור שמות חדשים ולהפעיל את העותק בנפרד. מגבלות התגמול יחולו בנפרד.",
+    "Copy the current form including unsaved edits? The saved original stays unchanged. Give the copy new names and enable it separately. Reward limits apply independently.",
+  ],
   newAction: ["פעולה חדשה", "New action"],
   assumptions: ["הנחות ומקורות", "Assumptions and sources"],
   boundary: ["גבול החשבונאות", "Accounting boundary"],
