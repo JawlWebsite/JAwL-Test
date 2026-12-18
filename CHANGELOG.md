@@ -260,3 +260,7 @@
 ## 2026-12-18 · OD2-client
 
 - Added bilingual opt-in discovery settings, a photo-plus-description form and private history with withdrawal.
+
+## 2026-12-18 · OD3-publication
+
+- Added independent MFA photo decisions, private reasons, anonymous guest keys and pending member projections in 0038.

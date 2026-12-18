@@ -1,6 +1,6 @@
 # Safe incremental updates
 
-Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0037 order, gates and checks. The ops SQL files only read the selected database.
+Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0038 order, gates and checks. The ops SQL files only read the selected database.
 
 These are instructions for isolated rehearsal. Live Supabase, secrets, functions and site changes require explicit founder approval. Never reset an existing installation or remove accounts to make an upgrade pass.
 
@@ -49,3 +49,5 @@ Local coverage uses PostgreSQL 17 with synthetic Supabase tables. tests/run.sh c
 0036 keeps recovery code history (used codes are marked, never deleted), writes private notices for rotation, revocation, redemption and founder login replacement, bounds rotations to protect the table, and tightens the owner-only founder login replacement (reason required, unlinked non-internal identity, both sessions revoked). No existing rows change. Migration order is checked at the start.
 
 0037 adds immutable discovery originals, versioned default-off submission settings, consent withdrawals and a private proof registry shared with catalog reports. It locks report writes during proof backfill. Check lock availability, proof inventory and sizes before upgrade. Every existing proof, photo key and event ID must map to one claim. Verify counts and postflight before resuming. The guarded 0006 upgrade includes this change. No seed, new Edge handler or separately runnable fixture is required.
+
+0038 adds independent immutable discovery photo decisions and replaces the safety target foreign key with the validated proof registry key. Existing catalog reports, consent, safety history and aggregate accounting are preserved. Confirm member and guest visibility through both the Spiral and the photo Edge Function, including withdrawals and hidden photos. The existing handler already rechecks visibility after processing.

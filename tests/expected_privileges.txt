@@ -38,6 +38,7 @@ F|registration_backlog(c uuid)|authenticated
 F|reply_report(report_id uuid, answer text)|authenticated
 F|report_matches(c uuid, ids uuid[])|authenticated
 F|resolve_request(request_id uuid, hide boolean, why text)|authenticated
+F|review_discovery_photo(event_id uuid, approve boolean, why text)|authenticated
 F|review_proposal(p uuid, decision text, why text)|authenticated
 F|review_quote(report_id uuid, joules numeric)|authenticated
 F|review_report(report_id uuid, decision text, reason text, joules numeric, expected_points numeric, allow_photo boolean)|authenticated
@@ -80,6 +81,7 @@ T|config_versions|authenticated|select
 T|config_versions|service_role|select,insert,update,delete,truncate
 T|discoveries|authenticated|select
 T|discovery_policies|authenticated|select
+T|discovery_publications|authenticated|select
 T|discovery_withdrawals|authenticated|select
 T|invites|service_role|select,insert,update,delete,truncate
 T|ledger|authenticated|select

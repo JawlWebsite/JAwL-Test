@@ -43,5 +43,16 @@ if wait "$a"; then wins=$((wins+1)); else grep -q 'daily discovery limit' "$work
 if wait "$b"; then wins=$((wins+1)); else grep -q 'daily discovery limit' "$work/b"; fi
 test "$wins" = 1
 $P -c "select ok((select count(*)=3 from discoveries) and (select count(*)=4 from proof_claims) and (select count(*)=1 from ledger),'eight retries, one remaining slot, no new credit')"
+$P -f tests/discovery/publication.sql -f ops/postflight.sql
+publish() {
+  $P -c "set role authenticated; set request.jwt.claims='{\"sub\":\"10000000-0000-0000-0000-000000000001\",\"aal\":\"aal2\"}'; select review_discovery_photo('42000000-0000-0000-0000-00000000000$1',true,'verified')"
+}
+publish 4 >"$work/racing" 2>&1 & racing=$!
+$P -c "set role authenticated; set request.jwt.claims='{\"sub\":\"10000000-0000-0000-0000-000000000002\"}'; select withdraw_discovery('42000000-0000-0000-0000-000000000004')"
+if ! wait "$racing"; then grep -q 'missing photo consent' "$work/racing"; fi
+pids=""
+for i in $(seq 1 8); do publish 5 >/dev/null & pids="$pids $!"; done
+for pid in $pids; do wait "$pid"; done
+$P -c "select ok((select not visible_photo(photo_key) and photo_path(photo_key) is null from discoveries where id='42000000-0000-0000-0000-000000000004'),'withdrawal wins publication race');
+select ok((select count(*)=1 from audit_log where operation='review_discovery_photo' and entity='42000000-0000-0000-0000-000000000005') and (select count(*)=1 from ledger),'parallel publication retries make one decision and no reward')"
 SUITE
-$P -f ops/postflight.sql
