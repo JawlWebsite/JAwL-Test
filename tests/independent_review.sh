@@ -19,4 +19,6 @@ sed -n 's/^psql:[^ ]* NOTICE:  //p' "$work/raw.txt"
 cat "$work/races.txt"
 [ "$(grep -c '^PASS' "$work/races.txt")" = 6 ]
 ! grep -q '^FAIL' "$work/races.txt"
+$P -f tests/reward_limits.sql >/dev/null
+. tests/reward_race.sh
 SUITE

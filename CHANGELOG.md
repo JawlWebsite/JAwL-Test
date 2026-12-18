@@ -180,3 +180,7 @@
 ## 2026-12-18 · B2-source-editor
 
 - Added a bilingual coefficient editor, formula selection and citations in estimates and report review.
+
+## 2026-12-18 · B2-limits
+
+- Enforced optional daily and weekly per-member action caps in 0032.

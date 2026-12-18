@@ -1,6 +1,6 @@
 # Safe incremental updates
 
-Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0031 order, gates and checks. The ops SQL files only read the selected database.
+Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0032 order, gates and checks. The ops SQL files only read the selected database.
 
 These are instructions for isolated rehearsal. Live Supabase, secrets, functions and site changes require explicit founder approval. Never reset an existing installation or remove accounts to make an upgrade pass.
 
@@ -38,3 +38,5 @@ Local coverage uses PostgreSQL 17 with synthetic Supabase tables. tests/run.sh c
 0030 validates one optional bilingual entry unit and its positive conversion factor per field. Formula quantities, old action versions and numeric reporting contracts remain unchanged. The label and factor are public metadata wherever a field is shared.
 
 0031 adds optional plain-text references and up to twelve bilingual coefficients, each with value, unit and citation. A private bounded resolver replaces named leaves with numbers before the existing validator runs. Saved versions keep the original names and sources.
+
+0032 validates optional per-action daily and weekly JAwL limits and serializes approval checks by member, action and community. Requires READ COMMITTED for limited approvals. A refusal aborts the whole decision. The count spans approved versions and uses reviewed_at in UTC.
