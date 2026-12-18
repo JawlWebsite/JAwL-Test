@@ -48,7 +48,7 @@ function App() {
   }, [lang]);
   const t = tr(lang);
   return (
-    <main data-palette={page?.appearance?.palette}>
+    <main data-palette={page?.appearance?.palette ?? "forest"}>
       <button
         className="locale"
         onClick={() => setLang(lang === "he" ? "en" : "he")}

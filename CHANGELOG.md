@@ -87,3 +87,7 @@
 
 - Completed migration 0020 and added bilingual tab editing, default screen, protected Account access and configurable gallery views in Founder Studio.
 - Added a shared layout preview, browser publication and reactivation checks, validation and populated rollback tests.
+
+## 2026-12-18 · B1-review
+
+- Added field-by-field publication review and audited restoration from an earlier published version. A concurrent save leaves the editor available for export and prevents stale publication.

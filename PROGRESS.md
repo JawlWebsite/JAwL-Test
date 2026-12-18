@@ -1,10 +1,16 @@
 # JAwL handover
 
-**B1-navigation local checkpoint · pilot incomplete · next B1-extension unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**B1-review local checkpoint · pilot incomplete · next B1-extension unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Claim B1-extension for field-by-field change review and audited restore in Founder Studio. Next migration is 0021. Claude is reviewing security, permissions, wallet and governance separately. Await the findings before planning recovery or orphan-account changes.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Claim B1-extension for structured bilingual FAQ, information pages, footer and safe internal links under §18. Next migration is 0021. Claude is reviewing security, permissions, wallet and governance separately. Await the findings before planning recovery or orphan-account changes.
+
+## B1-review · based on 69b84d7
+
+Studio.tsx and Review.tsx compare published and proposed fields, validate earlier versions, preserve the original edit version on background refresh and use rollback_config for unedited retired versions. The server records the source, previous and new publication versions. Browser tests confirmed the default palette after restore, the normal publication path after edits and downloading a valid export after a conflict.
+
+Build, 14 Node tests, 246 local SQL/shell PASS lines including repetitions, 11 mocked Chromium flows and production PWA check passed. Hosted provider behavior remains unverified. No new migration.
 
 ## B1-navigation · based on c1bc79d
 

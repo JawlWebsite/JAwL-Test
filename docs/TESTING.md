@@ -34,7 +34,7 @@ Local evidence is scoped to the files below. A browser mock verifies UI behavior
 | 13 Registration | modes.sql checks five modes and invitations. Verify actual provider controls. |
 | 14 Bilingual FAQ | Plain-text editor exists. Real end-to-end publication outstanding. |
 | 15 Spiral style | Chromium previews and publishes grid, spacing, background and thumbnail size and checks Spiral zoom. navigation.sql checks validation and rollback. |
-| 16 Restore | security.sql, upgrade.sql and preservation.sql check history. Verify UI restore. |
+| 16 Restore | Chromium checks field comparisons, edited copies, rollback and export after a version conflict. navigation.sql checks source and publication versions in the audit log, stale writes and draft rejection. |
 | 17 Unauthorized settings | security.sql, review.sql, config.sql and studio.sql exercise access controls. |
 
 ## Other mandatory suites

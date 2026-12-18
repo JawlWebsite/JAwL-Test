@@ -1,3 +1,4 @@
+import { Review, contentFields } from "./Review";
 import { PhotoLayout } from "../spiral/PhotoLayout";
 import { tr } from "../i18n";
 import { Tabs, defaultNavigation, NavigationEditor } from "./Navigation";
@@ -17,20 +18,20 @@ import { Brand } from "./Brand";
 
 const languages: Language[] = ["he", "en"];
 const empty = (): Copy => ({ he: "", en: "" });
-const fields = [
-  "intro",
-  "welcome",
-  "slogan",
-  "faq",
-  "rules",
-  "privacy",
-] as const;
 type Props = Screen & { versions: Version[]; ready: Record<string, boolean> };
 
 export function Studio({ t, versions, ready }: Props) {
-  const latest = versions[0];
+  const [latest] = useState(versions[0]);
+  const expected_version = latest?.version ?? 0;
+  const [conflict, setConflict] = useState(false);
+  const stale = conflict || expected_version !== (versions[0]?.version ?? 0);
   const live = versions.find((v) => v.state === "published");
   const [data, set] = useState<Settings>(latest?.data ?? {});
+  // Edits always create a new object. Only an untouched retired snapshot
+  // can be restored via the audited rollback procedure.
+  const [source, loadSource] = useState<Version>();
+  const restore =
+    source?.state === "retired" && source.data === data ? source : undefined;
   const [lang, language] = useState(t("languageCode") as Language);
   const [busy, working] = useState(false);
   const [message, notify] = useState("");
@@ -47,20 +48,18 @@ export function Studio({ t, versions, ready }: Props) {
     google: false,
     ...data.methods,
   };
-  const changes = Array.from(
-    new Set([...Object.keys(live?.data ?? {}), ...Object.keys(data)]),
-  ).filter(
-    (k) =>
-      JSON.stringify(data[k as keyof Settings]) !==
-      JSON.stringify(live?.data[k as keyof Settings]),
-  );
   const run = async (fn: () => Promise<void>) => {
     working(true);
     notify("");
     try {
       await fn();
-    } catch {
-      notify(t("settingsFailed"));
+    } catch (error) {
+      if (
+        (error as { message?: string })?.message ===
+        "configuration changed, reload"
+      )
+        setConflict(true);
+      else notify(t("settingsFailed"));
     } finally {
       working(false);
     }
@@ -68,14 +67,28 @@ export function Studio({ t, versions, ready }: Props) {
   const validate = (candidate: unknown) =>
     must(sb.rpc("validate_config", { c: C, candidate }));
   const save = (draft: boolean) => {
-    if (!draft && !confirm(t("confirmPublish"))) return;
+    if (
+      !draft &&
+      !confirm(
+        restore
+          ? t("confirmRestore") + " " + restore.version + "?"
+          : t("confirmPublish"),
+      )
+    )
+      return;
     run(async () => {
       await must(
-        sb.rpc(draft ? "save_config_draft" : "publish_config", {
-          c: C,
-          new_data: data,
-          expected_version: latest?.version ?? 0,
-        }),
+        !draft && restore
+          ? sb.rpc("rollback_config", {
+              c: C,
+              to_version: restore.version,
+              expected_version,
+            })
+          : sb.rpc(draft ? "save_config_draft" : "publish_config", {
+              c: C,
+              new_data: data,
+              expected_version,
+            }),
       );
       location.reload();
     });
@@ -219,7 +232,7 @@ export function Studio({ t, versions, ready }: Props) {
         />
         <details>
           <summary>{t("content")}</summary>
-          {fields.map((k) => (
+          {contentFields.map((k) => (
             <div key={k}>
               {copy(t("edit_" + k), page[k], (v) =>
                 update({ [k]: v.en || v.he ? v : undefined }),
@@ -332,7 +345,12 @@ export function Studio({ t, versions, ready }: Props) {
             <button
               key={v.version}
               onClick={() => {
-                if (confirm(t("replaceEditor"))) set(v.data);
+                if (confirm(t("replaceEditor")))
+                  run(async () => {
+                    await validate(v.data);
+                    loadSource(v);
+                    set(v.data);
+                  });
               }}
             >
               {t("loadVersion")} {v.version} · {t(v.state)} ·{" "}
@@ -386,13 +404,20 @@ export function Studio({ t, versions, ready }: Props) {
           />
           {page.welcome && <h2>{page.welcome[lang]}</h2>}
         </div>
-        <p>
-          {t("changes")}{" "}
-          {changes.map((k) => t("section_" + k)).join(", ") || "—"}
-        </p>
+        <Review t={t} before={live?.data ?? {}} after={data} />
+        {restore && (
+          <p>
+            {t("restoreNote")} · v{restore.version}
+          </p>
+        )}
+        {stale && <p role="alert">{t("staleEditor")}</p>}
         <div className="row">
-          <button onClick={() => save(true)}>{t("saveDraft")}</button>
-          <button onClick={() => save(false)}>{t("publish")}</button>
+          <button disabled={stale} onClick={() => save(true)}>
+            {t("saveDraft")}
+          </button>
+          <button disabled={stale} onClick={() => save(false)}>
+            {restore ? t("history") + " " + restore.version : t("publish")}
+          </button>
         </div>
       </fieldset>
       <p role="status">{message}</p>

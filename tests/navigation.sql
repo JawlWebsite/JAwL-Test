@@ -29,7 +29,12 @@ set role anon;
 select ok(read_config(:c)#>>'{public,navigation,layout}'='grid','guest gallery layout');
 set role authenticated;
 set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000007","aal":"aal2"}';
+select fails(format('select rollback_config(%L,%s,%s)',:c,:draft,:published));
+select fails(format('select rollback_config(%L,%s,%s)',:c,:v,:draft));
 select rollback_config(:c,:v,:published) as restored \gset
+select ok(exists(select 1 from audit_log where community_id=:c and operation='publish_config'
+ and reason='rollback to '||:v and old_value->>'version'=(:published)::text
+ and new_value->>'version'=(:restored)::text),'restore links source and both publication versions');
 select ok((read_config(:c)#>'{public,navigation}') is null,'legacy rollback restores defaults');
 select rollback_config(:c,:published,:restored);
 select ok(read_config(:c)->'public'=:'d'::jsonb->'public','restore same tab identities and layout');

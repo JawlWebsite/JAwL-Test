@@ -331,3 +331,18 @@ dialog .picture img {
 .tabSettings .row label {
   min-width: 0;
 }
+
+.changes dl > div {
+  padding-block: 0.6rem;
+  border-block-end: 1px solid var(--border);
+}
+.changes dt {
+  font-weight: 650;
+}
+.changes dd {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.changes dd:last-child {
+  color: var(--green);
+}

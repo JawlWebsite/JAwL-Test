@@ -21,7 +21,8 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] A6 — Separated auth, member and founder screens with shared types and community ID. Migration 0011 adds registry metadata and policy references.
 - [x] B1 — Added migration 0012 and Founder Studio drafts, history, validation, import/export, registration controls, bilingual blocks and branding preview.
 - [x] B1-navigation — Migration 0020 and Studio control five bilingual tabs, visibility, order, icons, default screen and Spiral appearance. Verified publication, reactivation, history and preservation locally.
-- [ ] B1-extension (Codex, 6be2fc8, detailed change review and audited restore) — Complete §18 block types, uploaded branding, scheduled publication, detailed diffs, accessible layout controls and optional statistics module. Verify remaining §77 Studio scenarios with D1.
+- [x] B1-review — Bilingual field comparison, version conflicts, validated history and audited restore. See §77 scenario 16 in docs/TESTING.md.
+- [ ] B1-extension — Complete §18 block types, uploaded branding, scheduled publication, accessible layout controls and optional statistics module. Verify remaining §77 Studio scenarios with D1.
 - [x] B2 — Added versioned numeric action designer, visual expression trees, server validation and generated member estimates in migration 0013 and src/energy.
 - [ ] B2-extension — Add nonnumeric fields, categories, evidence settings, named coefficients, unit-conversion and conditional templates, scheduled changes and full §33–35 validation. Ensure no retroactive changes.
 

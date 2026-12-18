@@ -135,13 +135,26 @@ async function founder(page: Page) {
       return route.fulfill({ json: versions });
     if (resource === "incomplete_registrations")
       return route.fulfill({ json: 0 });
-    if (resource === "save_config_draft" || resource === "publish_config") {
+    if (resource === "validate_config")
+      return route.fulfill({ json: route.request().postDataJSON().candidate });
+    if (
+      ["save_config_draft", "publish_config", "rollback_config"].includes(
+        resource ?? "",
+      )
+    ) {
       const body = route.request().postDataJSON();
       expect(body.expected_version).toEqual(versions.length);
+      const draft = resource === "save_config_draft";
+      const source = versions.find(
+        (v) => v.version === body.to_version && v.state === "retired",
+      );
+      if (resource === "rollback_config") expect(source).toBeDefined();
+      if (!draft && published) published.state = "retired";
       versions.unshift({
         version: versions.length + 1,
-        state: resource === "publish_config" ? "published" : "draft",
-        data: body.new_data,
+        state: draft ? "draft" : "published",
+        created_at: new Date().toISOString(),
+        data: resource === "rollback_config" ? source.data : body.new_data,
       });
       return route.fulfill({ json: versions.length });
     }
@@ -166,6 +179,82 @@ test("founder saves, resumes and publishes a branded draft", async ({
   await page.getByRole("button", { name: "Publish", exact: true }).click();
   await expect(page.locator("main > header h1")).toContainText("Garden");
   await expect(page.locator("main")).toHaveAttribute("data-palette", "earth");
+});
+
+test("founder compares settings and confirms an audited restore", async ({
+  page,
+}) => {
+  await founder(page);
+  const studio = page.locator(".studio");
+  const review = studio.locator(".changes");
+  const name = studio.getByLabel("Application name");
+  const publish = studio.getByRole("button", { name: "Publish", exact: true });
+  const title = page.locator("main > header h1");
+  await name.fill("Garden");
+  await publish.click();
+  await expect(title).toContainText("Garden");
+  await page.locator(".locale").click();
+  await name.fill("Ocean");
+  await studio.getByLabel("Palette").selectOption("ocean");
+  await expect(review.locator("dt")).toHaveText([
+    "Application name",
+    "Palette",
+  ]);
+  await expect(review.locator("dd")).toHaveText([
+    "Published · Garden",
+    "In editor · Ocean",
+    "Published · Forest",
+    "In editor · Ocean",
+  ]);
+  await publish.click();
+  await expect(title).toContainText("Ocean");
+  await page.locator(".locale").click();
+  await studio.getByText("History and import", { exact: true }).click();
+  const load = studio.getByRole("button", { name: /Load version 1/ });
+  const restore = studio.getByRole("button", { name: "Restore version 1" });
+  await load.click();
+  await expect(restore).toBeVisible();
+  await expect(review).toContainText("In editor · Garden");
+  await name.fill("Edited copy");
+  await expect(restore).toHaveCount(0);
+  await expect(publish).toBeEnabled();
+  await load.click();
+  await expect(title).toContainText("Ocean");
+  const restored = page.waitForRequest("**/rpc/rollback_config");
+  await restore.click();
+  expect((await restored).postDataJSON()).toMatchObject({
+    to_version: 1,
+    expected_version: 2,
+  });
+  await expect(title).toContainText("Garden");
+  await expect(page.locator("main")).toHaveAttribute("data-palette", "forest");
+  await expect(studio).toContainText("v3");
+});
+
+test("concurrent version conflict keeps edits for export and stops stale publication", async ({
+  page,
+}) => {
+  await founder(page);
+  const studio = page.locator(".studio");
+  await page.route("**/rpc/publish_config", (r) =>
+    r.fulfill({
+      status: 400,
+      json: { message: "configuration changed, reload" },
+    }),
+  );
+  const publish = studio.getByRole("button", { name: "Publish", exact: true });
+  await studio.getByLabel("Application name").fill("Pending");
+  await publish.click();
+  await expect(studio.getByRole("alert")).toContainText("Another session");
+  await expect(publish).toBeDisabled();
+  await expect(studio.getByLabel("Application name")).toHaveValue("Pending");
+  await studio.getByText("History and import", { exact: true }).click();
+  const file = page.waitForEvent("download");
+  await studio.getByRole("button", { name: "Export settings" }).click();
+  const stream = await (await file).createReadStream();
+  let json = "";
+  for await (const chunk of stream) json += chunk.toString();
+  expect(JSON.parse(json)).toEqual({ public: { title: "Pending" } });
 });
 
 test("founder builds two input formula and publishes after preview", async ({
