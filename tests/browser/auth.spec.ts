@@ -180,7 +180,9 @@ test("founder saves, resumes and publishes a branded draft", async ({
 }) => {
   await founder(page);
   await page.getByLabel("Application name").fill("Garden");
-  await page.getByLabel("Palette").selectOption("earth");
+  await page
+    .getByRole("combobox", { name: "Palette", exact: true })
+    .selectOption("earth");
   await expect(page.locator(".preview h1")).toContainText("Garden");
   await page.locator(".studio").getByText("Save draft").click();
   await expect(page.getByText("טיוטה · v1", { exact: true })).toBeVisible();
@@ -206,7 +208,9 @@ test("founder compares settings and confirms an audited restore", async ({
   await expect(title).toContainText("Garden");
   await page.locator(".locale").click();
   await name.fill("Ocean");
-  await studio.getByLabel("Palette").selectOption("ocean");
+  await studio
+    .getByRole("combobox", { name: "Palette", exact: true })
+    .selectOption("ocean");
   await expect(review.locator("dt")).toHaveText([
     "Application name",
     "Palette",
@@ -627,4 +631,73 @@ test("submit proposal and review frozen voting figures", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "For", exact: true }),
   ).toHaveCount(0);
+});
+
+test("appearance presets maintain text contrast and publish on mobile", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await founder(page);
+  const studio = page.locator(".studio");
+  const preview = studio.locator(".preview");
+  const select = (name: string, value: string) =>
+    studio.getByRole("combobox", { name, exact: true }).selectOption(value);
+  await select("Text size", "extraLarge");
+  await select("Typeface", "serif");
+  await select("Logo", "leaf");
+  for (const scheme of ["light", "dark"]) {
+    await select("Color mode", scheme);
+    for (const palette of ["forest", "earth", "ocean"]) {
+      await select("Palette", palette);
+      for (const accent of ["matchPalette", "ochre", "plum"]) {
+        await select("Accent color", accent);
+        const ratios = await preview.evaluate((el) => {
+          const luminance = (rgb: string) => {
+            const [r, g, b] = rgb.match(/[0-9.]+/g)!.map((n) => {
+              const x = Number(n) / 255;
+              return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+            });
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          };
+          const contrast = (fg: string, bg: string) => {
+            const a = luminance(fg),
+              b = luminance(bg);
+            return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+          };
+          const base = getComputedStyle(el);
+          const heading = getComputedStyle(el.querySelector("h1")!);
+          const current = getComputedStyle(el.querySelector("[aria-current]")!);
+          return [
+            contrast(base.color, base.backgroundColor),
+            contrast(heading.color, base.backgroundColor),
+            contrast(current.color, current.backgroundColor),
+          ];
+        });
+        expect(
+          Math.min(...ratios),
+          [scheme, palette, accent].join("/"),
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  }
+  await expect(preview).toHaveCSS("color-scheme", "dark");
+  await expect(page.locator("main")).toHaveAttribute("data-scheme", "device");
+  await studio.getByRole("button", { name: "Publish", exact: true }).click();
+  const main = page.locator("main");
+  await expect(main).toHaveCSS("color-scheme", "dark");
+  await expect(main).toHaveCSS("font-family", /Georgia/);
+  await expect(main).toHaveCSS("font-size", "22.1px");
+  await expect(main.locator("> header h1")).toContainText("🌿");
+  await expect(main).toHaveAttribute("data-accent", "plum");
+  await page.setViewportSize({ width: 360, height: 800 });
+  await expect(studio).toBeVisible();
+  const fits = () =>
+    page.evaluate(() => document.body.scrollWidth <= innerWidth);
+  await expect.poll(fits).toBeTruthy();
+  await page.locator(".locale").click();
+  await expect.poll(fits).toBeTruthy();
+  await studio.getByRole("button", { name: "Reset branding" }).click();
+  await expect(preview).toHaveAttribute("data-scheme", "device");
+  await expect(preview).toHaveCSS("font-size", "17px");
+  await expect(main).toHaveCSS("color-scheme", "dark");
 });

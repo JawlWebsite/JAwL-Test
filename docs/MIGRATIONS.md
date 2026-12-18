@@ -16,3 +16,5 @@ Local coverage uses PostgreSQL 17 with synthetic Supabase tables. tests/run.sh c
 0020 extends the 0012 validator with optional public navigation and Spiral settings. Apply it before using the matching Studio. Existing versions remain untouched. Verify an old publication, publish a reordered layout and restore the previous version in isolation. The default tabs return for versions without navigation. Retain the new validator when rolling back configuration.
 
 0021 adds bilingual information sections and new landing block types. Apply the validator and install the matching client in isolation before publishing new block types. Earlier clients expect every block to contain text and cannot render dividers safely. Verify existing versions without editing them and restore an earlier publication before testing an older client.
+
+0022 permits additional appearance presets. Older publications without them continue to follow device settings with standard sans serif text and the palette accent. No settings are backfilled. In isolation check both display modes, older versions and reset before publishing.

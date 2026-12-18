@@ -38,6 +38,10 @@ export interface Version {
 export type RegistrationSettings = Settings & { version?: number };
 export type Appearance = {
   palette?: "forest" | "earth" | "ocean";
+  accent?: "matchPalette" | "ochre" | "plum";
+  scheme?: "device" | "light" | "dark";
+  typeface?: "sans" | "serif";
+  textSize?: "standard" | "largeText" | "extraLarge";
   logo?: "spiral" | "leaf" | "sun";
   language?: Language;
 };

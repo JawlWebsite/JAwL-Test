@@ -23,7 +23,8 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] B1-navigation — Migration 0020 and Studio control five bilingual tabs, visibility, order, icons, default screen and Spiral appearance. Verified publication, reactivation, history and preservation locally.
 - [x] B1-review — Bilingual field comparison, version conflicts, validated history and audited restore. See §77 scenario 16 in docs/TESTING.md.
 - [x] B1-content — Migration 0021, bilingual information sections, public footer, login and registration instructions, structured FAQ, dividers and internal links with validated destinations.
-- [ ] B1-extension (Codex, 385771f, accessible appearance controls) — Complete §18 image, statistics and layout blocks, uploaded branding, scheduled publication, accessible layout controls and optional statistics module. Verify remaining §77 Studio scenarios with D1.
+- [x] B1-appearance — Migration 0022 and bilingual presets for accent, mode, typography and text size. Preview contrast and narrow screen checks in Chromium.
+- [ ] B1-extension — Complete §18 image, statistics and layout blocks, uploaded branding, scheduled publication, accessibility review and optional statistics module. Verify remaining §77 Studio scenarios with D1.
 - [x] B2 — Added versioned numeric action designer, visual expression trees, server validation and generated member estimates in migration 0013 and src/energy.
 - [ ] B2-extension — Add nonnumeric fields, categories, evidence settings, named coefficients, unit-conversion and conditional templates, scheduled changes and full §33–35 validation. Ensure no retroactive changes.
 

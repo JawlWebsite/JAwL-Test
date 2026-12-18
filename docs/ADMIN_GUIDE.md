@@ -2,7 +2,7 @@
 
 Sign in as the designated founder and verify the authenticator code. Add the backup authenticator on a separate device. Keep recovery codes offline. Membership decisions and invitations take effect when submitted. Studio edits follow a separate draft and publish process.
 
-1. Review the published version and any newer draft. Open **Brand and language** to change the name, built-in mark, color palette and default language.
+1. Review the published version and any newer draft. Open **Brand and language** to change the name, built-in mark, palette, accent color, light or dark mode, typeface, text size and default language. **Follow device** respects the visitor’s preference. Accent colors apply to links, section headings, totals and the active tab. **Reset branding** returns the name and appearance controls to their defaults in the editor. Check the preview and review the changes before publishing.
 2. In **Bilingual content** fill both Hebrew and English for each enabled field. Leave both empty to use built-in defaults. Add, reorder or remove headings, paragraphs, cards, FAQ entries, dividers, internal links and page buttons. Content is plain text. The announcement is for active members. Rules and privacy information appear during registration. Review these with the founder before public use.
 3. Review registration mode and methods. Disabled provider switches require infrastructure setup. Turning off new registrations must leave existing login access intact.
 4. Check the page preview in both languages. Switch widths to check wrapping. Save a draft to resume later. Drafts are private to founder sessions with MFA. Each save creates a version. A newer version from another session blocks stale writes.

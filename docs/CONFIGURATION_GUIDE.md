@@ -8,7 +8,7 @@ Use [Founder Studio](ADMIN_GUIDE.md) for routine changes. This reference describ
 | methods | Boolean username, email and google. Username defaults on. Optional methods require deployment-side readiness. |
 | public | Title, paired Hebrew and English slogan, introduction, welcome heading, FAQ, rules and privacy text. Up to 30 ordered blocks. Text types are heading, paragraph, card, faqEntry with answer, internalLink and pageButton with target. A divider has only its type. Render as text only. |
 | public.pages | Optional paired about, how, help, calculations, signin, signup and footer text. Only the first four can be link targets. A referenced target must exist. |
-| public.appearance | Language he or en. Palette forest, earth or ocean. Mark spiral, leaf or sun. |
+| public.appearance | Language he or en. Palette forest, earth or ocean. Mark spiral, leaf or sun. Optional accent matchPalette, ochre or plum. Scheme device, light or dark. Typeface sans or serif. Text size standard, largeText or extraLarge. The first option in each list is the default. |
 | public.navigation | Ordered tabs with stable IDs spiral, report, wallet, governance and account. Labels require both languages, up to 30 characters each. Choose a built-in icon per tab. Account and the home tab must be visible. Legacy versions default to all five tabs and Spiral home. |
 | public.navigation gallery settings | Layout spiral or grid. Spiral scale 1, 1.5 or 2. Thumbnail 44, 55 or 70 pixels, spacing 4, 8 or 16 pixels, background garden, sky or plain. Defaults are spiral, 1, 55, 8 and garden. Guest and member galleries share these defaults. |
 | members | Announcement for active members only. Do not include secrets. |

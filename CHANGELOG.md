@@ -95,3 +95,7 @@
 ## 2026-12-18 · B1-content
 
 - Added 0021 for bilingual information sections, login and registration instructions, footer, structured FAQs, dividers, internal links and page buttons. Added guest publication and rollback tests. Older clients need the compatible renderer before using new block types.
+
+## 2026-12-18 · B1-appearance
+
+- Added validated theme, accent, typeface and text size presets in 0022. Shared defaults between preview and publication. Verified text contrast across all supported theme and color combinations.

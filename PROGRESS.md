@@ -1,10 +1,16 @@
 # JAwL handover
 
-**B1-content local checkpoint · pilot incomplete · next B1-extension unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**B1-appearance local checkpoint · pilot incomplete · next B2-extension unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Claim B1-extension for accessible appearance settings in §71, including light and dark display and supported typography. Next migration is 0022. Claude is reviewing security, permissions, wallet and governance separately. Await the findings before planning recovery or orphan-account changes.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Claim B2-extension for no-code formula templates, unit conversions and coefficient edits in §34. Next migration is 0023. Claude is reviewing security, permissions, wallet and governance separately. Await the findings before planning recovery or orphan-account changes.
+
+## B1-appearance · based on 97f2c18
+
+Migration 0022 and src/configuration/appearance.ts share preset choices between Studio, change review and the application. Browser checks cover publication, reset in preview, Hebrew and English at 360px and text contrast for body, heading and active tab across 18 color combinations. This is partial accessibility evidence. Test devices, screen readers and other surfaces separately.
+
+Clean npm ci, build, 14 Node tests, 270 SQL/shell PASS lines including repetitions, 13 mocked Chromium flows, PWA cache check, 3 Deno entry checks and 2 Deno JPEG tests passed. Two older browser selectors were made exact after adding the Match palette option. No hosted changes.
 
 ## B1-content · based on bad716e
 

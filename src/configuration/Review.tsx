@@ -1,3 +1,4 @@
+import { appearanceKeys, options } from "./appearance";
 import { pageIds } from "../core/types";
 import type { Copy, Language, Screen, Settings } from "../core/types";
 import { defaultNavigation } from "./Navigation";
@@ -31,7 +32,8 @@ function fields(data: Settings, t: Translate) {
     defaultNavigation.tabs.find((x) => x.id === id)?.label[lang] ?? id;
   add(t("section_name"), data.name);
   add(t("appTitle"), page.title || "JAwL");
-  add(t("palette"), t(page.appearance?.palette ?? "forest"));
+  for (const k of appearanceKeys)
+    add(t(k), t(page.appearance?.[k] ?? options[k][0]));
   add(
     t("logo"),
     { spiral: "◎", leaf: "🌿", sun: "☀" }[page.appearance?.logo ?? "spiral"],

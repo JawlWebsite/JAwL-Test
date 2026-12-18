@@ -1,3 +1,4 @@
+import { presentation, options, appearanceKeys } from "./appearance";
 import { infoPages, pageIds, type InfoPage } from "../core/types";
 import { Review, contentFields } from "./Review";
 import { PhotoLayout } from "../spiral/PhotoLayout";
@@ -199,26 +200,23 @@ export function Studio({ t, versions, ready }: Props) {
               onChange={(e) => update({ title: e.target.value })}
             />
           </label>
-          <label>
-            {t("palette")}
-            <select
-              value={style.palette ?? "forest"}
-              onChange={(e) =>
-                update({
-                  appearance: {
-                    ...style,
-                    palette: e.target.value as typeof style.palette,
-                  },
-                })
-              }
-            >
-              {["forest", "earth", "ocean"].map((c) => (
-                <option key={c} value={c}>
-                  {t(c)}
-                </option>
-              ))}
-            </select>
-          </label>
+          {appearanceKeys.map((k) => (
+            <label key={k}>
+              {t(k)}
+              <select
+                value={style[k] ?? options[k][0]}
+                onChange={(e) =>
+                  update({ appearance: { ...style, [k]: e.target.value } })
+                }
+              >
+                {options[k].map((id) => (
+                  <option key={id} value={id}>
+                    {t(id)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
           <label>
             {t("logo")}
             <select
@@ -462,7 +460,7 @@ export function Studio({ t, versions, ready }: Props) {
         <div
           className="preview"
           style={{ maxWidth: mobile ? 320 : "100%" }}
-          data-palette={style.palette ?? "forest"}
+          {...presentation(style)}
           lang={lang}
           dir={lang === "he" ? "rtl" : "ltr"}
         >

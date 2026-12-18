@@ -35,7 +35,7 @@ h3 {
 h1 {
   margin-block: 0.3rem 1rem;
   letter-spacing: -0.04em;
-  font-size: 2.4rem;
+  font-size: 2.4em;
 }
 h3 {
   margin-block-start: 1.8rem;
@@ -94,7 +94,7 @@ nav button {
   background: transparent;
   color: var(--green);
   border: none;
-  font-size: 0.92rem;
+  font-size: 0.95em;
 }
 nav button:disabled {
   background: var(--green);
@@ -148,6 +148,10 @@ img {
   border-radius: 1rem;
   margin: 1rem auto;
 }
+.preview {
+  background: var(--paper);
+  color: var(--ink);
+}
 .card {
   background: color-mix(in srgb, var(--green) 8%, transparent);
 }
@@ -160,7 +164,7 @@ img {
 .studio legend,
 summary {
   font-weight: 650;
-  color: var(--green);
+  color: var(--accent);
 }
 .studio details {
   border-block-start: 1px solid var(--border);
@@ -210,12 +214,12 @@ main details fieldset {
 }
 .metrics span {
   flex: 1;
-  font-size: 0.82rem;
+  font-size: 0.9em;
 }
 .metrics b {
   display: block;
-  font-size: 1.2rem;
-  color: var(--green);
+  font-size: 1.25em;
+  color: var(--accent);
 }
 .viewport {
   max-height: 65vh;
@@ -311,8 +315,9 @@ dialog .picture img {
 .tabs > div {
   width: auto;
   flex: 1 1 3.6rem;
+  min-height: 44px;
   text-align: center;
-  font-size: 0.82rem;
+  font-size: 0.9em;
   border-radius: 0.5rem;
   padding: 0.35rem;
   overflow-wrap: anywhere;
@@ -322,7 +327,7 @@ dialog .picture img {
   font-size: 1.3rem;
 }
 .tabs [aria-current] {
-  background: var(--green);
+  background: var(--accent);
   color: var(--paper);
 }
 .studio .tabSettings {
@@ -355,14 +360,56 @@ dialog .picture img {
   scroll-margin-block: 1rem;
 }
 .internalLink {
-  color: var(--green);
+  color: var(--accent);
 }
 .pageButton {
   display: inline-block;
   padding: 0.65rem 1rem;
   border-radius: 0.7rem;
-  background: var(--green);
+  background: var(--accent);
   color: var(--paper);
   font-weight: 600;
   text-decoration: none;
+}
+
+[data-scheme="device"] {
+  color-scheme: light dark;
+}
+[data-scheme="dark"] {
+  color-scheme: dark;
+}
+[data-scheme="light"] {
+  color-scheme: light;
+}
+[data-typeface="sans"] {
+  font-family: system-ui, sans-serif;
+}
+[data-typeface="serif"] {
+  font-family: Georgia, serif;
+}
+[data-text-size="standard"] {
+  font-size: 1rem;
+}
+[data-text-size="largeText"] {
+  font-size: 1.15rem;
+}
+[data-text-size="extraLarge"] {
+  font-size: 1.3rem;
+}
+[data-accent="matchPalette"] {
+  --accent: var(--green);
+}
+[data-accent="ochre"] {
+  --accent: light-dark(#794312, #ffce82);
+}
+[data-accent="plum"] {
+  --accent: light-dark(#752e61, #f8bde2);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.row > *,
+select {
+  min-inline-size: 0;
 }

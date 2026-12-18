@@ -21,7 +21,7 @@ Local evidence is scoped to the files below. A browser mock verifies UI behavior
 |---|---|
 | 1 Landing text | Chromium checks published bilingual introduction, reordered blocks, link destinations and instructions in a separate guest context. See pages.sql for validation. |
 | 2 Welcome | Chromium checks edited welcome preview and published payload, plus an independent member welcome with a configured heading. |
-| 3 Branding | Browser name and palette publication. Built-in marks only. |
+| 3 Branding | Chromium publishes name, palette, leaf mark, accent, dark theme, serif and extra large text. Preview checks body, heading and selected tab contrast at 4.5:1 or higher across 18 combinations of mode, palette and accent. Checks page width in both languages at 360px. Physical devices, assistive technology and uploaded marks remain open. |
 | 4 Tab order | Chromium renames Report in both languages, moves it first, selects it as home and checks after publish. navigation.sql checks published order. |
 | 5 Module visibility | Chromium hides and reactivates Wallet across reloads. navigation.sql rejects hidden home and account. |
 | 6 Field and unit | Browser action builder exercises two fields with distinct units. |

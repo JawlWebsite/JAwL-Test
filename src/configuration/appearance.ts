@@ -1,0 +1,21 @@
+import type { Appearance } from "../core/types";
+
+// First choice in each list is the fallback for earlier publications.
+export const options = {
+  palette: ["forest", "earth", "ocean"],
+  accent: ["matchPalette", "ochre", "plum"],
+  scheme: ["device", "light", "dark"],
+  typeface: ["sans", "serif"],
+  textSize: ["standard", "largeText", "extraLarge"],
+} as const;
+export const appearanceKeys = Object.keys(options) as (keyof typeof options)[];
+
+export function presentation(a: Appearance = {}) {
+  return {
+    "data-palette": a.palette ?? options.palette[0],
+    "data-accent": a.accent ?? options.accent[0],
+    "data-scheme": a.scheme ?? options.scheme[0],
+    "data-typeface": a.typeface ?? options.typeface[0],
+    "data-text-size": a.textSize ?? options.textSize[0],
+  };
+}

@@ -1,3 +1,4 @@
+import { presentation } from "./configuration/appearance";
 import { Spiral } from "./spiral/Spiral";
 import "./style.css";
 import { lazy, Suspense } from "react";
@@ -46,9 +47,13 @@ function App() {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "he" ? "rtl" : "ltr";
   }, [lang]);
+  useEffect(() => {
+    document.documentElement.dataset.scheme =
+      page?.appearance?.scheme ?? "device";
+  }, [page?.appearance?.scheme]);
   const t = tr(lang);
   return (
-    <main data-palette={page?.appearance?.palette ?? "forest"}>
+    <main {...presentation(page?.appearance)}>
       <button
         className="locale"
         onClick={() => setLang(lang === "he" ? "en" : "he")}
