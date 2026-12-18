@@ -55,4 +55,15 @@ for i in $(seq 1 8); do publish 5 >/dev/null & pids="$pids $!"; done
 for pid in $pids; do wait "$pid"; done
 $P -c "select ok((select not visible_photo(photo_key) and photo_path(photo_key) is null from discoveries where id='42000000-0000-0000-0000-000000000004'),'withdrawal wins publication race');
 select ok((select count(*)=1 from audit_log where operation='review_discovery_photo' and entity='42000000-0000-0000-0000-000000000005') and (select count(*)=1 from ledger),'parallel publication retries make one decision and no reward')"
+$P -f tests/discovery/assess.sql
+assess() {
+ $P -c "set role authenticated; set request.jwt.claims='{\"sub\":\"10000000-0000-0000-0000-000000000003\"}'; select submit_assessment('00000000-0000-0000-0000-000000000001',(select photo_key from energy_assessments limit 1),gen_random_uuid(),'question',null,'{\"question\":\"More detail?\"}')"
+}
+assess >"$work/q1" 2>&1 & a=$!
+assess >"$work/q2" 2>&1 & b=$!
+wins=0
+if wait "$a"; then wins=$((wins+1)); else grep -q 'daily assessment limit' "$work/q1"; fi
+if wait "$b"; then wins=$((wins+1)); else grep -q 'daily assessment limit' "$work/q2"; fi
+test "$wins" = 1
+echo "PASS assessment limit under concurrent submissions"
 SUITE

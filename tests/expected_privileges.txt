@@ -49,10 +49,12 @@ F|reward_history(c uuid, before_id bigint)|authenticated
 F|rollback_config(c uuid, to_version integer, expected_version integer)|authenticated,service_role
 F|save_action(c uuid, a uuid, expected_version integer, d jsonb, inputs jsonb, publish boolean)|authenticated
 F|save_config_draft(c uuid, new_data jsonb, expected_version integer)|authenticated
+F|set_assessment_policy(c uuid, expected integer, estimates boolean, questions boolean, notices boolean, daily_limit integer)|authenticated
 F|set_discovery_policy(c uuid, expected integer, enabled boolean, daily_limit integer)|authenticated
 F|set_membership(c uuid, p uuid, s text, why text)|authenticated,service_role
 F|set_voting_policy(c uuid, expected integer, model text, days integer, quorum numeric, threshold numeric, changes boolean)|authenticated
 F|spiral(c uuid, after_key uuid)|anon,authenticated
+F|submit_assessment(c uuid, photo uuid, request_id uuid, kind text, joules numeric, evidence jsonb)|authenticated
 F|submit_discovery(c uuid, request_id uuid, description text, share_members boolean, share_guests boolean, details jsonb)|authenticated
 F|submit_report(c uuid, a uuid, v integer, inputs jsonb, description text, request_id uuid, share_members boolean, share_guests boolean)|authenticated
 F|tally(p uuid)|authenticated
@@ -65,6 +67,7 @@ F|vote(p uuid, choice boolean)|authenticated
 F|withdraw_discovery(event_id uuid)|authenticated
 F|withdraw_photo(report_id uuid)|authenticated
 T|action_versions|authenticated|select
+T|assessment_policies|authenticated|select
 T|assets|authenticated|select
 T|assets|service_role|select,insert,update,delete,truncate
 T|audit_log|authenticated|select
@@ -83,6 +86,7 @@ T|discoveries|authenticated|select
 T|discovery_policies|authenticated|select
 T|discovery_publications|authenticated|select
 T|discovery_withdrawals|authenticated|select
+T|energy_assessments|authenticated|select
 T|invites|service_role|select,insert,update,delete,truncate
 T|ledger|authenticated|select
 T|ledger|service_role|select,insert,update,delete,truncate

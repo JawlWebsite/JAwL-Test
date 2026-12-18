@@ -111,6 +111,8 @@ const rows = {
   explainDecision: ["הסבר שיוצג למבקש", "Reason visible to the requester"],
   spiral: ["ספירלת האנרגיה", "Energy Spiral"],
   grid: ["גלריה", "Grid"],
+  newQuestion: ["בקשה לפרטים נוספים", "More information requested"],
+  newAssessment: ["הוצעה הערכת חיסכון חדשה", "New energy assessment proposed"],
   discoveryQueue: ["בדיקת תמונות לפעולות חדשות", "Discovery photo review"],
   discoveryShared: ["פרסום התמונה אושר", "Photo publication approved"],
   discoveryDeclined: ["פרסום התמונה נדחה", "Photo publication declined"],

@@ -268,3 +268,7 @@
 ## 2026-12-18 · OD3-client
 
 - Added independent photo review with an inspection gate, contributor-visible reasons and separate private decisions.
+
+## 2026-12-18 · OD4-assess
+
+- Added 0039 assessment permissions, scientific proposal validation, separate nonnumeric questions, notification settings and immutable history.
