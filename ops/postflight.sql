@@ -3,7 +3,7 @@ begin transaction isolation level repeatable read read only;
 do $$
 begin
  if (select array_agg(version order by version) from public.schema_migrations)
-   is distinct from array(select generate_series(1,36)) then raise exception 'Expected 0001 through 0036'; end if;
+   is distinct from array(select generate_series(1,37)) then raise exception 'Expected 0001 through 0037'; end if;
  if not exists(select 1 from pg_trigger t join pg_proc p on p.oid=t.tgfoid
    where t.tgrelid='public.memberships'::regclass and t.tgname='founder_guard'
    and t.tgenabled='O' and p.oid='public.guard_founder()'::regprocedure
@@ -19,6 +19,13 @@ begin
  if exists(select 1 from public.reports r where not exists(select 1 from storage.objects o
       where o.bucket_id='jawl-proof' and o.name=r.proof))
  then raise exception 'Report missing proof metadata'; end if;
+ if exists(select 1 from (select id,proof,photo_key from public.reports union all
+   select id,proof,photo_key from public.discoveries) r
+   where not exists(select 1 from public.proof_claims k where k.event_id=r.id and k.proof=r.proof and k.photo_key=r.photo_key))
+ then raise exception 'Proof claim mismatch'; end if;
+ if exists(select 1 from public.discoveries d where not exists(select 1 from storage.objects o
+   where o.bucket_id='jawl-proof' and o.name=d.proof))
+ then raise exception 'Missing discovery proof'; end if;
  if exists(select 1 from public.reports r where r.status='approved' and r.points>0
     and not exists(select 1 from public.ledger l where l.event_key='report:'||r.id and l.community_id=r.community_id
       and l.to_profile=r.contributor and l.amount=r.points and l.type='reward'))

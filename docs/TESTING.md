@@ -52,4 +52,4 @@ Run sh tests/independent_review.sh for the independent calculation, wallet, issu
 
 ### Isolated discovery rehearsal
 
-Run `sh tests/discovery.sh` as a non-root user with PostgreSQL binaries on PATH. It creates a disposable database, applies the current real migration chain, then tests the gated SQL body in tests/discovery/foundation.sql. Never execute the fixture in a hosted project or count it as a migration. It does not write a schema version. The suite checks privilege differences, session and role denial, direct writes, private Storage access, catalog compatibility, proof reuse, quota contention and replay. The synthetic Storage metadata does not validate real image contents.
+Run `sh tests/discovery.sh` as a non-root user with PostgreSQL binaries on PATH. It upgrades a populated 0036 database and verifies proof backfill, then tests the entire current chain in a second database in the same disposable cluster. The suite checks privilege differences, session and role denial, direct writes, private Storage access, catalog compatibility, proof reuse, quota contention and replay. The synthetic Storage metadata does not validate real image contents.
