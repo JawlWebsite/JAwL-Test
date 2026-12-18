@@ -1,5 +1,12 @@
 import type { Copy, Language, Screen } from "../core/types";
 
+export const photoOptions = [
+  "photoActivity",
+  "photoQuantity",
+  "photoReading",
+] as const;
+export type PhotoCheck = (typeof photoOptions)[number];
+
 const copyKeys = [
   "category",
   "description",

@@ -1,4 +1,4 @@
-import { Guidance, type Guide } from "./Guide";
+import { type PhotoCheck, Guidance, type Guide } from "./Guide";
 import { Questions, type Answers, type Question } from "./Questions";
 import { useEffect, useState } from "react";
 import { C, must, sb } from "../api";
@@ -37,11 +37,20 @@ async function normalize(file: File) {
 }
 
 type EvidenceProps = Screen & {
+  photoChecks?: PhotoCheck[];
   action: string;
   version: number;
   inputs: Answers;
 };
-export function Evidence({ t, action, version, inputs }: EvidenceProps) {
+export function Evidence({
+  t,
+  action,
+  version,
+  inputs,
+  photoChecks = [],
+}: EvidenceProps) {
+  const [confirmed, confirmPhoto] = useState<Record<string, boolean>>({});
+  const complete = photoChecks.every((k) => confirmed["_" + k]);
   const [description, describe] = useState("");
   const [members, share] = useState(false),
     [guests, guest] = useState(false);
@@ -50,7 +59,7 @@ export function Evidence({ t, action, version, inputs }: EvidenceProps) {
   const [busy, working] = useState(false),
     [msg, message] = useState("");
   async function submit() {
-    if (!file) return;
+    if (!file || !complete) return;
     working(true);
     try {
       const id = request || crypto.randomUUID();
@@ -70,7 +79,7 @@ export function Evidence({ t, action, version, inputs }: EvidenceProps) {
           c: C,
           a: action,
           v: version,
-          inputs,
+          inputs: { ...inputs, ...confirmed },
           description,
           request_id: id,
           share_members: members,
@@ -103,11 +112,30 @@ export function Evidence({ t, action, version, inputs }: EvidenceProps) {
           type="file"
           accept="image/jpeg,image/png,image/webp"
           onChange={(e) => {
+            confirmPhoto({});
             select(e.target.files?.[0]);
             uploaded("");
           }}
         />
       </label>
+      {!!photoChecks.length && (
+        <fieldset disabled={!file}>
+          <legend>{t("photoConfirm")}</legend>
+          {photoChecks.map((k) => (
+            <label key={k}>
+              <input
+                type="checkbox"
+                checked={confirmed["_" + k] ?? false}
+                required
+                onChange={(e) =>
+                  confirmPhoto({ ...confirmed, ["_" + k]: e.target.checked })
+                }
+              />
+              {t(k)}
+            </label>
+          ))}
+        </fieldset>
+      )}
       <label>
         <input
           type="checkbox"
@@ -128,7 +156,7 @@ export function Evidence({ t, action, version, inputs }: EvidenceProps) {
         />
         {t("shareGuests")}
       </label>
-      <button disabled={!file} onClick={submit}>
+      <button disabled={!file || !complete} onClick={submit}>
         {t("report")}
       </button>
       {msg && <p role="alert">{t(msg)}</p>}
@@ -159,6 +187,7 @@ type Report = {
       fields: { label: Copy; unit: string; key: string }[];
       questions?: Question[];
       guide?: Guide;
+      photoChecks?: PhotoCheck[];
       formula: unknown;
       assumptions: string;
     };
@@ -215,6 +244,16 @@ function Review({ r, t, admin }: Screen & { r: Report; admin: boolean }) {
         · v{r.version}
       </p>
       <Guidance t={t} guide={d.guide} />
+      {!!d.photoChecks?.length && (
+        <section className="proofChecks">
+          <strong>{t("photoReview")}</strong>
+          {d.photoChecks.map((k) => (
+            <p key={k}>
+              {t(k)} · {t(r.inputs["_" + k] === true ? "checked" : "unchecked")}
+            </p>
+          ))}
+        </section>
+      )}
       <p>{r.description}</p>
       {d.fields.map((f) => (
         <p key={f.key}>

@@ -846,7 +846,13 @@ test("founder publishes report questions and reviews private responses with a pr
       .postDataJSON();
     expect(uploaded).toBeTruthy();
     expect([share_members, share_guests]).toEqual([false, false]);
-    expect(inputs).toEqual({ x1: 1, q1: "Private answer", q2: true, q3: "1" });
+    expect(inputs).toEqual({
+      _photoActivity: true,
+      x1: 1,
+      q1: "Private answer",
+      q2: true,
+      q3: "1",
+    });
     reports.push({
       id: request_id,
       status: "pending",
@@ -865,6 +871,7 @@ test("founder publishes report questions and reviews private responses with a pr
     .getByRole("combobox", { name: "New action from template" })
     .selectOption("quantityCoeff");
   await editor.getByLabel("Assumptions and sources").fill("Reviewed fixture");
+  await editor.getByLabel("The action or result is visible").check();
   await editor.getByLabel("Report default").fill("2");
   const guide = editor.locator(".guideEditor");
   await guide.locator("summary").click();
@@ -935,6 +942,15 @@ test("founder publishes report questions and reviews private responses with a pr
       "base64",
     ),
   });
+  const required = calculator.getByLabel("The action or result is visible");
+  const send = calculator.getByRole("button", { name: "Submit for review" });
+  await expect(send).toBeDisabled();
+  await required.check();
+  await expect(send).toBeEnabled();
+  await calculator.getByLabel("Required proof photo").dispatchEvent("change");
+  await expect(required).not.toBeChecked();
+  await expect(send).toBeDisabled();
+  await required.check();
   await calculator.getByRole("button", { name: "Submit for review" }).click();
   await expect(
     calculator.getByText("Submitted for review", { exact: true }),
@@ -945,6 +961,9 @@ test("founder publishes report questions and reviews private responses with a pr
   await queue.locator("summary").first().click();
   await expect(queue.locator(".guidance")).toContainText(
     "Show the drying rack",
+  );
+  await expect(queue.locator(".proofChecks")).toContainText(
+    "The action or result is visible",
   );
   await expect(queue.locator(".questions")).toContainText("Private answer");
   await expect(queue.locator(".questions")).toContainText("Location · Office");

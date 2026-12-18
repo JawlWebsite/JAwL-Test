@@ -1,4 +1,10 @@
-import { GuideEditor, Guidance, type Guide } from "./Guide";
+import {
+  photoOptions,
+  type PhotoCheck,
+  GuideEditor,
+  Guidance,
+  type Guide,
+} from "./Guide";
 import {
   Questions,
   QuestionEditor,
@@ -29,6 +35,7 @@ type Definition = {
   defaults?: Record<string, number>;
   questions?: Question[];
   guide?: Guide;
+  photoChecks?: PhotoCheck[];
   formula: Expression;
   rounding?: "nearest" | "down";
   rate: number;
@@ -448,6 +455,27 @@ export function Designer({ t }: Screen) {
           guide={d.guide}
           change={(guide) => change({ guide })}
         />
+        <fieldset>
+          <legend>{t("photoRules")}</legend>
+          <p>{t("evidenceRule")}</p>
+          {photoOptions.map((key) => (
+            <label key={key}>
+              <input
+                type="checkbox"
+                checked={d.photoChecks?.includes(key) ?? false}
+                onChange={(e) => {
+                  const checks = d.photoChecks ?? [];
+                  change({
+                    photoChecks: e.target.checked
+                      ? [...checks, key]
+                      : checks.filter((x) => x !== key),
+                  });
+                }}
+              />
+              {t(key)}
+            </label>
+          ))}
+        </fieldset>
         <label>
           {t("assumptions")}
           <textarea
@@ -793,6 +821,7 @@ export function Estimates({ t }: Screen) {
                 {output(quote)}
                 <Evidence
                   t={t}
+                  photoChecks={action.definition.photoChecks}
                   action={id}
                   version={action.version}
                   inputs={values}

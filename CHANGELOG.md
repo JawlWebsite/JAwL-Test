@@ -156,3 +156,7 @@
 ## 2026-12-18 · G2-audit
 
 - Reconciled all 85 numbered rows against the current roadmap and retained the final independent documents in docs/proposals/audit.
+
+## 2026-12-18 · B2-proof
+
+- Added versioned photo confirmations to submission and review in 0029, Designer, Guide, Reports and i18n.

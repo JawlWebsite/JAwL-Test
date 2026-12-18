@@ -185,6 +185,24 @@ const rows = {
   actionIcon: ["סמל פעולה", "Action icon"],
   instructions: ["הנחיות", "Instructions"],
   evidence: ["הנחיות לצילום", "Photo instructions"],
+  photoRules: ["מה חייב להופיע בתמונה?", "Required photo details"],
+  photoConfirm: ["אישור פרטים בתמונה שנבחרה", "Confirm what this photo shows"],
+  photoReview: [
+    "בדקו את התמונה מול הצהרת המדווח",
+    "Check the photo against the reporter’s confirmations",
+  ],
+  photoActivity: [
+    "הפעולה או התוצאה נראות בבירור",
+    "The action or result is visible",
+  ],
+  photoQuantity: [
+    "ניתן לראות את הכמות שדווחה",
+    "The reported quantity is visible",
+  ],
+  photoReading: [
+    "ניתן לקרוא את המדידה ואת יחידת המידה",
+    "The reading and its unit are legible",
+  ],
   evidenceRule: [
     "הצילום חובה בכל דיווח. פרטו מה להראות בלי לחשוף מידע אישי.",
     "A photo is required for each report. Explain what it should show without exposing personal information.",

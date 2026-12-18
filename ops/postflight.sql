@@ -3,7 +3,7 @@ begin transaction isolation level repeatable read read only;
 do $$
 begin
  if (select array_agg(version order by version) from public.schema_migrations)
-   is distinct from array(select generate_series(1,28)) then raise exception 'Expected 0001 through 0028'; end if;
+   is distinct from array(select generate_series(1,29)) then raise exception 'Expected 0001 through 0029'; end if;
  if not exists(select 1 from pg_trigger t join pg_proc p on p.oid=t.tgfoid
    where t.tgrelid='public.memberships'::regclass and t.tgname='founder_guard'
    and t.tgenabled='O' and p.oid='public.guard_founder()'::regprocedure

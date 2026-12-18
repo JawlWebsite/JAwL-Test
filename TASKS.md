@@ -5,7 +5,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] W1 — Reconcile source, migrations and tests. Establish shared checkpoints and isolated SQL tests.
 
 ## P0 · Phase A security and preservation
-- [ ] B2-proof (Codex, 721f0c8) — versioned photo requirements with private confirmations and pinned review
+- [x] B2-proof — Added versioned photo confirmations to submission and review in 0029, Designer, Guide, Reports and i18n.
 - [x] G2-audit — Reconciled all 85 numbered rows against the current roadmap and retained the final independent documents in docs/proposals/audit.
 - [x] R2 — Added a Windows owner guide, settings inventory, status query and separate fresh install bundle.
 - [x] R3 — Restricted deploy.yml to manual dispatch on main with matching full commit input and repository approval variable.
@@ -40,7 +40,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] B2-defaults — Versioned numeric defaults and editable member prefill.
 - [x] B2-rounding — Use the same versioned rounding in estimates and approvals.
 - [x] B2-units — Add alternate entry units for duration, distance and energy in generated fields.
-- [ ] B2-extension — Add independent reward policies and limits, structured evidence settings, named coefficients, conditional operations, additional unit checks, fixed and individually reviewed outcomes, scheduled changes and full §33–35 validation. Ensure no retroactive changes.
+- [ ] B2-extension — Add independent reward policies and limits, named coefficients, conditional operations, additional unit checks, fixed and individually reviewed outcomes, scheduled changes and full §33–35 validation. Ensure no retroactive changes.
 
 ## P2 · Functional community release
 
