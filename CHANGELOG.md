@@ -284,3 +284,7 @@
 ## 2026-12-18 · OD5-client
 
 - Connected Founder reward policy settings, source selection, manual calculation revisions, separate energy outcomes and exact confirmation.
+
+## 2026-12-18 · OD6-promotion
+
+- Added guarded 0041 for private, audited promotion to a reproducible inactive draft.

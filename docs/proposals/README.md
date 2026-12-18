@@ -59,3 +59,5 @@ Exactly six additions in tests/expected_privileges.txt after the four-entry isol
 0039 adds four authenticated capabilities. SELECT on assessment_policies is scoped to active membership. energy_assessments SELECT is limited to a contributor or MFA Founder via discovery RLS and active assessors viewing their own submissions on a visible photo. set_assessment_policy checks Founder MFA. submit_assessment checks current membership, photo access, policy and a serialized member quota. No new guest or service grants.
 
 0040 adds five authenticated capabilities. SELECT on discovery_rewards requires active membership. SELECT on discovery_energy follows the original discovery owner or MFA Founder. Only the MFA Founder can use set_discovery_rewards, discovery_quote or decide_energy. The verified_energy view and assessment closing trigger are private. All prior grants remain unchanged.
+
+0041 adds authenticated SELECT on discovery_promotions behind Founder MFA RLS and authenticated EXECUTE on promote_discovery with need_founder. No direct writes, anonymous access or service grants.

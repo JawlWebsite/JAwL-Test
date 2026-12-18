@@ -73,5 +73,5 @@ for i in $(seq 1 10); do
  pids="$pids $!"
 done
 for pid in $pids; do wait "$pid"; done
-$P -f tests/discovery/outcomes.sql -f ops/postflight.sql
+$P -f tests/discovery/outcomes.sql -f tests/discovery/promote.sql -f ops/postflight.sql
 SUITE

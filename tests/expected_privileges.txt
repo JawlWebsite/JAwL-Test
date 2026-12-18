@@ -30,6 +30,7 @@ F|need_founder(c uuid)|authenticated,service_role
 F|new_recovery_codes()|authenticated,service_role
 F|photo_path(k uuid)|service_role
 F|preview_action(c uuid, d jsonb, inputs jsonb)|authenticated
+F|promote_discovery(c uuid, event_id uuid, a uuid, d jsonb, inputs jsonb)|authenticated
 F|propose(c uuid, proposal_id uuid, title text, category text, description text, rationale text, submit boolean)|authenticated
 F|publish_config(c uuid, new_data jsonb, expected_version integer, why text)|authenticated,service_role
 F|rate_ok(k text, max integer, secs integer)|service_role
@@ -88,6 +89,7 @@ T|config_versions|service_role|select,insert,update,delete,truncate
 T|discoveries|authenticated|select
 T|discovery_energy|authenticated|select
 T|discovery_policies|authenticated|select
+T|discovery_promotions|authenticated|select
 T|discovery_publications|authenticated|select
 T|discovery_rewards|authenticated|select
 T|discovery_withdrawals|authenticated|select

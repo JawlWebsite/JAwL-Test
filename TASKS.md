@@ -61,7 +61,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 
 ## Priority · Open Environmental Action Discovery and Community Energy Assessment
 
-Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C1-extension and C1-audit custom actions, alongside B2, D1/D2 and F1. Claude completed 0036 and retains A2 ownership. Codex integrated discovery foundations in **0037**. 0038 adds separate publication. 0039 adds community assessments. 0040 adds independent energy decisions. Claim 0041 before extending the schema. Antigravity has no implementation assignment. Check GitHub before claiming work, avoid concurrent edits to the same files and never integrate research data without Founder approval.
+Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C1-extension and C1-audit custom actions, alongside B2, D1/D2 and F1. Claude completed 0036 and retains A2 ownership. Codex integrated discovery foundations in **0037**. 0038 adds separate publication. 0039 adds community assessments. 0040 adds independent energy decisions. 0041 adds private promotion. Claim 0042 before extending the schema. Antigravity has no implementation assignment. Check GitHub before claiming work, avoid concurrent edits to the same files and never integrate research data without Founder approval.
 
 - [x] OD0 — Record scope, dependencies and test gates. Original 85 numbered sections retained.
 - [x] OD1 — Added the member Spiral discovery status contract in Spiral, i18n and docs/API.md with one photo per key and no placeholder amounts.
@@ -77,7 +77,7 @@ Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C
 - [x] OD5-energy — Added 0040 for versioned discovery terms and one immutable decision per discovery.
 - [x] OD5-client — Connected Founder reward policy settings, source selection, manual calculation revisions, separate energy outcomes and exact confirmation.
 - [ ] OD5 — Remaining work includes duplicate image screening, downward discovery corrections, hosted wallet and aggregate reconciliation. Core decision and issuance are implemented in 0040 and OD5-client. Energy rejection does not unpublish.
-- [ ] OD6-promotion (Codex, f1fbb50) — Reserve 0041 for private links from approved discovery to a new validated catalog draft.
+- [x] OD6-promotion — Added guarded 0041 for private, audited promotion to a reproducible inactive draft.
 - [ ] OD6 — Founder Studio promotion into an inactive action draft through Designer with validated formula tree, named coefficients, units, references and evidence rules. Exclude private identifiers and text. Require preview and explicit publication. Retain versioned origin without re-crediting.
 - [ ] OD7 — Complete SMOKE_TESTS OD1–OD6, role and privilege diffs, concurrency, browser, no-code and catalog regressions, populated upgrade and backup restoration. Update release order for SQL, Storage and photo Edge, client, then optional activation. Obtain explicit approval before any hosted operation.
 
