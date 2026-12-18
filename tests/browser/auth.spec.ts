@@ -393,7 +393,7 @@ test("founder builds two input formula and publishes after preview", async ({
     return r.fulfill({ json: 1 });
   });
   const editor = page.locator(".designer");
-  await editor.locator("summary").click();
+  await editor.locator(":scope > summary").click();
   await editor.getByLabel("Action · en").fill("Appliances");
   await editor.getByLabel("Action · he").fill("מכשירים");
   await editor.getByLabel("Assumptions").fill("Fixture");
@@ -710,7 +710,7 @@ test("a template becomes a new action and coefficient edits require a fresh prev
 }) => {
   await founder(page);
   const editor = page.locator(".designer");
-  await editor.locator("summary").click();
+  await editor.locator(":scope > summary").click();
   const template = editor.getByRole("combobox", {
     name: "New action from template",
   });
@@ -806,12 +806,22 @@ test("founder publishes report questions and reviews private responses with a pr
   await page.route("**/rpc/preview_action", (r) => r.fulfill({ json: quote }));
   await page.route("**/rpc/save_action", (r) => {
     const { a, d, inputs } = r.request().postDataJSON();
+    expect(d.guide.position).toBe(4);
     catalog.push({
       action_id: a,
       version: 1,
       published: true,
       definition: d,
       sample: inputs,
+    });
+    catalog.push({
+      ...catalog[0],
+      action_id: "other",
+      definition: {
+        ...d,
+        name: { he: "הליכה", en: "Walking" },
+        guide: { position: 1, category: { en: "Travel", he: "תחבורה" } },
+      },
     });
     return r.fulfill({ json: 1 });
   });
@@ -847,11 +857,27 @@ test("founder publishes report questions and reviews private responses with a pr
     return r.fulfill({ json: request_id });
   });
   const editor = page.locator(".designer");
-  await editor.locator("summary").click();
+  await editor.locator(":scope > summary").click();
   await editor
     .getByRole("combobox", { name: "New action from template" })
     .selectOption("quantityCoeff");
   await editor.getByLabel("Assumptions and sources").fill("Reviewed fixture");
+  const guide = editor.locator(".guideEditor");
+  await guide.locator("summary").click();
+  await guide.getByLabel("Display order").fill("4");
+  await guide.getByRole("combobox", { name: "Action icon" }).selectOption("🌱");
+  const category = guide.getByRole("group", { name: "Category", exact: true });
+  await category.getByLabel("English").fill("Household");
+  await category.getByLabel("עברית").fill("בית");
+  const evidence = guide.getByRole("group", {
+    name: "Photo instructions",
+    exact: true,
+  });
+  await evidence.getByLabel("English").fill("Show the drying rack");
+  await evidence.getByLabel("עברית").fill("צלמו את מתקן הייבוש");
+  await expect(guide.locator(".guidance")).toContainText(
+    "Show the drying rack",
+  );
   const builder = editor.locator("section.questions");
   for (const label of ["Add text", "Add checkbox", "Add dropdown"])
     await builder.getByRole("button", { name: label }).click();
@@ -872,9 +898,20 @@ test("founder publishes report questions and reviews private responses with a pr
     has: page.locator("summary", { hasText: "Energy savings estimate" }),
   });
   await calculator.locator("summary").click();
+  const choices = calculator
+    .getByRole("combobox", { name: "Action", exact: true })
+    .locator("option");
+  await expect(choices.nth(1)).toHaveText("Walking");
+  await calculator
+    .getByRole("combobox", { name: "Category", exact: true })
+    .selectOption({ label: "Household" });
+  await expect(choices).toHaveCount(2);
   await calculator
     .getByRole("combobox", { name: "Action", exact: true })
     .selectOption({ index: 1 });
+  await expect(calculator.locator(".guidance")).toContainText(
+    "Show the drying rack",
+  );
   await calculator.getByLabel("Cycles avoided").fill("1");
   await calculator.getByLabel("Detail").fill("Private answer");
   await expect(
@@ -901,6 +938,9 @@ test("founder publishes report questions and reviews private responses with a pr
     .locator("details")
     .filter({ has: page.locator("summary", { hasText: "Review queue · 1" }) });
   await queue.locator("summary").first().click();
+  await expect(queue.locator(".guidance")).toContainText(
+    "Show the drying rack",
+  );
   await expect(queue.locator(".questions")).toContainText("Private answer");
   await expect(queue.locator(".questions")).toContainText("Location · Office");
 });

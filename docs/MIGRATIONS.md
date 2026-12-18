@@ -22,3 +22,5 @@ Local coverage uses PostgreSQL 17 with synthetic Supabase tables. tests/run.sh c
 0023 removes direct API access to ledger and audit identity sequences. Verify the owner can still issue rewards and record audit events. Compare each permission change with docs/proposals/README.md and verify the protected registration summary with separate MFA and member sessions.
 
 0024 preserves numeric-only versions. Use a matched client before enabling actions with required questions. Never revert the gallery to the original 0016 projection once private answers exist. Verify the numeric projection, both profile relationships and snapshot approval in isolation.
+
+0025 extends action validation with optional guidance and catalog settings. Existing definitions continue through the same evaluator. Use the matched editor to publish new guidance. Earlier submissions keep the evidence instructions from their pinned version.

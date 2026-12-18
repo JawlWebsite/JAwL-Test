@@ -1,10 +1,16 @@
 # JAwL handover
 
-**B2-questions local checkpoint · pilot incomplete · next B2-extension unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**B2-catalog local checkpoint · pilot incomplete · next G2-candidate unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Claim B2-extension for action categories, ordering and bilingual evidence instructions, then prepare the G2 candidate. Next migration is 0025. See docs/proposals/README.md for the disposition of Claude’s findings.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Claim G2-candidate for the consolidated release rehearsal and package. Next migration is 0026. See docs/proposals/README.md for the disposition of Claude’s findings.
+
+## B2-catalog · based on 7098609
+
+0025, Guide.tsx, Designer.tsx and Reports.tsx implement editable catalog order, built-in icons, bilingual categories and report and proof guidance. The browser checks member filtering, display order and the reviewer’s guidance. The database rejects invalid guidance and pins old instructions. Proof remains mandatory. Structured evidence rules and upload abuse controls are still open.
+
+Clean npm ci and build, 14 Node tests, 326 SQL/shell PASS lines including repetitions, unchanged privilege snapshot, all 15 mocked browser flows, PWA cache, three Deno entry checks and two Deno image tests passed.
 
 ## B2-questions · based on a80f176
 

@@ -1,3 +1,4 @@
+import { GuideEditor, Guidance, type Guide } from "./Guide";
 import {
   Questions,
   QuestionEditor,
@@ -26,6 +27,7 @@ type Definition = {
   name: Copy;
   fields: Field[];
   questions?: Question[];
+  guide?: Guide;
   formula: Expression;
   rate: number;
   cap: number;
@@ -242,9 +244,14 @@ async function catalog(publishedOnly: boolean) {
   const latest = new Map<string, Action>();
   for (const row of rows)
     if (!latest.has(row.action_id)) latest.set(row.action_id, row);
-  return Array.from(latest.values()).filter(
-    (x) => !publishedOnly || x.definition.active,
-  );
+  return Array.from(latest.values())
+    .filter((x) => !publishedOnly || x.definition.active)
+    .sort(
+      (a, b) =>
+        (a.definition.guide?.position ?? 0) -
+          (b.definition.guide?.position ?? 0) ||
+        a.action_id.localeCompare(b.action_id),
+    );
 }
 export function Designer({ t }: Screen) {
   const lang = t("languageCode") as Language;
@@ -354,6 +361,11 @@ export function Designer({ t }: Screen) {
             />
           </label>
         ))}
+        <GuideEditor
+          t={t}
+          guide={d.guide}
+          change={(guide) => change({ guide })}
+        />
         <label>
           {t("assumptions")}
           <textarea
@@ -529,6 +541,13 @@ export function Designer({ t }: Screen) {
 }
 
 export function Estimates({ t }: Screen) {
+  const lang = t("languageCode") as Language;
+  const [category, filter] = useState("");
+  const categoryId = (guide?: Guide) =>
+    guide?.category
+      ? JSON.stringify([guide.category.he, guide.category.en])
+      : "";
+
   const [actions, list] = useState<Action[]>([]);
   const [id, choose] = useState("");
   const [values, change] = useState<Answers>({});
@@ -541,6 +560,8 @@ export function Estimates({ t }: Screen) {
         .then((rows) => {
           list(rows);
           choose("");
+          filter("");
+          change({});
           show(null);
         })
         .catch(() => fail(true));
@@ -548,12 +569,43 @@ export function Estimates({ t }: Screen) {
     window.addEventListener("catalog-change", load);
     return () => window.removeEventListener("catalog-change", load);
   }, []);
-  const action = actions.find((x) => x.action_id === id);
+  const categories = new Map<string, string>();
+  for (const {
+    definition: { guide },
+  } of actions)
+    if (guide?.category)
+      categories.set(categoryId(guide), guide.category[lang]);
+  const visible = category
+    ? actions.filter((x) => categoryId(x.definition.guide) === category)
+    : actions;
+  const action = visible.find((x) => x.action_id === id);
   if (!actions.length) return error ? <p role="alert">{t("error")}</p> : null;
   return (
     <details>
       <summary>{t("calculator")}</summary>
       <fieldset disabled={busy}>
+        {!!categories.size && (
+          <label>
+            {t("category")}
+            <select
+              value={category}
+              onChange={(e) => {
+                filter(e.target.value);
+                choose("");
+                change({});
+                show(null);
+                fail(false);
+              }}
+            >
+              <option value="">{t("allCategories")}</option>
+              {Array.from(categories, ([key, label]) => (
+                <option value={key} key={key}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <select
           value={id}
           aria-label={t("action")}
@@ -565,14 +617,15 @@ export function Estimates({ t }: Screen) {
           }}
         >
           <option value="">{t("action")}</option>
-          {actions.map((x) => (
+          {visible.map((x) => (
             <option value={x.action_id} key={x.action_id}>
-              {x.definition.name[t("languageCode") as Language]}
+              {x.definition.guide?.icon} {x.definition.name[lang]}
             </option>
           ))}
         </select>
         {action && (
           <>
+            <Guidance guide={action.definition.guide} t={t} />
             <p>{action.definition.assumptions}</p>
             <p className="formulaSummary">
               {t("expression")}

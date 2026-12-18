@@ -427,3 +427,7 @@ select {
 .questions .row > button {
   flex: 1 1 7rem;
 }
+
+.guidance p {
+  white-space: pre-wrap;
+}

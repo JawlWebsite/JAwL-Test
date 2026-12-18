@@ -111,3 +111,7 @@
 ## 2026-12-18 · B2-questions
 
 - Added bilingual text, checkbox and dropdown fields from design through reporting and review. Migration 0024 keeps answers out of formulas and the Spiral. Pinned the report contributor join and added tests for private answers and proof submission.
+
+## 2026-12-18 · B2-catalog
+
+- Added editable bilingual categories, display order, icons, action descriptions and photo guidance with pinned version review in 0025. Added member filtering and tests for ordering and guidance changes.

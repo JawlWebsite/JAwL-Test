@@ -180,6 +180,16 @@ const rows = {
     "שינוי יחידה אינו משנה את הנוסחה. בדקו את מקדמי ההמרה.",
     "Changing a unit leaves the formula unchanged. Check the conversion factors.",
   ],
+  actionGuide: ["קטגוריה והנחיות לפעולה", "Category and action guidance"],
+  actionPosition: ["סדר הצגה (הנמוך תחילה)", "Display order (lowest first)"],
+  actionIcon: ["סמל פעולה", "Action icon"],
+  instructions: ["הנחיות", "Instructions"],
+  evidence: ["הנחיות לצילום", "Photo instructions"],
+  evidenceRule: [
+    "הצילום חובה בכל דיווח. פרטו מה להראות בלי לחשוף מידע אישי.",
+    "A photo is required for each report. Explain what it should show without exposing personal information.",
+  ],
+  allCategories: ["כל הקטגוריות", "All categories"],
   reportQuestions: ["שאלות לדיווח", "Report questions"],
   sampleNotice: [
     "תשובות הבדיקה נשמרות עם הגדרת הפעולה וגלויות לחברים בפרסום. השתמשו בדוגמאות בלבד.",

@@ -1,3 +1,4 @@
+import { Guidance, type Guide } from "./Guide";
 import { Questions, type Answers, type Question } from "./Questions";
 import { useEffect, useState } from "react";
 import { C, must, sb } from "../api";
@@ -157,6 +158,7 @@ type Report = {
       name: Copy;
       fields: { label: Copy; unit: string; key: string }[];
       questions?: Question[];
+      guide?: Guide;
       formula: unknown;
       assumptions: string;
     };
@@ -212,6 +214,7 @@ function Review({ r, t, admin }: Screen & { r: Report; admin: boolean }) {
         {r.profiles.display_name} · {new Date(r.submitted_at).toLocaleString()}{" "}
         · v{r.version}
       </p>
+      <Guidance t={t} guide={d.guide} />
       <p>{r.description}</p>
       {d.fields.map((f) => (
         <p key={f.key}>

@@ -2,6 +2,7 @@ begin;
 \set c '''00000000-0000-0000-0000-000000000001'''
 select gen_random_uuid() as id,gen_random_uuid() as proof,
  '{"name":{"en":"Example","he":"דוגמה"},"assumptions":"fixture","active":true,"boundary":"electricity","rate":1000,"cap":20000,
+ "guide":{"category":{"en":"Home","he":"בית"},"evidence":{"en":"Rack","he":"מתקן"},"position":4,"icon":"🌱"},
  "fields":[{"key":"x1","label":{"en":"Cycles","he":"מחזורים"},"unit":"count","min":1,"max":10,"integer":true}],
  "formula":["*","x1",1000],"questions":[
  {"key":"q1","kind":"text","required":false,"label":{"en":"Private detail","he":"פרט"}},
@@ -23,6 +24,10 @@ select denied(format('select preview_action(%L,%L,%L)',:c,:'d',input),reason) fr
  (:'answers'::jsonb||'{"extra":"x"}','unexpected input')
 ) x(input,reason);
 select denied(format('select preview_action(%L,%L,%L)',:c,definition,:'answers'),reason) from (values
+ (jsonb_set(:'d','{guide,icon}','"url(hidden)"'),'invalid guide'),
+ (jsonb_set(:'d','{guide,position}','-1'),'invalid guide'),
+ (jsonb_set(:'d','{guide,disableProof}','true'),'invalid guide'),
+ (:'d'::jsonb#-'{guide,evidence,he}','invalid guide text'),
  (jsonb_set(:'d','{formula}','"q1"'),'unknown variable'),
  (jsonb_set(:'d','{questions,1,key}','"q1"'),'invalid question'),
  (jsonb_set(:'d','{questions,0,kind}','"script"'),'invalid question'),
@@ -36,8 +41,8 @@ insert into storage.objects values('jawl-proof',:c||'/'||:'proof'||'.jpg',auth.u
 select submit_report(:c,:'id',1,:'answers','fixture',:'proof',true,true);
 select ok((select inputs=:'answers'::jsonb from reports where id=:'proof'),'reporter sees own answers');
 set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000007","aal":"aal2"}';
-select save_action(:c,:'id',1,jsonb_set(:'d','{questions,2,options,1,en}','"Garden"'),:'sample',true);
-select ok((select inputs=:'answers'::jsonb and definition#>>'{questions,2,options,1,en}'='Work'
+select save_action(:c,:'id',1,jsonb_set(jsonb_set(:'d','{questions,2,options,1,en}','"Garden"'),'{guide,evidence,en}','"Replacement"'),:'sample',true);
+select ok((select inputs=:'answers'::jsonb and definition#>>'{questions,2,options,1,en}'='Work' and definition#>>'{guide,evidence,en}'='Rack'
  from reports join action_versions using(community_id,action_id,version) where id=:'proof'),'review keeps original choice labels and answers');
 select ok(review_report(:'proof','approved',null,null,2,true)=2,'approval uses original numeric estimate');
 set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000003"}';
