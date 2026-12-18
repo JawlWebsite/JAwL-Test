@@ -248,3 +248,7 @@
 ## 2026-12-18 · OD2
 
 - Tested the isolated discovery submission foundation before migration integration.
+
+## 2026-12-18 · A2-integrate
+
+- Integrated Claude’s 0036 recovery history, rotation limit, private notices and owner-only login replacement with matching SQL tests and release guards.

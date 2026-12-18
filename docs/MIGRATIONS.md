@@ -1,6 +1,6 @@
 # Safe incremental updates
 
-Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0035 order, gates and checks. The ops SQL files only read the selected database.
+Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0036 order, gates and checks. The ops SQL files only read the selected database.
 
 These are instructions for isolated rehearsal. Live Supabase, secrets, functions and site changes require explicit founder approval. Never reset an existing installation or remove accounts to make an upgrade pass.
 
@@ -46,3 +46,4 @@ Local coverage uses PostgreSQL 17 with synthetic Supabase tables. tests/run.sh c
 0034 adds one downward adjustment per report credit through an append-only ledger entry. An exact retry returns the original receipt. An inactive account or insufficient balance blocks the entire transaction. Gross issuance, physical measurements and earlier reports remain historical. The wallet and newly opened earned-weight votes use net earned points. Prior vote snapshots stay immutable. Corrections never reopen a daily or weekly allowance.
 
 0035 widens the proposal state constraint and read policy for published proposals. No existing rows are reclassified. The authenticated Founder can still publish and open together from legacy clients. The new interface separates publication from the snapshot. Closing writes an audit event.
+0036 keeps recovery code history (used codes are marked, never deleted), writes private notices for rotation, revocation, redemption and founder login replacement, bounds rotations to protect the table, and tightens the owner-only founder login replacement (reason required, unlinked non-internal identity, both sessions revoked). No existing rows change. Migration order is checked at the start.

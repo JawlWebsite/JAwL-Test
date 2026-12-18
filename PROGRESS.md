@@ -1,18 +1,20 @@
 # JAwL handover
 
-**OD2 · isolated rehearsal only · Next inspect the supplied Claude package with explicit Founder authorization for integration. Keep 0037 reserved.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**A2-integrate · isolated rehearsal only · Next OD2-integration, guarded 0037.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. Before the interruption the last verified feature was 613f9b1 (recovery code visibility), followed by the task claim 7515e4f. Development schema ends at 0035. Next migration is 0036, already drafted in d99076f on origin/wip/a2-recovery-0036-7515e4f. After integration the next free number is 0037. Claude owns all account recovery work including 0036 until explicitly released. Independent client work needs no migration. 0037 is reserved for Codex discovery foundations. 0038 is the next unreserved number. Gemini research is excluded pending Founder approval.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0036. Next migration is 0037, reserved for Codex discovery foundations. 0038 is unreserved. Claude owns any further account recovery implementation. Antigravity has no implementation claim. Gemini data remains excluded pending Founder approval.
 
 ### Founder-approved discovery extension · OD0
 
-OD2 in progress. Use only the disposable test harness for the pre-integration SQL under tests/discovery. Do not run a staged body in the SQL editor. Wait for the real 0036 before adding 0037 to the ordered chain. No migrations or schema history changes in this milestone.
+Read the 15-point decision in docs/DECISIONS.md and the additions in docs/SPEC.md. OD1 read contract and OD2 isolated proof rehearsal are complete. Next integrate the fixture via a guarded numbered migration and test existing proof backfill. Do not run tests/discovery/foundation.sql manually. Smoke OD1–OD6 remain pending.
 
-Verified prior checkpoint 3ed5b62. Read the 15-point decision and marked SPEC additions. Codex owns OD1 in Spiral, i18n and browser tests. Implement the read contract first. Then coordinate OD2 with Claude through TASKS and check the actual migration chain. Keep 0036 untouched. Never ship a gap or invent a schema record. Antigravity has no assigned code. The other contributors need only this branch. Smoke cases OD1–OD6 are pending. No changes to hosted environments.
+### Recovery checkpoint disposition
 
-### Interrupted 0036 checkpoint
+Claude completed A2 using d99076f as the starting point. The integrated source supersedes the earlier e3a12ff WIP, the first patch snapshot 0d47245 on wip/integrate-claude-a7c7577 and the instructions below. Do not replay any of them. Further recovery work remains with Claude. The server rejects rotation with "try later" once 40 codes have retired during the preceding hour. The existing client still displays generic uncertainty on RPC failure. Review messaging separately with Claude.
+
+### Interrupted 0036 checkpoint · historical only
 
 - Draft file list from git diff 7515e4f..d99076f includes supabase/migrations/0036_recovery_notices.sql, src/i18n.ts, tests/recovery.sql, tests/review.sql, ops/package.py, ops/postflight.sql, ops/status.sql, AGENTS.md, PROGRESS.md, README.md, SETUP.md, SMOKE_TESTS.md and docs/{BACKUP,DATA_MODEL,MIGRATIONS,RELEASE_CANDIDATE}.md.
 - The draft preserves old code hashes as invalidated during owner-only Founder reassignment, revokes both logins’ sessions, serializes code changes and adds private bilingual notices. Code consumption occurs before the separate Edge password change. The notice cannot promise a password change succeeded.
@@ -20,6 +22,12 @@ Verified prior checkpoint 3ed5b62. Read the 15-point decision and marked SPEC ad
 - Claude only — resume A2-recovery-audit on dev with the current base SHA. Inspect git diff 7515e4f..d99076f and intervening work. Apply git cherry-pick -n d99076f on a clean development checkout, retaining this newer handover in PROGRESS.md if it conflicts. Do not replace the current roadmap or replay older WIP. Verify the 0036 slot is still free first.
 - Review locking, reserved aliases and replacement identity checks, confirm both old sessions fail and a fresh MFA login works. Assert exact failure reasons and recipient isolation. Add explicit 0036 cases to SMOKE_TESTS.md, docs/MIGRATIONS.md and the docs/RELEASE_CANDIDATE.md matrix. The WIP has version bumps only in those guides. Check backup, postflight and package bounds. Run sh tests/verify.sh per docs/TESTING.md and review all permission changes. Update the three handover files, commit and push dev only after verification.
 - Keep Founder-assisted member recovery and orphan disposition separate pending proof and retention decisions in docs/proposals. Never delete accounts. Real Auth session behavior requires separately authorized isolated testing. No deployment or hosted changes. Resume D1-extension personal photo filtering after this checkpoint.
+
+## A2-integrate · based on a7c7577
+
+Integrated Claude’s 0036 recovery history, rotation limit, private notices and owner-only login replacement with matching SQL tests and release guards. Used the first patch from claude-a2-0036.zip based on b71eca0, reconciled smoke A6b–c and shared handovers, and preserved all newer work. The SQL and tests match Claude’s files byte for byte. Full tests/verify.sh passed on 0036 including 15 Node tests, build, PWA, populated 0006 upgrade, replay and order denial, database and concurrency suites, unchanged privileges, 25 mocked Chromium tests, Deno checks and five photo tests. Separate sh tests/discovery.sh also passed. No hosted verification.
+
+Next OD2-integration, guarded 0037. No hosted changes.
 
 ## OD2 · based on a04e30f
 

@@ -5,8 +5,8 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] W1 — Reconcile source, migrations and tests. Establish shared checkpoints and isolated SQL tests.
 
 ## P0 · Phase A security and preservation
-- [ ] A2-integrate (Codex, 8b31665) — Integrate Founder-supplied Claude 0036 package only. Retain current discovery, Studio, governance and browser work.
-- [ ] A2-recovery-audit — **Assigned to Claude by Founder until explicitly released.** Last verified implementation 613f9b1. Resume d99076f on origin/wip/a2-recovery-0036-7515e4f from claim 7515e4f. Reserve 0036 for this work, then 0037. Repeat Chromium (auth.spec.ts line 1069 failed during checkout changes) and Deno. See PROGRESS for file inventory, tests and integration steps. Do not duplicate the migration.
+- [x] A2-integrate — Integrated Claude’s 0036 recovery history, rotation limit, private notices and owner-only login replacement with matching SQL tests and release guards.
+- [x] A2-recovery-audit — Claude completed 0036 retention, notices, bounded rotation and stricter owner replacement. Further recovery work stays with Claude including the client rotation-limit message.
 - [x] A2-visibility — Isolated recovery codes in the account view with rotation confirmation, manual hiding, two-minute expiry and stale response protection.
 - [x] D1-gestures — Added anchored two-finger zoom and pointer dragging to PhotoLayout and Spiral with independent grid and keyboard controls.
 - [x] E1-publication — Separated publication from voting in Governance and 0035 and added vote closure audits.
@@ -61,7 +61,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 
 ## Priority · Open Environmental Action Discovery and Community Energy Assessment
 
-Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C1-extension and C1-audit custom actions, alongside B2, D1/D2 and F1. Keep the existing release on 0035 until the chain is verified. Claude exclusively owns A2 recovery and 0036. Codex reserves **0037** for discovery foundations, without claiming later numbers. Antigravity has no implementation assignment. Check GitHub before claiming work, avoid concurrent edits to the same files and never integrate research data without Founder approval.
+Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C1-extension and C1-audit custom actions, alongside B2, D1/D2 and F1. Claude completed 0036 and retains A2 ownership. Codex reserves **0037** for discovery foundations, without claiming later numbers. Antigravity has no implementation assignment. Check GitHub before claiming work, avoid concurrent edits to the same files and never integrate research data without Founder approval.
 
 - [x] OD0 — Record scope, dependencies and test gates. Original 85 numbered sections retained.
 - [x] OD1 — Added the member Spiral discovery status contract in Spiral, i18n and docs/API.md with one photo per key and no placeholder amounts.
