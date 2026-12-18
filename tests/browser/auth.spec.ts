@@ -1165,3 +1165,54 @@ test("Founder confirms an exact one-time debit and retains the receipt", async (
     0,
   );
 });
+
+test("Spiral pinch, drag and tap stay distinct", async ({ page }) => {
+  await gallery(page);
+  await page.goto("/");
+  await page.locator(".locale").click();
+  const box = page.locator(".spiral .viewport");
+  await box.scrollIntoViewIfNeeded();
+  const client = await page.context().newCDPSession(page);
+  await client.send("Emulation.setTouchEmulationEnabled", {
+    enabled: true,
+    maxTouchPoints: 2,
+  });
+  const rect = (await box.boundingBox())!;
+  const x = Math.round(rect.x + rect.width / 2),
+    y = Math.round(rect.y + rect.height / 2);
+  const touch = (
+    type: "touchStart" | "touchMove" | "touchEnd",
+    width: number,
+  ) =>
+    client.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: width
+        ? [
+            { id: 1, x: x - width, y },
+            { id: 2, x: x + width, y },
+          ]
+        : [],
+    });
+  await touch("touchStart", 25);
+  await touch("touchMove", 80);
+  await touch("touchEnd", 0);
+  await expect
+    .poll(() => box.evaluate((el) => el.scrollWidth))
+    .toBeGreaterThan(600);
+  const button = box.getByRole("button", { name: "Shared photo 1" });
+  await button.scrollIntoViewIfNeeded();
+  const before = await box.evaluate((el) => el.scrollLeft);
+  const b = (await button.boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width / 2 - 45, b.y + b.height / 2, {
+    steps: 5,
+  });
+  await page.mouse.up();
+  await expect
+    .poll(() => box.evaluate((el) => el.scrollLeft))
+    .toBeGreaterThan(before);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await button.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+});

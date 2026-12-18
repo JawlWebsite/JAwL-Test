@@ -5,7 +5,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] W1 — Reconcile source, migrations and tests. Establish shared checkpoints and isolated SQL tests.
 
 ## P0 · Phase A security and preservation
-- [ ] D1-gestures (Codex, 0bfad70) — anchored touch pinch and pointer pan on the Energy Spiral
+- [x] D1-gestures — Added anchored two-finger zoom and pointer dragging to PhotoLayout and Spiral with independent grid and keyboard controls.
 - [x] E1-publication — Separated publication from voting in Governance and 0035 and added vote closure audits.
 - [x] C2-correction-ui — Added Founder reward history, exact decimal confirmation, paged receipts and bilingual wallet labels.
 - [x] C2-correction — Added one audited downward adjustment per report reward in 0034.
@@ -61,7 +61,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] C2 — Added exact-recipient transfers, private paged wallet, balance and savings totals, confirmation and receipt retry handling.
 - [ ] C2-extension — Reconciliation of unresolved requests across devices and hosted verification of numeric precision and concurrent transfer retries.
 - [x] D1 — Added Energy Spiral and grid, public totals, consent-checked feed, anonymous guest photo viewer and JPEG re-encoding Edge Function.
-- [ ] D1-extension — Profiles, personal gallery filters, additional theme and layout options, pinch and pointer gestures, upload abuse controls, physical PWA installation, scale testing and isolated photo delivery verification.
+- [ ] D1-extension — Profiles, personal gallery filters, additional theme and layout options, physical gesture checks, upload abuse controls, physical PWA installation, scale testing and isolated photo delivery verification.
 - [x] D2 — Added notifications, photo reports, safety and deletion requests, audited moderation and consent enforcement.
 - [ ] D2-extension — Complete moderation categories, notifications for announcements and security events, request processing, privacy controls and member profiles. Confirm age and privacy requirements before launch.
 - [x] E1 — Added proposal drafts and review, versioned governance settings, immutable weights, ballots, results and decision tracking.

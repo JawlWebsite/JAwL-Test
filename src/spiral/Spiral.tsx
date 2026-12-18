@@ -185,14 +185,14 @@ export function Spiral({ t, nav }: Screen & { nav?: Navigation }) {
               <button
                 disabled={zoom <= 1}
                 aria-label={t("smaller")}
-                onClick={() => scale(zoom - 0.5)}
+                onClick={() => scale(Math.max(1, zoom - 0.5))}
               >
                 −
               </button>
               <button
                 disabled={zoom >= 3}
                 aria-label={t("larger")}
-                onClick={() => scale(zoom + 0.5)}
+                onClick={() => scale(Math.min(3, zoom + 0.5))}
               >
                 +
               </button>
@@ -234,6 +234,7 @@ export function Spiral({ t, nav }: Screen & { nav?: Navigation }) {
           nav={nav}
           grid={grid}
           zoom={zoom}
+          onZoom={scale}
           count={photos.length}
           label={t("spiral")}
           render={(i, style) => (
