@@ -86,3 +86,9 @@ A voter may change their choice if the frozen policy permits. Use Refresh to get
 The founder dashboard refreshes counts on request. It displays membership queues, pending reviews, proposals, safety requests, transfers, issued JAwL and branch status. Monthly totals use UTC and separate action versions and accounting boundaries. CSV contains monthly energy rows with stable action identifiers. JSON also contains summary counts and branch metadata. Neither file is a backup. Audit history is available in pages of 20 entries. Protect exports as community records.
 
 Do not import historical balances through configuration or manually update balances. A future one-time opening-balance tool must validate source identities, resolve duplicates, reconcile totals, preview errors, require authorization and write idempotent audited entries.
+
+## What you can change yourself
+
+Use Studio to publish bilingual pages, change navigation, manage registration and invitations, set voting rules and adjust the Spiral. In the action designer you can publish new actions, add fields, choose supported units, adjust constants, preview calculations and set caps and rounding without deploying code. Verify sources and use fictional preview answers.
+
+New operators, unsupported units, hardware adapters and external services still need development. Provider credentials, backups, upgrades and owner account recovery require protected operator access. Never share recovery codes. Only the Founder can approve reports. If access is lost, pause approvals and follow the owner recovery procedure.

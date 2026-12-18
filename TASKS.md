@@ -5,7 +5,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] W1 — Reconcile source, migrations and tests. Establish shared checkpoints and isolated SQL tests.
 
 ## P0 · Phase A security and preservation
-- [ ] G2-audit (Codex, 68d4e91) — reconcile all 85 sections and founder findings
+- [x] G2-audit — Reconciled all 85 numbered rows against the current roadmap and retained the final independent documents in docs/proposals/audit.
 - [x] R2 — Added a Windows owner guide, settings inventory, status query and separate fresh install bundle.
 - [x] R3 — Restricted deploy.yml to manual dispatch on main with matching full commit input and repository approval variable.
 - [x] R1 — Replaced separate 0006 upgrade steps with a single guarded transaction in the release ZIP.
@@ -66,3 +66,22 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] G2-candidate — Prepared 0025 source candidate, read-only upgrade checks, release and backup runbooks, Edge handler checks, hosted smoke plan and checksum packaging. Production approval and hosted verification remain open.
 - [x] G2-history — Reconciled historical hosted tests and RTL registration usability.
 - [ ] G2-extension — Verify setup and restore with isolated Supabase, real mobile installation and the completed acceptance matrix. Update the final release report before requesting founder deployment approval.
+
+## Audit reconciliation
+
+Claude’s [85-section inventory](docs/proposals/audit/spec-audit.md), [Founder matrix](docs/proposals/audit/founder-independence.md), [release review](docs/proposals/audit/release-review.md) and [handover](docs/proposals/audit/HANDOVER.md) are historical evidence. The final package supersedes the first two. Use this delta and the extension tasks above for current scope. Local coverage never clears a hosted gate.
+
+- [x] R1 and §13 — 50e0b0c reproduced and guarded the upgrade, tests/migration_order.sh verifies rollback. Raw historical files must never be used individually for upgrades.
+- [x] R2, R4, R6–R8 and §83 — 68d4e91 supplies owner instructions, traffic checks, secrets inventory, ops/status.sql, protected fresh install and acceptance checklist. Hosted execution remains under G2-extension.
+- [x] R3 source — f1b990e and tests/deployment.test.mjs gate Pages. G2-extension must still verify environment restrictions and retire the old main workflow before approved integration.
+- [ ] R5 and §§12,15,19–26,39,74–80 — A2–A5-live and G1-extension cover Auth, issued-token revocation, Storage restore, grants, providers, MFA, PWA, all 17 no-code scenarios, moderation history and sybil controls. The founder did **not** test issued-token revocation live. See PROGRESS for the 0006 evidence.
+- [x] §§31–35 and 43 — 0026 protects finite amounts and seeds policies. 0027 defaults and 0028 rounding have tests/questions.sql coverage. cbb4a22 adds entry-unit selection only. See the duration browser test.
+- [x] §§53,71 — 0017 notice_ledger enqueues incoming transfers. Studio has Reset branding and Spiral backgrounds. See tests/browser/auth.spec.ts for the preset reset. This leaves notification preferences and custom branding open.
+- [ ] A2-extension — Founder-assisted recovery without exposing credentials, recovery settings and non-destructive orphan handling per §26 and docs/proposals. Keep the approved username linking limits.
+- [ ] B1-audit — §§2–11,16–18,29,71. Add in-product no-code boundaries, announcements, arbitrary accessible colours, uploaded logo, visibility controls and persistent personal appearance/language with guest theme choice. Verify module dependencies and manual guidance.
+- [ ] B2-audit — §§31–35,40. Add versioned bilingual user-defined units with validated conversions, separate references, typed formula choices, understandable review formulas, configurable review criteria, measurement type/method/status and reward policies. Preserve mandatory proof and Founder approval.
+- [ ] C1-audit — §§32,40,75. Custom submissions with individual calculation and promotion to a reusable definition. Add reviewer duplicate warnings and enforce abuse controls. C2-extension must specify how corrections affect earned voting weights.
+- [ ] D1/D2-audit — §§27–28,50–54. Date and category gallery filters, contributor links, public profiles with private defaults, profile/wallet/statistics privacy, notification preferences and personal account settings.
+- [ ] E1-audit — §§45–48,79. Review requirements, explicit publication, source weights and rule versions. Preserve proposal snapshots.
+- [ ] F1/F2-audit — §§37–39,60–70,72. Branch and asset availability, inactive roles, Connect directory, client and trust administration, versioned recognition rules, adapter proofs, event retries, governance participation and export verification. Keep §§55–59, real partnerships, production identity linking and money features inactive.
+- [ ] G2-audit-final — §§81–85. Verify documentation against actual interfaces, hosted safeguards and all 15 success criteria. Produce the final delivery report only after acceptance. Single-Founder recovery and review remain operational dependencies.

@@ -152,3 +152,7 @@
 ## 2026-12-18 · R2
 
 - Added a Windows owner guide, settings inventory, status query and separate fresh install bundle.
+
+## 2026-12-18 · G2-audit
+
+- Reconciled all 85 numbered rows against the current roadmap and retained the final independent documents in docs/proposals/audit.
