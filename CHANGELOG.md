@@ -192,3 +192,7 @@
 ## 2026-12-18 · C1-duplicates
 
 - Added same-version repeated measurement counts to Founder review with 0033 and Reports.tsx.
+
+## 2026-12-18 · C2-correction
+
+- Added one audited downward adjustment per report reward in 0034.

@@ -1,10 +1,16 @@
 # JAwL handover
 
-**C1-duplicates · isolated rehearsal only · Next C2 reward corrections, migration 0034.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**C2-correction · isolated rehearsal only · Next C2-correction-ui in Founder Studio.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. If isolated provider access is available, prioritize A3-live and A5-live under the release runbook. For independent local work, claim C2-extension and start with audited reward corrections. Keep a private proof photo mandatory under §§30–32. Test old versions and both approval and clarification. Keep existing expression and report snapshots compatible. Next migration is 0034. See docs/proposals/README.md for the disposition of Claude’s findings.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. If isolated provider access is available, prioritize A3-live and A5-live under the release runbook. For independent local work, claim C2-extension and start with audited reward corrections. Keep a private proof photo mandatory under §§30–32. Test old versions and both approval and clarification. Keep existing expression and report snapshots compatible. Next migration is 0035. See docs/proposals/README.md for the disposition of Claude’s findings.
+
+## C2-correction · based on e017043
+
+Added one audited downward adjustment per report reward in 0034. Original credits and measurements stay intact. Net earned applies to wallets and future earned votes only. SQL, upgrade order, restore, 93-entry privilege comparison and independent races passed. tests/corrections.sql and reward_race.sh cover role denial, insufficient funds and eight parallel retries producing one debit. No arbitrary credits or edits.
+
+Next C2-correction-ui in Founder Studio. No hosted changes.
 
 ## C1-duplicates · based on ebcfc51
 

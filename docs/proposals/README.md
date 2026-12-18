@@ -45,3 +45,5 @@ Read the [audit reconciliation](../../TASKS.md#audit-reconciliation) before the 
 0032 adds private sourced_action_quote and check_reward_window functions. No new client privileges.
 
 0033 adds exactly one grant, authenticated EXECUTE on report_matches(c uuid, ids uuid[]). need_founder(c) enforces active Founder membership and MFA. It returns counts keyed by requested pending report IDs within that community. No new table, sequence, anonymous or service grants.
+
+0034 adds only authenticated EXECUTE on correct_reward(uuid,numeric,numeric,text) and reward_history(uuid,bigint). Both are Founder MFA gated and scoped to a single community. The correction binds to the original Energy credit and cannot select a recipient or increase supply. net_earned is internal. Existing wallet and voting grants are unchanged.

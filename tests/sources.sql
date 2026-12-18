@@ -43,4 +43,5 @@ select ok((estimate_action(:c,:'id',2,:'sample')->>'points')::numeric=11000,'upd
 select ok(review_report(:'proof','approved',null,null,12000,false)=12000,'approval uses pinned coefficient');
 select ok((select definition#>>'{coefficients,1,source}'='Fixture B' and definition->>'references'='Synthetic study 2025, table 2'
  from reports join action_versions using(community_id,action_id,version) where id=:'proof'),'pinned citation retained');
+\i tests/corrections.sql
 rollback;

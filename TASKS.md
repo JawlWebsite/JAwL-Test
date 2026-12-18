@@ -5,7 +5,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] W1 — Reconcile source, migrations and tests. Establish shared checkpoints and isolated SQL tests.
 
 ## P0 · Phase A security and preservation
-- [ ] C2-correction (Codex, 06d977d) — 0034 append-only correction of mistaken reward credits
+- [x] C2-correction — Added one audited downward adjustment per report reward in 0034.
 - [x] C1-duplicates — Added same-version repeated measurement counts to Founder review with 0033 and Reports.tsx.
 - [x] B2-limit-controls — Enabled bilingual daily and weekly limits with denial and inactive membership guidance.
 - [x] B2-limits — Enforced optional daily and weekly per-member action caps in 0032.
