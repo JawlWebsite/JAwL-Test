@@ -34,6 +34,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] B2-catalog — Migration 0025 adds versioned bilingual categories, description, instructions and photo guidance, icon choices, ordering and a member filter.
 - [x] B2-defaults — Versioned numeric defaults and editable member prefill.
 - [x] B2-rounding — Use the same versioned rounding in estimates and approvals.
+- [ ] B2-units (Codex, 8c7553d) — Add alternate entry units for duration, distance and energy in generated fields.
 - [ ] B2-extension — Add duration and unit selectors, independent reward policies and limits, structured evidence settings, named coefficients, conditional operations, additional unit checks, fixed and individually reviewed outcomes, scheduled changes and full §33–35 validation. Ensure no retroactive changes.
 
 ## P2 · Functional community release
