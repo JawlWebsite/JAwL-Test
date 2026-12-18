@@ -8,7 +8,7 @@
 
 ## Invariants
 - No live Supabase changes or website deployment without explicit founder approval for that operation. Never reset a database, delete existing users, balances or history, overwrite published settings with defaults, or use real data in tests. The original fresh-install decision never authorizes a reset.
-- Preserve migrations 0001–0006 byte for byte. Next is 0007, then sequential. Check filenames and actual schema as 0006 lacks a schema_migrations row. Prefer additive changes, test populated upgrades and fresh installs, document compatibility, backup and recovery. Never rerun bootstrap on an existing project.
+- Preserve migrations 0001–0006 byte for byte. Number migrations sequentially from 0007 onward. Check the latest file and PROGRESS.md before adding one. Check filenames and actual schema as 0006 lacks a schema_migrations row. Prefer additive changes, test populated upgrades and fresh installs, document compatibility, backup and recovery. Never rerun bootstrap on an existing project.
 - Enforce access in SQL/RLS and trusted services, with live sessions, community isolation and MFA for founder administration. Keep secrets out of Git, logs, exports and VITE_* variables. Keep photos private by default. Keep measurements, ledger and voting separate. Preserve snapshots and use audited corrections.
 - One founder per community, no self-reward. Active members may propose regardless of balance. Hebrew RTL default and full English LTR. Routine supported changes belong in Founder Studio and must persist without SQL, code or redeployment. Test as founder and ordinary member.
 

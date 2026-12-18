@@ -69,7 +69,11 @@ function App() {
         </Suspense>
       ) : (
         <>
-          <Spiral t={t} />
+          <Spiral
+            key={JSON.stringify(page?.navigation)}
+            t={t}
+            nav={page?.navigation}
+          />
           <Auth t={t} />
         </>
       )}

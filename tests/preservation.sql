@@ -25,7 +25,10 @@ select save_action(:c,:a,2,definition||'{"name":{"en":"Renamed","he":"חדש"},"
  from action_versions where action_id=:a and version=2;
 select set_voting_policy(:c,1,'earned',2,30,60,false);
 select max(version) as v from config_versions where community_id=:c \gset
-select publish_config(:c,'{"registration_mode":"closed","public":{"title":"Changed"}}',:v) as v2 \gset
+\ir navigation_fixture.sql
+select publish_config(:c,jsonb_set(:'d'::jsonb || '{"registration_mode":"closed"}',
+ '{public,title}','"Changed"'),:v) as v2 \gset
+select ok(read_config(:c)#>>'{public,navigation,tabs,0,id}'='account','published reordered navigation before rollback');
 select rollback_config(:c,:v,:v2);
 reset role;
 -- Synthetic additive migration in the isolated cluster.

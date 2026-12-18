@@ -8,6 +8,8 @@ Use [Founder Studio](ADMIN_GUIDE.md) for routine changes. This reference describ
 | methods | Boolean username, email and google. Username defaults on. Optional methods require deployment-side readiness. |
 | public | Title, paired Hebrew and English slogan, introduction, welcome heading, FAQ, rules and privacy text. Structured blocks support heading, paragraph and card. Render as text only. |
 | public.appearance | Language he or en. Palette forest, earth or ocean. Mark spiral, leaf or sun. |
+| public.navigation | Ordered tabs with stable IDs spiral, report, wallet, governance and account. Labels require both languages, up to 30 characters each. Choose a built-in icon per tab. Account and the home tab must be visible. Legacy versions default to all five tabs and Spiral home. |
+| public.navigation gallery settings | Layout spiral or grid. Spiral scale 1, 1.5 or 2. Thumbnail 44, 55 or 70 pixels, spacing 4, 8 or 16 pixels, background garden, sky or plain. Defaults are spiral, 1, 55, 8 and garden. Guest and member galleries share these defaults. |
 | members | Announcement for active members only. Do not include secrets. |
 | Action versions | Each independent definition specifies paired names, assumptions, accounting boundary, typed numeric fields, a JSON expression, reward rate, cap and availability. Only the latest published active version can be newly submitted. |
 | Voting policies | Separate immutable versions. Initial model uses eligible linear Energy balances. Equal, square-root and earned-only models can be configured. |

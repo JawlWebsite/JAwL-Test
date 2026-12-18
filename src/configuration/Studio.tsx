@@ -1,3 +1,6 @@
+import { PhotoLayout } from "../spiral/PhotoLayout";
+import { tr } from "../i18n";
+import { Tabs, defaultNavigation, NavigationEditor } from "./Navigation";
 import { useState } from "react";
 import type {
   Screen,
@@ -33,6 +36,7 @@ export function Studio({ t, versions, ready }: Props) {
   const [message, notify] = useState("");
   const [mobile, narrow] = useState(false);
   const page = data.public ?? {};
+  const nav = page.navigation ?? defaultNavigation;
   const style = page.appearance ?? {};
   const blocks = page.blocks ?? [];
   const update = (patch: Settings["public"]) =>
@@ -208,6 +212,11 @@ export function Studio({ t, versions, ready }: Props) {
             {t("defaults")}
           </button>
         </details>
+        <NavigationEditor
+          t={t}
+          nav={nav}
+          change={(navigation) => update({ navigation })}
+        />
         <details>
           <summary>{t("content")}</summary>
           {fields.map((k) => (
@@ -361,6 +370,20 @@ export function Studio({ t, versions, ready }: Props) {
           dir={lang === "he" ? "rtl" : "ltr"}
         >
           <Brand content={page} lang={lang} full />
+          <Tabs nav={nav} lang={lang} current={nav.home} />
+          <p>{tr(lang)("samples")}</p>
+          <PhotoLayout
+            nav={nav}
+            grid={nav.layout === "grid"}
+            zoom={nav.scale}
+            count={16}
+            label={tr(lang)("spiral")}
+            render={(i, style) => (
+              <span className="sample" style={style} key={i}>
+                {i + 1}
+              </span>
+            )}
+          />
           {page.welcome && <h2>{page.welcome[lang]}</h2>}
         </div>
         <p>

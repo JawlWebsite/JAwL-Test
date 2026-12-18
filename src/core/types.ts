@@ -20,7 +20,12 @@ export type Settings = {
   name?: string;
   public?: Partial<
     Record<"rules" | "privacy" | "intro" | "welcome" | "slogan" | "faq", Copy>
-  > & { title?: string; appearance?: Appearance; blocks?: Block[] };
+  > & {
+    title?: string;
+    appearance?: Appearance;
+    blocks?: Block[];
+    navigation?: Navigation;
+  };
   members?: { announcement?: Copy; title?: string };
 };
 export interface Version {
@@ -36,3 +41,15 @@ export type Appearance = {
   language?: Language;
 };
 export type Block = { type: "heading" | "paragraph" | "card"; text: Copy };
+export type ModuleId =
+  "spiral" | "report" | "wallet" | "governance" | "account";
+export type Tab = { id: ModuleId; icon: string; label: Copy; visible: boolean };
+export type Navigation = {
+  tabs: Tab[];
+  home: ModuleId;
+  layout: "grid" | "spiral";
+  scale: number;
+  thumbnail?: number;
+  spacing?: number;
+  background?: "garden" | "sky" | "plain";
+};

@@ -1,14 +1,20 @@
 # JAwL handover
 
-**G2 local checkpoint · pilot incomplete · next B1-extension unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**B1-navigation local checkpoint · pilot incomplete · next B1-extension unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Start B1-extension with configurable navigation for the real member modules, keeping founder and account access available.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Claim B1-extension for field-by-field change review and audited restore in Founder Studio. Next migration is 0021. Claude is reviewing security, permissions, wallet and governance separately. Await the findings before planning recovery or orphan-account changes.
+
+## B1-navigation · based on c1bc79d
+
+Recovered and completed the pending 0020 work. Navigation.tsx and PhotoLayout.tsx share the preview and rendered controls with Home and Spiral. The original settings remain valid. Publishing and rolling back navigation preserved synthetic accounts, proof metadata, balances, ledger, votes and audit history.
+
+Clean npm ci, production build, 14 Node tests, 243 SQL/shell PASS lines including repetitions, 9 mocked Chromium tests, production PWA cache check, 3 Deno entry checks and 2 Deno JPEG tests passed. The full specification, decisions and migrations 0001–0006 are unchanged. Hosted installation, touch gestures, physical devices and real provider verification remain open.
 
 ## G2 · based on 567ebe5
 
-Clean npm ci, build, 14 Node tests, 223 SQL/shell PASS lines (including repeated fixtures), 8 mocked Playwright flows, production PWA cache check, 3 Deno entry checks and 2 Deno JPEG tests passed. All 85 specification sections, founder decisions and migrations 0001–0006 unchanged. Next migration 0020. Physical installation, real hosted permissions and end-to-end service tests are still outstanding.
+Clean npm ci, build, 14 Node tests, 223 SQL/shell PASS lines (including repeated fixtures), 8 mocked Playwright flows, production PWA cache check, 3 Deno entry checks and 2 Deno JPEG tests passed. All 85 specification sections, founder decisions and migrations 0001–0006 unchanged. Physical installation, real hosted permissions and end-to-end service tests are still outstanding.
 
 ## G1 · based on caaec45
 

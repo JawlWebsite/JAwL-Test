@@ -102,7 +102,7 @@ export function Dashboard({ t }: Screen) {
           ))}
           <h3>{t("monthly")}</h3>
           {report.monthly.map((row) => (
-            <details key={[row.period,row.action_id,row.version].join(":")}>
+            <details key={[row.period, row.action_id, row.version].join(":")}>
               <summary>
                 {row.period} · {t(String(row.boundary))} · {row.joules} J
               </summary>

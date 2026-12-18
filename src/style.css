@@ -238,7 +238,8 @@ main details fieldset {
   margin: 0.25rem;
 }
 .orbit button,
-.gallery button {
+.gallery button,
+.preview .sample {
   aspect-ratio: 1;
   padding: 0;
   margin: 0;
@@ -246,11 +247,34 @@ main details fieldset {
   background: var(--paper);
   color: var(--green);
 }
-.orbit button {
+.orbit button,
+.orbit .sample {
   position: absolute;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   box-shadow: 0 0.25rem 1rem #1e352320;
+}
+.viewport[data-background="sky"] {
+  background: linear-gradient(
+    145deg,
+    light-dark(#cce9ff, #163850),
+    var(--paper)
+  );
+}
+.viewport[data-background="plain"] {
+  background: var(--paper);
+}
+.preview .viewport {
+  max-height: 18rem;
+}
+.preview .sample {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+}
+.preview .orbit .sample {
+  border-radius: 50%;
 }
 .gallery {
   display: grid;
@@ -278,4 +302,32 @@ dialog::backdrop {
 dialog .picture img {
   max-height: 65vh;
   object-fit: contain;
+}
+.tabs {
+  flex-wrap: wrap;
+  margin-block: 1rem;
+}
+.tabs button,
+.tabs > div {
+  width: auto;
+  flex: 1 1 3.6rem;
+  text-align: center;
+  font-size: 0.82rem;
+  border-radius: 0.5rem;
+  padding: 0.35rem;
+  overflow-wrap: anywhere;
+}
+.tabs span {
+  display: block;
+  font-size: 1.3rem;
+}
+.tabs [aria-current] {
+  background: var(--green);
+  color: var(--paper);
+}
+.studio .tabSettings {
+  margin-block: 1.2rem;
+}
+.tabSettings .row label {
+  min-width: 0;
 }

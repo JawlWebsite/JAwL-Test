@@ -22,8 +22,8 @@ Local evidence is scoped to the files below. A browser mock verifies UI behavior
 | 1 Landing text | Studio publication and block validation in studio.sql. Verify full landing edits in isolation. |
 | 2 Welcome | Configurable heading and browser welcome flow. Verify a changed heading. |
 | 3 Branding | Browser name and palette publication. Built-in marks only. |
-| 4 Tab order | Open. |
-| 5 Module visibility | Open. |
+| 4 Tab order | Chromium renames Report in both languages, moves it first, selects it as home and checks after publish. navigation.sql checks published order. |
+| 5 Module visibility | Chromium hides and reactivates Wallet across reloads. navigation.sql rejects hidden home and account. |
 | 6 Field and unit | Browser action builder exercises two fields with distinct units. |
 | 7 Coefficient | Expression constants editable. Verify edit across versions. |
 | 8 New action | Browser fixture creates one, SQL checks version publication. |
@@ -33,12 +33,12 @@ Local evidence is scoped to the files below. A browser mock verifies UI behavior
 | 12 Governance | voting.sql and preservation.sql change policy. Browser checks opening and weight display. |
 | 13 Registration | modes.sql checks five modes and invitations. Verify actual provider controls. |
 | 14 Bilingual FAQ | Plain-text editor exists. Real end-to-end publication outstanding. |
-| 15 Spiral style | Open. |
+| 15 Spiral style | Chromium previews and publishes grid, spacing, background and thumbnail size and checks Spiral zoom. navigation.sql checks validation and rollback. |
 | 16 Restore | security.sql, upgrade.sql and preservation.sql check history. Verify UI restore. |
 | 17 Unauthorized settings | security.sql, review.sql, config.sql and studio.sql exercise access controls. |
 
 ## Other mandatory suites
 
-- §78. tests/upgrade.sql compares 11 populated tables across 0006 to HEAD. tests/prepare_approval.sql and preservation.sql use synthetic identities, proof metadata, ledger activity and an open ballot. Ten simultaneous approvals produce one credit. Configuration rollback, action retirement, formula changes, new voting settings and an additive column preserve captured records. Encrypted PostgreSQL dump restoration checks aggregates. Actual Storage bytes, Auth restoration, navigation changes and hosted upgrade rehearsal remain open.
+- §78. tests/upgrade.sql compares 11 populated tables across 0006 to HEAD. tests/prepare_approval.sql and preservation.sql use synthetic identities, proof metadata, ledger activity and an open ballot. Ten simultaneous approvals produce one credit. Reordered navigation, configuration rollback, action retirement, formula changes, new voting settings and an additive column preserve captured records. Encrypted PostgreSQL dump restoration checks aggregates. Actual Storage bytes, Auth restoration and hosted upgrade rehearsal remain open.
 - §79. extensibility.sql checks a second asset with independent balance, transfer rules and provenance. connect.test.mjs checks authorization, validation, replay, provenance and revocation. Configurable cross-asset governance and persistent delivery remain open.
 - §80. Browser checks cover expired links, registration consent, first welcome, Studio publishing, action designer, wallet retry, anonymous gallery and proposal review. Edge tests cover synthetic JPEG processing and mocked registration and recovery. Database tests exercise SQL authorization and business invariants. Run SMOKE_TESTS.md with isolated services and add end-to-end reporting, withdrawal, storage denial, login provider, accessibility, moderation and PWA installation coverage. Do not mark hosted checks passed from fixture evidence.

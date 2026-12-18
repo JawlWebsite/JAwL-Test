@@ -119,7 +119,10 @@ async function founder(page: Page) {
     if (resource === "read_config")
       return route.fulfill({ json: published?.data ?? {} });
     if (resource === "me") return route.fulfill({ json: "owner" });
-    if(resource==="founder_dashboard")return route.fulfill({json:{counts:{members:1},monthly:[],branches:[]}});
+    if (resource === "founder_dashboard")
+      return route.fulfill({
+        json: { counts: { members: 1 }, monthly: [], branches: [] },
+      });
     if (resource === "my_wallet")
       return route.fulfill({
         json: { assets: [], activity: [], pending: "0", savings: {} },
@@ -213,6 +216,7 @@ test("founder builds two input formula and publishes after preview", async ({
   await editor.getByText("Calculate estimate").click();
   await expect(editor.getByRole("status")).toContainText("2000 J");
   await publish.click();
+  await page.getByRole("button", { name: "Report", exact: true }).click();
   await page.getByText("Energy savings estimate").click();
   expect(rows[0].definition.formula).toEqual(["*", "x1", "x2"]);
   expect(rows[0].sample).toEqual({ x1: 2, x2: 1000 });
@@ -252,6 +256,7 @@ test("wallet retains transfer key across a lost receipt", async ({ page }) => {
       ? r.fulfill({ status: 503, json: { message: "lost" } })
       : r.fulfill({ json: 21 });
   });
+  await page.getByRole("button", { name: "Wallet", exact: true }).click();
   await page.getByText("My wallet").click();
   await page.getByText("Refresh balance").click();
   await page.getByLabel("Recipient’s exact username").fill("dana");
@@ -265,9 +270,7 @@ test("wallet retains transfer key across a lost receipt", async ({ page }) => {
   expect(attempts[0]).toBe(attempts[1]);
 });
 
-test("guest gallery supports grid and anonymous photo dialog", async ({
-  page,
-}) => {
+async function gallery(page: Page) {
   await page.route("**/rpc/spiral", (r) =>
     r.fulfill({
       json: {
@@ -288,6 +291,76 @@ test("guest gallery supports grid and anonymous photo dialog", async ({
       ),
     }),
   );
+}
+
+test("founder previews and publishes bilingual tabs and gallery, then restores Wallet", async ({
+  page,
+}) => {
+  await founder(page);
+  await gallery(page);
+  const studio = page.locator(".studio");
+  const nav = page.locator("main > nav.tabs");
+  const edit = studio.getByText("Navigation and Spiral", { exact: true });
+  await edit.click();
+  const group = (name: string) =>
+    studio.getByRole("group", { name, exact: true });
+  const select = (name: string, value: string) =>
+    studio.getByRole("combobox", { name, exact: true }).selectOption(value);
+  const report = group("Report");
+  await report.getByLabel("English").fill("Record action");
+  await report.getByLabel("עברית").fill("הוספת פעולה");
+  await report.getByRole("combobox").selectOption("★");
+  await report.getByRole("button", { name: "Move up" }).click();
+  await select("Default tab", "report");
+  await group("Wallet").getByRole("checkbox").uncheck();
+  await expect(group("Account").getByRole("checkbox")).toBeDisabled();
+  await expect(report.getByRole("checkbox")).toBeDisabled();
+  await select("Photo layout", "grid");
+  await select("Initial Spiral zoom", "2");
+  await select("Thumbnail size", "70");
+  await select("Photo spacing", "16");
+  await select("Gallery background", "sky");
+  await expect(studio.locator(".preview .tabs > div").first()).toHaveText(
+    "★Record action",
+  );
+  await expect(studio.locator(".preview .gallery .sample")).toHaveCount(16);
+  await expect(nav.getByRole("button", { name: "Wallet" })).toBeVisible();
+  const publish = studio.getByRole("button", { name: "Publish", exact: true });
+  await publish.click();
+  await expect(nav.locator("[aria-current]")).toHaveText("★הוספת פעולה");
+  await page.locator(".locale").click();
+  await expect(nav.locator("button").first()).toHaveText("★Record action");
+  await expect(nav.getByRole("button", { name: "Wallet" })).toHaveCount(0);
+  await nav.getByRole("button", { name: "Spiral" }).click();
+  await expect(page.locator(".spiral .viewport")).toHaveAttribute(
+    "data-background",
+    "sky",
+  );
+  await expect(page.locator(".spiral .gallery")).toHaveCSS("gap", "16px");
+  await page
+    .locator(".spiral")
+    .getByRole("button", { name: "Energy Spiral" })
+    .click();
+  await expect(page.locator(".spiral .orbit button")).toHaveCSS(
+    "width",
+    "140px",
+  );
+  await nav.getByRole("button", { name: "Account" }).click();
+  await expect(
+    page.getByRole("button", { name: /Create recovery codes/ }),
+  ).toBeVisible();
+  await edit.click();
+  await group("Wallet").getByRole("checkbox").check();
+  await publish.click();
+  await expect(nav.locator("button")).toHaveCount(5);
+  await page.locator(".locale").click();
+  await expect(nav.getByRole("button", { name: "Wallet" })).toBeVisible();
+});
+
+test("guest gallery supports grid and anonymous photo dialog", async ({
+  page,
+}) => {
+  await gallery(page);
   await page.goto("/");
   await page.locator(".locale").click();
   await expect(page.locator(".metrics")).toContainText("2000 J");
@@ -346,6 +419,7 @@ test("submit proposal and review frozen voting figures", async ({ page }) => {
       },
     }),
   );
+  await page.getByRole("button", { name: "Votes", exact: true }).click();
   await page.getByText("Governance", { exact: true }).click();
   await page.getByText("New proposal", { exact: true }).click();
   await page.getByLabel("Title", { exact: true }).fill("Garden");

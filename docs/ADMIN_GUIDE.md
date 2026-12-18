@@ -9,7 +9,13 @@ Sign in as the designated founder and verify the authenticator code. Add the bac
 5. Publish and confirm. This creates a new version effective immediately for subsequent reads. Verify it on the next page load as a guest and as a member. Previous membership decisions and balances are preserved.
 6. To restore a version, open **History and import**, load it, preview and publish. Import validates a settings JSON file before replacing local edits. Export validates the editor contents, including any unsaved changes. Keep exports private because they can include member announcements. Never enter keys, passwords, personal records or recovery codes. Settings exports cannot restore accounts, photos or transaction history.
 
-The editor currently covers a subset of the specification. Uploaded logos, full page layouts, configurable member navigation and scheduled publication still require development.
+The editor currently covers a subset of the specification. Uploaded logos, full page layouts and scheduled publication still require development.
+
+## Navigation and Spiral
+
+Open **Navigation and Spiral**. Give each tab a short Hebrew and English label, pick an icon and move it up or down. Choose a visible default before hiding the previous default. Account stays available. Clear a module’s checkbox to hide its member tab or select it again to restore it. This affects presentation only. Sign out, safety and Founder Studio remain reachable. The guest gallery remains independent of member tab visibility.
+
+Choose Spiral or Grid, the starting Spiral zoom, thumbnail size, spacing and background. Numbers in the preview stand in for photos. Review both languages and widths. **Reset navigation** restores the five original tabs and gallery settings in the editor. Save a draft or publish to persist your changes. Publishing applies to subsequent page loads. Members can still switch gallery views and zoom locally.
 
 ## Action designer
 

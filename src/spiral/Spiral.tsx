@@ -1,3 +1,5 @@
+import { PhotoLayout } from "./PhotoLayout";
+import type { Navigation } from "../core/types";
 import { RequestReview } from "../member/Safety";
 import { useEffect, useRef, useState } from "react";
 import type { Copy, Language, Screen } from "../core/types";
@@ -106,10 +108,10 @@ function Viewer({
   );
 }
 
-export function Spiral({ t }: Screen) {
+export function Spiral({ t, nav }: Screen & { nav?: Navigation }) {
   const [feed, set] = useState<Feed>();
-  const [grid, toggle] = useState(false),
-    [zoom, scale] = useState(1);
+  const [grid, toggle] = useState(nav?.layout === "grid"),
+    [zoom, scale] = useState(nav?.scale ?? 1);
   const [item, view] = useState<Photo>();
   const [error, fail] = useState(false);
   const [more, hasMore] = useState(false);
@@ -147,7 +149,7 @@ export function Spiral({ t }: Screen) {
     };
   }, []);
   const photos = feed?.photos ?? [];
-  const size = Math.max(300, Math.sqrt(photos.length) * 78);
+
   return (
     <section ref={root} className="spiral">
       <h2>{t("spiral")}</h2>
@@ -210,8 +212,8 @@ export function Spiral({ t }: Screen) {
           )}
         </div>
       )}
-      <div className="viewport" tabIndex={0} aria-label={t("spiral")}>
-        {!photos.length ? (
+      {!photos.length ? (
+        <div className="viewport" data-background={nav?.background}>
           <div className="sprout">
             <svg viewBox="-110 -110 220 220" width="160" aria-hidden="true">
               {Array.from({ length: 64 }, (_, i) => (
@@ -226,40 +228,26 @@ export function Spiral({ t }: Screen) {
             </svg>
             <p>{t(error ? "unavailable" : "firstPhoto")}</p>
           </div>
-        ) : (
-          <div
-            className={grid ? "gallery" : "orbit"}
-            style={
-              grid
-                ? {}
-                : { width: size * zoom, minWidth: "100%", aspectRatio: "1" }
-            }
-          >
-            {photos.map((p, i) => {
-              const angle = i * 2.39996323;
-              const radius = 42 * Math.sqrt(i / Math.max(1, photos.length - 1));
-              return (
-                <button
-                  key={p.key}
-                  aria-label={t("sharedPhoto") + " " + (i + 1)}
-                  style={
-                    grid
-                      ? {}
-                      : {
-                          left: 50 + radius * Math.cos(angle) + "%",
-                          top: 50 + radius * Math.sin(angle) + "%",
-                          width: 55 * zoom,
-                        }
-                  }
-                  onClick={() => view(p)}
-                >
-                  <Picture item={p} t={t} />
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <PhotoLayout
+          nav={nav}
+          grid={grid}
+          zoom={zoom}
+          count={photos.length}
+          label={t("spiral")}
+          render={(i, style) => (
+            <button
+              key={photos[i].key}
+              aria-label={t("sharedPhoto") + " " + (i + 1)}
+              style={style}
+              onClick={() => view(photos[i])}
+            >
+              <Picture item={photos[i]} t={t} />
+            </button>
+          )}
+        />
+      )}
       {more && (
         <button onClick={() => load(photos.at(-1)?.key)}>{t("more")}</button>
       )}

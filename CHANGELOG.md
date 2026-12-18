@@ -82,3 +82,8 @@
 ## 2026-12-17 · G2
 
 - Added README and remaining guide set, PWA manifest, icons, scoped service worker and production bundle test. Development package only.
+
+## 2026-12-18 · B1-navigation
+
+- Completed migration 0020 and added bilingual tab editing, default screen, protected Account access and configurable gallery views in Founder Studio.
+- Added a shared layout preview, browser publication and reactivation checks, validation and populated rollback tests.
