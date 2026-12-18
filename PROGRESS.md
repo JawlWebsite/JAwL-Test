@@ -4,7 +4,7 @@
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. If isolated provider access is available, prioritize A3-live and A5-live under the release runbook. For independent local work, claim A2-extension and start with recovery code visibility and security notifications. Keep a private proof photo mandatory under §§30–32. Test old versions and both approval and clarification. Keep existing expression and report snapshots compatible. Next migration is 0036. See docs/proposals/README.md for the disposition of Claude’s findings.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. If isolated provider access is available, prioritize A3-live and A5-live under the release runbook. For independent local work, claim A2-extension and start with recovery code visibility and security notifications. Keep a private proof photo mandatory under §§30–32. Test old versions and both approval and clarification. Keep existing expression and report snapshots compatible. Next migration is 0037. See docs/proposals/README.md for the disposition of Claude’s findings.
 
 ## A2-visibility · based on 09e1519
 
