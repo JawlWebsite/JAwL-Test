@@ -8,10 +8,13 @@ npm test
 npm run build
 npm run test:pwa
 sh tests/run.sh
+sh tests/privileges.sh
 npm run test:browser
 deno check --node-modules-dir=none --no-lock supabase/functions/{register,recover,photo}/index.ts
 deno test --node-modules-dir=none --no-lock tests/photo.test.ts
 ```
+
+The combined local and CI entry point is `sh tests/verify.sh`. The privilege runner uses a separate empty cluster with deliberately broad default grants. Never regenerate the snapshot automatically. Inspect each object, role and permission, add denials and record the rationale in [the comparison](proposals/README.md). The direct access test expects a protected fixture in each of twelve tables and runs as members and founders without MFA.
 
 ## Acceptance status
 

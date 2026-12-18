@@ -3,6 +3,13 @@
 create function fails(q text) returns void language plpgsql as $$ begin
  begin execute q; exception when others then raise notice 'PASS denied: %', sqlerrm; return; end;
  raise exception 'FAIL allowed: %', q; end $$;
+-- Assert the intended rejection, so a broken function cannot count as a denial.
+create function denied(q text, expected text) returns void language plpgsql as $$ begin
+ begin execute q; exception when raise_exception then
+   if sqlerrm <> expected then raise; end if;
+   raise notice 'PASS denied as expected: %',sqlerrm; return;
+ end;
+ raise exception 'FAIL operation was allowed'; end $$;
 create function ok(b boolean, n text) returns void language plpgsql as $$ begin if b is not true then raise exception 'FAIL %',n; end if; raise notice 'PASS %',n; end $$;
 insert into auth.users select ('10000000-0000-0000-0000-00000000000'||i)::uuid from generate_series(1,3) i;
 select register_profile(:c,id,'user'||right(id::text,1),'U') from auth.users;

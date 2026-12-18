@@ -85,7 +85,10 @@ export function Founder({ t }: Screen) {
   const [factorKey, setFactorKey] = useState(0);
   const [history, setHistory] = useState<any[]>([]);
   const [ready, setReady] = useState<Record<string, boolean>>({});
-  const [unfinished, setUnfinished] = useState(0);
+  const [unfinished, setUnfinished] = useState<{
+    overHour: number;
+    overMonth: number;
+  }>();
   const [members, setM] = useState<any[]>([]),
     [invites, setI] = useState<any[]>([]),
     [versions, setV] = useState<Version[] | null>(null);
@@ -114,7 +117,7 @@ export function Founder({ t }: Screen) {
           .order("id", { ascending: false }),
       ),
     );
-    setUnfinished(await must(sb.rpc("incomplete_registrations", { c: C })));
+    setUnfinished(await must(sb.rpc("registration_backlog", { c: C })));
     setI(await must(sb.rpc("list_invites", { c: C })));
     setReady(
       (await must(
@@ -159,9 +162,13 @@ export function Founder({ t }: Screen) {
       <Designer t={t} />
       <Reports t={t} admin />
       <h3>{t("members")}</h3>
-      <p>
-        {t("unfinished")} {unfinished}
-      </p>
+      {unfinished && (
+        <p>
+          {t("unfinished")} · {unfinished.overHour}
+          <br />
+          {t("overMonth")} · {unfinished.overMonth}
+        </p>
+      )}
       {members.map((m) => (
         <div key={m.profile_id}>
           {m.profiles?.display_name} ({m.profiles?.username})

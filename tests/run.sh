@@ -47,6 +47,7 @@ for i in $(seq 10); do
 done
 for pid in $pids; do wait "$pid"; done
 $P -f tests/preservation.sql
+$P -f tests/direct_access.sql
 createdb jawl_restore
 pg_dump -Fc -f "$work/test.dump" jawl_test
 archive="$work/test.dump"

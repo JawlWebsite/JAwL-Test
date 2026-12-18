@@ -18,3 +18,5 @@ Local coverage uses PostgreSQL 17 with synthetic Supabase tables. tests/run.sh c
 0021 adds bilingual information sections and new landing block types. Apply the validator and install the matching client in isolation before publishing new block types. Earlier clients expect every block to contain text and cannot render dividers safely. Verify existing versions without editing them and restore an earlier publication before testing an older client.
 
 0022 permits additional appearance presets. Older publications without them continue to follow device settings with standard sans serif text and the palette accent. No settings are backfilled. In isolation check both display modes, older versions and reset before publishing.
+
+0023 removes direct API access to ledger and audit identity sequences. Verify the owner can still issue rewards and record audit events. Compare each permission change with docs/proposals/README.md and verify the protected registration summary with separate MFA and member sessions.

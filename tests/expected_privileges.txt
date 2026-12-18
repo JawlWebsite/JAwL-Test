@@ -1,0 +1,90 @@
+F|apply_ledger()|service_role
+F|ask_review(c uuid, category text, photo uuid, explanation text)|authenticated
+F|check_config()|service_role
+F|close_vote(p uuid)|authenticated
+F|complete_registration(c uuid, uname text, dname text, invite text, accepted boolean, accepted_version integer, reason text)|authenticated
+F|create_invite(c uuid, n integer, expires timestamp with time zone, needs_approval boolean)|authenticated,service_role
+F|estimate_action(c uuid, a uuid, v integer, inputs jsonb)|authenticated
+F|find_recipient(c uuid, username_query text)|authenticated
+F|forbid_change()|service_role
+F|founder_dashboard(c uuid)|authenticated
+F|founder_mfa(c uuid)|authenticated,service_role
+F|guard_active()|service_role
+F|guard_config()|service_role
+F|guard_founder()|service_role
+F|guard_precision()|service_role
+F|h(t text)|service_role
+F|incomplete_registrations(c uuid)|authenticated
+F|is_active(c uuid)|authenticated,service_role
+F|is_founder(c uuid)|authenticated,service_role
+F|join_community(c uuid, invite text)|authenticated,service_role
+F|list_invites(c uuid)|authenticated,service_role
+F|live_login()|authenticated
+F|mark_welcomed(c uuid)|authenticated,service_role
+F|me()|authenticated,service_role
+F|my_wallet(c uuid, before_id bigint)|authenticated
+F|need_founder(c uuid)|authenticated,service_role
+F|new_recovery_codes()|authenticated,service_role
+F|photo_path(k uuid)|service_role
+F|preview_action(c uuid, d jsonb, inputs jsonb)|authenticated
+F|propose(c uuid, proposal_id uuid, title text, category text, description text, rationale text, submit boolean)|authenticated
+F|publish_config(c uuid, new_data jsonb, expected_version integer, why text)|authenticated,service_role
+F|rate_ok(k text, max integer, secs integer)|service_role
+F|read_config(c uuid)|anon,authenticated,service_role
+F|read_notice(n uuid)|authenticated
+F|register_username(c uuid, auth_id uuid, uname text, dname text, invite text, accepted boolean, accepted_version integer, reason text)|service_role
+F|registration_backlog(c uuid)|authenticated
+F|reply_report(report_id uuid, answer text)|authenticated
+F|resolve_request(request_id uuid, hide boolean, why text)|authenticated
+F|review_proposal(p uuid, decision text, why text)|authenticated
+F|review_quote(report_id uuid, joules numeric)|authenticated
+F|review_report(report_id uuid, decision text, reason text, joules numeric, expected_points numeric, allow_photo boolean)|authenticated
+F|revoke_invite(c uuid, invite_id uuid)|authenticated,service_role
+F|revoke_recovery_codes()|authenticated
+F|revoke_sessions(u uuid)|service_role
+F|rollback_config(c uuid, to_version integer, expected_version integer)|authenticated,service_role
+F|save_action(c uuid, a uuid, expected_version integer, d jsonb, inputs jsonb, publish boolean)|authenticated
+F|save_config_draft(c uuid, new_data jsonb, expected_version integer)|authenticated
+F|set_membership(c uuid, p uuid, s text, why text)|authenticated,service_role
+F|set_voting_policy(c uuid, expected integer, model text, days integer, quorum numeric, threshold numeric, changes boolean)|authenticated
+F|spiral(c uuid, after_key uuid)|anon,authenticated
+F|submit_report(c uuid, a uuid, v integer, inputs jsonb, description text, request_id uuid, share_members boolean, share_guests boolean)|authenticated
+F|tally(p uuid)|authenticated
+F|track_decision(p uuid, stage text, why text)|authenticated
+F|transfer(c uuid, a uuid, recipient uuid, amt numeric, request_id uuid)|authenticated,service_role
+F|use_recovery_code(uname text, code text)|service_role
+F|validate_config(c uuid, candidate jsonb)|authenticated
+F|visible_photo(k uuid)|anon,authenticated
+F|vote(p uuid, choice boolean)|authenticated
+F|withdraw_photo(report_id uuid)|authenticated
+T|action_versions|authenticated|select
+T|assets|authenticated|select
+T|assets|service_role|select,insert,update,delete,truncate
+T|audit_log|authenticated|select
+T|audit_log|service_role|select,insert,update,delete,truncate
+T|balances|authenticated|select
+T|balances|service_role|select,insert,update,delete,truncate
+T|branches|authenticated|select
+T|branches|service_role|select,insert,update,delete,truncate
+T|communities|authenticated|select
+T|communities|service_role|select,insert,update,delete,truncate
+T|community_roles|authenticated|select
+T|community_roles|service_role|select,insert,update,delete,truncate
+T|config_versions|authenticated|select
+T|config_versions|service_role|select,insert,update,delete,truncate
+T|invites|service_role|select,insert,update,delete,truncate
+T|ledger|authenticated|select
+T|ledger|service_role|select,insert,update,delete,truncate
+T|memberships|authenticated|select
+T|memberships|service_role|select,insert,update,delete,truncate
+T|notifications|authenticated|select
+T|profiles|authenticated|select
+T|profiles|service_role|select,insert,update,delete,truncate
+T|proposals|authenticated|select
+T|provider_readiness|authenticated|select
+T|rate_hits|service_role|select,insert,update,delete,truncate
+T|recovery_codes|service_role|select,insert,update,delete,truncate
+T|reports|authenticated|select
+T|safety_requests|authenticated|select
+T|schema_migrations|service_role|select,insert,update,delete,truncate
+T|voting_policies|authenticated|select

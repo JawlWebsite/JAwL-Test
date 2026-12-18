@@ -103,3 +103,7 @@
 ## 2026-12-18 · B2-templates
 
 - Added seven editable action templates and formula summaries for founders and members. Verified the bundled examples using the database evaluator and tested coefficient and conversion rate changes across versions.
+
+## 2026-12-18 · A3-review
+
+- Integrated Claude’s privilege and direct-access tests. Added 0023 to restrict identity sequences, check membership before a vote lock and expose aggregate incomplete-registration ages to the MFA founder. Documented every snapshot change and held the recovery and cleanup drafts for review.

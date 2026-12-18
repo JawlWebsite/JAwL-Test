@@ -143,8 +143,8 @@ async function founder(page: Page) {
       });
     if (resource === "config_versions")
       return route.fulfill({ json: versions });
-    if (resource === "incomplete_registrations")
-      return route.fulfill({ json: 0 });
+    if (resource === "registration_backlog")
+      return route.fulfill({ json: { overHour: 3, overMonth: 1 } });
     if (resource === "validate_config")
       return route.fulfill({ json: route.request().postDataJSON().candidate });
     if (
@@ -179,6 +179,9 @@ test("founder saves, resumes and publishes a branded draft", async ({
   page,
 }) => {
   await founder(page);
+  await expect(
+    page.getByText("Of these, older than 30 days", { exact: false }),
+  ).toContainText("· 1");
   await page.getByLabel("Application name").fill("Garden");
   await page
     .getByRole("combobox", { name: "Palette", exact: true })

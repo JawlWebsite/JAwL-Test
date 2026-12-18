@@ -1,10 +1,20 @@
 # JAwL handover
 
-**B2-templates local checkpoint · pilot incomplete · next B2-extension unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**A3-review local checkpoint · pilot incomplete · next B2-extension unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Claim B2-extension for §33 nonnumeric reporting fields. Start with optional text, checkbox and dropdown definitions. Keep private answers out of public Spiral payloads and only pass approved numeric variables to formula_value. Check action_quote, submit_report, review_report, the 0016 gallery projection, Designer.tsx and Reports.tsx together. Extend populated preservation tests before changing the schema. Next migration is 0023. Claude is reviewing security, permissions, wallet and governance separately. Await the findings before planning recovery or orphan-account changes.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Claim B2-extension for §33 nonnumeric reporting fields. Start with optional text, checkbox and dropdown definitions. Keep private answers out of public Spiral payloads and only pass approved numeric variables to formula_value. Check action_quote, submit_report, review_report, the 0016 gallery projection, Designer.tsx and Reports.tsx together. Extend populated preservation tests before changing the schema. Next migration is 0024. See docs/proposals/README.md for the disposition of Claude’s findings.
+
+## Previously completed live Supabase tests · reported separately
+
+The founder reports previous live Supabase testing. The archive supplied for this review documents static and temporary PostgreSQL checks only. The dates, target revision, test cases and results of the earlier hosted work have not been supplied. Retain this as a report of earlier activity pending a redacted test record. No hosted case is credited to this candidate from that report. No live operations were performed here.
+
+## A3-review · based on 565c2ae
+
+0023 and the privilege suite were reconciled against Claude’s c1bc79d review after checking all changes through ea4f1b5. The original 89 entries were identical. The six broad sequence grants exposed by extending the probe were removed in the migration. One reviewed authenticated RPC adds aggregate registration ages under founder MFA. Nine active membership fixtures and twelve populated tables passed direct access checks. No deletion or assisted reset was implemented.
+
+Local results include clean npm ci, build, 14 Node tests, 302 SQL/shell PASS lines including repetitions, structural and snapshot checks under simulated broad grants, production PWA, three Deno entry checks and two Deno image tests. All 14 Chromium flows used mocked APIs.
 
 ## B2-templates · based on 96b876b
 

@@ -1,0 +1,14 @@
+#!/bin/sh
+# Local or CI verification. Requires the tools documented in docs/TESTING.md.
+set -eu
+cd "$(dirname "$0")/.."
+npm ci
+npm test
+npm run build
+npm run test:pwa
+sh tests/run.sh
+sh tests/privileges.sh
+npm run test:browser
+deno check --node-modules-dir=none --no-lock supabase/functions/register/index.ts supabase/functions/recover/index.ts supabase/functions/photo/index.ts
+deno test --node-modules-dir=none --no-lock tests/photo.test.ts
+git diff --check

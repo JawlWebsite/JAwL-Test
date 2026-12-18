@@ -349,6 +349,7 @@ const rows = {
   languageCode: ["he", "en"],
   confirm: ["אישור סיסמה", "Confirm password"],
   mismatch: ["הסיסמאות אינן זהות", "Passwords do not match"],
+  overMonth: ["מתוכן מעל 30 יום", "Of these, older than 30 days"],
   unfinished: [
     "הרשמות בשם משתמש שלא הושלמו מעל שעה",
     "Username applications unfinished for over an hour",
