@@ -32,7 +32,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] B2-templates — Added seven editable action templates, formula summaries, unit conversion examples and tests of coefficient and reward changes across versions.
 - [x] B2-questions — Migration 0024 adds private bilingual report questions, numeric-only calculations and explicit gallery projection. Includes answer validation and review against pinned choices.
 - [x] B2-catalog — Migration 0025 adds versioned bilingual categories, description, instructions and photo guidance, icon choices, ordering and a member filter.
-- [ ] B2-defaults (Codex, 913a249) — Versioned numeric defaults and editable member prefill.
+- [x] B2-defaults — Versioned numeric defaults and editable member prefill.
 - [ ] B2-extension — Add editable numeric defaults, duration and unit selectors, versioned reward policies and rounding, structured evidence settings, named coefficients, conditional operations, additional unit checks, fixed and individually reviewed outcomes, scheduled changes and full §33–35 validation. Ensure no retroactive changes.
 
 ## P2 · Functional community release

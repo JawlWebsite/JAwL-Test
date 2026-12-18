@@ -1,10 +1,14 @@
 # JAwL handover
 
-**A3-review2 · isolated rehearsal only · next B2-extension unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**B2-defaults · isolated rehearsal only · next B2-extension unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. If isolated provider access is available, prioritize A3-live and A5-live under the release runbook. For independent local work, claim B2-extension and start with numeric defaults, duration and unit selectors. Keep existing expression and report snapshots compatible. Next migration is 0027. See docs/proposals/README.md for the disposition of Claude’s findings.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. If isolated provider access is available, prioritize A3-live and A5-live under the release runbook. For independent local work, claim B2-extension and start with reward rounding, duration and unit selectors. Keep existing expression and report snapshots compatible. Next migration is 0028. See docs/proposals/README.md for the disposition of Claude’s findings.
+
+## B2-defaults · based on 4e2ac84
+
+0027, Designer.tsx and i18n.ts add optional numeric defaults. tests/questions.sql and browser/auth.spec.ts check invalid defaults, mandatory input and override through proof submission. Local tests/verify.sh passed with 14 Node tests, build and PWA, 358 core SQL/shell PASS lines plus 79 independent checks, unchanged grants, both upgrade paths, 17 mocked browser flows, three Deno checks and five photo tests.
 
 ## A3-review2 · based on db4b7f4
 

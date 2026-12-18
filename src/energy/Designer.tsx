@@ -26,6 +26,7 @@ type Field = {
 type Definition = {
   name: Copy;
   fields: Field[];
+  defaults?: Record<string, number>;
   questions?: Question[];
   guide?: Guide;
   formula: Expression;
@@ -443,6 +444,22 @@ export function Designer({ t }: Screen) {
                 </label>
               ))}
             </div>
+            <label>
+              {t("numericDefault")}
+              <input
+                type="number"
+                min={f.min}
+                max={f.max}
+                step={f.integer ? 1 : "any"}
+                value={d.defaults?.[f.key] ?? ""}
+                onChange={(e) => {
+                  const defaults = { ...d.defaults };
+                  if (e.target.value === "") delete defaults[f.key];
+                  else defaults[f.key] = e.target.valueAsNumber;
+                  change({ defaults });
+                }}
+              />
+            </label>
           </fieldset>
         ))}
         <button
@@ -610,8 +627,9 @@ export function Estimates({ t }: Screen) {
           value={id}
           aria-label={t("action")}
           onChange={(e) => {
+            const selected = visible.find((x) => x.action_id === e.target.value);
             choose(e.target.value);
-            change({});
+            change({ ...selected?.definition.defaults });
             show(null);
             fail(false);
           }}

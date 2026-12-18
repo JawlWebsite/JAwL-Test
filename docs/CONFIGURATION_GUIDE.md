@@ -22,3 +22,5 @@ The optional action guide stores category labels up to 60 characters per languag
 The seven examples in src/energy/templates.json create ordinary independent action definitions. Only the saved expression tree and fields determine later estimates. Existing actions keep their own versions when the templates change.
 
 New calculation operators, new field types, new storage mechanisms and external adapters require reviewed development. No setting can execute code. See TASKS.md for missing editors.
+
+Set **Report default** on any numeric field to prefill that field when a member selects the action. Clear it to start blank. Use the field unit, range and whole-number rule. Test with a separate fictional sample and preview again before publishing. A member must submit actual values. Questions, consent and evidence remain separate.

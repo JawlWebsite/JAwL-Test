@@ -128,3 +128,7 @@
 ## 2026-12-18 · A3-review2
 
 - Integrated Claude’s independent wallet and governance suite. Migration 0026 enforces finite amounts and initializes missing community voting policies. Existing grants and policy versions are unchanged.
+
+## 2026-12-18 · B2-defaults
+
+- Added optional numeric defaults in 0027 and bilingual Founder Studio controls. Member edits override the initial value. Required inputs remain enforced.

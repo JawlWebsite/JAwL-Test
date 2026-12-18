@@ -862,6 +862,7 @@ test("founder publishes report questions and reviews private responses with a pr
     .getByRole("combobox", { name: "New action from template" })
     .selectOption("quantityCoeff");
   await editor.getByLabel("Assumptions and sources").fill("Reviewed fixture");
+  await editor.getByLabel("Report default").fill("2");
   const guide = editor.locator(".guideEditor");
   await guide.locator("summary").click();
   await guide.getByLabel("Display order").fill("4");
@@ -912,6 +913,7 @@ test("founder publishes report questions and reviews private responses with a pr
   await expect(calculator.locator(".guidance")).toContainText(
     "Show the drying rack",
   );
+  await expect(calculator.getByLabel("Cycles avoided")).toHaveValue("2");
   await calculator.getByLabel("Cycles avoided").fill("1");
   await calculator.getByLabel("Detail").fill("Private answer");
   await expect(

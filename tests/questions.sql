@@ -13,6 +13,11 @@ select gen_random_uuid() as id,gen_random_uuid() as proof,
  '{"x1":2,"q1":"private fixture","q2":true,"q3":"1"}'::jsonb as answers \gset
 set role authenticated;
 set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000007","aal":"aal2"}';
+select (:'d'::jsonb || '{"defaults":{"x1":3}}') as prefilled \gset
+select ok(preview_action(:c,:'prefilled',:'answers')=preview_action(:c,:'d',:'answers'),'entered value overrides default');
+select denied(format('select preview_action(%L,%L,%L)',:c,:'prefilled',:'answers'::jsonb-'x1'),'invalid field or input');
+select denied(format('select preview_action(%L,%L,%L)',:c,jsonb_set(:'d','{defaults}',v),:'answers'),'invalid default')
+from (values ('null'::jsonb),('[]'),('{"q1":1}'),('{"x1":0}'),('{"x1":11}'),('{"x1":1.5}'),('{"x1":"2"}'),('{"x1":null}')) x(v);
 select ok(preview_action(:c,:'d',:'sample')=preview_action(:c,:'d',:'answers'),'questions never change reward');
 select denied(format('select preview_action(%L,%L,%L)',:c,:'d',input),reason) from (values
  (:'answers'::jsonb-'q2','missing answer'),

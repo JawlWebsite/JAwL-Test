@@ -227,6 +227,7 @@ const rows = {
   transport: ["תחבורה", "Transport"],
   fieldName: ["שם השדה", "Field label"],
   unit: ["יחידה", "Unit"],
+  numericDefault: ["ערך התחלתי לדיווח (לא חובה)", "Report default (optional)"],
   whole: ["מספר שלם", "Whole numbers only"],
   min: ["מינימום", "Minimum"],
   max: ["מקסימום", "Maximum"],
