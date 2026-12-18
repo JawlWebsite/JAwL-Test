@@ -220,3 +220,7 @@
 ## 2026-12-18 · B2-reuse
 
 - Founder Studio can reuse the current action as an independently limited, initially disabled draft with a fresh ID and blank names.
+
+## 2026-12-18 · D1-gallery
+
+- Added paged personal reports with status, consent, local date and exact category filtering against the original action version.

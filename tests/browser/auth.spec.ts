@@ -1269,3 +1269,84 @@ test("recovery codes clear on hide and late results cannot reappear after naviga
   await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
   await expect(secret).toHaveCount(0);
 });
+
+test("personal gallery scopes date, category and consent before paging", async ({
+  page,
+}) => {
+  await founder(page);
+  const requests: URLSearchParams[] = [];
+  await page.route("**/rest/v1/reports?*", (route) => {
+    const q = new URL(route.request().url()).searchParams;
+    if (!q.has("contributor")) return route.fulfill({ json: [] });
+    requests.push(q);
+    const filtered = q.has("status");
+    const offset = Number(q.get("offset"));
+    const total = filtered ? 1 : 25;
+    const json = Array.from(
+      { length: Math.min(total - offset, 24) },
+      (_, i) => ({
+        id: String(offset + i),
+        version: 1,
+        submitted_at: "2026-12-03T12:00Z",
+        status: "rejected",
+        share_members: false,
+        share_guests: false,
+        description: "Private proof number " + (offset + i + 1),
+        profiles: { display_name: "Me" },
+        inputs: {},
+        estimate: { joules: "1", points: "0.001" },
+        action_versions: {
+          definition: {
+            name: { en: "Walk", he: "הליכה" },
+            fields: [],
+            formula: 1,
+            guide: { category: { en: "Travel", he: "נסיעות" } },
+          },
+        },
+      }),
+    );
+    return route.fulfill({
+      json,
+      headers: {
+        "Content-Range":
+          offset + "-" + (offset + json.length - 1) + "/" + total,
+      },
+    });
+  });
+  await page.evaluate(() => window.dispatchEvent(new Event("reports-change")));
+  await page.getByRole("button", { name: "Report", exact: true }).click();
+  await page.getByText("My reports · 25", { exact: true }).click();
+  await page.getByText("Older reports").click();
+  await expect(
+    page.getByText("Private proof number 25", { exact: true }),
+  ).toBeVisible();
+  await page.getByLabel("Report status").selectOption("rejected");
+  await page.getByLabel("Sharing consent").selectOption("proofOnly");
+  await page.getByLabel("Exact category").fill("Travel");
+  await page.getByLabel("Submitted from").fill("2026-12-03");
+  await page.getByLabel("Submitted through").fill("2026-12-02");
+  await expect(page.getByText("Apply filters")).toBeDisabled();
+  await page.getByLabel("Submitted through").fill("2026-12-03");
+  await page.getByText("Apply filters").click();
+  await expect(page.getByText("My reports · 1", { exact: true })).toBeVisible();
+  const q = requests.at(-1)!;
+  expect(q.get("offset")).toBe("0");
+  expect(q.get("status")).toBe("eq.rejected");
+  expect(q.get("select")).toContain("action_versions!inner");
+  expect(q.get("action_versions.definition->guide->category->>en")).toBe(
+    "eq.Travel",
+  );
+  expect(q.get("contributor")).toBe("eq.owner");
+  expect(q.get("share_members")).toBe("eq.false");
+  expect(q.get("share_guests")).toBe("eq.false");
+  expect(q.getAll("submitted_at")).toEqual(
+    await page.evaluate(() => [
+      "gte." + new Date("2026-12-03T00:00").toISOString(),
+      "lt." + new Date("2026-12-04T00:00").toISOString(),
+    ]),
+  );
+  await page.getByText("Clear filters").click();
+  await expect(
+    page.getByText("My reports · 25", { exact: true }),
+  ).toBeVisible();
+});

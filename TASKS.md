@@ -58,14 +58,14 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [ ] B2-extension — Add independent reward policies and limits, conditional operations, additional unit checks, fixed and individually reviewed outcomes, scheduled changes and full §33–35 validation. Ensure no retroactive changes.
 
 ## P2 · Functional community release
-- [ ] D1-gallery (Codex, 900345e) — Personal photo filtering by date, category, status and sharing. No migration.
+- [x] D1-gallery — Added paged personal reports with status, consent, local date and exact category filtering against the original action version.
 
 - [x] C1 — Added catalog reporting, private proof and consent, clarification, atomic approval, review quotes and ledger issuance. Seeded 11 optional provisional drafts separately.
 - [ ] C1-extension — Custom actions, duplicate photo detection, image content validation, upload quotas, abandoned upload reconciliation, custom action notifications and full isolated Storage verification remain required.
 - [x] C2 — Added exact-recipient transfers, private paged wallet, balance and savings totals, confirmation and receipt retry handling.
 - [ ] C2-extension — Reconciliation of unresolved requests across devices and hosted verification of numeric precision and concurrent transfer retries.
 - [x] D1 — Added Energy Spiral and grid, public totals, consent-checked feed, anonymous guest photo viewer and JPEG re-encoding Edge Function.
-- [ ] D1-extension — Profiles, personal gallery filters, additional theme and layout options, physical gesture checks, upload abuse controls, physical PWA installation, scale testing and isolated photo delivery verification.
+- [ ] D1-extension — Profiles, additional theme and layout options, physical gesture checks, upload abuse controls, physical PWA installation, scale testing and isolated photo delivery verification.
 - [x] D2 — Added notifications, photo reports, safety and deletion requests, audited moderation and consent enforcement.
 - [ ] D2-extension — Complete moderation categories, notifications for announcements and security events, request processing, privacy controls and member profiles. Confirm age and privacy requirements before launch.
 - [x] E1 — Added proposal drafts and review, versioned governance settings, immutable weights, ballots, results and decision tracking.
@@ -98,7 +98,7 @@ Claude’s [85-section inventory](docs/proposals/audit/spec-audit.md), [Founder 
 - [ ] B1-audit — §§2–11,16–18,29,71. Add announcements, arbitrary accessible colours, uploaded logo, visibility controls and persistent personal appearance/language with guest theme choice. Verify module dependencies and manual guidance.
 - [ ] B2-audit — §§31–35,40. Add typed formula choices, configurable review criteria, measurement type/method/status and reward policies. Preserve mandatory proof and Founder approval.
 - [ ] C1-audit — §§32,40,75. Custom submissions with individual calculation and promotion to a reusable definition. Add cross-version and duplicate-image review and enforce abuse controls. 0034 adjusts only future earned weights.
-- [ ] D1/D2-audit — §§27–28,50–54. Date and category gallery filters, contributor links, public profiles with private defaults, profile/wallet/statistics privacy, notification preferences and personal account settings.
+- [ ] D1/D2-audit — §§27–28,50–54. Spiral filters, contributor links, public profiles with private defaults, profile/wallet/statistics privacy, notification preferences and personal account settings.
 - [ ] E1-audit — §§45–48,79. Review requirements, source weights and rule versions. Preserve proposal snapshots.
 - [ ] F1/F2-audit — §§37–39,60–70,72. Branch and asset availability, inactive roles, Connect directory, client and trust administration, versioned recognition rules, adapter proofs, event retries, governance participation and export verification. Keep §§55–59, real partnerships, production identity linking and money features inactive.
 - [ ] G2-audit-final — §§81–85. Verify documentation against actual interfaces, hosted safeguards and all 15 success criteria. Produce the final delivery report only after acceptance. Single-Founder recovery and review remain operational dependencies.

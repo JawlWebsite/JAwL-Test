@@ -427,7 +427,98 @@ function Review({
     </article>
   );
 }
+const pageSize = 24;
+const emptyFilters = {
+  status: "",
+  sharing: "",
+  category: "",
+  from: "",
+  through: "",
+};
+type Filters = typeof emptyFilters;
+
+function GalleryFilters({
+  t,
+  apply,
+}: Screen & { apply: (filters: Filters) => void }) {
+  const [draft, edit] = useState(emptyFilters);
+  const invalid = !!draft.through && draft.from > draft.through;
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!invalid) apply(draft);
+      }}
+    >
+      <fieldset>
+        <legend>{t("galleryFilter")}</legend>
+        <label>
+          {t("reportState")}
+          <select
+            value={draft.status}
+            onChange={(e) => edit({ ...draft, status: e.target.value })}
+          >
+            <option value="">{t("anyOption")}</option>
+            {["pending", "approved", "clarify", "rejected"].map((k) => (
+              <option value={k} key={k}>
+                {t(k)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t("shareChoice")}
+          <select
+            value={draft.sharing}
+            onChange={(e) => edit({ ...draft, sharing: e.target.value })}
+          >
+            <option value="">{t("anyOption")}</option>
+            {["proofOnly", "membersOnly", "guestConsent"].map((k) => (
+              <option value={k} key={k}>
+                {t(k)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t("categoryExact")}
+          <input
+            value={draft.category}
+            onChange={(e) => edit({ ...draft, category: e.target.value })}
+          />
+        </label>
+        {(["from", "through"] as const).map((key) => (
+          <label key={key}>
+            {t(key === "from" ? "submittedFrom" : "submittedThrough")}
+            <input
+              type="date"
+              max="9999-12-31"
+              value={draft[key]}
+              onChange={(e) => edit({ ...draft, [key]: e.target.value })}
+            />
+          </label>
+        ))}
+        {invalid && <p role="alert">{t("dateOrder")}</p>}
+        <button disabled={invalid}>{t("applyFilters")}</button>
+        <button
+          type="button"
+          onClick={() => {
+            edit(emptyFilters);
+            apply(emptyFilters);
+          }}
+        >
+          {t("clearFilters")}
+        </button>
+      </fieldset>
+    </form>
+  );
+}
 export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
+  const lang = t("languageCode") as Language;
+  const [filters, filter] = useState(emptyFilters);
+  const [page, go] = useState(0);
+  const [total, count] = useState(0);
+  const [loading, wait] = useState(true);
   const [matches, mark] = useState<Record<string, number> | null>({});
   const [rows, set] = useState<Report[]>([]),
     [failed, fail] = useState(false);
@@ -436,17 +527,49 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
     const load = async () => {
       const current = ++generation;
       try {
+        wait(true);
+        const embed =
+          filters.category && !admin
+            ? "action_versions!inner"
+            : "action_versions";
         let query = sb
           .from("reports")
           .select(
-            "*,profiles!reports_contributor_fkey(display_name),action_versions(definition)",
+            "*,profiles!reports_contributor_fkey(display_name)," +
+              embed +
+              "(definition)",
+            { count: "exact" },
           )
           .eq("community_id", C);
-        if (!admin) query = query.eq("contributor", await must(sb.rpc("me")));
-        else query = query.eq("status", "pending");
-        const rows: Report[] = await must(
-          query.order("submitted_at", { ascending: false }),
-        );
+        if (!admin) {
+          query = query.eq("contributor", await must(sb.rpc("me")));
+          if (filters.status) query = query.eq("status", filters.status);
+          if (filters.sharing)
+            query = query
+              .eq("share_members", filters.sharing !== "proofOnly")
+              .eq("share_guests", filters.sharing === "guestConsent");
+          if (filters.category)
+            query = query.eq(
+              "action_versions.definition->guide->category->>" + lang,
+              filters.category,
+            );
+          if (filters.from)
+            query = query.gte(
+              "submitted_at",
+              new Date(filters.from + "T00:00").toISOString(),
+            );
+          if (filters.through) {
+            const end = new Date(filters.through + "T00:00");
+            end.setDate(end.getDate() + 1);
+            query = query.lt("submitted_at", end.toISOString());
+          }
+          query = query.range(page * pageSize, (page + 1) * pageSize - 1);
+        } else query = query.eq("status", "pending");
+        const result = await query
+          .order("submitted_at", { ascending: false })
+          .order("id", { ascending: false });
+        if (result.error) throw result.error;
+        const rows = result.data as unknown as Report[];
         let counts: Record<string, number> | null = {};
         if (admin && rows.length) {
           try {
@@ -458,13 +581,17 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
           }
         }
         if (current !== generation) return;
+        count(result.count ?? rows.length);
         mark(counts);
         set(rows);
         fail(false);
       } catch {
         if (current !== generation) return;
         set([]);
+        count(0);
         fail(true);
+      } finally {
+        if (current === generation) wait(false);
       }
     };
     load();
@@ -473,23 +600,53 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
       generation++;
       window.removeEventListener("reports-change", load);
     };
-  }, [admin]);
+  }, [admin, filters, page, lang]);
   return (
     <details>
       <summary>
-        {t(admin ? "reviewQueue" : "myReports")} · {rows.length}
+        {t(admin ? "reviewQueue" : "myReports")} · {admin ? rows.length : total}
       </summary>
+      {!admin && (
+        <>
+          <GalleryFilters
+            t={t}
+            apply={(next) => {
+              filter({ ...next, category: next.category.trim() });
+              go(0);
+            }}
+          />
+          <div className="row">
+            {page > 0 && (
+              <button disabled={loading} onClick={() => go(page - 1)}>
+                {t("newerReports")}
+              </button>
+            )}
+            {!loading && !failed && (
+              <span role="status">
+                {rows.length ? page * pageSize + 1 : 0}–
+                {page * pageSize + rows.length} / {total}
+              </span>
+            )}
+            {(page + 1) * pageSize < total && (
+              <button disabled={loading} onClick={() => go(page + 1)}>
+                {t("olderReports")}
+              </button>
+            )}
+          </div>
+        </>
+      )}
       {failed && <p role="alert">{t("error")}</p>}
       {admin && !matches && <p role="alert">{t("repeatUnavailable")}</p>}
-      {rows.map((r) => (
-        <Review
-          key={r.id + r.status}
-          t={t}
-          admin={admin}
-          r={r}
-          matches={matches?.[r.id]}
-        />
-      ))}
+      {(admin || !loading) &&
+        rows.map((r) => (
+          <Review
+            key={r.id + r.status}
+            t={t}
+            admin={admin}
+            r={r}
+            matches={matches?.[r.id]}
+          />
+        ))}
     </details>
   );
 }
