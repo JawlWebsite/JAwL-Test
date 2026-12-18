@@ -1,3 +1,4 @@
+import { pageIds } from "../core/types";
 import type { Copy, Language, Screen, Settings } from "../core/types";
 import { defaultNavigation } from "./Navigation";
 
@@ -40,10 +41,14 @@ function fields(data: Settings, t: Translate) {
     page.appearance?.language === "en" ? "English" : "עברית",
   );
   for (const k of contentFields) copy(t("edit_" + k), page[k]);
+  for (const id of pageIds) copy(t(id), page.pages?.[id]);
   page.blocks?.forEach((b, i) => {
     const label = t("blockNumber") + " " + (i + 1);
     add(label + " · " + t("kind"), t(b.type));
+    if (b.type === "divider") return;
     copy(label, b.text);
+    if (b.type === "faqEntry") copy(label + " · " + t("answer"), b.answer);
+    if ("target" in b) add(label + " · " + t("target"), t(b.target));
   });
   add(t("section_members") + " · " + t("title"), data.members?.title);
   copy(t("announcement"), data.members?.announcement);

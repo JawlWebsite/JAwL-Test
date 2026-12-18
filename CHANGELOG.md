@@ -91,3 +91,7 @@
 ## 2026-12-18 · B1-review
 
 - Added field-by-field publication review and audited restoration from an earlier published version. A concurrent save leaves the editor available for export and prevents stale publication.
+
+## 2026-12-18 · B1-content
+
+- Added 0021 for bilingual information sections, login and registration instructions, footer, structured FAQs, dividers, internal links and page buttons. Added guest publication and rollback tests. Older clients need the compatible renderer before using new block types.

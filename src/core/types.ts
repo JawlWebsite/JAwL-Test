@@ -24,6 +24,7 @@ export type Settings = {
     title?: string;
     appearance?: Appearance;
     blocks?: Block[];
+    pages?: Partial<Record<PageId, Copy>>;
     navigation?: Navigation;
   };
   members?: { announcement?: Copy; title?: string };
@@ -40,7 +41,15 @@ export type Appearance = {
   logo?: "spiral" | "leaf" | "sun";
   language?: Language;
 };
-export type Block = { type: "heading" | "paragraph" | "card"; text: Copy };
+export const infoPages = ["about", "how", "help", "calculations"] as const;
+export const pageIds = [...infoPages, "signin", "signup", "footer"] as const;
+export type InfoPage = (typeof infoPages)[number];
+export type PageId = (typeof pageIds)[number];
+export type Block =
+  | { type: "heading" | "paragraph" | "card"; text: Copy }
+  | { type: "divider" }
+  | { type: "faqEntry"; text: Copy; answer: Copy }
+  | { type: "internalLink" | "pageButton"; text: Copy; target: InfoPage };
 export type ModuleId =
   "spiral" | "report" | "wallet" | "governance" | "account";
 export type Tab = { id: ModuleId; icon: string; label: Copy; visible: boolean };

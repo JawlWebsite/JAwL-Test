@@ -1,3 +1,4 @@
+import { infoPages, pageIds, type InfoPage } from "../core/types";
 import { Review, contentFields } from "./Review";
 import { PhotoLayout } from "../spiral/PhotoLayout";
 import { tr } from "../i18n";
@@ -14,7 +15,7 @@ import type {
   RegistrationMode,
 } from "../core/types";
 import { sb, C, must } from "../api";
-import { Brand } from "./Brand";
+import { Brand, Information, Instructions } from "./Brand";
 
 const languages: Language[] = ["he", "en"];
 const empty = (): Copy => ({ he: "", en: "" });
@@ -117,9 +118,11 @@ export function Studio({ t, versions, ready }: Props) {
     value: Copy | undefined,
     change: (v: Copy) => void,
   ) {
+    const incomplete = value && (!value.he.trim() || !value.en.trim());
     return (
       <fieldset>
         <legend>{label}</legend>
+        {incomplete && <p>{t("bothLanguages")}</p>}
         {languages.map((l) => (
           <label key={l}>
             {l === "en" ? "English" : "עברית"}
@@ -137,6 +140,36 @@ export function Studio({ t, versions, ready }: Props) {
       </fieldset>
     );
   }
+  function replaceBlock(index: number, b: Block) {
+    update({ blocks: blocks.map((x, i) => (index === i ? b : x)) });
+  }
+  function changeKind(i: number, type: Block["type"]) {
+    const old = blocks[i];
+    const text = "text" in old ? old.text : empty();
+    const losesText = type === "divider" && (text.en || text.he);
+    const losesAnswer =
+      old.type === "faqEntry" && (old.answer.en || old.answer.he);
+    if ((losesText || losesAnswer) && !confirm(t("discardContent"))) return;
+    if (type === "divider") replaceBlock(i, { type });
+    else if (type === "faqEntry")
+      replaceBlock(i, { type, text, answer: empty() });
+    else if (type === "internalLink" || type === "pageButton")
+      replaceBlock(i, {
+        type,
+        text,
+        target:
+          "target" in old
+            ? old.target
+            : (infoPages.find((id) => page.pages?.[id]) ?? "about"),
+      });
+    else replaceBlock(i, { type, text });
+  }
+  const brokenLink = blocks.some(
+    (b) =>
+      "target" in b &&
+      (!page.pages?.[b.target]?.en.trim() ||
+        !page.pages?.[b.target]?.he.trim()),
+  );
   function move(i: number, offset: number) {
     const next = blocks.slice();
     next.splice(i + offset, 0, ...next.splice(i, 1));
@@ -248,46 +281,92 @@ export function Studio({ t, versions, ready }: Props) {
               },
             }),
           )}
+          <details>
+            <summary>{t("information")}</summary>
+            {pageIds.map((id) => (
+              <div key={id}>
+                {copy(t(id), page.pages?.[id], (v) =>
+                  update({
+                    pages: {
+                      ...page.pages,
+                      [id]: v.en || v.he ? v : undefined,
+                    },
+                  }),
+                )}
+              </div>
+            ))}
+          </details>
           {blocks.map((b, i) => (
             <article key={i}>
               <select
                 aria-label={t("kind")}
                 value={b.type}
-                onChange={(e) =>
-                  update({
-                    blocks: blocks.map((x, j) =>
-                      i === j
-                        ? { ...x, type: e.target.value as Block["type"] }
-                        : x,
-                    ),
-                  })
-                }
+                onChange={(e) => changeKind(i, e.target.value as Block["type"])}
               >
-                {["heading", "paragraph", "card"].map((k) => (
+                {[
+                  "heading",
+                  "paragraph",
+                  "card",
+                  "faqEntry",
+                  "divider",
+                  "internalLink",
+                  "pageButton",
+                ].map((k) => (
                   <option key={k} value={k}>
                     {t(k)}
                   </option>
                 ))}
               </select>
-              {copy(t(b.type), b.text, (text) =>
-                update({
-                  blocks: blocks.map((x, j) => (i === j ? { ...x, text } : x)),
-                }),
+              {b.type !== "divider" &&
+                copy(
+                  t(b.type === "faqEntry" ? "question" : b.type),
+                  b.text,
+                  (text) => replaceBlock(i, { ...b, text }),
+                )}
+              {b.type === "faqEntry" &&
+                copy(t("answer"), b.answer, (answer) =>
+                  replaceBlock(i, { ...b, answer }),
+                )}
+              {"target" in b && (
+                <label>
+                  {t("target")}
+                  <select
+                    value={b.target}
+                    onChange={(e) =>
+                      replaceBlock(i, {
+                        ...b,
+                        target: e.target.value as InfoPage,
+                      })
+                    }
+                  >
+                    {infoPages.map((id) => (
+                      <option key={id} value={id}>
+                        {t(id)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               )}
               <div className="row">
-                <button disabled={!i} onClick={() => move(i, -1)}>
+                <button
+                  aria-label={t("moveUp")}
+                  disabled={!i}
+                  onClick={() => move(i, -1)}
+                >
                   ↑
                 </button>
                 <button
+                  aria-label={t("moveDown")}
                   disabled={i === blocks.length - 1}
                   onClick={() => move(i, 1)}
                 >
                   ↓
                 </button>
                 <button
-                  onClick={() =>
-                    update({ blocks: blocks.filter((_, j) => i !== j) })
-                  }
+                  onClick={() => {
+                    if (confirm(t("removeBlock")))
+                      update({ blocks: blocks.filter((_, j) => i !== j) });
+                  }}
                 >
                   {t("remove")}
                 </button>
@@ -387,7 +466,7 @@ export function Studio({ t, versions, ready }: Props) {
           lang={lang}
           dir={lang === "he" ? "rtl" : "ltr"}
         >
-          <Brand content={page} lang={lang} full />
+          <Brand content={page} lang={lang} full preview />
           <Tabs nav={nav} lang={lang} current={nav.home} />
           <p>{tr(lang)("samples")}</p>
           <PhotoLayout
@@ -402,7 +481,20 @@ export function Studio({ t, versions, ready }: Props) {
               </span>
             )}
           />
+          {page.pages?.signin && (
+            <>
+              <h3>{tr(lang)("login")}</h3>
+              <Instructions content={page} lang={lang} view="login" />
+            </>
+          )}
+          {page.pages?.signup && (
+            <>
+              <h3>{tr(lang)("register")}</h3>
+              <Instructions content={page} lang={lang} view="register" />
+            </>
+          )}
           {page.welcome && <h2>{page.welcome[lang]}</h2>}
+          <Information content={page} lang={lang} preview />
         </div>
         <Review t={t} before={live?.data ?? {}} after={data} />
         {restore && (
@@ -410,12 +502,13 @@ export function Studio({ t, versions, ready }: Props) {
             {t("restoreNote")} · v{restore.version}
           </p>
         )}
+        {brokenLink && <p role="alert">{t("missingPage")}</p>}
         {stale && <p role="alert">{t("staleEditor")}</p>}
         <div className="row">
-          <button disabled={stale} onClick={() => save(true)}>
+          <button disabled={stale || brokenLink} onClick={() => save(true)}>
             {t("saveDraft")}
           </button>
-          <button disabled={stale} onClick={() => save(false)}>
+          <button disabled={stale || brokenLink} onClick={() => save(false)}>
             {restore ? t("history") + " " + restore.version : t("publish")}
           </button>
         </div>

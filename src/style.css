@@ -346,3 +346,23 @@ dialog .picture img {
 .changes dd:last-child {
   color: var(--green);
 }
+
+.information p,
+.instructions {
+  white-space: pre-wrap;
+}
+.information details {
+  scroll-margin-block: 1rem;
+}
+.internalLink {
+  color: var(--green);
+}
+.pageButton {
+  display: inline-block;
+  padding: 0.65rem 1rem;
+  border-radius: 0.7rem;
+  background: var(--green);
+  color: var(--paper);
+  font-weight: 600;
+  text-decoration: none;
+}

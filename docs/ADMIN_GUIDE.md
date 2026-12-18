@@ -3,7 +3,7 @@
 Sign in as the designated founder and verify the authenticator code. Add the backup authenticator on a separate device. Keep recovery codes offline. Membership decisions and invitations take effect when submitted. Studio edits follow a separate draft and publish process.
 
 1. Review the published version and any newer draft. Open **Brand and language** to change the name, built-in mark, color palette and default language.
-2. In **Bilingual content** fill both Hebrew and English for each enabled field. Leave both empty to use built-in defaults. Add, reorder or remove headings, paragraphs and cards. Content is plain text. The announcement is for active members. Rules and privacy information appear during registration. Review these with the founder before public use.
+2. In **Bilingual content** fill both Hebrew and English for each enabled field. Leave both empty to use built-in defaults. Add, reorder or remove headings, paragraphs, cards, FAQ entries, dividers, internal links and page buttons. Content is plain text. The announcement is for active members. Rules and privacy information appear during registration. Review these with the founder before public use.
 3. Review registration mode and methods. Disabled provider switches require infrastructure setup. Turning off new registrations must leave existing login access intact.
 4. Check the page preview in both languages. Switch widths to check wrapping. Save a draft to resume later. Drafts are private to founder sessions with MFA. Each save creates a version. A newer version from another session blocks stale writes.
 5. Review each changed field. Published shows the current value and In editor shows the proposed one. Compare tab positions by module and text blocks by position. Publish and confirm. This creates a new version effective immediately for subsequent reads. Verify it on the next page load as a guest and as a member. Previous membership decisions and balances are preserved.
@@ -12,6 +12,12 @@ Sign in as the designated founder and verify the authenticator code. Add the bac
 If a different session saves a newer version, export your valid edits before reloading. Review the newer version before reapplying your changes. Importing an export replaces the editor contents and does not merge them.
 
 The editor currently covers a subset of the specification. Uploaded logos, full page layouts and scheduled publication still require development.
+
+## Public content
+
+In **Bilingual content**, expand **Information and instructions**. Fill in the sections you need in both languages. About, How JAwL works, Help and Energy calculations and rewards appear as expandable sections near the footer for guests and members. The login and registration instructions appear with the corresponding guest form. These fields are public.
+
+Choose **Add content block** on the landing page. For **FAQ entry**, fill in both the question and answer in both languages. Use **Internal link** or **Page button** to point to a completed information section. Choose a destination from the list and try the link in the preview. To retire a destination, remove or redirect its links before clearing both translations. The server rejects broken destinations. Paste plain text. HTML is displayed literally.
 
 ## Navigation and Spiral
 

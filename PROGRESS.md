@@ -1,10 +1,16 @@
 # JAwL handover
 
-**B1-review local checkpoint · pilot incomplete · next B1-extension unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**B1-content local checkpoint · pilot incomplete · next B1-extension unclaimed.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Claim B1-extension for structured bilingual FAQ, information pages, footer and safe internal links under §18. Next migration is 0021. Claude is reviewing security, permissions, wallet and governance separately. Await the findings before planning recovery or orphan-account changes.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. Claim B1-extension for accessible appearance settings in §71, including light and dark display and supported typography. Next migration is 0022. Claude is reviewing security, permissions, wallet and governance separately. Await the findings before planning recovery or orphan-account changes.
+
+## B1-content · based on bad716e
+
+Migration 0021 and the Studio, Brand and Review components add bilingual information sections, instructions, FAQ entries, dividers and internal destinations. The footer displays the information sections in expandable panels. Older client builds cannot display a divider safely. Install the matching client in isolation before publishing new types. No prior configuration was rewritten.
+
+Clean npm ci, build, 14 Node tests, 261 SQL/shell PASS lines including repetitions, 12 mocked Chromium flows, production PWA check, 3 Deno entry checks and 2 Deno image tests passed. See tests/pages.sql and tests/browser/auth.spec.ts. All 85 sections, founder decisions and migrations 0001–0006 are unchanged. Hosted verification and remaining §18 block types are open.
 
 ## B1-review · based on 69b84d7
 

@@ -1,3 +1,4 @@
+import { Instructions } from "../configuration/Brand";
 import { useEffect, useState } from "react";
 import { sb, C, email, must, here, errorKey, Captcha } from "../api";
 import type {
@@ -163,6 +164,11 @@ export function Auth({ t }: Screen) {
       </nav>
       {mode === "closed" && <p>{t("closedNow")}</p>}
       <h2>{t(view)}</h2>
+      <Instructions
+        content={cfg?.public}
+        lang={t("languageCode") as Language}
+        view={view}
+      />
       <input
         placeholder={
           [

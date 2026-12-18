@@ -72,6 +72,15 @@ test("active member sees welcome only until acknowledgement", async ({
     );
   });
   let welcomed = false;
+  await page.route("**/rpc/read_config", (r) =>
+    r.fulfill({
+      json: {
+        public: {
+          welcome: { he: "ברוכים הבאים לגינה", en: "Welcome to the garden" },
+        },
+      },
+    }),
+  );
   await page.route("**/rpc/me", (route) => route.fulfill({ json: "fixture" }));
   await page.route("**/rest/v1/memberships?*", (route) =>
     route.fulfill({
@@ -88,6 +97,7 @@ test("active member sees welcome only until acknowledgement", async ({
   });
   await page.goto("/");
   await page.getByText("English").click();
+  await expect(page.locator(".welcome h2")).toHaveText("Welcome to the garden");
   await page.getByRole("button", { name: "Enter the Energy Spiral" }).click();
   await expect(
     page.getByRole("heading", { name: "Active member" }),
@@ -163,6 +173,7 @@ async function founder(page: Page) {
   page.on("dialog", (d) => d.accept());
   await page.goto("/");
   await page.locator(".locale").click();
+  return () => versions.find((v) => v.state === "published")?.data;
 }
 test("founder saves, resumes and publishes a branded draft", async ({
   page,
@@ -255,6 +266,101 @@ test("concurrent version conflict keeps edits for export and stops stale publica
   let json = "";
   for await (const chunk of stream) json += chunk.toString();
   expect(JSON.parse(json)).toEqual({ public: { title: "Pending" } });
+});
+
+test("bilingual content reaches guests with working internal links and plain text FAQ", async ({
+  page,
+  browser,
+}) => {
+  const published = await founder(page);
+  const studio = page.locator(".studio");
+  const preview = studio.locator(".preview");
+  await studio.getByText("Bilingual content", { exact: true }).click();
+  const pair = async (name: string, he: string, en: string) => {
+    const field = studio.getByRole("group", { name, exact: true });
+    await field.getByLabel("עברית").fill(he);
+    await field.getByLabel("English").fill(en);
+  };
+  await pair("Introduction", "פעולה ירוקה", "Green action");
+  await pair("Welcome heading", "ברוכים הבאים לגינה", "Welcome to the garden");
+  const add = async (kind: string) => {
+    await studio.getByRole("button", { name: "Add content block" }).click();
+    await studio
+      .getByRole("combobox", { name: "Block type" })
+      .last()
+      .selectOption(kind);
+  };
+  await add("faqEntry");
+  await pair("Question", "איפה מתחילים?", "Where to start?");
+  await pair("Answer", "כאן", "<strong>Here</strong>");
+  await add("divider");
+  await studio
+    .getByRole("button", { name: "Move up", exact: true })
+    .last()
+    .click();
+  await expect(preview.locator(".brand > hr + details")).toHaveCount(1);
+  await add("pageButton");
+  await pair("Page button", "מידע נוסף", "Learn more");
+  await studio
+    .getByRole("combobox", { name: "Destination" })
+    .selectOption("how");
+  const submit = studio.getByRole("button", { name: "Publish", exact: true });
+  await expect(submit).toBeDisabled();
+  await studio
+    .getByText("Information and instructions", { exact: true })
+    .click();
+  await pair("How JAwL works", "תעדו פעולה", "Document an action");
+  await pair("Login instructions", "היכנסו לחשבון", "Use your account");
+  await pair("Registration instructions", "הצטרפו", "Join our garden");
+  await pair("Footer", "הגינה שלנו", "Our community garden");
+  await preview.getByRole("link", { name: "Learn more" }).click();
+  await expect(
+    preview.getByText("Document an action", { exact: true }),
+  ).toBeVisible();
+  await expect(preview.locator("hr")).toHaveCount(1);
+  await expect(
+    preview.getByText("Welcome to the garden", { exact: true }),
+  ).toBeVisible();
+  await submit.click();
+  await expect(page.locator("main > footer")).toContainText("הגינה שלנו");
+  expect(published().public.welcome.en).toBe("Welcome to the garden");
+  const guest = await browser.newPage({
+    baseURL: "http://127.0.0.1:4185",
+    viewport: { width: 390, height: 844 },
+  });
+  try {
+    await guest.route("**/*", (r) => {
+      const url = new URL(r.request().url());
+      if (url.origin !== "http://127.0.0.1:4185") return r.abort();
+      if (url.pathname.endsWith("/read_config"))
+        return r.fulfill({ json: { public: published().public } });
+      if (url.pathname.endsWith("/spiral"))
+        return r.fulfill({
+          json: { photos: [], members: 0, actions: 0, issued: "0", energy: {} },
+        });
+      return r.continue();
+    });
+    await guest.goto("/");
+    await expect(guest.locator(".brand")).toContainText("פעולה ירוקה");
+    await guest.getByText("איפה מתחילים?", { exact: true }).click();
+    await expect(guest.getByText("כאן", { exact: true })).toBeVisible();
+    await guest.locator(".locale").click();
+    await expect(guest.locator(".brand")).toContainText("Green action");
+    await expect(
+      guest.getByText("<strong>Here</strong>", { exact: true }),
+    ).toBeVisible();
+    await expect(guest.locator("details strong")).toHaveCount(0);
+    await guest.getByRole("link", { name: "Learn more" }).click();
+    await expect(
+      guest.getByText("Document an action", { exact: true }),
+    ).toBeVisible();
+    await expect(guest.locator(".instructions")).toHaveText("Use your account");
+    await guest.getByRole("button", { name: "Register", exact: true }).click();
+    await expect(guest.locator(".instructions")).toHaveText("Join our garden");
+    await expect(guest.locator("footer")).toContainText("Our community garden");
+  } finally {
+    await guest.close();
+  }
 });
 
 test("founder builds two input formula and publishes after preview", async ({

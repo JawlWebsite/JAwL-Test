@@ -8,7 +8,7 @@ import { Auth, Reset } from "./auth/Forms";
 import { finishRedirect } from "./auth/callback";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Brand } from "./configuration/Brand";
+import { Brand, Information } from "./configuration/Brand";
 import type { Settings } from "./core/types";
 import { sb, C, must } from "./api";
 import type { Session } from "@supabase/supabase-js";
@@ -77,6 +77,7 @@ function App() {
           <Auth t={t} />
         </>
       )}
+      <Information content={page} lang={lang} />
     </main>
   );
 }

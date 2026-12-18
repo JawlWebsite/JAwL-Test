@@ -19,8 +19,8 @@ Local evidence is scoped to the files below. A browser mock verifies UI behavior
 
 | §77 founder scenario | Current evidence and remaining checks |
 |---|---|
-| 1 Landing text | Studio publication and block validation in studio.sql. Verify full landing edits in isolation. |
-| 2 Welcome | Configurable heading and browser welcome flow. Verify a changed heading. |
+| 1 Landing text | Chromium checks published bilingual introduction, reordered blocks, link destinations and instructions in a separate guest context. See pages.sql for validation. |
+| 2 Welcome | Chromium checks edited welcome preview and published payload, plus an independent member welcome with a configured heading. |
 | 3 Branding | Browser name and palette publication. Built-in marks only. |
 | 4 Tab order | Chromium renames Report in both languages, moves it first, selects it as home and checks after publish. navigation.sql checks published order. |
 | 5 Module visibility | Chromium hides and reactivates Wallet across reloads. navigation.sql rejects hidden home and account. |
@@ -32,7 +32,7 @@ Local evidence is scoped to the files below. A browser mock verifies UI behavior
 | 11 Reward conversion | Editable per action. preservation.sql checks historical retention. |
 | 12 Governance | voting.sql and preservation.sql change policy. Browser checks opening and weight display. |
 | 13 Registration | modes.sql checks five modes and invitations. Verify actual provider controls. |
-| 14 Bilingual FAQ | Plain-text editor exists. Real end-to-end publication outstanding. |
+| 14 Bilingual FAQ | Chromium checks a bilingual FAQ entry as a guest, including literal markup. pages.sql checks publication, invalid targets, incomplete translations and rollback. |
 | 15 Spiral style | Chromium previews and publishes grid, spacing, background and thumbnail size and checks Spiral zoom. navigation.sql checks validation and rollback. |
 | 16 Restore | Chromium checks field comparisons, edited copies, rollback and export after a version conflict. navigation.sql checks source and publication versions in the audit log, stale writes and draft rejection. |
 | 17 Unauthorized settings | security.sql, review.sql, config.sql and studio.sql exercise access controls. |
