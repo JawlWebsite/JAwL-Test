@@ -5,7 +5,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] W1 — Reconcile source, migrations and tests. Establish shared checkpoints and isolated SQL tests.
 
 ## P0 · Phase A security and preservation
-- [ ] R1 (Codex, cbb4a22) — Guard the complete 0006 upgrade and adapt migration-order regression tests.
+- [x] R1 — Replaced separate 0006 upgrade steps with a single guarded transaction in the release ZIP.
 
 - [x] A3-review — Integrated Claude’s privilege and direct-access tests, reconciled permissions through 0023, restricted identity sequences, guarded vote closure and added a read-only registration age summary. See docs/proposals/README.md.
 - [x] A3-review2 — Integrated independent tests, enforced finite amounts and seeded missing voting policies in 0026.

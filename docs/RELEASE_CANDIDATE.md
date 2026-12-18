@@ -25,14 +25,14 @@ psql -X -v ON_ERROR_STOP=1 'service=jawl_rehearsal' -f ops/reconcile.sql
 - Expect versions 1–5 from the files alone or 1–6 for a manually recorded fix as in JAwL-Test. Both require the same verified guard. The preflight checks the enabled founder guard and its function fingerprint, the initial founder, possible partial installations and a conflicting proof bucket. Investigate any mismatch. Never repair by inserting version numbers manually.
 - Compare the existing 0001–0006 definitions, the reserved username domain, aliases, custom grants, policies, Auth trigger permissions, exposed schemas and extensions with the rehearsal. A clean preflight alone does not prove an exact schema match.
 - Record counts, founder links, configuration versions, per-asset ledger and wallet totals and original audit rows. Reconciliation compares each individual balance with net ledger movements. Differences block the upgrade.
-- An installation already past 0006 requires its own inventory of applied versions and definitions. Apply only confirmed missing files. A new empty test project follows [SETUP](../SETUP.md). Never rerun bootstrap, a seed or the fresh-install instructions on an existing project.
+- An installation already past 0006 requires its own inventory of applied versions and definitions. Stop and prepare a separately tested upgrade from that exact state. A new empty test project follows [SETUP](../SETUP.md). Never rerun bootstrap, a seed or the fresh-install instructions on an existing project.
 
 ## 3. Apply the database changes in order
 
-Use the reviewed list in the package. Run **one SQL file at a time** in ascending filename order with stop-on-error. Each file owns its transaction. The following example runs the first file only after the preceding checks.
+Run **UPGRADE_FROM_0006.sql** from the verified ZIP once. The text inventory and individual historical sources are for review only. Running them separately bypasses order protection. The generated file locks version history, repeats preflight, checks every predecessor and runs postflight before a single commit. Budget for locks across the full transaction. Never split or select part of it.
 
 ```sh
-psql -X -v ON_ERROR_STOP=1 'service=jawl_rehearsal' -f supabase/migrations/0007_registration.sql
+psql -X -v ON_ERROR_STOP=1 'service=jawl_rehearsal' -f UPGRADE_FROM_0006.sql
 ```
 
 | Files | Expected changes and checks |
@@ -48,7 +48,7 @@ psql -X -v ON_ERROR_STOP=1 'service=jawl_rehearsal' -f supabase/migrations/0007_
 | 0027 | Verify numeric defaults can be overridden. Missing inputs must fail even with a default. |
 | 0028 | Verify estimates, exact approval and overrides use the pinned rounding. Compare both policies and historical rewards. |
 
-After **each** file compare committed versions with that file. At the end, run `ops/postflight.sql` and repeat `ops/reconcile.sql` using the same command pattern. Require versions 1–28, intact guards, private bucket policy, a clean ledger and identical pre/post reconciliation output before reopening. Compare protected history and Storage inventory separately. Review the grant inventory from `tests/privileges_snapshot.sql` under an owner connection in the authorized rehearsal. Separate provider-managed objects from JAwL objects. Inspect all differences, default ACLs, RLS, column grants, sequences and actual API responses. Never run fixture or mutation scripts against a hosted database.
+After the single commit, run `ops/postflight.sql` and repeat `ops/reconcile.sql` using the same command pattern. Require versions 1–28, intact guards, private bucket policy, a clean ledger and identical pre/post reconciliation output before reopening. Compare protected history and Storage inventory separately. Review the grant inventory from `tests/privileges_snapshot.sql` under an owner connection in the authorized rehearsal. Separate provider-managed objects from JAwL objects. Inspect all differences, default ACLs, RLS, column grants, sequences and actual API responses. Never run fixture or mutation scripts against a hosted database.
 
 ## 4. Update Edge Functions before the client
 

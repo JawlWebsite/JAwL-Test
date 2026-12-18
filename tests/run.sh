@@ -13,7 +13,7 @@ trap 'pg_ctl -D "$work/data" -w stop && rm -rf "$work"' EXIT
 createdb jawl_upgrade
 U="psql -q -v ON_ERROR_STOP=1 -d jawl_upgrade"
 $U -f tests/stub.sql
-: > "$work/upgrade.sql"
+python3 ops/upgrade.py > "$work/upgrade.sql"
 count=0
 for f in supabase/migrations/*.sql; do
   count=$((count+1))
@@ -23,8 +23,6 @@ for f in supabase/migrations/*.sql; do
   esac
   if [ "$count" -le 6 ]; then
     $U -f "$f"
-  else
-    printf '\i %s\n' "$f" >> "$work/upgrade.sql"
   fi
 done
 $U -f tests/security.sql

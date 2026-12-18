@@ -140,3 +140,7 @@
 ## 2026-12-18 · B2-units
 
 - Added alternate duration, distance, energy and power input units to generated previews and reports. Conversions preserve formula units and leave the SQL contract unchanged.
+
+## 2026-12-18 · R1
+
+- Replaced separate 0006 upgrade steps with a single guarded transaction in the release ZIP.

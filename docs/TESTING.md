@@ -1,6 +1,6 @@
 # Local verification and acceptance record
 
-Use Node 22.12+ or 24, a non-root user, PostgreSQL server/client tools on PATH, GnuPG, Deno 2 and Chromium. Follow AGENTS.md. Never use real users, live credentials, an existing cluster or the Pages workflow. To obtain the Playwright browser locally use `npx playwright install chromium` or set CHROMIUM_PATH. The browser suite mocks network services on port 4185.
+Use Python 3, Node 22.12+ or 24, a non-root user, PostgreSQL server/client tools on PATH, GnuPG, Deno 2 and Chromium. Follow AGENTS.md. Never use real users, live credentials, an existing cluster or the Pages workflow. To obtain the Playwright browser locally use `npx playwright install chromium` or set CHROMIUM_PATH. The browser suite mocks network services on port 4185.
 
 ```bash
 npm ci
@@ -8,6 +8,7 @@ npm test
 npm run build
 npm run test:pwa
 sh tests/run.sh
+sh tests/migration_order.sh
 sh tests/independent_review.sh
 sh tests/privileges.sh
 npm run test:browser

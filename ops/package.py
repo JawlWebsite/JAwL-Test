@@ -4,6 +4,8 @@ from io import BytesIO
 from pathlib import Path
 from subprocess import check_output
 import sys
+sys.dont_write_bytecode = True
+from upgrade import bundle
 import tarfile
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
@@ -37,6 +39,7 @@ def package(destination):
     migrations = sorted(f for f in files if f.startswith("supabase/migrations/") and f.endswith(".sql"))
     if [Path(f).name[:5] for f in migrations] != [f"{i:04d}_" for i in range(1,29)]:
         raise SystemExit("Check migration sequence and update candidate runbook")
+    files["UPGRADE_FROM_0006.sql"] = bundle(files).encode()
     files["REVISION"] = (revision+"\n").encode()
     files["UPGRADE_FROM_0006.txt"] = "".join(f+"\n" for f in migrations[6:]).encode()
     files["SHA256SUMS"] = "".join(
