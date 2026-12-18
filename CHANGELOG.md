@@ -272,3 +272,7 @@
 ## 2026-12-18 · OD4-assess
 
 - Added 0039 assessment permissions, scientific proposal validation, separate nonnumeric questions, notification settings and immutable history.
+
+## 2026-12-18 · OD4-client
+
+- Added Founder participation controls, scientific estimate and information-request forms in the member photo viewer and a private contributor history.

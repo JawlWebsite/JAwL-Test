@@ -1,3 +1,4 @@
+import { Participation } from "../energy/Assessment";
 import { Corrections } from "./Corrections";
 import { Dashboard } from "./Dashboard";
 import { Reports } from "../energy/Reports";
@@ -162,6 +163,7 @@ export function Founder({ t }: Screen) {
       <Dashboard t={t} />
       {versions && <Studio t={t} versions={versions} ready={ready} />}
       <DiscoveryPolicy t={t} />
+      <Participation t={t} />
       <DiscoveryQueue t={t} />
       <Designer t={t} />
       <Reports t={t} admin />

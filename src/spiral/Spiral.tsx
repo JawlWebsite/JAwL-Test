@@ -1,10 +1,11 @@
 import { PhotoLayout } from "./PhotoLayout";
 import type { Navigation } from "../core/types";
 import { RequestReview } from "../member/Safety";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { Copy, Language, Screen } from "../core/types";
 import { C, must, sb } from "../api";
 
+const Assessment = lazy(() => import("../energy/Assessment"));
 type Photo = {
   key: string;
   name?: string;
@@ -123,6 +124,11 @@ function Viewer({
             </p>
           ))}
           <EnergyStatus item={item} t={t} />
+          {item.assessment === "pending" && (
+            <Suspense fallback={null}>
+              <Assessment t={t} photo={item.key} />
+            </Suspense>
+          )}
         </>
       )}
     </dialog>

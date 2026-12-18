@@ -1670,3 +1670,96 @@ test("Founder must inspect a discovery before approving photo alone", async ({
   await expect(queue.locator("article")).toHaveCount(0);
   expect(approved).toBe(true);
 });
+
+test("community estimates and requests use a pending photo and never issue rewards", async ({
+  page,
+}) => {
+  await founder(page);
+  await gallery(page);
+  let rule: any;
+  const entries: any[] = [];
+  await page.route("**/rpc/spiral", (r) =>
+    r.fulfill({
+      json: {
+        photos: [
+          {
+            key: "shared",
+            name: "Member",
+            submitted: "2026-12-18",
+            assessment: "pending",
+          },
+        ],
+        members: 2,
+        issued: "0",
+        actions: 0,
+        energy: {},
+      },
+    }),
+  );
+  await page.route("**/rest/v1/assessment_policies?*", (r) =>
+    r.fulfill({ json: rule ? [rule] : [] }),
+  );
+  await page.route("**/rpc/set_assessment_policy", (r) => {
+    const body = r.request().postDataJSON();
+    expect(body).toMatchObject({
+      estimates: true,
+      questions: true,
+      notices: true,
+      expected: 0,
+      daily_limit: 4,
+    });
+    rule = { ...body, version: 1 };
+    return r.fulfill({ json: 1 });
+  });
+  await page.route("**/rest/v1/energy_assessments?*", (r) =>
+    r.fulfill({ json: entries }),
+  );
+  await page.route("**/rpc/submit_assessment", (r) => {
+    const body = r.request().postDataJSON();
+    expect(body.photo).toBe("shared");
+    expect(body).not.toHaveProperty("points");
+    entries.push({ ...body, id: body.request_id, created_at: "2026-12-18" });
+    return r.fulfill({ json: body.request_id });
+  });
+  const settings = page.locator(".assessmentPolicy");
+  await settings.locator("summary").click();
+  for (const check of [
+    "Allow proposed estimates",
+    "Allow information requests",
+    "Notify contributor and Founder",
+  ])
+    await settings.getByLabel(check).check();
+  await settings.getByRole("spinbutton").fill("4");
+  await settings.getByText("Publish participation rules").click();
+  await expect(settings.locator("summary")).toContainText("v1");
+  await page.evaluate(() => window.dispatchEvent(new Event("reports-change")));
+  await page.locator(".spiral .orbit button").click();
+  const modal = page.getByRole("dialog");
+  await modal.getByText("Request more information").click();
+  await modal.getByLabel("What information is missing?").fill("Duration?");
+  await modal.getByText("Send for Founder review").click();
+  await expect(modal.locator(".assessmentRecord")).toHaveCount(1);
+  expect(entries[0]).toMatchObject({
+    kind: "question",
+    joules: null,
+    evidence: { question: "Duration?" },
+  });
+  await modal.getByText("Propose energy savings").click();
+  await modal.getByLabel("Proposed joules saved").fill("2500");
+  for (const [k, value] of Object.entries({
+    formula: "25 x 100",
+    measurements: "100 s",
+    assumptions: "25 W",
+    references: "test source",
+    comments: "<strong>Plain text</strong>",
+  })) {
+    await modal.locator('textarea[name="' + k + '"]').fill(value);
+  }
+  await modal.getByText("Send for Founder review").click();
+  await expect(modal.locator(".assessmentRecord")).toHaveCount(2);
+  expect(entries[1].request_id).not.toBe(entries[0].request_id);
+  expect(entries[1]).toMatchObject({ kind: "estimate", joules: "2500" });
+  await modal.locator(".assessmentRecord").last().locator("summary").click();
+  await expect(modal).toContainText("<strong>Plain text</strong>");
+  await expect(modal).toContainText("Energy assessment pending");
+});

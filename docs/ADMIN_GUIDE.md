@@ -110,3 +110,7 @@ Under Report, choose Environmental discovery. Describe the activity and attach a
 ### Discovery photo review
 
 Open Discovery photo review for up to 20 of the oldest consented photos awaiting a decision. Inspect the full image, including faces and identifying details. Check the permitted audience, enter a reason suitable for the contributor and confirm the photo decision. The contributor sees this reason. The decision grants no energy or reward. Use Safety to inspect reported images and hide inappropriate content. Withdrawal always overrides publication approval. A stored approval is historical and does not guarantee current visibility.
+
+### Community assessment settings
+
+Enable proposed estimates, information requests and private notices separately. Choose a daily per-member participation limit covering both kinds of submission. The limit uses UTC. In an active member view, open a discovery with pending energy from the Spiral. Choose **Request more information** without entering joules or **Propose energy savings** and provide a formula, measurements with units, assumptions and scientific references. The contributor can read submissions under Report → Environmental discovery. Submitted text is permanent. Avoid personal details. Only Founder energy approval can issue credits.

@@ -1,3 +1,4 @@
+import { AssessmentList } from "./Assessment";
 import { useEffect, useState } from "react";
 import { C, must, sb } from "../api";
 import type { Screen } from "../core/types";
@@ -8,6 +9,7 @@ type Policy = { version: number; enabled: boolean; daily_limit: number };
 type Original = {
   id: string;
   proof: string;
+  photo_key: string;
   description: string;
   submitted_at: string;
   share_members: boolean;
@@ -136,6 +138,7 @@ export function Discoveries({ t }: Screen) {
   const [more, next] = useState(false);
   const [error, fail] = useState(false);
   const [path, view] = useState("");
+  const [opened, history] = useState("");
   const [form, reset] = useState(0);
   useEffect(() => {
     let revision = 0;
@@ -147,7 +150,7 @@ export function Discoveries({ t }: Screen) {
           sb
             .from("discoveries")
             .select(
-              "id,proof,description,submitted_at,share_members,share_guests,discovery_publications(approved,reason),discovery_withdrawals(withdrawn_at)",
+              "id,photo_key,proof,description,submitted_at,share_members,share_guests,discovery_publications(approved,reason),discovery_withdrawals(withdrawn_at)",
             )
             .eq("community_id", C)
             .eq("contributor", owner)
@@ -209,6 +212,13 @@ export function Discoveries({ t }: Screen) {
           )}
           <p>{new Date(row.submitted_at).toLocaleString()}</p>
           <p dir="auto">{row.description}</p>
+          <button
+            aria-expanded={opened === row.id}
+            onClick={() => history(opened === row.id ? "" : row.id)}
+          >
+            {t("assessmentHistory")}
+          </button>
+          {opened === row.id && <AssessmentList photo={row.photo_key} t={t} />}
           <button onClick={() => view(row.proof)}>{t("viewProof")}</button>
           {row.share_members && !row.discovery_withdrawals ? (
             <>
