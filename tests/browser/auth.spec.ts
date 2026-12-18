@@ -104,7 +104,7 @@ test("active member sees welcome only until acknowledgement", async ({
   ).toBeVisible();
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "חברות פעילה" }),
+    page.getByRole("heading", { name: "Active member" }),
   ).toBeVisible();
   await expect(page.locator(".welcome")).toHaveCount(0);
 });
@@ -190,9 +190,9 @@ test("founder saves, resumes and publishes a branded draft", async ({
     .selectOption("earth");
   await expect(page.locator(".preview h1")).toContainText("Garden");
   await page.locator(".studio").getByText("Save draft").click();
-  await expect(page.getByText("טיוטה · v1", { exact: true })).toBeVisible();
+  await expect(page.getByText("Draft · v1", { exact: true })).toBeVisible();
   await expect(page.locator("main > header h1")).toContainText("JAwL");
-  await page.locator(".locale").click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByLabel("Application name")).toHaveValue("Garden");
   await page.getByRole("button", { name: "Publish", exact: true }).click();
   await expect(page.locator("main > header h1")).toContainText("Garden");
@@ -211,7 +211,7 @@ test("founder compares settings and confirms an audited restore", async ({
   await name.fill("Garden");
   await publish.click();
   await expect(title).toContainText("Garden");
-  await page.locator(".locale").click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await name.fill("Ocean");
   await studio
     .getByRole("combobox", { name: "Palette", exact: true })
@@ -228,7 +228,7 @@ test("founder compares settings and confirms an audited restore", async ({
   ]);
   await publish.click();
   await expect(title).toContainText("Ocean");
-  await page.locator(".locale").click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await studio.getByText("History and import", { exact: true }).click();
   const load = studio.getByRole("button", { name: /Load version 1/ });
   const restore = studio.getByRole("button", { name: "Restore version 1" });
@@ -331,7 +331,9 @@ test("bilingual content reaches guests with working internal links and plain tex
     preview.getByText("Welcome to the garden", { exact: true }),
   ).toBeVisible();
   await submit.click();
-  await expect(page.locator("main > footer")).toContainText("הגינה שלנו");
+  await expect(page.locator("main > footer")).toContainText(
+    "Our community garden",
+  );
   expect(published().public.welcome.en).toBe("Welcome to the garden");
   const guest = await browser.newPage({
     baseURL: "http://127.0.0.1:4185",
@@ -531,8 +533,8 @@ test("founder previews and publishes bilingual tabs and gallery, then restores W
   await expect(nav.getByRole("button", { name: "Wallet" })).toBeVisible();
   const publish = studio.getByRole("button", { name: "Publish", exact: true });
   await publish.click();
-  await expect(nav.locator("[aria-current]")).toHaveText("★הוספת פעולה");
-  await page.locator(".locale").click();
+  await expect(nav.locator("[aria-current]")).toHaveText("★Record action");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(nav.locator("button").first()).toHaveText("★Record action");
   await expect(nav.getByRole("button", { name: "Wallet" })).toHaveCount(0);
   await nav.getByRole("button", { name: "Spiral" }).click();
@@ -557,7 +559,7 @@ test("founder previews and publishes bilingual tabs and gallery, then restores W
   await group("Wallet").getByRole("checkbox").check();
   await publish.click();
   await expect(nav.locator("button")).toHaveCount(5);
-  await page.locator(".locale").click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(nav.getByRole("button", { name: "Wallet" })).toBeVisible();
 });
 
@@ -709,7 +711,7 @@ test("appearance presets maintain text contrast and publish on mobile", async ({
   await expect.poll(fits).toBeTruthy();
   await page.locator(".locale").click();
   await expect.poll(fits).toBeTruthy();
-  await studio.getByRole("button", { name: "Reset branding" }).click();
+  await studio.getByRole("button", { name: "שחזור מיתוג בסיסי" }).click();
   await expect(preview).toHaveAttribute("data-scheme", "device");
   await expect(preview).toHaveCSS("font-size", "17px");
   await expect(main).toHaveCSS("color-scheme", "dark");
@@ -1403,4 +1405,29 @@ test("Founder publishes only voting policy arguments and validates strict thresh
   await panel.getByLabel("Allow vote changes").uncheck();
   await save.click();
   await expect(page.getByText("Voting policy · v3")).toBeVisible();
+});
+
+test("guest preferences survive reload and reset to current Founder defaults", async ({
+  page,
+}) => {
+  await page.route("**/rpc/read_config", (r) =>
+    r.fulfill({
+      json: { public: { appearance: { scheme: "light", language: "en" } } },
+    }),
+  );
+  await page.goto("/");
+  const root = page.locator("html");
+  await expect(root).toHaveAttribute("lang", "en");
+  await page.getByLabel("Theme in this browser").selectOption("dark");
+  await page.locator(".locale").click();
+  await page.reload();
+  await expect(root).toHaveAttribute("dir", "rtl");
+  await expect(root).toHaveAttribute("data-scheme", "dark");
+  await expect(page.locator("main")).toHaveCSS("color-scheme", "dark");
+  await page.getByText("איפוס שפה ותצוגה").click();
+  await expect(root).toHaveAttribute("dir", "ltr");
+  await expect(root).toHaveAttribute("data-scheme", "light");
+  await page.reload();
+  await expect(root).toHaveAttribute("lang", "en");
+  await expect(page.getByLabel("Theme in this browser")).toHaveValue("");
 });

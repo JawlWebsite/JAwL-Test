@@ -228,3 +228,7 @@
 ## 2026-12-18 · E1-policy
 
 - Fixed voting policy publication by allowing only the seven RPC parameters and validating whole days and asymmetric percent limits.
+
+## 2026-12-18 · B1-preferences
+
+- Guests and members can persist language and theme locally and return to the current Founder defaults.

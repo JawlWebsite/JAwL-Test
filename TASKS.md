@@ -34,7 +34,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [ ] A4-live — Configure off-site schedule and rehearse full Auth, DB and Storage recovery in isolation before accepting real data.
 
 ## P1 · Finish Phase A and founder independence
-- [ ] B1-preferences (Codex, d7ea13c) — Guest and member device language and theme with Founder defaults. No migration.
+- [x] B1-preferences — Guests and members can persist language and theme locally and return to the current Founder defaults.
 - [x] B2-reuse — Founder Studio can reuse the current action as an independently limited, initially disabled draft with a fresh ID and blank names.
 
 - [x] A5 — Added reserved login protections, PKCE link cleanup, animated welcome, status refresh, decision history and bilingual browser fixtures.
@@ -97,7 +97,7 @@ Claude’s [85-section inventory](docs/proposals/audit/spec-audit.md), [Founder 
 - [x] §§31–35 and 43 — 0026 protects finite amounts and seeds policies. 0027 defaults and 0028 rounding have tests/questions.sql coverage. cbb4a22 added built-in entry-unit selection. 0030 extends it with per-field custom units. See the duration browser test.
 - [x] §§53,71 — 0017 notice_ledger enqueues incoming transfers. Studio has Reset branding and Spiral backgrounds. See tests/browser/auth.spec.ts for the preset reset. This leaves notification preferences and custom branding open.
 - [ ] A2-extension — Founder-assisted recovery without exposing credentials, recovery settings and non-destructive orphan handling per §26 and docs/proposals. Keep the approved username linking limits.
-- [ ] B1-audit — §§2–11,16–18,29,71. Add announcements, arbitrary accessible colours, uploaded logo, visibility controls and persistent personal appearance/language with guest theme choice. Verify module dependencies and manual guidance.
+- [ ] B1-audit — §§2–11,16–18,29,71. Add announcements, arbitrary accessible colours, uploaded logo, visibility controls and cross-device personal preferences. Verify module dependencies and manual guidance.
 - [ ] B2-audit — §§31–35,40. Add typed formula choices, configurable review criteria, measurement type/method/status and reward policies. Preserve mandatory proof and Founder approval.
 - [ ] C1-audit — §§32,40,75. Custom submissions with individual calculation and promotion to a reusable definition. Add cross-version and duplicate-image review and enforce abuse controls. 0034 adjusts only future earned weights.
 - [ ] D1/D2-audit — §§27–28,50–54. Spiral filters, contributor links, public profiles with private defaults, profile/wallet/statistics privacy, notification preferences and personal account settings.

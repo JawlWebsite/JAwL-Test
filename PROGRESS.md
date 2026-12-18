@@ -1,6 +1,6 @@
 # JAwL handover
 
-**E1-policy · isolated rehearsal only · Next B1-preferences. Claude owns 0036.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**B1-preferences · isolated rehearsal only · Next C1-review. Claude owns 0036.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
@@ -14,6 +14,12 @@ Read AGENTS.md and check git status before switching. Fetch origin and fast-forw
 - Claude only — resume A2-recovery-audit on dev with the current base SHA. Inspect git diff 7515e4f..d99076f and intervening work. Apply git cherry-pick -n d99076f on a clean development checkout, retaining this newer handover in PROGRESS.md if it conflicts. Do not replace the current roadmap or replay older WIP. Verify the 0036 slot is still free first.
 - Review locking, reserved aliases and replacement identity checks, confirm both old sessions fail and a fresh MFA login works. Assert exact failure reasons and recipient isolation. Add explicit 0036 cases to SMOKE_TESTS.md, docs/MIGRATIONS.md and the docs/RELEASE_CANDIDATE.md matrix. The WIP has version bumps only in those guides. Check backup, postflight and package bounds. Run sh tests/verify.sh per docs/TESTING.md and review all permission changes. Update the three handover files, commit and push dev only after verification.
 - Keep Founder-assisted member recovery and orphan disposition separate pending proof and retention decisions in docs/proposals. Never delete accounts. Real Auth session behavior requires separately authorized isolated testing. No deployment or hosted changes. Resume D1-extension personal photo filtering after this checkpoint.
+
+## B1-preferences · based on a60a96e
+
+Guests and members can persist language and theme locally and return to the current Founder defaults. App, i18n, style, configuration guide, smoke B1a and browser fixtures updated. Per-community browser choices are shared on one device profile. On schema 0035 npm ci, 15 Node checks, build, PWA, local SQL including populated upgrade, order, race, independent and unchanged privilege tests passed. Browser suite first hit a stale English selector after switching to Hebrew. Fixed the test and reran all 24 mocked Chromium checks successfully. Three Deno entrypoints checked and five photo tests passed. Supersedes WIP a73a94d on wip/b1-preferences-a60a96e. Never merge that snapshot.
+
+Next C1-review. Claude owns 0036. No hosted changes.
 
 ## E1-policy · based on b71eca0
 
