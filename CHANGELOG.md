@@ -132,3 +132,7 @@
 ## 2026-12-18 · B2-defaults
 
 - Added optional numeric defaults in 0027 and bilingual Founder Studio controls. Member edits override the initial value. Required inputs remain enforced.
+
+## 2026-12-18 · B2-rounding
+
+- Migration 0028 adds a choice of nearest or downward rounding for future action versions. SQL tests cover exact reward confirmation, caps, reviewer adjustments and approval across a policy change.

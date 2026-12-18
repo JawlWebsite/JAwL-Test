@@ -769,6 +769,7 @@ test("a template becomes a new action and coefficient edits require a fresh prev
     .getByRole("spinbutton", { name: "Constant", exact: true })
     .fill("4000000");
   await editor.getByLabel("Joules per JAwL").fill("2000");
+  await editor.getByLabel("Reward rounding").selectOption("down");
   await expect(publish).toBeDisabled();
   await calculate.click();
   await expect(editor.getByRole("status")).toContainText(
@@ -779,6 +780,8 @@ test("a template becomes a new action and coefficient edits require a fresh prev
   expect(versions[0].action_id).toBe(versions[1].action_id);
   expect(versions[1].definition.formula).toEqual(["*", "x1", 5040000]);
   expect(versions[0].definition.rate).toBe(2000);
+  expect(versions[0].definition.rounding).toBe("down");
+  expect(versions[1].definition.rounding).toBeUndefined();
   await template.selectOption("powerMinutes");
   await expect(formula).toContainText("Duration [min]");
   await expect(

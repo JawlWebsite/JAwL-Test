@@ -54,6 +54,26 @@ set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000003"}';
 select ok(not exists(select 1 from reports where id=:'proof'),'other member cannot read answers');
 set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000002"}';
 select ok(spiral(:c)#>'{photos,0,quantities}'='{"x1":2}' and spiral(:c)::text not like '%private fixture%','member gallery projects numeric fields only');
+-- A v2 change must not affect a v1 decision or its actual joules.
+set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000007","aal":"aal2"}';
+select gen_random_uuid() as rid,gen_random_uuid() as aid,
+ (:'prefilled'::jsonb || '{"rounding":"down","formula":["*","x1",617.4]}') as floor_d \gset
+select denied(format('select preview_action(%L,%L,%L)',:c,:'floor_d'::jsonb||'{"rounding":null}',:'answers'),'invalid rounding');
+select denied(format('select preview_action(%L,%L,%L)',:c,:'floor_d'::jsonb||'{"rounding":"up"}',:'answers'),'invalid rounding');
+select ok((preview_action(:c,:'floor_d',:'answers')->>'points')::numeric=1.234,'round down estimate');
+select ok((preview_action(:c,:'floor_d'::jsonb||'{"cap":1}',:'answers')->>'points')::numeric=1,'round down respects cap');
+select ok((preview_action(:c,:'floor_d'::jsonb||'{"rounding":"nearest"}',:'answers')->>'points')::numeric=1.235,'nearest estimate');
+select save_action(:c,:'aid',0,:'floor_d',:'sample',true);
+set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000002"}';
+insert into storage.objects values('jawl-proof',:c||'/'||:'rid'||'.jpg',auth.uid()::text,'{"mimetype":"image/jpeg","size":32}');
+select submit_report(:c,:'aid',1,:'answers','fixture',:'rid',false,false);
+set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000007","aal":"aal2"}';
+select save_action(:c,:'aid',1,:'floor_d'::jsonb||'{"rounding":"nearest"}',:'sample',true);
+select ok(review_quote(:'rid',1999.999999999999999999)=1.999,'override rounds down exactly');
+select ok(review_quote(:'rid',null)=1.234,'pinned rounding survives edit');
+select ok(review_report(:'rid','approved',null,null,1.234,false)=1.234,'confirm pinned issuance');
+reset role;
+select ok((select approved_j=1234.8 and amount=1.234 and policy_version=1 from reports r join ledger l on l.event_key='report:'||r.id where r.id=:'rid'),'physical joules and ledger amount are distinct');
 set role anon;
 set request.jwt.claims='{}';
 select ok((spiral(:c)#>'{photos,0}')-'key'='{}','guest gallery only shows key');

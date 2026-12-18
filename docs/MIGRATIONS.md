@@ -1,6 +1,6 @@
 # Safe incremental updates
 
-Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0027 order, gates and checks. The ops SQL files only read the selected database.
+Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0028 order, gates and checks. The ops SQL files only read the selected database.
 
 These are instructions for isolated rehearsal. Live Supabase, secrets, functions and site changes require explicit founder approval. Never reset an existing installation or remove accounts to make an upgrade pass.
 
@@ -30,3 +30,5 @@ Local coverage uses PostgreSQL 17 with synthetic Supabase tables. tests/run.sh c
 0026 validates finite ledger and balance values and initializes the 0018 voting defaults only where a community has no policy. A validation error rolls the migration back. Preserve historical data and investigate before resuming.
 
 0027 supports numeric defaults on newly saved action versions. Existing action versions and reports keep their original definitions.
+
+0028 adds a private reward calculator and preserves the existing review_quote grant. The optional rounding setting travels with the action version. Legacy versions retain their original estimates.

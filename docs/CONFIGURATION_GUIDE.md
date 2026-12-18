@@ -24,3 +24,5 @@ The seven examples in src/energy/templates.json create ordinary independent acti
 New calculation operators, new field types, new storage mechanisms and external adapters require reviewed development. No setting can execute code. See TASKS.md for missing editors.
 
 Set **Report default** on any numeric field to prefill that field when a member selects the action. Clear it to start blank. Use the field unit, range and whole-number rule. Test with a separate fictional sample and preview again before publishing. A member must submit actual values. Questions, consent and evidence remain separate.
+
+**Reward rounding** applies to the action version, including reviewed changes to joules. Nearest rounds a half-thousandth up. Down discards fractions of 0.001 JAwL. The cap applies after rounding. The saved measurement stays in joules. Preview and publish a new version to change future submissions. Existing reports retain the previous policy.

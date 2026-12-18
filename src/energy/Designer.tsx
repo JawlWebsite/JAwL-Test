@@ -30,6 +30,7 @@ type Definition = {
   questions?: Question[];
   guide?: Guide;
   formula: Expression;
+  rounding?: "nearest" | "down";
   rate: number;
   cap: number;
   boundary: string;
@@ -505,6 +506,16 @@ export function Designer({ t }: Screen) {
             value={d.rate}
             onChange={(e) => change({ rate: +e.target.value })}
           />
+        </label>
+        <label>
+          {t("rounding")}
+          <select
+            value={d.rounding ?? "nearest"}
+            onChange={(e) => change({ rounding: e.target.value === "down" ? "down" : "nearest" })}
+          >
+            <option value="nearest">{t("nearestPoint")}</option>
+            <option value="down">{t("floorPoint")}</option>
+          </select>
         </label>
         <label>
           {t("cap")}
