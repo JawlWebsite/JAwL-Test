@@ -50,3 +50,7 @@ Preview using a known example. Publishing creates an immutable version. Edit the
 Select a saved action in the designer and choose **Use as a new action**. This copies current edits, sample inputs, questions, citations, formula, evidence rules and limits. Save any changes you want in the original first. The new form starts with blank names and availability switched off. Name both languages, review sources and limits, and save a draft. Enable availability, calculate again and publish when ready.
 
 Use the original action for a revision. Separate actions have independent limits and duplicate checks. Publishing two copies for the same activity may allow extra rewards.
+
+### Browser preferences
+
+The Founder sets the community language and display mode. Guests and members can override them at the top of the page. **Community theme** follows the published theme. **Reset language and theme** follows both published defaults again. Choices are stored for this community in this browser, shared by people using the same browser profile. They do not change Studio previews or sync across devices. When browser storage is unavailable, choices last only for the current view.

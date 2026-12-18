@@ -38,6 +38,7 @@ Use separate browser profiles for a guest, founder before and after MFA, two act
 | ID | Exercise and expected result |
 |---|---|
 | B1 | Publish bilingual text, FAQ, welcome, mark, palette, typography and display mode. Compare guest, member, mobile and desktop views in Hebrew RTL and English LTR. Verify screen reader labels, visible keyboard focus, large text and contrast. |
+| B1a | Set community defaults and open a clean guest browser. Switch language and theme, reload, sign in and check the same choices. Reset and verify current Founder defaults, RTL and LTR, mobile layout and preview isolation. |
 | B2 | Rename, reorder, hide and restore tabs. Change default screen and gallery settings. Verify Account and founder access, reload persistence, anonymous guest Spiral and unchanged database authorization. |
 | B3 | Save and resume a private draft. Try a stale editor, invalid import and unsupported options. Verify a validated export, version comparison, restoration, version-linked audit and preservation of history. Ordinary members cannot publish or read drafts. |
 | B4 | Build an action from a template and a blank definition. Edit label, units, range, coefficient, cap and rate. Test known inputs, invalid units, negative output, overflow and division by zero. Estimates must match server evaluation. |

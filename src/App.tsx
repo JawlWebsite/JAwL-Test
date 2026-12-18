@@ -1,4 +1,4 @@
-import { presentation } from "./configuration/appearance";
+import { presentation, options } from "./configuration/appearance";
 import { Spiral } from "./spiral/Spiral";
 import "./style.css";
 import { lazy, Suspense } from "react";
@@ -10,22 +10,46 @@ import { finishRedirect } from "./auth/callback";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Brand, Information } from "./configuration/Brand";
-import type { Settings } from "./core/types";
+import type { Settings, Language } from "./core/types";
 import { sb, C, must } from "./api";
 import type { Session } from "@supabase/supabase-js";
 import { tr } from "./i18n";
+function usePreference<T extends string>(name: string, allowed: readonly T[]) {
+  const key = "jawl:" + C + ":" + name;
+  const [value, set] = useState<T | undefined>(() => {
+    try {
+      const saved = localStorage.getItem(key);
+      return allowed.find((option) => option === saved);
+    } catch {
+      return undefined;
+    }
+  });
+  function choose(next?: string) {
+    const choice = allowed.find((option) => option === next);
+    set(choice);
+    try {
+      if (choice) localStorage.setItem(key, choice);
+      else localStorage.removeItem(key);
+    } catch {
+      // Private browsing can block storage. The current view still works.
+    }
+  }
+  return [value, choose] as const;
+}
 function App() {
-  const [lang, setLang] = useState<"he" | "en">("he"),
-    [session, setSession] = useState<Session | null>(null),
+  const [language, setLang] = usePreference<Language>("language", ["he", "en"]);
+  const [theme, setTheme] = usePreference("scheme", options.scheme);
+  const [session, setSession] = useState<Session | null>(null),
     [reset, setReset] = useState(false);
   const [page, setPage] = useState<Settings["public"]>();
+  const lang = language ?? (page?.appearance?.language === "en" ? "en" : "he");
+  const scheme = theme ?? page?.appearance?.scheme ?? "device";
   const [initialized, setInitialized] = useState(false);
   const [badLink, setBadLink] = useState(false);
   useEffect(() => {
     must(sb.rpc("read_config", { c: C }))
       .then((config) => {
         setPage(config?.public);
-        if (config?.public?.appearance?.language === "en") setLang("en");
         document.title = config?.public?.title || "JAwL";
       })
       .catch(() => setPage(undefined));
@@ -48,18 +72,42 @@ function App() {
     document.documentElement.dir = lang === "he" ? "rtl" : "ltr";
   }, [lang]);
   useEffect(() => {
-    document.documentElement.dataset.scheme =
-      page?.appearance?.scheme ?? "device";
-  }, [page?.appearance?.scheme]);
+    document.documentElement.dataset.scheme = scheme;
+  }, [scheme]);
   const t = tr(lang);
   return (
-    <main {...presentation(page?.appearance)}>
-      <button
-        className="locale"
-        onClick={() => setLang(lang === "he" ? "en" : "he")}
-      >
-        {lang === "he" ? "English" : "עברית"}
-      </button>
+    <main {...presentation({ ...page?.appearance, scheme })}>
+      <div className="preferences">
+        <button
+          className="locale"
+          onClick={() => setLang(lang === "he" ? "en" : "he")}
+        >
+          {lang === "he" ? "English" : "עברית"}
+        </button>
+        <select
+          aria-label={t("browserTheme")}
+          value={theme ?? ""}
+          onChange={(e) => setTheme(e.target.value)}
+        >
+          <option value="">{t("communityTheme")}</option>
+          {options.scheme.map((option) => (
+            <option key={option} value={option}>
+              {t(option)}
+            </option>
+          ))}
+        </select>
+        {(language || theme) && (
+          <button
+            type="button"
+            onClick={() => {
+              setLang();
+              setTheme();
+            }}
+          >
+            {t("useDefaults")}
+          </button>
+        )}
+      </div>
       <Brand
         content={page}
         lang={lang}
