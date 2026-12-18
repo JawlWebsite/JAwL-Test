@@ -244,6 +244,12 @@ const rows = {
   thermal: ["חום", "Thermal"],
   transport: ["תחבורה", "Transport"],
   fieldName: ["שם השדה", "Field label"],
+  customEntry: ["הוספת יחידת קלט מותאמת", "Add a custom entry unit"],
+  entryName: ["שם יחידת הקלט", "Entry unit name"],
+  unitFactor: [
+    "כמות ביחידות הנוסחה לכל יחידת קלט",
+    "Formula units per entry unit",
+  ],
   entryUnit: ["יחידת קלט", "Entry unit"],
   formulaInput: ["ערך לחישוב", "Formula input"],
   unit: ["יחידה", "Unit"],

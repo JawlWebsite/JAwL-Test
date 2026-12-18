@@ -164,3 +164,7 @@
 ## 2026-12-18 · B2-review
 
 - Added bilingual Studio help and shared readable formulas with pinned rate, cap and rounding in Reports.
+
+## 2026-12-18 · B2-custom-units
+
+- Added bilingual alternative entry units and conversion factors to numeric fields in 0030, Designer, Reports and i18n.

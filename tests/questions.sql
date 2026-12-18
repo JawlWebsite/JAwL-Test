@@ -13,6 +13,12 @@ select gen_random_uuid() as id,gen_random_uuid() as proof,
  '{"x1":2,"q1":"private fixture","q2":true,"q3":"1"}'::jsonb as answers \gset
 set role authenticated;
 set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000007","aal":"aal2"}';
+select '{"label":{"en":"Pair","he":"זוג"},"factor":2}'::jsonb as pair \gset
+select ok(preview_action(:c,jsonb_set(:'d','{fields,0,entryUnit}',:'pair'),:'answers')=preview_action(:c,:'d',:'answers'),'entry unit metadata never multiplies canonical inputs twice');
+select denied(format('select preview_action(%L,%L,%L)',:c,jsonb_set(:'d','{fields,0,entryUnit}',v),:'answers'),'invalid entry unit')
+ from (values ('null'::jsonb),(:'pair'::jsonb-'factor'),(:'pair'::jsonb||'{"factor":0}'),(:'pair'::jsonb||'{"factor":"2"}'),
+ (:'pair'::jsonb||'{"factor":1e12}'),(:'pair'::jsonb||'{"other":1}'),(:'pair'::jsonb#-'{label,he}'),
+ (jsonb_set(:'pair','{label,en}','" kWh "'))) x(v);
 select (:'d'::jsonb || '{"defaults":{"x1":3}}') as prefilled \gset
 select ok(preview_action(:c,:'prefilled',:'answers')=preview_action(:c,:'d',:'answers'),'entered value overrides default');
 select denied(format('select preview_action(%L,%L,%L)',:c,:'prefilled',:'answers'::jsonb-'x1'),'invalid field or input');
@@ -42,7 +48,7 @@ select denied(format('select preview_action(%L,%L,%L)',:c,definition,:'answers')
 ) x(definition,reason);
 select denied(format('select preview_action(%L,%L,%L)',:c,jsonb_set(:'d','{photoChecks}',rules),:'answers'),'invalid proof rules')
 from (values ('["photoQuantity","photoQuantity"]'::jsonb),('["disableProof"]'),('null'),('[null]')) x(rules);
-select (:'d'::jsonb||'{"photoChecks":["photoActivity","photoQuantity"]}') as checked_d,
+select (jsonb_set(:'d','{fields,0,entryUnit}',:'pair')||'{"photoChecks":["photoActivity","photoQuantity"]}') as checked_d,
  (:'answers'::jsonb||'{"_photoActivity":true,"_photoQuantity":true}') as checked_inputs \gset
 select ok(preview_action(:c,:'checked_d',:'checked_inputs')=preview_action(:c,:'d',:'answers'),'photo confirmations cannot affect calculations');
 select save_action(:c,:'id',0,:'checked_d',:'sample',true);
@@ -58,7 +64,7 @@ select submit_report(:c,:'id',1,:'checked_inputs','fixture',:'proof',true,true);
 select ok((select inputs=:'checked_inputs'::jsonb from reports where id=:'proof'),'reporter sees own answers');
 set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000007","aal":"aal2"}';
 select save_action(:c,:'id',1,jsonb_set(jsonb_set(:'d','{questions,2,options,1,en}','"Garden"'),'{guide,evidence,en}','"Replacement"'),:'sample',true);
-select ok((select inputs=:'checked_inputs'::jsonb and definition#>>'{questions,2,options,1,en}'='Work' and definition#>>'{guide,evidence,en}'='Rack'
+select ok((select inputs=:'checked_inputs'::jsonb and definition#>>'{fields,0,entryUnit,factor}'='2' and definition#>>'{questions,2,options,1,en}'='Work' and definition#>>'{guide,evidence,en}'='Rack'
  from reports join action_versions using(community_id,action_id,version) where id=:'proof'),'review keeps original choice labels and answers');
 select review_report(:'proof','clarify','confirm count',null,null,false);
 set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000002"}';

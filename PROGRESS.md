@@ -1,10 +1,16 @@
 # JAwL handover
 
-**B2-review · isolated rehearsal only · Next B2 custom entry units.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**B2-custom-units · isolated rehearsal only · Next B2-extension source references and named coefficients, migration 0031.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. If isolated provider access is available, prioritize A3-live and A5-live under the release runbook. For independent local work, claim B2-extension and start with configurable measurement units and validated conversion factors. Keep a private proof photo mandatory under §§30–32. Test old versions and both approval and clarification. Keep existing expression and report snapshots compatible. Next migration is 0030. See docs/proposals/README.md for the disposition of Claude’s findings.
+Read AGENTS.md, fetch origin, inspect status and switch to the shared branch on a clean checkout. Fast-forward only, review recent commits and confirm the TASKS.md claim. Use the repository as the source of truth. If isolated provider access is available, prioritize A3-live and A5-live under the release runbook. For independent local work, claim B2-extension and start with separate source references and named coefficients for action formulas. Keep a private proof photo mandatory under §§30–32. Test old versions and both approval and clarification. Keep existing expression and report snapshots compatible. Next migration is 0031. See docs/proposals/README.md for the disposition of Claude’s findings.
+
+## B2-custom-units · based on edbbe9b
+
+Added bilingual alternative entry units and conversion factors to numeric fields in 0030, Designer, Reports and i18n. One alternative per field, validated by SQL. Submitted numbers remain in formula units. tests/questions.sql and browser/auth.spec.ts verify input conversion, validation and review across versions. Full sh tests/verify.sh passed locally with 15 Node tests, build and PWA, both populated upgrade paths, encrypted restore, ten migration order and installation checks, 79 independent checks, unchanged 90-entry privileges, 18 mocked Chromium tests, three Deno entry checks and five photo tests. Package with python3 ops/package.py and an existing destination directory. Verify both generated SQL files and all 24 upgrade steps. See docs/OWNER_UPGRADE.md and 32 isolated smoke cases. Production remains on hold.
+
+Next B2-extension source references and named coefficients, migration 0031. No hosted changes.
 
 ## B2-review · based on 6a3a59e
 

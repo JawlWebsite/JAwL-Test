@@ -5,9 +5,6 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] W1 — Reconcile source, migrations and tests. Establish shared checkpoints and isolated SQL tests.
 
 ## P0 · Phase A security and preservation
-- [ ] B2-custom-units (Codex, f169bba) — bilingual versioned entry units with validated conversion factors
-- [x] B2-review — Added bilingual Studio help and shared readable formulas with pinned rate, cap and rounding in Reports.
-- [x] B2-proof — Added versioned photo confirmations to submission and review in 0029, Designer, Guide, Reports and i18n.
 - [x] G2-audit — Reconciled all 85 numbered rows against the current roadmap and retained the final independent documents in docs/proposals/audit.
 - [x] R2 — Added a Windows owner guide, settings inventory, status query and separate fresh install bundle.
 - [x] R3 — Restricted deploy.yml to manual dispatch on main with matching full commit input and repository approval variable.
@@ -42,6 +39,9 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] B2-defaults — Versioned numeric defaults and editable member prefill.
 - [x] B2-rounding — Use the same versioned rounding in estimates and approvals.
 - [x] B2-units — Add alternate entry units for duration, distance and energy in generated fields.
+- [x] B2-custom-units — Added bilingual alternative entry units and conversion factors to numeric fields in 0030, Designer, Reports and i18n.
+- [x] B2-review — Added bilingual Studio help and shared readable formulas with pinned rate, cap and rounding in Reports.
+- [x] B2-proof — Added versioned photo confirmations to submission and review in 0029, Designer, Guide, Reports and i18n.
 - [ ] B2-extension — Add independent reward policies and limits, named coefficients, conditional operations, additional unit checks, fixed and individually reviewed outcomes, scheduled changes and full §33–35 validation. Ensure no retroactive changes.
 
 ## P2 · Functional community release
@@ -78,11 +78,11 @@ Claude’s [85-section inventory](docs/proposals/audit/spec-audit.md), [Founder 
 - [x] R2, R4, R6–R8 and §83 — 68d4e91 supplies owner instructions, traffic checks, secrets inventory, ops/status.sql, protected fresh install and acceptance checklist. Hosted execution remains under G2-extension.
 - [x] R3 source — f1b990e and tests/deployment.test.mjs gate Pages. G2-extension must still verify environment restrictions and retire the old main workflow before approved integration.
 - [ ] R5 and §§12,15,19–26,39,74–80 — A2–A5-live and G1-extension cover Auth, issued-token revocation, Storage restore, grants, providers, MFA, PWA, all 17 no-code scenarios, moderation history and sybil controls. The founder did **not** test issued-token revocation live. See PROGRESS for the 0006 evidence.
-- [x] §§31–35 and 43 — 0026 protects finite amounts and seeds policies. 0027 defaults and 0028 rounding have tests/questions.sql coverage. cbb4a22 adds entry-unit selection only. See the duration browser test.
+- [x] §§31–35 and 43 — 0026 protects finite amounts and seeds policies. 0027 defaults and 0028 rounding have tests/questions.sql coverage. cbb4a22 added built-in entry-unit selection. 0030 extends it with per-field custom units. See the duration browser test.
 - [x] §§53,71 — 0017 notice_ledger enqueues incoming transfers. Studio has Reset branding and Spiral backgrounds. See tests/browser/auth.spec.ts for the preset reset. This leaves notification preferences and custom branding open.
 - [ ] A2-extension — Founder-assisted recovery without exposing credentials, recovery settings and non-destructive orphan handling per §26 and docs/proposals. Keep the approved username linking limits.
 - [ ] B1-audit — §§2–11,16–18,29,71. Add announcements, arbitrary accessible colours, uploaded logo, visibility controls and persistent personal appearance/language with guest theme choice. Verify module dependencies and manual guidance.
-- [ ] B2-audit — §§31–35,40. Add versioned bilingual user-defined units with validated conversions, separate references, typed formula choices, configurable review criteria, measurement type/method/status and reward policies. Preserve mandatory proof and Founder approval.
+- [ ] B2-audit — §§31–35,40. Add separate references, typed formula choices, configurable review criteria, measurement type/method/status and reward policies. Preserve mandatory proof and Founder approval.
 - [ ] C1-audit — §§32,40,75. Custom submissions with individual calculation and promotion to a reusable definition. Add reviewer duplicate warnings and enforce abuse controls. C2-extension must specify how corrections affect earned voting weights.
 - [ ] D1/D2-audit — §§27–28,50–54. Date and category gallery filters, contributor links, public profiles with private defaults, profile/wallet/statistics privacy, notification preferences and personal account settings.
 - [ ] E1-audit — §§45–48,79. Review requirements, explicit publication, source weights and rule versions. Preserve proposal snapshots.

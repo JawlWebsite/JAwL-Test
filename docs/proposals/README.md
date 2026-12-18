@@ -35,3 +35,7 @@ The [historical review](review-wallet-governance.md) repeats the first privilege
 Adapted the three independent_review files for tests/verify.sh. SQL errors and missing race outcomes now fail the run. NaN, both infinities and new-community proposals have required assertions. Existing action versions retain their nearest-thousandth calculation and 0028 adds optional rounding down on new versions. §47 currently treats creation of a draft as creation of the proposal. Leave draft and vote snapshots intact. No changes to historical issuance, balances or votes.
 
 Track correction effects on earned weight under C2-extension, duplicate claims, photo checks, daily and weekly limits and suspended contributor guidance under C1-extension. B2-extension covers versioned reward policies. E1-extension covers policy timing, publication, draft quotas, source weights, closure audit and scheduling. No draft recovery or cleanup procedure is authorized.
+
+## Consolidated specification audit
+
+Read the [audit reconciliation](../../TASKS.md#audit-reconciliation) before the historical notes. The current 90-entry grant list is unchanged through 0030. The confirmation trigger and internal formula validators in 0029 and 0030 have no client EXECUTE grants. Continue to inspect deployed grants separately.

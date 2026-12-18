@@ -89,6 +89,6 @@ Do not import historical balances through configuration or manually update balan
 
 ## What you can change yourself
 
-Use Studio to publish bilingual pages, change navigation, manage registration and invitations, set voting rules and adjust the Spiral. In the action designer you can publish new actions, add fields, choose supported units, adjust constants, preview calculations and set caps and rounding without deploying code. Verify sources and use fictional preview answers.
+Use Studio to publish bilingual pages, change navigation, manage registration and invitations, set voting rules and adjust the Spiral. In the action designer you can publish new actions, add fields, define an alternative entry unit per field, adjust constants, preview calculations and set caps and rounding without deploying code. Verify sources and use fictional preview answers.
 
-New operators, unsupported units, hardware adapters and external services still need development. Provider credentials, backups, upgrades and owner account recovery require protected operator access. Never share recovery codes. Only the Founder can approve reports. If access is lost, pause approvals and follow the owner recovery procedure.
+New operators, new measurement dimensions, hardware adapters and external services still need development. Provider credentials, backups, upgrades and owner account recovery require protected operator access. Never share recovery codes. Only the Founder can approve reports. If access is lost, pause approvals and follow the owner recovery procedure.

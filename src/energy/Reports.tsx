@@ -185,7 +185,12 @@ type Report = {
   action_versions: {
     definition: {
       name: Copy;
-      fields: { label: Copy; unit: string; key: string }[];
+      fields: {
+        label: Copy;
+        unit: string;
+        key: string;
+        entryUnit?: { label: Copy; factor: number };
+      }[];
       questions?: Question[];
       guide?: Guide;
       photoChecks?: PhotoCheck[];
@@ -262,6 +267,12 @@ function Review({ r, t, admin }: Screen & { r: Report; admin: boolean }) {
       {d.fields.map((f) => (
         <p key={f.key}>
           {f.label[lang]} · {r.inputs[f.key]} {f.unit}
+          {f.entryUnit && (
+            <small>
+              {" "}
+              · 1 {f.entryUnit.label[lang]} = {f.entryUnit.factor} {f.unit}
+            </small>
+          )}
         </p>
       ))}
       <Questions t={t} questions={d.questions} values={r.inputs} />

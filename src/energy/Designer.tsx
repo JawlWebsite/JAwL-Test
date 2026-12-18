@@ -23,6 +23,7 @@ type Field = {
   key: string;
   label: Copy;
   unit: string;
+  entryUnit?: { label: Copy; factor: number };
   integer: boolean;
   min: number;
   max: number;
@@ -186,14 +187,19 @@ function Quantity({
   const name = label[t("languageCode") as Language] || key;
   const [entry, setEntry] = useState(unit);
   const [typed, setTyped] = useState<string>();
-  const choices = units[unit];
-  const scale = choices ? choices[unit] / choices[entry] : 1;
+  const extra = field.entryUnit;
+  const alternate = extra?.label[t("languageCode") as Language];
+  const choices = units[unit] ?? { [unit]: 1 };
+  const scale =
+    entry === "custom" && extra
+      ? 1 / extra.factor
+      : choices[unit] / choices[entry];
   const canonical = values[key];
   const display = (n: number) => Number((n * scale).toPrecision(15));
   return (
     <div>
       <label>
-        {name} · {entry}
+        {name} · {entry === "custom" ? alternate : entry}
         <input
           type="number"
           required
@@ -222,7 +228,7 @@ function Quantity({
           }}
         />
       </label>
-      {choices && (
+      {(units[unit] || extra) && (
         <label>
           {t("entryUnit")} · {name}
           <select
@@ -235,6 +241,9 @@ function Quantity({
             {Object.keys(choices).map((u) => (
               <option key={u}>{u}</option>
             ))}
+            {extra && alternate && extra.factor > 0 && (
+              <option value="custom">{alternate}</option>
+            )}
           </select>
         </label>
       )}
@@ -272,6 +281,7 @@ function Inputs({
             action.version,
             f.key,
             f.unit,
+            f.entryUnit,
           ])}
           t={t}
           field={f}
@@ -492,7 +502,14 @@ export function Designer({ t }: Screen) {
               {t("unit")}
               <select
                 value={f.unit}
-                onChange={(e) => field(f.key, { unit: e.target.value })}
+                onChange={(e) =>
+                  field(f.key, {
+                    unit: e.target.value,
+                    entryUnit: f.entryUnit
+                      ? { ...f.entryUnit, factor: 0 }
+                      : undefined,
+                  })
+                }
               >
                 {[
                   "count",
@@ -509,6 +526,69 @@ export function Designer({ t }: Screen) {
                 ))}
               </select>
             </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={!!f.entryUnit}
+                onChange={(e) =>
+                  field(f.key, {
+                    entryUnit: e.target.checked
+                      ? { label: { he: "", en: "" }, factor: 1 }
+                      : undefined,
+                  })
+                }
+              />
+              {t("customEntry")}
+            </label>
+            {f.entryUnit && (
+              <fieldset>
+                <legend>{t("customEntry")}</legend>
+                {locales.map((l) => (
+                  <label key={l}>
+                    {t("entryName")} · {l}
+                    <input
+                      dir={l === "he" ? "rtl" : "ltr"}
+                      maxLength={40}
+                      value={f.entryUnit?.label[l]}
+                      onChange={(e) => {
+                        if (f.entryUnit)
+                          field(f.key, {
+                            entryUnit: {
+                              ...f.entryUnit,
+                              label: {
+                                ...f.entryUnit.label,
+                                [l]: e.target.value,
+                              },
+                            },
+                          });
+                      }}
+                    />
+                  </label>
+                ))}
+                <label>
+                  {t("unitFactor")} · {f.unit}
+                  <input
+                    type="number"
+                    step="any"
+                    min="0.000000001"
+                    max="1000000000"
+                    value={f.entryUnit.factor || ""}
+                    onChange={(e) => {
+                      if (f.entryUnit)
+                        field(f.key, {
+                          entryUnit: {
+                            ...f.entryUnit,
+                            factor: Number(e.target.value),
+                          },
+                        });
+                    }}
+                  />
+                </label>
+                <p>
+                  1 {f.entryUnit.label[lang]} = {f.entryUnit.factor} {f.unit}
+                </p>
+              </fieldset>
+            )}
             <label>
               <input
                 type="checkbox"

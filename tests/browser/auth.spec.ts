@@ -874,6 +874,10 @@ test("founder publishes report questions and reviews private responses with a pr
     .selectOption("quantityCoeff");
   await editor.getByLabel("Assumptions and sources").fill("Reviewed fixture");
   await editor.getByLabel("The action or result is visible").check();
+  await editor.getByLabel("Add a custom entry unit").check();
+  await editor.getByLabel("Entry unit name · en").fill("Pair");
+  await editor.getByLabel("Entry unit name · he").fill("זוג");
+  await editor.getByLabel("Formula units per entry unit").fill("2");
   await editor.getByLabel("Report default").fill("2");
   const guide = editor.locator(".guideEditor");
   await guide.locator("summary").click();
@@ -925,8 +929,15 @@ test("founder publishes report questions and reviews private responses with a pr
   await expect(calculator.locator(".guidance")).toContainText(
     "Show the drying rack",
   );
-  await expect(calculator.getByLabel("Cycles avoided")).toHaveValue("2");
-  await calculator.getByLabel("Cycles avoided").fill("1");
+  await expect(calculator.getByLabel("Cycles avoided · count")).toHaveValue(
+    "2",
+  );
+  await calculator
+    .getByLabel("Entry unit · Cycles avoided")
+    .selectOption({ label: "Pair" });
+  await expect(calculator.getByLabel("Cycles avoided · Pair")).toHaveValue("1");
+  await calculator.getByLabel("Cycles avoided · Pair").fill("0.5");
+  await expect(calculator.getByText("1 count", { exact: true })).toBeVisible();
   await calculator.getByLabel("Detail").fill("Private answer");
   await expect(
     calculator.getByRole("button", { name: "Calculate estimate" }),
@@ -967,6 +978,7 @@ test("founder publishes report questions and reviews private responses with a pr
   await expect(queue.locator(".proofChecks")).toContainText(
     "The action or result is visible",
   );
+  await expect(queue).toContainText("1 Pair = 2 count");
   await queue.getByText("Energy formula in joules").click();
   await expect(queue.locator(".formulaSummary")).toContainText(
     "Cycles avoided [count] × 5040000",
