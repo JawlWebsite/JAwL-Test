@@ -1,0 +1,4 @@
+F|set_discovery_policy(c uuid, expected integer, enabled boolean, daily_limit integer)|authenticated
+F|submit_discovery(c uuid, request_id uuid, description text, share_members boolean, share_guests boolean)|authenticated
+T|discoveries|authenticated|select
+T|discovery_policies|authenticated|select

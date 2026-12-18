@@ -49,3 +49,7 @@ Local evidence is scoped to the files below. A browser mock verifies UI behavior
 - §80. Browser checks cover expired links, registration consent, first welcome, Studio publishing, action designer, wallet retry, anonymous gallery and proposal review. Edge tests cover synthetic JPEG processing, authorization before download, mid-request withdrawal, cache and CORS headers and mocked registration and recovery. Database tests exercise SQL authorization and business invariants. Run SMOKE_TESTS.md with isolated services and verify real end-to-end reporting, withdrawal, storage denial, login provider, accessibility, moderation and PWA installation coverage. Do not mark hosted checks passed from fixture evidence.
 
 Run sh tests/independent_review.sh for the independent calculation, wallet, issuance and governance regression suite against a disposable local cluster. Included in tests/verify.sh. The final six checks cover races and ledger reconciliation.
+
+### Isolated discovery rehearsal
+
+Run `sh tests/discovery.sh` as a non-root user with PostgreSQL binaries on PATH. It creates a disposable database, applies the current real migration chain, then tests the gated SQL body in tests/discovery/foundation.sql. Never execute the fixture in a hosted project or count it as a migration. It does not write a schema version. The suite checks privilege differences, session and role denial, direct writes, private Storage access, catalog compatibility, proof reuse, quota contention and replay. The synthetic Storage metadata does not validate real image contents.

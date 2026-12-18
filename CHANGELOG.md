@@ -244,3 +244,7 @@
 ## 2026-12-18 · OD1
 
 - Added the member Spiral discovery status contract in Spiral, i18n and docs/API.md with one photo per key and no placeholder amounts.
+
+## 2026-12-18 · OD2
+
+- Tested the isolated discovery submission foundation before migration integration.
