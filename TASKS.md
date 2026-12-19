@@ -62,7 +62,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 
 ## Priority · Open Environmental Action Discovery and Community Energy Assessment
 
-**Handover** Codex released all claims. Claude’s 0036 is integrated at 6c92484 and remains Claude’s area. Antigravity owns separate QA tests. Verified implementation d0c90f7 through 0044. Next free migration 0046. See PROGRESS.md for verification and exact next steps. WIP 53fe1b4 is superseded.
+**Handover** Codex released all claims. Claude’s 0036 is integrated at 6c92484 and remains Claude’s area. Antigravity owns separate QA tests. Verified database cd60cd5 through 0045. Next free migration 0046. See PROGRESS.md for verification and exact next steps. WIP 53fe1b4 is superseded.
 
 Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C1-extension and C1-audit custom actions, alongside B2, D1/D2 and F1. Claude completed 0036 and retains A2 ownership. Codex integrated discovery foundations in **0037**. 0038 adds separate publication. 0039 adds community assessments. 0040 adds independent energy decisions. 0041 adds private promotion. 0042 covers discovery corrections. Claim 0046 before extending the schema. Antigravity owns separate QA tests. Check GitHub before claiming work, avoid concurrent edits to the same files and never integrate research data without Founder approval.
 
@@ -83,8 +83,8 @@ Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C
 - [x] OD4-assess — Added 0039 assessment permissions, scientific proposal validation, separate nonnumeric questions, notification settings and immutable history.
 - [x] OD4-client — Added Founder participation controls, scientific estimate and information-request forms in the member photo viewer and a private contributor history.
 - [x] OD4-dialogue — Added 0045 for private contributor answers, immutable linked revisions and audited Founder hide or restore.
-- [ ] OD4-interface (Codex, cd60cd5) — Bilingual history, replies and moderation.
-- [ ] OD4 — Remaining work includes per-assessment moderation, explicit revision links and information replies. Immutable submissions, questions and participation controls landed in 0039 and OD4-client.
+- [x] OD4-interface — Added bilingual revision forms, contributor answers, MFA hide and restore controls and read-only history after decisions.
+- [x] OD4 — Local coverage includes per-assessment moderation, explicit revision links and information replies. Hosted OD10 remains in OD7. Immutable submissions, questions and participation controls landed in 0039 and OD4-client.
 - [x] OD5-energy — Added 0040 for versioned discovery terms and one immutable decision per discovery.
 - [x] OD5-client — Connected Founder reward policy settings, source selection, manual calculation revisions, separate energy outcomes and exact confirmation.
 - [x] OD5-correction — Extended Founder reward history and one-time downward corrections to discovery credits in 0042.

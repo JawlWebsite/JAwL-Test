@@ -96,7 +96,7 @@ If restoration becomes necessary, validate the encrypted copy in a separate auth
 
 ## Release blockers
 
-Hosted Auth, Storage, real grants, CAPTCHA and proxy checks, provider delivery, actual Edge bundles, physical installation and off-site recovery need evidence for this revision. Upload abuse limits, action evidence policies, custom reports, additional form and calculation capabilities, remaining Studio controls and other open roadmap items still require development. The optional recovery proposal cannot expose tokens to a founder. There is no orphan deletion procedure in this package.
+Hosted Auth, Storage, real grants, CAPTCHA and proxy checks, provider delivery, actual Edge bundles, physical installation and off-site recovery need evidence for this revision. Hosted quota verification, historical duplicate review, action evidence policies, additional form and calculation capabilities, remaining Studio controls and other open roadmap items still require development. The optional recovery proposal cannot expose tokens to a founder. There is no orphan deletion procedure in this package.
 
 ## Pages release gate
 

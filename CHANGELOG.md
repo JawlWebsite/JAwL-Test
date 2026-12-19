@@ -330,3 +330,7 @@
 ## 2026-12-19 · OD4-dialogue
 
 - Added 0045 for private contributor answers, immutable linked revisions and audited Founder hide or restore.
+
+## 2026-12-19 · OD4-interface
+
+- Added bilingual revision forms, contributor answers, MFA hide and restore controls and read-only history after decisions.

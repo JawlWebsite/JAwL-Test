@@ -135,3 +135,10 @@ Reward corrections also include **Open discovery**. Match the receipt, contribut
 ### Photo upload limit
 
 Set the daily UTC allowance per account in Founder Studio. The default is 50 and the range is 1–1000. Successful uploads consume slots even when a report is abandoned. This setting covers both report paths. Discovery submission limits remain separate.
+
+### Manage questions, revisions and moderation
+
+- In **Community assessment settings**, choose whether to accept questions, estimates and notifications. A revision counts as another submission. Changing the limit does not erase earlier submissions.
+- The person who shared the photo can open their report and choose **Assessments and information requests**. A question accepts one permanent reply while the photo is shared, questions are enabled and the decision is pending. Leave out names, addresses and identifying details.
+- In the Spiral, open a pending photo and expand your estimate. **Revise estimate** starts from the saved measurements and formula. Submitting creates a new linked entry. The original remains available. Short IDs help compare entries. Review the latest evidence and avoid combining multiple versions as separate savings.
+- In Founder energy review, expand the assessment and provide a private moderation reason. Choose **Hide from members** or **Restore for members**. Hiding a question also hides its reply. Hidden estimates cannot support a new approval. The moderation history remains available to the Founder with MFA. For completed decisions select **Moderate assessments after a decision**. Moderation never reverses a reward or removes the photograph.

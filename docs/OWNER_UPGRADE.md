@@ -37,10 +37,10 @@ npx supabase login
 npx supabase functions deploy register --project-ref REF --no-verify-jwt
 npx supabase functions deploy recover --project-ref REF --no-verify-jwt
 npx supabase functions deploy photo --project-ref REF --no-verify-jwt
-    npx supabase functions deploy verify-proof --project-ref REF
+npx supabase functions deploy verify-proof --project-ref REF
 ```
 
-Confirm all four update times in Edge Functions. Verify CAPTCHA, denied requests and photo access per the [runbook](RELEASE_CANDIDATE.md). Only then consider a separately approved site release using the [Pages gate](RELEASE_CANDIDATE.md#pages-release-gate). Do not push to main to publish.
+Keep JWT verification enabled for verify-proof. Confirm all four update times in Edge Functions. Verify CAPTCHA, denied requests and photo access per the [runbook](RELEASE_CANDIDATE.md). Only then consider a separately approved site release using the [Pages gate](RELEASE_CANDIDATE.md#pages-release-gate). Do not push to main to publish.
 
 ## Quick check with invented accounts
 

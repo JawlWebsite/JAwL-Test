@@ -245,6 +245,7 @@ export function EnergyReview({ t }: Screen) {
   const [failed, fail] = useState(false);
   const [open, expand] = useState(false);
   const [version, reload] = useState(0);
+  const [archive, history] = useState(false);
   const [page, go] = useState(0);
   useEffect(() => {
     if (!open) return;
@@ -262,14 +263,17 @@ export function EnergyReview({ t }: Screen) {
             .order("version", { ascending: false })
             .limit(1),
         );
+        const query = sb
+          .from("discoveries")
+          .select(
+            "id,photo_key,proof,description,submitted_at,details,memberships(profiles(display_name)),discovery_energy()",
+          )
+          .eq("community_id", C);
         const items = await must(
-          sb
-            .from("discoveries")
-            .select(
-              "id,photo_key,proof,description,submitted_at,details,memberships(profiles(display_name)),discovery_energy()",
-            )
-            .eq("community_id", C)
-            .is("discovery_energy", null)
+          (archive
+            ? query.not("discovery_energy", "is", null)
+            : query.is("discovery_energy", null)
+          )
             .order("submitted_at", { ascending: true })
             .order("id", { ascending: true })
             .range(page * 10, page * 10 + 10),
@@ -291,13 +295,25 @@ export function EnergyReview({ t }: Screen) {
       generation++;
       window.removeEventListener("reports-change", load);
     };
-  }, [open, version, page]);
+  }, [open, version, page, archive]);
   return (
     <details
       className="energyReview"
       onToggle={(e) => expand(e.currentTarget.open)}
     >
       <summary>{t("reviewEnergy")}</summary>
+      <label>
+        <input
+          type="checkbox"
+          checked={archive}
+          onChange={(e) => {
+            list([]);
+            go(0);
+            history(e.target.checked);
+          }}
+        />
+        {t("moderationArchive")}
+      </label>
       <button onClick={() => reload((v) => v + 1)}>
         {t("refreshNotices")}
       </button>
@@ -360,11 +376,16 @@ export function EnergyReview({ t }: Screen) {
         </form>
       </details>
       {open &&
-        rows
-          .slice(0, 10)
-          .map((item) => (
+        rows.slice(0, 10).map((item) =>
+          archive ? (
+            <article key={item.id}>
+              <p dir="auto">{item.description}</p>
+              <AssessmentList staff t={t} photo={item.photo_key} />
+            </article>
+          ) : (
             <Decide key={item.id} t={t} item={item} rule={rule} />
-          ))}
+          ),
+        )}
       {page > 0 && (
         <button onClick={() => go(page - 1)}>{t("olderReports")}</button>
       )}

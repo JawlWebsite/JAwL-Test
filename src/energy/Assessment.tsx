@@ -22,6 +22,15 @@ export type Entry = {
   joules: string | null;
   created_at: string;
   evidence: Record<string, string>;
+  assessor: string;
+  assessment_answers?: { answer: string } | null;
+  assessment_moderation?: {
+    version: number;
+    hidden: boolean;
+    reason: string;
+  }[];
+  prior?: { previous: string } | null;
+  next?: { successor: string } | null;
 };
 const changes = "assessment-policy";
 function useRule() {
@@ -145,20 +154,102 @@ export function Participation({ t }: Screen) {
   );
 }
 
+function DiscussionAction({
+  t,
+  row,
+  staff,
+  refresh,
+}: Screen & { row: Entry; staff: boolean; refresh: () => void }) {
+  const [body, edit] = useState("");
+  const [busy, working] = useState(false);
+  const [error, fail] = useState(false);
+  const current = row.assessment_moderation?.[0];
+  async function save() {
+    if (!body.trim() || busy || !confirm(t("confirmDiscussion"))) return;
+    working(true);
+    fail(false);
+    try {
+      await must(
+        staff
+          ? sb.rpc("moderate_assessment", {
+              a: row.id,
+              expected: current?.version ?? 0,
+              hide: !current?.hidden,
+              why: body.trim(),
+            })
+          : sb.rpc("answer_assessment", { a: row.id, body: body.trim() }),
+      );
+      edit("");
+      refresh();
+    } catch {
+      fail(true);
+    } finally {
+      working(false);
+    }
+  }
+  return (
+    <div>
+      {staff &&
+        row.assessment_moderation?.map((item) => (
+          <p key={item.version}>
+            v{item.version} ·{" "}
+            {t(item.hidden ? "assessmentHidden" : "assessmentRestored")} ·{" "}
+            <bdi>{item.reason}</bdi>
+          </p>
+        ))}
+      <label>
+        {t(staff ? "moderationReason" : "answerQuestion")}
+        <textarea
+          dir="auto"
+          disabled={busy}
+          maxLength={staff ? 500 : 2000}
+          value={body}
+          onChange={(e) => edit(e.target.value)}
+        />
+      </label>
+      <button type="button" disabled={busy || !body.trim()} onClick={save}>
+        {t(
+          staff
+            ? current?.hidden
+              ? "restoreAssessment"
+              : "hideAssessment"
+            : "sendAnswer",
+        )}
+      </button>
+      {error && <p role="alert">{t("assessmentFailed")}</p>}
+    </div>
+  );
+}
+
 export function AssessmentList({
   t,
   photo,
   revision = 0,
   selection,
+  contributor,
+  revise,
+  staff,
 }: Screen & {
   photo: string;
   revision?: number;
+  contributor?: boolean;
+  staff?: boolean;
+  revise?: (row: Entry) => void;
   selection?: {
     selected: string[];
     toggle: (row: Entry) => void;
     copy: (row: Entry) => void;
   };
 }) {
+  const [reload, update] = useState(0);
+  const [owner, identify] = useState<string>();
+  const personal = !!revise;
+  useEffect(() => {
+    if (personal)
+      must(sb.rpc("me"))
+        .then(identify)
+        .catch(() => identify(undefined));
+  }, [personal]);
   const [entries, list] = useState<Entry[]>([]);
   const [failed, fail] = useState(false);
   const [page, go] = useState(0);
@@ -167,7 +258,13 @@ export function AssessmentList({
     must(
       sb
         .from("energy_assessments")
-        .select("id,kind,joules::text,created_at,evidence")
+        .select(
+          "id,kind,joules::text,created_at,evidence,assessor,assessment_answers(answer),assessment_moderation(version,hidden,reason),prior:assessment_revisions!assessment_revisions_successor_fkey(previous),next:assessment_revisions!assessment_revisions_previous_fkey(successor)",
+        )
+        .order("version", {
+          referencedTable: "assessment_moderation",
+          ascending: false,
+        })
         .eq("community_id", C)
         .eq("photo_key", photo)
         .order("created_at", { ascending: false })
@@ -189,7 +286,7 @@ export function AssessmentList({
     return () => {
       stale = true;
     };
-  }, [photo, revision, page]);
+  }, [photo, revision, page, reload]);
   return (
     <>
       {failed && <p role="alert">{t("error")}</p>}
@@ -201,21 +298,43 @@ export function AssessmentList({
               : t("askDetails")}{" "}
             · {new Date(row.created_at).toLocaleString()}
           </summary>
-          {selection && row.kind === "estimate" && (
-            <>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={selection.selected.includes(row.id)}
-                  onChange={() => selection.toggle(row)}
-                />
-                {t("useEstimate")}
-              </label>
-              <button type="button" onClick={() => selection.copy(row)}>
-                {t("copyEstimate")}
-              </button>
-            </>
+          {row.assessment_moderation?.[0]?.hidden && (
+            <strong>{t("assessmentHidden")}</strong>
           )}
+          {row.kind === "estimate" && (
+            <p>
+              {t("estimateRecord")} · <bdi>{row.id.slice(0, 8)}</bdi>
+              {row.prior && (
+                <>
+                  {" "}
+                  · {t("revises")} <bdi>{row.prior.previous.slice(0, 8)}</bdi>
+                </>
+              )}
+              {row.next && (
+                <>
+                  {" "}
+                  · {t("revisedBy")} <bdi>{row.next.successor.slice(0, 8)}</bdi>
+                </>
+              )}
+            </p>
+          )}
+          {selection &&
+            !row.assessment_moderation?.[0]?.hidden &&
+            row.kind === "estimate" && (
+              <>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={selection.selected.includes(row.id)}
+                    onChange={() => selection.toggle(row)}
+                  />
+                  {t("useEstimate")}
+                </label>
+                <button type="button" onClick={() => selection.copy(row)}>
+                  {t("copyEstimate")}
+                </button>
+              </>
+            )}
           {(row.kind === "estimate" ? fields : ["question"]).map(
             (k) =>
               row.evidence[k] && (
@@ -224,6 +343,36 @@ export function AssessmentList({
                   <bdi>{row.evidence[k]}</bdi>
                 </p>
               ),
+          )}
+          {row.assessment_answers && (
+            <p>
+              {t("assessmentAnswered")} ·{" "}
+              <bdi>{row.assessment_answers.answer}</bdi>
+            </p>
+          )}
+          {revise &&
+            owner &&
+            owner === row.assessor &&
+            row.kind === "estimate" &&
+            !row.next && (
+              <button type="button" onClick={() => revise(row)}>
+                {t("reviseEstimate")}
+              </button>
+            )}
+          {(selection ||
+            staff ||
+            (contributor &&
+              row.kind === "question" &&
+              !row.assessment_answers)) && (
+            <DiscussionAction
+              row={row}
+              staff={!!selection || !!staff}
+              t={t}
+              refresh={() => {
+                if (selection?.selected.includes(row.id)) selection.toggle(row);
+                update((n) => n + 1);
+              }}
+            />
           )}
         </details>
       ))}
@@ -241,9 +390,24 @@ export function AssessmentList({
   );
 }
 
-export default function Assessment({ t, photo }: Screen & { photo: string }) {
+export default function Assessment({
+  t,
+  photo,
+  closed,
+}: Screen & { photo: string; closed: boolean }) {
+  return closed ? (
+    <details>
+      <summary>{t("assessmentHistory")}</summary>
+      <AssessmentList t={t} photo={photo} />
+    </details>
+  ) : (
+    <OpenAssessment t={t} photo={photo} />
+  );
+}
+function OpenAssessment({ t, photo }: Screen & { photo: string }) {
   const { rule, error } = useRule();
   const [kind, choose] = useState<"estimate" | "question">();
+  const [previous, base] = useState<Entry>();
   const [request, renew] = useState(() => crypto.randomUUID());
   const [revision, refresh] = useState(0);
   const [busy, working] = useState(false);
@@ -296,18 +460,24 @@ export default function Assessment({ t, photo }: Screen & { photo: string }) {
                 message("");
                 try {
                   await must(
-                    sb.rpc("submit_assessment", {
-                      c: C,
-                      photo,
-                      request_id: request,
-                      kind,
-                      joules:
-                        kind === "estimate" ? String(data.get("joules")) : null,
-                      evidence,
-                    }),
+                    sb.rpc(
+                      previous ? "revise_assessment" : "submit_assessment",
+                      {
+                        ...(previous
+                          ? { a: previous.id }
+                          : { c: C, photo, kind }),
+                        request_id: request,
+                        joules:
+                          kind === "estimate"
+                            ? String(data.get("joules"))
+                            : null,
+                        evidence,
+                      },
+                    ),
                   );
                   message("assessmentSaved");
                   renew(crypto.randomUUID());
+                  base(undefined);
                   choose(undefined);
                   refresh((n) => n + 1);
                 } catch {
@@ -318,12 +488,18 @@ export default function Assessment({ t, photo }: Screen & { photo: string }) {
               }}
             >
               <fieldset disabled={busy}>
+                {previous && (
+                  <legend>
+                    {t("reviseEstimate")} · {previous.id.slice(0, 8)}
+                  </legend>
+                )}
                 {kind === "estimate" && (
                   <label>
                     {t("proposedJoules")}
                     <input
                       type="number"
                       name="joules"
+                      defaultValue={previous?.joules ?? ""}
                       required
                       step="any"
                       min="0"
@@ -337,6 +513,7 @@ export default function Assessment({ t, photo }: Screen & { photo: string }) {
                     <textarea
                       dir="auto"
                       name={k}
+                      defaultValue={previous?.evidence[k] ?? ""}
                       required={k !== "comments"}
                       maxLength={2000}
                     />
@@ -346,6 +523,7 @@ export default function Assessment({ t, photo }: Screen & { photo: string }) {
                 <button
                   type="button"
                   onClick={() => {
+                    base(undefined);
                     choose(undefined);
                     renew(crypto.randomUUID());
                     message("");
@@ -359,7 +537,21 @@ export default function Assessment({ t, photo }: Screen & { photo: string }) {
         </>
       )}
       {msg && <p role="status">{t(msg)}</p>}
-      <AssessmentList key={revision} t={t} photo={photo} />
+      <AssessmentList
+        key={revision}
+        t={t}
+        photo={photo}
+        revise={
+          !kind && rule?.estimates
+            ? (row) => {
+                base(row);
+                choose("estimate");
+                renew(crypto.randomUUID());
+                message("");
+              }
+            : undefined
+        }
+      />
     </section>
   );
 }

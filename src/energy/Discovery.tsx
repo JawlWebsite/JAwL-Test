@@ -249,7 +249,13 @@ export function Discoveries({ t }: Screen) {
           >
             {t("assessmentHistory")}
           </button>
-          {opened === row.id && <AssessmentList photo={row.photo_key} t={t} />}
+          {opened === row.id && (
+            <AssessmentList
+              contributor={!row.discovery_energy && !row.discovery_withdrawals}
+              photo={row.photo_key}
+              t={t}
+            />
+          )}
           <button onClick={() => view(row.proof)}>{t("viewProof")}</button>
           {row.share_members && !row.discovery_withdrawals ? (
             <>
