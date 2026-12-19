@@ -302,3 +302,7 @@
 ## 2026-12-19 · A2-client
 
 - Integrated Claude’s bilingual rotation refusal message and browser test without replaying 0036.
+
+## 2026-12-19 · OD3-quota
+
+- Added shared atomic daily proof upload limits in 0043 covering both pathways and unattached uploads.

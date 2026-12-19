@@ -1,6 +1,6 @@
 # Safe incremental updates
 
-Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0042 order, gates and checks. The ops SQL files only read the selected database.
+Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0043 order, gates and checks. The ops SQL files only read the selected database.
 
 These are instructions for isolated rehearsal. Live Supabase, secrets, functions and site changes require explicit founder approval. Never reset an existing installation or remove accounts to make an upgrade pass.
 
@@ -59,3 +59,5 @@ Local coverage uses PostgreSQL 17 with synthetic Supabase tables. tests/run.sh c
 0041 adds a private link from an approved discovery to catalog version one. No prior actions are linked or updated.
 
 0042 extends existing reward_history and correct_reward to include approved discovery credits. No data backfill, new grants or changes to existing credits. Postflight reconciles correction records with original credits and audit receipts.
+
+0043 adds per-account daily UTC counters starting at installation. The shared 50 upload default is configurable from 1 to 1000 by Founder MFA. Existing objects are unchanged. Keep jawl_proof_private outside PostgREST exposed schemas.

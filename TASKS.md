@@ -62,9 +62,9 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 
 ## Priority · Open Environmental Action Discovery and Community Energy Assessment
 
-**Handover** Codex released all claims. Claude’s 0036 is integrated at 6c92484 and remains Claude’s area. Antigravity owns separate QA tests. Verified implementation 291f98d through 0042. 0043 reserved for OD3-quota. See PROGRESS.md for verification and exact OD3 steps. WIP 53fe1b4 is superseded.
+**Handover** Codex released all claims. Claude’s 0036 is integrated at 6c92484 and remains Claude’s area. Antigravity owns separate QA tests. Verified implementation 291f98d through 0042. Next free migration 0044. See PROGRESS.md for verification and exact OD3 steps. WIP 53fe1b4 is superseded.
 
-Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C1-extension and C1-audit custom actions, alongside B2, D1/D2 and F1. Claude completed 0036 and retains A2 ownership. Codex integrated discovery foundations in **0037**. 0038 adds separate publication. 0039 adds community assessments. 0040 adds independent energy decisions. 0041 adds private promotion. 0042 covers discovery corrections. Claim 0043 before extending the schema. Antigravity owns separate QA tests. Check GitHub before claiming work, avoid concurrent edits to the same files and never integrate research data without Founder approval.
+Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C1-extension and C1-audit custom actions, alongside B2, D1/D2 and F1. Claude completed 0036 and retains A2 ownership. Codex integrated discovery foundations in **0037**. 0038 adds separate publication. 0039 adds community assessments. 0040 adds independent energy decisions. 0041 adds private promotion. 0042 covers discovery corrections. Claim 0044 before extending the schema. Antigravity owns separate QA tests. Check GitHub before claiming work, avoid concurrent edits to the same files and never integrate research data without Founder approval.
 
 - [x] OD0 — Record scope, dependencies and test gates. Original 85 numbered sections retained.
 - [x] OD1 — Added the member Spiral discovery status contract in Spiral, i18n and docs/API.md with one photo per key and no placeholder amounts.
@@ -73,8 +73,8 @@ Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C
 - [x] OD2-client — Added bilingual opt-in discovery settings, a photo-plus-description form and private history with withdrawal.
 - [x] OD3-publication — Added independent MFA photo decisions, private reasons, anonymous guest keys and pending member projections in 0038.
 - [x] OD3-client — Added independent photo review with an inspection gate, contributor-visible reasons and separate private decisions.
-- [ ] OD3-quota (Codex, 82b2312) — Reserve 0043 for shared upload limits.
-- [ ] OD3 — Remaining work includes upload quotas, server image validation, duplicate image review, granular participation settings and isolated PostgREST and Edge verification. Never expose raw submission text in the guest API.
+- [x] OD3-quota — Added shared atomic daily proof upload limits in 0043 covering both pathways and unattached uploads.
+- [ ] OD3 — Remaining work includes Founder quota controls, server image validation, duplicate image review, granular participation settings and isolated PostgREST and Edge verification. Never expose raw submission text in the guest API.
 - [x] OD4-assess — Added 0039 assessment permissions, scientific proposal validation, separate nonnumeric questions, notification settings and immutable history.
 - [x] OD4-client — Added Founder participation controls, scientific estimate and information-request forms in the member photo viewer and a private contributor history.
 - [ ] OD4 — Remaining work includes per-assessment moderation, explicit revision links and information replies. Immutable submissions, questions and participation controls landed in 0039 and OD4-client.
@@ -85,7 +85,7 @@ Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C
 - [x] OD6-promotion — Added guarded 0041 for private, audited promotion to a reproducible inactive draft.
 - [x] OD6-client — Connected bilingual Designer to private approved calculations with manual mapping, required sources, exact preview and separate publication.
 - [x] OD6 — Founder Studio promotion into an inactive action draft through Designer with validated formula tree, named coefficients, units, references and evidence rules. Exclude private identifiers and text. Require preview and explicit publication. Retain versioned origin without re-crediting.
-- [ ] OD7 — Complete SMOKE_TESTS OD1–OD7, role and privilege diffs, concurrency, browser, no-code and catalog regressions, populated upgrade and backup restoration. Update release order for SQL, Storage and photo Edge, client, then optional activation. Obtain explicit approval before any hosted operation.
+- [ ] OD7 — Complete SMOKE_TESTS OD1–OD8, role and privilege diffs, concurrency, browser, no-code and catalog regressions, populated upgrade and backup restoration. Update release order for SQL, Storage and photo Edge, client, then optional activation. Obtain explicit approval before any hosted operation.
 
 ## P2 · Functional community release
 - [x] C1-review — Added paged review, a private full-size proof dialog and explicit energy, reward and sharing confirmation with note guards.

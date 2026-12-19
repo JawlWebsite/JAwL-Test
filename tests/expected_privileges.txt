@@ -56,6 +56,7 @@ F|set_assessment_policy(c uuid, expected integer, estimates boolean, questions b
 F|set_discovery_policy(c uuid, expected integer, enabled boolean, daily_limit integer)|authenticated
 F|set_discovery_rewards(c uuid, expected integer, rate numeric, cap numeric, rounding text, daily numeric, weekly numeric)|authenticated
 F|set_membership(c uuid, p uuid, s text, why text)|authenticated,service_role
+F|set_upload_limit(c uuid, expected integer, daily integer)|authenticated
 F|set_voting_policy(c uuid, expected integer, model text, days integer, quorum numeric, threshold numeric, changes boolean)|authenticated
 F|spiral(c uuid, after_key uuid)|anon,authenticated
 F|submit_assessment(c uuid, photo uuid, request_id uuid, kind text, joules numeric, evidence jsonb)|authenticated
@@ -109,4 +110,5 @@ T|recovery_codes|service_role|select,insert,update,delete,truncate
 T|reports|authenticated|select
 T|safety_requests|authenticated|select
 T|schema_migrations|service_role|select,insert,update,delete,truncate
+T|upload_limits|authenticated|select
 T|voting_policies|authenticated|select

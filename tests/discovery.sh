@@ -82,4 +82,15 @@ done
 for pid in $pids; do wait "$pid"; done
 test "$(sort -u "$work"/debit* | wc -l)" = 1
 $P -f tests/discovery/corrected.sql -f ops/postflight.sql
+$P -f tests/discovery/upload.sql
+wins=0
+pids=""
+for i in $(seq 1 8); do
+ $P -Atc "set role authenticated; set request.jwt.claims='{\"sub\":\"10000000-0000-0000-0000-000000000002\"}'; insert into storage.objects values('jawl-proof','00000000-0000-0000-0000-000000000001/'||gen_random_uuid()||'.jpg',auth.uid()::text,'{}')" >"$work/upload$i" 2>&1 &
+ pids="$pids $!"
+done
+for pid in $pids; do if wait "$pid"; then wins=$((wins+1)); fi; done
+test "$wins" = 1
+test "$(grep -l 'row-level security' "$work"/upload* | wc -l)" = 7
+echo 'PASS eight concurrent uploads contend for one remaining slot'
 SUITE

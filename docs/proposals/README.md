@@ -61,3 +61,5 @@ Exactly six additions in tests/expected_privileges.txt after the four-entry isol
 0040 adds five authenticated capabilities. SELECT on discovery_rewards requires active membership. SELECT on discovery_energy follows the original discovery owner or MFA Founder. Only the MFA Founder can use set_discovery_rewards, discovery_quote or decide_energy. The verified_energy view and assessment closing trigger are private. All prior grants remain unchanged.
 
 0041 adds authenticated SELECT on discovery_promotions behind Founder MFA RLS and authenticated EXECUTE on promote_discovery with need_founder. No direct writes, anonymous access or service grants.
+
+0043 grants authenticated SELECT on upload_limits under active membership RLS and EXECUTE on set_upload_limit with Founder MFA. Storage insert RLS invokes a private function with authenticated execute but no schema usage. No public counter access.
