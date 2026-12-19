@@ -7,6 +7,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 ## P0 · Phase A security and preservation
 - [x] A2-integrate — Integrated Claude’s 0036 recovery history, rotation limit, private notices and owner-only login replacement with matching SQL tests and release guards.
 - [x] A2-recovery-audit — Claude completed 0036 retention, notices, bounded rotation and stricter owner replacement. Further recovery work stays with Claude including the client rotation-limit message.
+- [ ] A2-client (Codex, c5b2e00) — Integrate Claude rotation message only.
 - [x] A2-visibility — Isolated recovery codes in the account view with rotation confirmation, manual hiding, two-minute expiry and stale response protection.
 - [x] D1-gestures — Added anchored two-finger zoom and pointer dragging to PhotoLayout and Spiral with independent grid and keyboard controls.
 - [x] E1-publication — Separated publication from voting in Governance and 0035 and added vote closure audits.
