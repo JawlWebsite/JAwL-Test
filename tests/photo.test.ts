@@ -109,3 +109,58 @@ Deno.test(
       throw Error("delivery");
   },
 );
+
+import { proofFingerprint } from "../supabase/functions/photo/image.ts";
+Deno.test(
+  "proof identity ignores metadata but binds pixels and dimensions",
+  async () => {
+    const sample = (
+      width: number,
+      height: number,
+      fill: number,
+      note: string,
+    ) =>
+      jpeg.encode(
+        {
+          width,
+          height,
+          data: new Uint8Array(width * height * 4).fill(fill),
+          comments: [note],
+        },
+        85,
+      ).data;
+    const first = await proofFingerprint(sample(30, 40, 255, "private"));
+    if (
+      !/^[a-f0-9]{64}$/.test(first) ||
+      first !== (await proofFingerprint(sample(30, 40, 255, "different"))) ||
+      first === (await proofFingerprint(sample(40, 30, 255, "private"))) ||
+      first === (await proofFingerprint(sample(30, 40, 0, "private")))
+    )
+      throw Error("identity");
+  },
+);
+Deno.test(
+  "reject malformed, oversized, truncated and trailing proof content",
+  async () => {
+    const wide = jpeg.encode(
+      { width: 1801, height: 1, data: new Uint8Array(1801 * 4) },
+      85,
+    ).data;
+    const valid = new Uint8Array(await jpegBlob().arrayBuffer());
+    for (const bad of [
+      new Uint8Array([255, 216, 0, 255, 217]),
+      wide,
+      new Uint8Array(5242881),
+      valid.slice(0, -1),
+      new Uint8Array([...valid, 0]),
+    ]) {
+      let rejected = false;
+      try {
+        await proofFingerprint(bad);
+      } catch {
+        rejected = true;
+      }
+      if (!rejected) throw Error("invalid proof accepted");
+    }
+  },
+);

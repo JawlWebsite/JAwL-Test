@@ -75,7 +75,7 @@ Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C
 - [x] OD3-client — Added independent photo review with an inspection gate, contributor-visible reasons and separate private decisions.
 - [x] OD3-quota — Added shared atomic daily proof upload limits in 0043 covering both pathways and unattached uploads.
 - [x] OD3-controls — Connected shared daily upload controls to Founder Studio in Hebrew and English.
-- [ ] OD3-image (Codex, 0414a09) — Trusted JPEG validation and normalized pixel fingerprint.
+- [x] OD3-image — Added internal proofFingerprint to the photo Edge module with bounded JPEG decoding and SHA-256 over dimensions and decoded pixels.
 - [ ] OD3 — Remaining work includes server image validation, duplicate image review, granular participation settings and isolated PostgREST and Edge verification. Never expose raw submission text in the guest API.
 - [x] OD4-assess — Added 0039 assessment permissions, scientific proposal validation, separate nonnumeric questions, notification settings and immutable history.
 - [x] OD4-client — Added Founder participation controls, scientific estimate and information-request forms in the member photo viewer and a private contributor history.

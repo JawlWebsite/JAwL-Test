@@ -310,3 +310,7 @@
 ## 2026-12-19 · OD3-controls
 
 - Connected shared daily upload controls to Founder Studio in Hebrew and English.
+
+## 2026-12-19 · OD3-image
+
+- Added internal proofFingerprint to the photo Edge module with bounded JPEG decoding and SHA-256 over dimensions and decoded pixels.
