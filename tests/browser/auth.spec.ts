@@ -1983,3 +1983,23 @@ test("discovery promotion keeps private notes out of the draft and requires an e
   expect(saved.d.references).toBe("Approved public source");
   expect(JSON.stringify(saved)).not.toContain("private");
 });
+
+test("Founder changes the shared photo quota with the current version", async ({
+  page,
+}) => {
+  await founder(page);
+  await page.route("**/rest/v1/upload_limits?*", (r) =>
+    r.fulfill({ json: [{ version: 3, daily: 17 }] }),
+  );
+  await page.route("**/rpc/set_upload_limit", (r) => {
+    expect(r.request().postDataJSON()).toMatchObject({ expected: 3, daily: 7 });
+    return r.fulfill({ json: 4 });
+  });
+  await page.getByText("Photo upload limit").click();
+  const daily = page.getByLabel("Photos per account per day");
+  await expect(daily).toHaveValue("17");
+  await daily.fill("7");
+  await page.getByRole("button", { name: "Save upload limit" }).click();
+  await expect(page.getByText(/Photo upload limit.*v4/)).toBeVisible();
+  await expect(daily).toHaveValue("7");
+});

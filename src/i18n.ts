@@ -218,6 +218,13 @@ const rows = {
     "Submissions are private. There is no automatic publication or reward. Verify photo safeguards before enabling.",
   ],
   enableDiscovery: ["אפשר הגשת פעולות חדשות", "Allow discovery submissions"],
+  uploadPolicy: ["מגבלת העלאת תמונות", "Photo upload limit"],
+  uploadDaily: ["תמונות לחשבון ביום", "Photos per account per day"],
+  saveUpload: ["שמירת מגבלת העלאות", "Save upload limit"],
+  uploadHint: [
+    "המכסה כוללת דיווחי קטלוג, פעולות חופשיות ותמונות שהועלו ללא דיווח. איפוס בחצות לפי UTC. שינוי המגבלה אינו מאפס את המונה.",
+    "One limit covers catalog reports, open discoveries and uploads without a report. Counts reset at midnight UTC. Changing the limit keeps today’s count.",
+  ],
   discoveryLimit: [
     "הגשות לחבר ביום לפי UTC",
     "Submissions per member per UTC day",

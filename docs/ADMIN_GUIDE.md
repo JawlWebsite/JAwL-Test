@@ -131,3 +131,7 @@ Rejection or insufficient evidence leaves energy unknown. Photo review remains s
 4. Review the inactive draft, enable it, preview again and publish when ready. This creates another catalog version. Check it with a regular member account.
 
 Reward corrections also include **Open discovery**. Match the receipt, contributor, time and original reward policy before reducing a credit. The corrected amount is the amount the member should keep. An identical retry returns the same receipt. The original assessment, photo and physical savings are unchanged.
+
+### Photo upload limit
+
+Set the daily UTC allowance per account in Founder Studio. The default is 50 and the range is 1–1000. Successful uploads consume slots even when a report is abandoned. This setting covers both report paths. Discovery submission limits remain separate.

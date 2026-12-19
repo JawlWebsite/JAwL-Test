@@ -306,3 +306,7 @@
 ## 2026-12-19 · OD3-quota
 
 - Added shared atomic daily proof upload limits in 0043 covering both pathways and unattached uploads.
+
+## 2026-12-19 · OD3-controls
+
+- Connected shared daily upload controls to Founder Studio in Hebrew and English.

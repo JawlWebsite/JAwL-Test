@@ -74,8 +74,8 @@ Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C
 - [x] OD3-publication — Added independent MFA photo decisions, private reasons, anonymous guest keys and pending member projections in 0038.
 - [x] OD3-client — Added independent photo review with an inspection gate, contributor-visible reasons and separate private decisions.
 - [x] OD3-quota — Added shared atomic daily proof upload limits in 0043 covering both pathways and unattached uploads.
-- [ ] OD3-controls (Codex, 83275e3) — Founder upload controls.
-- [ ] OD3 — Remaining work includes Founder quota controls, server image validation, duplicate image review, granular participation settings and isolated PostgREST and Edge verification. Never expose raw submission text in the guest API.
+- [x] OD3-controls — Connected shared daily upload controls to Founder Studio in Hebrew and English.
+- [ ] OD3 — Remaining work includes server image validation, duplicate image review, granular participation settings and isolated PostgREST and Edge verification. Never expose raw submission text in the guest API.
 - [x] OD4-assess — Added 0039 assessment permissions, scientific proposal validation, separate nonnumeric questions, notification settings and immutable history.
 - [x] OD4-client — Added Founder participation controls, scientific estimate and information-request forms in the member photo viewer and a private contributor history.
 - [ ] OD4 — Remaining work includes per-assessment moderation, explicit revision links and information replies. Immutable submissions, questions and participation controls landed in 0039 and OD4-client.
