@@ -32,6 +32,7 @@ F|need_founder(c uuid)|authenticated,service_role
 F|new_recovery_codes()|authenticated,service_role
 F|photo_path(k uuid)|service_role
 F|preview_action(c uuid, d jsonb, inputs jsonb)|authenticated
+F|preview_catalog_reward(c uuid, terms jsonb, joules numeric)|authenticated
 F|promote_discovery(c uuid, event_id uuid, a uuid, d jsonb, inputs jsonb)|authenticated
 F|proof_ticket(c uuid, request_id uuid)|authenticated
 F|propose(c uuid, proposal_id uuid, title text, category text, description text, rationale text, submit boolean)|authenticated
@@ -56,6 +57,7 @@ F|revoke_sessions(u uuid)|service_role
 F|reward_history(c uuid, before_id bigint)|authenticated
 F|rollback_config(c uuid, to_version integer, expected_version integer)|authenticated,service_role
 F|save_action(c uuid, a uuid, expected_version integer, d jsonb, inputs jsonb, publish boolean)|authenticated
+F|save_catalog_reward(c uuid, expected integer, terms jsonb, joules numeric, confirmed numeric)|authenticated
 F|save_config_draft(c uuid, new_data jsonb, expected_version integer)|authenticated
 F|set_assessment_policy(c uuid, expected integer, estimates boolean, questions boolean, notices boolean, daily_limit integer)|authenticated
 F|set_discovery_policy(c uuid, expected integer, enabled boolean, daily_limit integer)|authenticated
@@ -89,6 +91,7 @@ T|balances|authenticated|select
 T|balances|service_role|select,insert,update,delete,truncate
 T|branches|authenticated|select
 T|branches|service_role|select,insert,update,delete,truncate
+T|catalog_rewards|authenticated|select
 T|communities|authenticated|select
 T|communities|service_role|select,insert,update,delete,truncate
 T|community_roles|authenticated|select

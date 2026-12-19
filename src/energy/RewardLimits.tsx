@@ -1,6 +1,10 @@
 import type { Screen } from "../core/types";
 
-export type RewardLimits = { dailyCap?: number; weeklyCap?: number };
+export type RewardLimits = {
+  rewardPolicy?: number;
+  dailyCap?: number;
+  weeklyCap?: number;
+};
 
 export function Limits({
   t,
@@ -13,6 +17,11 @@ export function Limits({
   if (!change && !data.dailyCap && !data.weeklyCap) return null;
   return (
     <section className="rewardLimits">
+      {data.rewardPolicy && (
+        <strong>
+          {t("catalogPolicy")} · v{data.rewardPolicy}
+        </strong>
+      )}
       <p>{t("limitScope")}</p>
       {(["dailyCap", "weeklyCap"] as const).map((key) =>
         change ? (

@@ -21,4 +21,16 @@ cat "$work/races.txt"
 ! grep -q '^FAIL' "$work/races.txt"
 $P -f tests/reward_limits.sql >/dev/null
 . tests/reward_race.sh
+$P -f tests/catalog_rewards.sql >/dev/null
+# Two Studio tabs saving from the same base must never overwrite each other.
+pids=""
+for i in 1 2; do
+ $P -c "select as_user(1); set role authenticated; select save_catalog_reward($C,2,'{\"rate\":1000,\"cap\":2,\"dailyCap\":3,\"weeklyCap\":5,\"rounding\":\"nearest\"}',1000,1)" >"$work/policy$i" 2>&1 &
+ pids="$pids $!"
+done
+wins=0
+for pid in $pids; do if wait "$pid"; then wins=$((wins+1)); fi; done
+test "$wins" = 1
+grep -q 'stale catalog reward' "$work/policy1" "$work/policy2"
+$P -c "select ok((select count(*)=3 from catalog_rewards) and (select count(*)=3 from audit_log where operation='save_catalog_reward'),'single policy winner and audited versions')"
 SUITE

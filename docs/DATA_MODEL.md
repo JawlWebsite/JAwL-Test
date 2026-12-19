@@ -1,4 +1,4 @@
-# Data model at migration 0047
+# Data model at migration 0048
 
 | Domain | Records and invariants |
 |---|---|
@@ -19,3 +19,5 @@ Discovery uses an immutable original with optional details, a per-community sett
 The independent photo and energy decisions reference the same discovery. Members see approved physical energy only after a determination. Multiple immutable energy_assessments may reference a shared photo. A question accepts one assessment_answers row from the contributor. Each estimate has at most one direct successor in assessment_revisions. The viewer must have access to both ends of a revision link. Each assessment_moderation decision adds a new version. Only an MFA Founder sees hidden content and the moderation log. Existing energy outcomes and ledger receipts survive subsequent moderation.
 
 A discovery reward uses the original discovery ID and frozen discovery_rewards version. A linked correction reduces net earnings while preserving the original physical measurement and issuance. discovery_promotions stores a private link to an inactive first catalog version with a matching sample result. No promotion or assessment issues a reward.
+
+0048 introduces a community catalog_rewards version stream. Each bound action version embeds the terms and rewardPolicy number. Legacy inline rates and approval windows stay valid. No backfill, change to discovery policies, issuance, multiplier, or vote-weight recomputation.

@@ -158,3 +158,13 @@ Use the same base units on both sides of a comparison, sum, difference, minimum 
 - If a valid formula is rejected, use a supported template with explicit conversions. The first check recognizes common products and ratios, not arbitrary algebraic rearrangements. Plain numeric constants and legacy implicit factors such as kilometres times a number require manual scientific review. Custom unit labels do not establish conversion accuracy.
 
 A rejected edit leaves the prior version in place. Correct the new draft and preview again.
+
+### Reuse a catalog reward policy
+
+1. In Founder Studio open the action designer and **Catalog reward policy**. The most recent version loads first. Use **Previous policy** and **Next policy** to inspect earlier versions.
+2. Set the reward rate, maximum per approval, daily and weekly limits and rounding. The initial rate is 1,000 approved joules per JAwL. The physical reference remains 1,000 J. A different reward rate changes points only. Values must be positive, at most one trillion and have at most three decimal places. The daily limit must cover one maximum award, and the weekly limit must cover one day.
+3. Enter sample joules. Choose **Preview policy reward** and confirm the result when saving a new version. The sample shows a single award before any previous earnings are considered. Editing a value clears the preview. If another administrator saved first, refresh and review the new version.
+4. Choose **Apply to current action**. Check the locked values and policy number. Calculate an action estimate and publish the new action version when ready. Repeat for other actions as needed. **Use individual action terms** detaches the policy and keeps the displayed values for editing.
+5. Saving a policy alone changes no actions. Existing submissions retain the original terms. Limits are per member and action across versions, by approval date in UTC. Weeks start Monday. Going over the allowance leaves the report pending. The Founder must still approve the evidence and confirm the exact reward. Founder self-reward stays disabled.
+
+An open discovery uses the separate discovery reward settings. No multiplier or automatic repricing is enabled.

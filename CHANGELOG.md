@@ -358,3 +358,7 @@
 ## 2026-12-19 · B2-dimensions
 
 - Added automatic unit checks to Founder previews and new versions in 0047 with bilingual Designer feedback.
+
+## 2026-12-19 · B2-policy
+
+- Added independent catalog reward versions in 0048 with MFA, exact preview confirmation, rounding and per-action, daily and weekly caps.

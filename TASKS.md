@@ -63,14 +63,14 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] B2-condition — Added 0046 for strict, inclusive and equality comparisons with two validated result expressions.
 - [x] B2-conditional-ui — Connected bilingual visual comparisons and two result branches to Designer, protected coefficient references and rendered shared formula summaries.
 - [x] B2-dimensions — Added automatic unit checks to Founder previews and new versions in 0047 with bilingual Designer feedback.
-- [ ] B2-policy (Codex, 9c1629f) — Reserve 0048 for reusable versioned catalog reward policies, previews and Designer controls.
-- [ ] B2-extension — Add independent reward policies and limits, custom unit algebra and explicit conversion factors, fixed and individually reviewed outcomes, scheduled changes and full §33–35 validation. Ensure no retroactive changes.
+- [x] B2-policy — Added independent catalog reward versions in 0048 with MFA, exact preview confirmation, rounding and per-action, daily and weekly caps.
+- [ ] B2-extension — Add custom unit algebra and explicit conversion factors, fixed and individually reviewed outcomes, scheduled changes and full §33–35 validation. Ensure no retroactive changes.
 
 ## Priority · Open Environmental Action Discovery and Community Energy Assessment
 
-**Handover** Codex released all claims. Claude’s 0036 is integrated at 6c92484 and remains Claude’s area. Antigravity owns separate QA tests. Verified schema through 0047. 0048 reserved for B2-policy. See PROGRESS.md for verification and exact next steps. WIP 53fe1b4 is superseded.
+**Handover** Codex released all claims. Claude’s 0036 is integrated at 6c92484 and remains Claude’s area. Antigravity owns separate QA tests. Verified schema through 0048. Next free migration 0049. See PROGRESS.md for verification and exact next steps. WIP 53fe1b4 is superseded.
 
-Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C1-extension and C1-audit custom actions, alongside B2, D1/D2 and F1. Claude completed 0036 and retains A2 ownership. Codex integrated discovery foundations in **0037**. 0038 adds separate publication. 0039 adds community assessments. 0040 adds independent energy decisions. 0041 adds private promotion. 0042 covers discovery corrections. 0043–0044 enforce upload limits and proof verification, 0045 adds private discussion history and 0046 supports conditional results. Claim 0048 before extending the schema. Antigravity owns separate QA tests. Check GitHub before claiming work, avoid concurrent edits to the same files and never integrate research data without Founder approval.
+Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C1-extension and C1-audit custom actions, alongside B2, D1/D2 and F1. Claude completed 0036 and retains A2 ownership. Codex integrated discovery foundations in **0037**. 0038 adds separate publication. 0039 adds community assessments. 0040 adds independent energy decisions. 0041 adds private promotion. 0042 covers discovery corrections. 0043–0044 enforce upload limits and proof verification, 0045 adds private discussion history and 0046 supports conditional results. Claim 0049 before extending the schema. Antigravity owns separate QA tests. Check GitHub before claiming work, avoid concurrent edits to the same files and never integrate research data without Founder approval.
 
 - [x] OD0 — Record scope, dependencies and test gates. Original 85 numbered sections retained.
 - [x] OD1 — Added the member Spiral discovery status contract in Spiral, i18n and docs/API.md with one photo per key and no placeholder amounts.
@@ -143,7 +143,7 @@ Claude’s [85-section inventory](docs/proposals/audit/spec-audit.md), [Founder 
 - [x] §§53,71 — 0017 notice_ledger enqueues incoming transfers. Studio has Reset branding and Spiral backgrounds. See tests/browser/auth.spec.ts for the preset reset. This leaves notification preferences and custom branding open.
 - [ ] A2-extension — Founder-assisted recovery without exposing credentials, recovery settings and non-destructive orphan handling per §26 and docs/proposals. Keep the approved username linking limits.
 - [ ] B1-audit — §§2–11,16–18,29,71. Add announcements, arbitrary accessible colours, uploaded logo, visibility controls and cross-device personal preferences. Verify module dependencies and manual guidance.
-- [ ] B2-audit — §§31–35,40. Add typed formula choices, configurable review criteria, measurement type/method/status and reward policies. Preserve mandatory proof and Founder approval.
+- [ ] B2-audit — §§31–35,40. Add typed formula choices, configurable review criteria, measurement type/method/status. Shared catalog reward policies landed in 0048. Preserve mandatory proof and Founder approval.
 - [ ] C1-audit — §§32,40,75. Custom submissions with individual calculation and promotion to a reusable definition. Add cross-version and duplicate-image review and enforce abuse controls. 0034 adjusts only future earned weights.
 - [ ] D1/D2-audit — §§27–28,50–54. Spiral filters, contributor links, public profiles with private defaults, profile/wallet/statistics privacy, notification preferences and personal account settings.
 - [ ] E1-audit — §§45–48,79. Review requirements, source weights and rule versions. Preserve proposal snapshots.

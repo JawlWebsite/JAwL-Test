@@ -565,6 +565,36 @@ const rows = {
   ],
   dailyCap: ["תקרת JAwL ליום", "Daily JAwL limit"],
   weeklyCap: ["תקרת JAwL לשבוע", "Weekly JAwL limit"],
+  discardPolicy: [
+    "לוותר על השינויים שלא נשמרו?",
+    "Discard unsaved policy changes?",
+  ],
+  catalogPolicy: ["מדיניות תגמול לקטלוג", "Catalog reward policy"],
+  policyGuide: [
+    "יחידת האנרגיה היא 1,000 ג׳אול מאושרים. המדיניות קובעת תגמול בלבד. התקרות היומיות והשבועיות חלות לכל חבר ופעולה בכל הגרסאות, לפי UTC. שמירת גרסה לא משנה פעולות. החילו אותה, בדקו ופרסמו כל פעולה בנפרד.",
+    "The energy reference remains 1,000 approved J. Policies affect rewards only. Daily and weekly limits apply per member and action across versions in UTC. Saving a policy changes no actions. Apply it, preview and publish each action separately.",
+  ],
+  actionTerms: ["תנאי התגמול לפעולה", "Action reward terms"],
+  policyBase: ["גרסת בסיס", "Based on policy"],
+  previousPolicy: ["גרסה קודמת", "Previous policy"],
+  nextPolicy: ["גרסה הבאה", "Next policy"],
+  sampleJoules: ["חיסכון לדוגמה בג׳אול", "Sample savings in joules"],
+  policyPreview: ["תצוגה מקדימה של התגמול", "Preview policy reward"],
+  savePolicy: ["שמירת גרסת מדיניות חדשה", "Save new policy version"],
+  usePolicy: ["החלה על הפעולה בעריכה", "Apply to current action"],
+  unlinkPolicy: ["עריכת תנאים נפרדים לפעולה", "Use individual action terms"],
+  policyBoundsHint: [
+    "הזינו ערכים חיוביים עד שלוש ספרות עשרוניות. התקרה היומית חייבת לכסות פעולה אחת והשבועית יום אחד. הדוגמה אינה יכולה להיות שלילית.",
+    "Enter positive terms with up to three decimal places. Daily must cover one action and weekly must cover one day. Sample joules must be nonnegative.",
+  ],
+  confirmPolicy: [
+    "לשמור גרסת תגמול חדשה?",
+    "Save a new reward policy version?",
+  ],
+  policyFailure: [
+    "בדקו את הערכים. אם הגרסה השתנתה, רעננו לפני ניסיון נוסף.",
+    "Check the values. If the version changed, refresh before retrying.",
+  ],
   limitScope: [
     "התקרות חלות באישור, לכל חבר ופעולה בכל הגרסאות. היום מתחיל בחצות UTC והשבוע ביום שני. שדה ריק משאיר את התקופה ללא תקרה.",
     "Limits apply at approval per member and action across versions. Days start at midnight UTC and weeks on Monday. A blank limit leaves that period uncapped.",
