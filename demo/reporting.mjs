@@ -1,0 +1,342 @@
+import { photos } from "./seed.mjs";
+
+const rate = 1000;
+const definition = {
+  name: { he: "מנורת לד בסדנה", en: "Workshop LED" },
+  active: true,
+  boundary: "electricity",
+  rate,
+  cap: 500,
+  assumptions: "Synthetic measurement · 10 W saved per hour / מדידה מדומה",
+  fields: [
+    {
+      key: "x1",
+      label: { en: "Hours of use", he: "שעות שימוש" },
+      unit: "h",
+      min: 0.1,
+      max: 12,
+    },
+  ],
+  formula: ["*", "x1", 36000],
+};
+const action = {
+  action_id: "a1000000-0000-4000-8000-000000000001",
+  version: 1,
+  published: true,
+  definition,
+  sample: { x1: 1 },
+};
+
+function amount(joules, conversion = rate) {
+  return Math.min(
+    definition.cap,
+    Math.round((joules / conversion) * 1000) / 1000,
+  );
+}
+
+function estimate({ a, v, inputs }) {
+  const hours = inputs?.x1;
+  if (
+    a !== action.action_id ||
+    v !== 1 ||
+    !Number.isFinite(hours) ||
+    hours < 0.1 ||
+    hours > 12
+  )
+    throw Error("Invalid catalog action or hours");
+  const joules = Math.round(hours * 36000 * 1000) / 1000;
+  return {
+    joules: String(joules),
+    points: String(amount(joules)),
+    boundary: definition.boundary,
+    currencyRate: rate,
+    currencyVersion: 1,
+  };
+}
+
+const bucket = "/storage/v1/object/jawl-proof/";
+const photoPath =
+  /^00000000-0000-0000-0000-000000000001\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})\.jpg$/;
+const publicReports = (reports, person) =>
+  reports.filter(
+    (r) =>
+      r.status === "approved" &&
+      r.photo_approved &&
+      r.share_members &&
+      (person || r.share_guests),
+  );
+
+export async function readPhoto(request) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of request) {
+    size += chunk.length;
+    if (size > 2_200_000) throw Error("Demo upload exceeds size limit");
+    chunks.push(chunk);
+  }
+  const contentType = request.headers["content-type"] ?? "";
+  const bytes = Buffer.concat(chunks);
+  const image = contentType.startsWith("multipart/form-data")
+    ? (
+        await new Response(bytes, {
+          headers: { "Content-Type": contentType },
+        }).formData()
+      ).get("")
+    : new Blob([bytes], { type: contentType });
+  if (!image || typeof image === "string" || image.type !== "image/jpeg")
+    throw Error("JPEG required");
+  const jpeg = Buffer.from(await image.arrayBuffer());
+  if (
+    jpeg.length < 4 ||
+    jpeg[0] !== 255 ||
+    jpeg[1] !== 216 ||
+    jpeg[2] !== 255 ||
+    jpeg.at(-2) !== 255 ||
+    jpeg.at(-1) !== 217
+  )
+    throw Error("Invalid demo JPEG");
+  return jpeg.toString("base64");
+}
+
+export function reportApi({
+  path,
+  method,
+  query,
+  person,
+  body,
+  state,
+  save,
+  json,
+  image,
+  seedImage,
+}) {
+  const founder = person?.role === "founder";
+  const reports = (state.reports ??= []);
+  const uploads = (state.uploads ??= {});
+  const visible = person ? photos : photos.slice(0, 1);
+  const published = publicReports(reports, person);
+  const rpc = (name) => method === "POST" && path === "/rest/v1/rpc/" + name;
+  const deny = () => json({ message: "Demo record unavailable" }, 403);
+  if (path.startsWith(bucket)) {
+    const proof = path.slice(bucket.length);
+    if (!person || !photoPath.test(proof)) return deny();
+    if (method === "GET") {
+      const upload = uploads[proof];
+      return upload && (founder || upload.owner === person.id)
+        ? image(Buffer.from(upload.jpeg, "base64"), "image/jpeg")
+        : deny();
+    }
+    if (method !== "POST" || uploads[proof] || !body.jpeg) return deny();
+    if (
+      Object.values(uploads).filter((u) => u.owner === person.id).length >= 12
+    )
+      throw Error("Demo photo limit");
+    uploads[proof] = { owner: person.id, jpeg: body.jpeg };
+    save(state);
+    return json({ Key: "jawl-proof/" + proof });
+  }
+  if (path === "/functions/v1/verify-proof" || rpc("submit_report")) {
+    const proof =
+      "00000000-0000-0000-0000-000000000001/" + body.request_id + ".jpg";
+    if (
+      !person ||
+      !photoPath.test(proof) ||
+      uploads[proof]?.owner !== person.id
+    )
+      return deny();
+    if (!rpc("submit_report")) {
+      uploads[proof].verified = true;
+      save(state);
+      return json({ verified: true });
+    }
+    if (!uploads[proof].verified) return deny();
+    if (reports.some((r) => r.id === body.request_id))
+      return json(body.request_id);
+    const { description, inputs, share_members, share_guests } = body;
+    if (
+      typeof description !== "string" ||
+      description.length > 1000 ||
+      typeof share_members !== "boolean" ||
+      typeof share_guests !== "boolean" ||
+      (share_guests && !share_members)
+    )
+      throw Error("Invalid report details");
+    reports.unshift({
+      id: body.request_id,
+      proof,
+      description,
+      inputs,
+      share_members,
+      share_guests,
+      contributor: person.id,
+      status: "pending",
+      version: 1,
+      profiles: { display_name: person.he },
+      action_versions: { definition },
+      estimate: estimate(body),
+      submitted_at: new Date().toISOString(),
+      photo_approved: false,
+    });
+    save(state);
+    return json(body.request_id);
+  }
+  if (path === "/rest/v1/action_versions" && method === "GET")
+    return json(person ? [action] : []);
+  if (rpc("estimate_action") && person) return json(estimate(body));
+  if (path === "/rest/v1/reports" && method === "GET") {
+    const rows = reports.filter(
+      (r) =>
+        ((founder && !query.has("contributor")) ||
+          r.contributor === person?.id) &&
+        ["status", "share_members", "share_guests"].every(
+          (key) => !query.has(key) || query.get(key) === "eq." + r[key],
+        ) &&
+        (!query.has("submitted_at") ||
+          query
+            .getAll("submitted_at")
+            .every((value) =>
+              value.startsWith("gte.")
+                ? r.submitted_at >= value.slice(4)
+                : r.submitted_at < value.slice(3),
+            )),
+    );
+    const offset = Number(query.get("offset") ?? 0);
+    const limit = Number(query.get("limit") ?? 20);
+    return json(rows.slice(offset, offset + limit), 200, {
+      "Content-Range": rows.length
+        ? offset +
+          "-" +
+          Math.min(rows.length - 1, offset + limit - 1) +
+          "/" +
+          rows.length
+        : "*/0",
+    });
+  }
+  if (rpc("report_matches") && founder)
+    return json(Object.fromEntries(body.ids.map((id) => [id, 1])));
+  if (rpc("review_quote") || rpc("review_report") || rpc("withdraw_photo")) {
+    const row = reports.find((r) => r.id === body.report_id);
+    if (!row) return deny();
+    if (rpc("withdraw_photo")) {
+      if (person?.id !== row.contributor) return deny();
+      row.share_members = row.share_guests = false;
+      save(state);
+      return json(null);
+    }
+    if (!founder) return deny();
+    if (
+      rpc("review_report") &&
+      row.status === "approved" &&
+      body.decision === "approved"
+    )
+      return json(row.points);
+    if (row.status !== "pending") return deny();
+    const joules = Number(body.joules ?? row.estimate.joules);
+    if (!Number.isFinite(joules) || joules < 0 || joules > 1e12)
+      throw Error("Invalid joules");
+    const points =
+      row.contributor === person.id
+        ? 0
+        : amount(joules, row.estimate.currencyRate);
+    if (rpc("review_quote")) return json(points);
+    if (!["approved", "rejected"].includes(body.decision))
+      throw Error("Demo supports approval and rejection");
+    if (
+      (body.decision === "rejected" || body.joules != null) &&
+      !body.reason?.trim()
+    )
+      throw Error("Review reason required");
+    if (body.decision === "approved" && Number(body.expected_points) !== points)
+      throw Error("Review quote changed");
+    // An approved report is the single source for its credit and its activity receipt.
+    Object.assign(row, {
+      status: body.decision,
+      note: body.reason,
+      reviewed_at: new Date().toISOString(),
+    });
+    if (row.status === "approved")
+      Object.assign(row, {
+        approved_j: joules,
+        points,
+        photo_approved: body.allow_photo === true && row.share_members,
+      });
+    save(state);
+    return json(points);
+  }
+  if (path === "/functions/v1/photo") {
+    if (visible.some((p) => p.key === body.key))
+      return image(seedImage(body.key));
+    const row = published.find((r) => r.id === body.key);
+    return row ? image(Buffer.from(uploads[row.proof].jpeg, "base64")) : deny();
+  }
+  if (rpc("spiral")) {
+    const approved = reports.filter((r) => r.status === "approved");
+    return json({
+      photos: body.after_key
+        ? []
+        : [
+            ...published.map((r) => ({
+              key: r.id,
+              submitted: r.submitted_at,
+              action: definition.name,
+              joules: String(r.approved_j),
+              points: String(r.points),
+            })),
+            ...visible,
+          ],
+      members: 5,
+      actions: 4 + approved.length,
+      issued: String(total(99 + sum(approved, "points"))),
+      energy: { electricity: String(99000 + sum(approved, "approved_j")) },
+    });
+  }
+  if (rpc("my_wallet") && person) {
+    const owned = reports.filter((r) => r.contributor === person.id);
+    const approved = owned.filter((r) => r.status === "approved");
+    const credit = sum(approved, "points");
+    return json({
+      assets: [
+        {
+          id: "demo-energy",
+          symbol: "JAwL",
+          balance: String(total(person.balance + credit)),
+          earned: String(
+            total(
+              ({ yael: 36, amir: 36, lior: 18, maya: 9 }[person.id] ?? 0) +
+                credit,
+            ),
+          ),
+          precision: 3,
+          eligible: true,
+          transferable: false,
+        },
+      ],
+      activity: approved
+        .filter((r) => r.points > 0)
+        .map((r) => ({
+          id: r.id,
+          type: "reward",
+          symbol: "JAwL",
+          amount: String(r.points),
+          created_at: r.reviewed_at,
+          incoming: true,
+        })),
+      pending: String(
+        total(
+          owned
+            .filter((r) => r.status === "pending")
+            .reduce((n, r) => n + Number(r.estimate.points), 0),
+        ),
+      ),
+      savings: { electricity: String(sum(approved, "approved_j")) },
+    });
+  }
+  return false;
+}
+
+function total(value) {
+  return Math.round(value * 1000) / 1000;
+}
+function sum(rows, key) {
+  return total(rows.reduce((n, row) => n + row[key], 0));
+}
