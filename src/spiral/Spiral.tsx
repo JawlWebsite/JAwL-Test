@@ -124,9 +124,14 @@ function Viewer({
             </p>
           ))}
           <EnergyStatus item={item} t={t} />
-          {item.assessment === "pending" && (
+          {item.assessment && (
             <Suspense fallback={null}>
-              <Assessment t={t} photo={item.key} />
+              <Assessment
+                key={item.key}
+                t={t}
+                photo={item.key}
+                closed={item.assessment !== "pending"}
+              />
             </Suspense>
           )}
         </>

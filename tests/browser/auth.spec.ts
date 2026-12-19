@@ -1637,6 +1637,33 @@ test("Founder enables discovery and a description plus photo suffices without a 
     "Energy assessment pending",
   );
   expect(uploads).toBe(1);
+  let response: unknown = null;
+  await page.route("**/rest/v1/energy_assessments?*", (r) =>
+    r.fulfill({
+      json: [
+        {
+          id: "question",
+          created_at: "2026-12-18",
+          kind: "question",
+          evidence: { question: "Duration?" },
+          assessment_answers: response,
+        },
+      ],
+    }),
+  );
+  await page.route("**/rpc/answer_assessment", (r) => {
+    expect(r.request().postDataJSON()).toEqual({
+      a: "question",
+      body: "One hour",
+    });
+    response = { answer: "One hour" };
+    return r.fulfill({ status: 204 });
+  });
+  await form.getByText("Assessments and information requests").click();
+  await form.locator(".assessmentRecord summary").click();
+  await form.getByLabel("Reply without identifying details").fill("One hour");
+  await form.getByText("Send reply").click();
+  await expect(form.locator(".assessmentRecord")).toContainText("One hour");
   await form.getByText("Withdraw sharing").click();
   await expect(form.locator("article")).toContainText("Private proof");
   await form.getByText("Submit another discovery").click();
@@ -1751,7 +1778,12 @@ test("community estimates and requests use a pending photo and never issue rewar
     const body = r.request().postDataJSON();
     expect(body.photo).toBe("shared");
     expect(body).not.toHaveProperty("points");
-    entries.push({ ...body, id: body.request_id, created_at: "2026-12-18" });
+    entries.push({
+      ...body,
+      assessor: "owner",
+      id: body.request_id,
+      created_at: "2026-12-18",
+    });
     return r.fulfill({ json: body.request_id });
   });
   const settings = page.locator(".assessmentPolicy");
@@ -1794,6 +1826,28 @@ test("community estimates and requests use a pending photo and never issue rewar
   expect(entries[1]).toMatchObject({ kind: "estimate", joules: "2500" });
   await modal.locator(".assessmentRecord").last().locator("summary").click();
   await expect(modal).toContainText("<strong>Plain text</strong>");
+  await page.route("**/rpc/revise_assessment", (r) => {
+    const data = r.request().postDataJSON();
+    expect(data.a).toBe(entries[1].id);
+    expect(data.joules).toBe("2600");
+    entries[1].next = { successor: data.request_id };
+    entries.push({
+      ...entries[1],
+      ...data,
+      id: data.request_id,
+      next: null,
+      prior: { previous: data.a },
+    });
+    return r.fulfill({ json: data.request_id });
+  });
+  await modal.getByText("Revise estimate").click();
+  await expect(modal.getByLabel("Proposed joules saved")).toHaveValue("2500");
+  await modal.getByLabel("Proposed joules saved").fill("2600");
+  await modal.getByText("Send for Founder review").click();
+  await expect(modal.locator(".assessmentRecord")).toHaveCount(3);
+  await expect(modal.locator(".assessmentRecord").last()).toContainText(
+    "Revises",
+  );
   await expect(modal).toContainText("Energy assessment pending");
 });
 
@@ -1862,6 +1916,7 @@ test("Founder combines estimates, revises the calculation and confirms exact cre
     measurements: "100 s",
     references: "fixture",
   };
+  let moderation: any[] = [];
   await page.route("**/rest/v1/energy_assessments?*", (r) =>
     r.fulfill({
       json: ["one", "two"].map((id) => ({
@@ -1870,9 +1925,20 @@ test("Founder combines estimates, revises the calculation and confirms exact cre
         created_at: "2026-12-17",
         joules: "2500",
         evidence,
+        assessment_moderation: id === "one" ? moderation : [],
       })),
     }),
   );
+  await page.route("**/rpc/moderate_assessment", (r) => {
+    const body = r.request().postDataJSON();
+    expect(body.expected).toBe(moderation.length);
+    moderation.unshift({
+      version: body.expected + 1,
+      reason: body.why,
+      hidden: body.hide,
+    });
+    return r.fulfill({ json: moderation.length });
+  });
   await page.route("**/rpc/discovery_quote", (r) => {
     expect(r.request().postDataJSON()).toEqual({
       event_id: "event",
@@ -1898,6 +1964,20 @@ test("Founder combines estimates, revises the calculation and confirms exact cre
   await page.keyboard.press("Escape");
   const records = review.locator(".assessmentRecord");
   await records.first().locator("summary").click();
+  await records
+    .first()
+    .getByLabel("Private moderation reason")
+    .fill("Check source");
+  await records.first().getByText("Hide from members").click();
+  await expect(records.first().getByText("Restore for members")).toBeVisible();
+  await expect(
+    records.first().getByText("Copy into final calculation"),
+  ).toHaveCount(0);
+  await records
+    .first()
+    .getByLabel("Private moderation reason")
+    .fill("Verified");
+  await records.first().getByText("Restore for members").click();
   await records.first().getByText("Copy into final calculation").click();
   await records.last().locator("summary").click();
   await records.last().getByLabel("Use estimate as a source").check();
