@@ -4,7 +4,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 
 - [x] W1 — Reconcile source, migrations and tests. Establish shared checkpoints and isolated SQL tests.
 - [x] Demo-start — Implemented the isolated local demo shell with all six synthetic identities, the real bilingual Spiral and Studio, versioned disk persistence, seeded wallet reads and a reset button.
-- [ ] Demo-report — Wire synthetic catalog, private proof and Founder approval to the demo ledger. Then add Discovery, assessments, wallet transfers and governance.
+- [ ] Demo-report (Codex, 615f432) — Wire synthetic catalog, private proof and Founder approval to the demo ledger. Then add Discovery, assessments, wallet transfers and governance.
 - [x] Pilot-readiness — Added [docs/PILOT_READINESS.md](docs/PILOT_READINESS.md) covering the synthetic walkthrough, hosted gates, deferred scope and guarded upgrade from 0006 to 0050.
 
 ## P0 · Phase A security and preservation
