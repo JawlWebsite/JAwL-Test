@@ -2104,3 +2104,53 @@ test("Founder changes the shared photo quota with the current version", async ({
   await expect(page.getByText(/Photo upload limit.*v4/)).toBeVisible();
   await expect(daily).toHaveValue("7");
 });
+
+test("Founder adds a conditional result, changes the threshold and previews again", async ({
+  page,
+}) => {
+  await founder(page);
+  const editor = page.locator(".designer");
+  await editor.locator(":scope > summary").click();
+  await editor
+    .getByRole("combobox", { name: "New action from template" })
+    .selectOption("quantityCoeff");
+  await editor
+    .getByLabel("Assumptions and sources")
+    .fill("Synthetic threshold");
+  const operator = editor.getByLabel("Energy formula in joules").first();
+  await operator.selectOption("if_gte");
+  const threshold = editor
+    .getByRole("group", { name: "Threshold value" })
+    .getByLabel("Constant");
+  const preview = editor.getByRole("button", { name: "Calculate estimate" });
+  const publish = editor.getByRole("button", { name: "Publish", exact: true });
+  let checked = 0;
+  await page.route("**/rpc/preview_action", (r) => {
+    const { d } = r.request().postDataJSON();
+    checked++;
+    expect(d.formula).toEqual([
+      "if_gte",
+      "x1",
+      checked,
+      ["*", "x1", 5040000],
+      0,
+    ]);
+    return r.fulfill({
+      json: {
+        joules: checked === 1 ? "5040000" : "0",
+        points: checked === 1 ? "5040" : "0",
+      },
+    });
+  });
+  await preview.click();
+  await expect(publish).toBeEnabled();
+  await threshold.fill("2");
+  await expect(publish).toBeDisabled();
+  await expect(editor.locator(".formulaSummary")).toContainText("≥ 2 then");
+  await preview.click();
+  await expect(editor.getByRole("status")).toContainText("0 J · 0 JAwL");
+  await operator.selectOption("if_gt");
+  await expect(publish).toBeDisabled();
+  await expect(editor.locator(".formulaSummary")).toContainText("> 2 then");
+  await expect(editor.locator(".formulaSummary")).toContainText("5040000");
+});

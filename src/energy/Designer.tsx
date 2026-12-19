@@ -21,7 +21,14 @@ import { useEffect, useState } from "react";
 import { C, must, sb } from "../api";
 import type { Copy, Language, Screen } from "../core/types";
 
-import { describe, operators, type Op, type Expression } from "./expression";
+import {
+  describe,
+  operators,
+  comparisons,
+  type Comparison,
+  type Op,
+  type Expression,
+} from "./expression";
 type Field = {
   key: string;
   label: Copy;
@@ -116,7 +123,12 @@ function Formula({ t, value, fields, change, level = 0 }: FormulaProps) {
         onChange={(e) => {
           const k = e.target.value;
           if (k === "number") change(1);
-          else if (operators.includes(k as Op))
+          else if (Object.hasOwn(comparisons, k)) {
+            const op = k as Comparison;
+            if (Array.isArray(value) && value.length === 5)
+              change([op, value[1], value[2], value[3], value[4]]);
+            else change([op, fields[0]?.key ?? 1, 1, value, 0]);
+          } else if (operators.includes(k as Op))
             change([
               k as Op,
               Array.isArray(value) ? value[1] : value,
@@ -137,6 +149,12 @@ function Formula({ t, value, fields, change, level = 0 }: FormulaProps) {
               {op}
             </option>
           ))}
+        {level < 10 &&
+          Object.keys(comparisons).map((op) => (
+            <option key={op} value={op}>
+              {t(op)}
+            </option>
+          ))}
       </select>
       {typeof value === "number" && (
         <input
@@ -147,7 +165,38 @@ function Formula({ t, value, fields, change, level = 0 }: FormulaProps) {
           onChange={(e) => change(+e.target.value)}
         />
       )}
-      {Array.isArray(value) && (
+      {Array.isArray(value) && value.length === 5 && (
+        <div className="condition">
+          <p>{t("conditionalHint")}</p>
+          {([1, 2, 3, 4] as const).map((index) => (
+            <fieldset key={index}>
+              <legend>
+                {t(
+                  [
+                    "",
+                    "comparisonValue",
+                    "comparisonLimit",
+                    "conditionYes",
+                    "conditionNo",
+                  ][index],
+                )}
+              </legend>
+              <Formula
+                level={level + 1}
+                t={t}
+                fields={fields}
+                value={value[index]}
+                change={(node) => {
+                  const updated: typeof value = [...value];
+                  updated[index] = node;
+                  change(updated);
+                }}
+              />
+            </fieldset>
+          ))}
+        </div>
+      )}
+      {Array.isArray(value) && value.length === 3 && (
         <>
           <Formula
             level={level + 1}
