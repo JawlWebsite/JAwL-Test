@@ -6,7 +6,7 @@ test("Pages requires manual dispatch, main and a matching approved revision", ()
   const dir = new URL("../.github/workflows/", import.meta.url);
   const deployments = readdirSync(dir)
     .filter((name) => /\.ya?ml$/.test(name))
-    .map((name) => readFileSync(new URL(name, dir), "utf8"))
+    .map((name) => readFileSync(new URL(name, dir), "utf8").replace(/\r\n/g, "\n"))
     .filter((source) => source.includes("actions/deploy-pages@"));
   assert.equal(deployments.length, 1);
   const [workflow] = deployments;

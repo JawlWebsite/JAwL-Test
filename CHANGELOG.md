@@ -322,3 +322,7 @@
 ## 2026-12-19 · OD3-verify
 
 - Wired authenticated verify-proof to both upload paths in Reports and updated the four-function upgrade sequence.
+
+## 2026-12-19 · QA-current
+
+- Fixed mirrored thresholds, narrow metrics, control labels and CRLF workflow parsing after reproducing on d0c90f7.
