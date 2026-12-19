@@ -33,4 +33,14 @@ for pid in $pids; do if wait "$pid"; then wins=$((wins+1)); fi; done
 test "$wins" = 1
 grep -q 'stale catalog reward' "$work/policy1" "$work/policy2"
 $P -c "select ok((select count(*)=3 from catalog_rewards) and (select count(*)=3 from audit_log where operation='save_catalog_reward'),'single policy winner and audited versions')"
+pids=""
+for i in 1 2; do
+ $P -c "select as_user(1); set role authenticated; select publish_currency($C,4,1000000,true)" >"$work/currency$i" 2>&1 &
+ pids="$pids $!"
+done
+wins=0
+for pid in $pids; do if wait "$pid"; then wins=$((wins+1)); fi; done
+test "$wins" = 1
+grep -q 'confirm changed currency' "$work/currency1" "$work/currency2"
+$P -c "select ok((select count(*)=5 from currency_rates where community_id=$C) and (select count(*)=4 from audit_log where operation='publish_currency'),'single currency winner and audited versions')"
 SUITE

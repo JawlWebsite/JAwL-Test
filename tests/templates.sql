@@ -31,6 +31,6 @@ select ok((select count(*)=2 from action_versions where action_id=id)
  from examples where key='quantityCoeff';
 set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000002"}';
 select ok(estimate_action(:c,id,2,sample) @> '{"joules":"4000000","boundary":"electricity"}'
- and (estimate_action(:c,id,2,sample)->>'points')::numeric=2000,'new coefficient and reward rate apply together')
+ and (estimate_action(:c,id,2,sample)->>'points')::numeric=4000,'new coefficient uses global rate despite inline rate')
  from examples where key='quantityCoeff';
 rollback;

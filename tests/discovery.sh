@@ -26,7 +26,34 @@ $B -c 'create table before_discovery as select * from reports'
 $B -f supabase/migrations/0037_*.sql
 $B -c "select ok((select count(*)=1 from proof_claims k join reports r on (r.proof,r.photo_key,r.id)=(k.proof,k.photo_key,k.event_id))
  and not exists(table before_discovery except table reports),'populated proof backfill unchanged')"
-for f in supabase/migrations/*.sql; do $P -f "$f"; done
+for f in supabase/migrations/*.sql; do
+ case "$f" in
+  */0049_*)
+   createdb -T jawl_discovery_fixture jawl_currency
+   U="psql -q -v ON_ERROR_STOP=1 -d jawl_currency"
+   $U -f tests/security.sql -f tests/catalog.sql -f tests/discovery/access.sql
+   $U <<'BEFORE'
+insert into discovery_rewards values('00000000-0000-0000-0000-000000000001',1,2000,10,'down',10,20);
+BEFORE
+   $U -f "$f"
+   $U <<'AFTER'
+set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000001","aal":"aal2"}';
+set role authenticated;
+select publish_currency('00000000-0000-0000-0000-000000000001',1,1000000,true);
+select set_discovery_rewards('00000000-0000-0000-0000-000000000001',1,1000,10,'down',10,20);
+select ok(discovery_quote('41000000-0000-0000-0000-000000000001',4000,2)::numeric=2,'legacy discovery keeps upgrade rate');
+select ok((select review_report(id,'approved',null,null,(estimate->>'points')::numeric,false)=(estimate->>'points')::numeric
+ from reports where id='41000000-0000-0000-0000-000000000005'),'legacy report snapshot approves');
+set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000002"}';
+select submit_discovery('00000000-0000-0000-0000-000000000001','41000000-0000-0000-0000-000000000002','million');
+set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000001","aal":"aal2"}';
+select publish_currency('00000000-0000-0000-0000-000000000001',2,1000,true);
+select ok(discovery_quote('41000000-0000-0000-0000-000000000002',1000000,2)::numeric=1,'Discovery pins one million');
+AFTER
+   ;;
+ esac
+ $P -f "$f"
+done
 $P -f tests/privileges.sql
 $P -f tests/security.sql -f tests/catalog.sql -f tests/discovery/access.sql
 submit() {

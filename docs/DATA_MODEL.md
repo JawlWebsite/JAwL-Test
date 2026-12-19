@@ -1,4 +1,4 @@
-# Data model at migration 0048
+# Data model at migration 0049
 
 | Domain | Records and invariants |
 |---|---|
@@ -20,4 +20,4 @@ The independent photo and energy decisions reference the same discovery. Members
 
 A discovery reward uses the original discovery ID and frozen discovery_rewards version. A linked correction reduces net earnings while preserving the original physical measurement and issuance. discovery_promotions stores a private link to an inactive first catalog version with a matching sample result. No promotion or assessment issues a reward.
 
-0048 introduces a community catalog_rewards version stream. Each bound action version embeds the terms and rewardPolicy number. Legacy inline rates and approval windows stay valid. No backfill, change to discovery policies, issuance, multiplier, or vote-weight recomputation.
+0049 introduces a community catalog_rewards version stream. Each bound action version embeds the terms and rewardPolicy number. Legacy inline rates and approval windows stay valid. No backfill, change to discovery policies, issuance, multiplier, or vote-weight recomputation.

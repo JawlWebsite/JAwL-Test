@@ -781,18 +781,18 @@ test("a template becomes a new action and coefficient edits require a fresh prev
   await editor
     .getByRole("spinbutton", { name: "Constant", exact: true })
     .fill("4000000");
-  await editor.getByLabel("Joules per JAwL").fill("2000");
+  await expect(editor.getByLabel("Joules per JAwL")).toHaveCount(0);
   await editor.getByLabel("Reward rounding").selectOption("down");
   await expect(publish).toBeDisabled();
   await calculate.click();
   await expect(editor.getByRole("status")).toContainText(
-    "4000000 J · 2000 JAwL",
+    "4000000 J · 4000 JAwL",
   );
   await publish.click();
   await expect.poll(() => versions.length).toBe(2);
   expect(versions[0].action_id).toBe(versions[1].action_id);
   expect(versions[1].definition.formula).toEqual(["*", "x1", 5040000]);
-  expect(versions[0].definition.rate).toBe(2000);
+  expect(versions[0].definition.rate).toBe(1000);
   expect(versions[0].definition.rounding).toBe("down");
   expect(versions[1].definition.rounding).toBeUndefined();
   await calculate.click();
@@ -2243,9 +2243,9 @@ test("Catalog policies preview and save independently before explicit action bin
     name: "Action reward terms",
     exact: true,
   });
-  await expect(actionTerms.getByLabel("Joules per JAwL")).toBeEnabled();
+  await expect(actionTerms.getByLabel("Reward rounding")).toBeEnabled();
   await apply.click();
-  await expect(actionTerms.getByLabel("Joules per JAwL")).toBeDisabled();
+  await expect(actionTerms.getByLabel("Reward rounding")).toBeDisabled();
   await policy.locator("summary").click();
   await editor.getByText("Calculate estimate", { exact: true }).click();
   await expect(editor.getByRole("status")).toContainText("5040000 J · 2 JAwL");
@@ -2255,4 +2255,45 @@ test("Catalog policies preview and save independently before explicit action bin
   ).toBeDisabled();
   await page.locator(".locale").click();
   await expect(policy.locator("summary")).toContainText("מדיניות תגמול לקטלוג");
+});
+
+test("Currency Policy previews, confirms and reloads global versions in both languages", async ({
+  page,
+}) => {
+  await founder(page);
+  const rows = [{ version: 1, rate: 1000, created_at: "2026-12-19T00:00:00Z" }];
+  await page.route("**/rest/v1/currency_rates?*", (r) =>
+    r.fulfill({ json: rows }),
+  );
+  await page.route("**/rpc/publish_currency", (r) => {
+    expect(r.request().postDataJSON()).toMatchObject({
+      expected: 1,
+      new_rate: "1000000",
+      confirmed: true,
+    });
+    rows.unshift({ ...rows[0], version: 2, rate: 1000000 });
+    return r.fulfill({ json: 2 });
+  });
+  const box = page.locator(".currencyPolicy");
+  await box.getByText("Currency Policy", { exact: true }).click();
+  await expect(box.getByText(/Current rate/)).toContainText("1,000 J");
+  const field = box.getByLabel("Joules per JAwL"),
+    save = box.getByText("Publish new rate");
+  for (const value of ["0", "-1", "0.0001", "1000000000001", "1000"]) {
+    await field.fill(value);
+    await expect(save).toBeDisabled();
+  }
+  await field.fill("1000000");
+  await expect(box.getByRole("status")).toContainText("≈ 1 JAwL");
+  page.removeAllListeners("dialog");
+  page.once("dialog", (d) => d.dismiss());
+  await save.click();
+  expect(rows).toHaveLength(1);
+  page.once("dialog", (d) => d.accept());
+  await save.click();
+  await expect(box.getByText(/Current rate/)).toContainText(
+    "v2 · 1 JAwL = 1,000,000 J",
+  );
+  await page.locator(".locale").click();
+  await expect(box.locator("summary").first()).toHaveText("מדיניות המטבע");
 });

@@ -216,7 +216,7 @@ type Report = {
   share_guests: boolean;
   photo_approved: boolean;
   inputs: Answers;
-  estimate: { joules: string; points: string };
+  estimate: { currencyRate?: number; joules: string; points: string };
   approved_j: number;
   points: number;
   profiles: { display_name: string };
@@ -362,7 +362,7 @@ function Review({
           {describe(d.formula, [...d.fields, ...(d.coefficients ?? [])], lang)}
         </p>
         <p>
-          {t("rate")} · {d.rate}
+          {t("rate")} · {r.estimate.currencyRate ?? d.rate}
         </p>
         <p>
           {t("cap")} · {d.cap}
