@@ -222,7 +222,8 @@ main details fieldset {
   margin-bottom: 1rem;
 }
 .metrics span {
-  flex: 1;
+  flex: 1 1 8rem;
+  min-width: 0;
   font-size: 0.9em;
 }
 .metrics b {

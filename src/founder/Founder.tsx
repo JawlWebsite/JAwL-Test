@@ -204,6 +204,11 @@ export function Founder({ t }: Screen) {
           </details>
           {m.role !== "founder" && (
             <select
+              aria-label={
+                t("membershipStatus") +
+                " · " +
+                (m.profiles?.username || m.profiles?.display_name || "")
+              }
               value={m.status}
               onChange={(e) =>
                 act(
@@ -242,7 +247,11 @@ export function Founder({ t }: Screen) {
           onChange={(e) => setExp(e.target.value)}
         />
       </label>
-      <select value={need} onChange={(e) => setNeed(e.target.value)}>
+      <select
+        aria-label={t("inviteApproval")}
+        value={need}
+        onChange={(e) => setNeed(e.target.value)}
+      >
         <option value="">{t("byMode")}</option>
         <option value="true">{t("yes")}</option>
         <option value="false">{t("no")}</option>

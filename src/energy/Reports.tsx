@@ -449,6 +449,7 @@ function Review({
         {!admin && r.status === "clarify" && (
           <>
             <textarea
+              aria-label={t("clarificationAnswer")}
               maxLength={1000}
               value={reason}
               onChange={(e) => note(e.target.value)}

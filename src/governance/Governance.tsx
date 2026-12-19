@@ -95,7 +95,8 @@ function Policy({ t, rule, run }: Screen & { rule: Rule; run: Run }) {
       </label>
       {valid ? (
         <p>
-          {t("threshold")} &gt; {threshold}% · {t("quorum")} ≥ {quorum}%
+          {t("threshold")} <bdi dir="ltr">&gt; {threshold}%</bdi> ·{" "}
+          {t("quorum")} <bdi dir="ltr">≥ {quorum}%</bdi>
         </p>
       ) : (
         <p role="alert">{t("policyBounds")}</p>
@@ -253,8 +254,8 @@ function Item({
             {t("deadline")} · {new Date(r.deadline).toLocaleString()}
           </p>
           <p>
-            {t("threshold")} &gt; {rule.threshold}% · {t("quorum")} ≥{" "}
-            {rule.quorum}%
+            {t("threshold")} <bdi dir="ltr">&gt; {rule.threshold}%</bdi> ·{" "}
+            {t("quorum")} <bdi dir="ltr">≥ {rule.quorum}%</bdi>
           </p>
           <p>
             {t("yourWeight")} · {score.mine} / {score.total}

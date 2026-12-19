@@ -29,6 +29,7 @@ function Consent({
     <>
       <textarea
         maxLength={500}
+        aria-label={t("reason")}
         placeholder={t("reason")}
         value={f.reason ?? ""}
         onChange={(e) => setF({ ...f, reason: e.target.value })}
@@ -69,6 +70,7 @@ export function Auth({ t }: Screen) {
   const open = cfg && mode !== "closed" && (methods.username || methods.email);
   const field = (k: string, type = "text") => (
     <input
+      aria-label={t(k)}
       placeholder={t(k)}
       type={type}
       value={String(f[k] ?? "")}
@@ -142,6 +144,13 @@ export function Auth({ t }: Screen) {
     setToken("");
     setN(n + 1);
   };
+  const identifierLabel =
+    [
+      (view !== "register" || methods.username) && t("username"),
+      (view !== "register" || methods.email) && t("email"),
+    ]
+      .filter(Boolean)
+      .join(" / ") || t("username");
   const byMail =
     view === "register" && methods.email && (isMail || !methods.username);
   return (
@@ -169,14 +178,8 @@ export function Auth({ t }: Screen) {
         view={view}
       />
       <input
-        placeholder={
-          [
-            (view !== "register" || methods.username) && t("username"),
-            (view !== "register" || methods.email) && t("email"),
-          ]
-            .filter(Boolean)
-            .join(" / ") || t("username")
-        }
+        aria-label={identifierLabel}
+        placeholder={identifierLabel}
         value={id}
         onChange={(e) => setF({ ...f, username: e.target.value })}
       />
@@ -227,6 +230,7 @@ export function Finish({ t, done, user }: ActionScreen & AccountScreen) {
     [msg, setMsg] = useState("");
   const field = (k: string) => (
     <input
+      aria-label={t(k)}
       placeholder={t(k)}
       onChange={(e) => setF({ ...f, [k]: e.target.value })}
     />
@@ -290,6 +294,7 @@ export function Reset({ t, done }: ActionScreen) {
       {!changed && (
         <input
           type="password"
+          aria-label={t("password")}
           placeholder={t("password")}
           onChange={(e) => setP(e.target.value)}
         />
