@@ -350,3 +350,7 @@
 ## 2026-12-19 · B2-conditional-ui
 
 - Connected bilingual visual comparisons and two result branches to Designer, protected coefficient references and rendered shared formula summaries.
+
+## 2026-12-19 · A2-review19
+
+- Reviewed Claude’s recovery draft and added permanent interruption procedures in AGENTS.md.

@@ -30,7 +30,8 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] A1 — Registration integrity (§§19–24, 74–75). Local tests cover retained identity, retry, session checks, validated applications and versioned consent. Hosted verification remains in A5.
 - [x] A2 — Local recovery and abuse controls (§§20, 25–26, 36, 75). Owner reassignment tested in review.sql. See A5 for hosted rehearsal.
 - [ ] A3-live — Inspect actual Supabase grants, provider withdrawal and default privileges during isolated setup.
-- [ ] A2-review19 (Codex, 76b21b0) — Reconcile Claude draft and document continuity. No migration.
+- [x] A2-review19 — Reviewed Claude’s recovery draft and added permanent interruption procedures in AGENTS.md.
+- [ ] A2-assisted — Blocked on §26 proof and delivery decisions. See docs/proposals/recovery-review-19.md and WIP 9e02a95. No reservation.
 - [ ] A2-live — Verify Turnstile, trusted proxy routing, backup factor and owner recovery on isolated Supabase alongside A5. Review residual post-CAPTCHA lockout and fallback quotas.
 - [x] A3 — Migration 0009 enforces typed configuration, optimistic concurrency, version-linked audits and provider readiness on publication and rollback. Founder switches reflect setup.
 - [x] A4 — Added populated migration, rollback and encrypted local restore checks plus docs/MIGRATIONS.md and backup guidance.
