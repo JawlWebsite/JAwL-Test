@@ -318,3 +318,7 @@
 ## 2026-12-19 · OD3-gate
 
 - Required trusted proof receipts for both new submission paths in 0044.
+
+## 2026-12-19 · OD3-verify
+
+- Wired authenticated verify-proof to both upload paths in Reports and updated the four-function upgrade sequence.

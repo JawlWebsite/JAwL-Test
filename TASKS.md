@@ -77,15 +77,15 @@ Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C
 - [x] OD3-controls — Connected shared daily upload controls to Founder Studio in Hebrew and English.
 - [x] OD3-image — Added internal proofFingerprint to the photo Edge module with bounded JPEG decoding and SHA-256 over dimensions and decoded pixels.
 - [x] OD3-gate — Required trusted proof receipts for both new submission paths in 0044.
-- [ ] OD3-verify (Codex, 926ad44) — Wire Edge verification and shared report form.
-- [ ] OD3 — Remaining work includes server image validation, duplicate image review, granular participation settings and isolated PostgREST and Edge verification. Never expose raw submission text in the guest API.
+- [x] OD3-verify — Wired authenticated verify-proof to both upload paths in Reports and updated the four-function upgrade sequence.
+- [ ] OD3 — Remaining work includes review of historical and near-duplicate images, granular participation settings and isolated PostgREST and Edge verification. Never expose raw submission text in the guest API.
 - [x] OD4-assess — Added 0039 assessment permissions, scientific proposal validation, separate nonnumeric questions, notification settings and immutable history.
 - [x] OD4-client — Added Founder participation controls, scientific estimate and information-request forms in the member photo viewer and a private contributor history.
 - [ ] OD4 — Remaining work includes per-assessment moderation, explicit revision links and information replies. Immutable submissions, questions and participation controls landed in 0039 and OD4-client.
 - [x] OD5-energy — Added 0040 for versioned discovery terms and one immutable decision per discovery.
 - [x] OD5-client — Connected Founder reward policy settings, source selection, manual calculation revisions, separate energy outcomes and exact confirmation.
 - [x] OD5-correction — Extended Founder reward history and one-time downward corrections to discovery credits in 0042.
-- [ ] OD5 — Remaining work includes duplicate image screening, hosted wallet and aggregate reconciliation. Core decision and issuance are implemented in 0040 and OD5-client. Energy rejection does not unpublish.
+- [ ] OD5 — Remaining work includes near-duplicate screening, hosted wallet and aggregate reconciliation. Core decision and issuance are implemented in 0040 and OD5-client. Energy rejection does not unpublish.
 - [x] OD6-promotion — Added guarded 0041 for private, audited promotion to a reproducible inactive draft.
 - [x] OD6-client — Connected bilingual Designer to private approved calculations with manual mapping, required sources, exact preview and separate publication.
 - [x] OD6 — Founder Studio promotion into an inactive action draft through Designer with validated formula tree, named coefficients, units, references and evidence rules. Exclude private identifiers and text. Require preview and explicit publication. Retain versioned origin without re-crediting.

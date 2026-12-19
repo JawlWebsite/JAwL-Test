@@ -90,6 +90,10 @@ export function Evidence({
         );
         uploaded(id);
       }
+      const verification = await must(
+        sb.functions.invoke("verify-proof", { body: { request_id: id } }),
+      );
+      if (verification?.verified !== true) throw Error("verification failed");
       await must(
         sb.rpc(discovery ? "submit_discovery" : "submit_report", {
           c: C,

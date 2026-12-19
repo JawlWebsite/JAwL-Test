@@ -12,6 +12,6 @@ sh tests/migration_order.sh
 sh tests/independent_review.sh
 sh tests/privileges.sh
 npm run test:browser
-deno check --node-modules-dir=none --no-lock supabase/functions/register/index.ts supabase/functions/recover/index.ts supabase/functions/photo/index.ts
+deno check --node-modules-dir=none --no-lock supabase/functions/register/index.ts supabase/functions/recover/index.ts supabase/functions/photo/index.ts supabase/functions/verify-proof/index.ts
 deno test --node-modules-dir=none --no-lock tests/photo.test.ts
 if [ -d .git ]; then git diff --check; fi

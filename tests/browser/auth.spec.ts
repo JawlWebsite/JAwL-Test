@@ -872,7 +872,14 @@ test("founder publishes report questions and reviews private responses with a pr
     uploaded = true;
     return r.fulfill({ json: { Key: "fixture.jpg" } });
   });
+  let verifiedId: string;
+  await page.route("**/functions/v1/verify-proof", (r) => {
+    expect(uploaded).toBeTruthy();
+    verifiedId = r.request().postDataJSON().request_id;
+    return r.fulfill({ json: { verified: true } });
+  });
   await page.route("**/rpc/submit_report", (r) => {
+    expect(r.request().postDataJSON().request_id).toBe(verifiedId);
     const { inputs, request_id, share_members, share_guests } = r
       .request()
       .postDataJSON();
@@ -1570,7 +1577,14 @@ test("Founder enables discovery and a description plus photo suffices without a 
     uploads++;
     return r.fulfill({ json: { Key: "fixture.jpg" } });
   });
+  let verifiedId: string;
+  await page.route("**/functions/v1/verify-proof", (r) => {
+    expect(uploads).toBeTruthy();
+    verifiedId = r.request().postDataJSON().request_id;
+    return r.fulfill({ json: { verified: true } });
+  });
   await page.route("**/rpc/submit_discovery", (r) => {
+    expect(r.request().postDataJSON().request_id).toBe(verifiedId);
     const body = r.request().postDataJSON();
     expect(body).toEqual({
       c: expect.any(String),

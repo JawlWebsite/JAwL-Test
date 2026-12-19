@@ -12,7 +12,7 @@ sh tests/migration_order.sh
 sh tests/independent_review.sh
 sh tests/privileges.sh
 npm run test:browser
-deno check --node-modules-dir=none --no-lock supabase/functions/{register,recover,photo}/index.ts
+deno check --node-modules-dir=none --no-lock supabase/functions/{register,recover,photo,verify-proof}/index.ts
 deno test --node-modules-dir=none --no-lock tests/photo.test.ts
 ```
 

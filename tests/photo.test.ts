@@ -164,3 +164,61 @@ Deno.test(
     }
   },
 );
+
+import { verifyProof } from "../supabase/functions/verify-proof/handler.ts";
+import { COMMUNITY } from "../supabase/functions/_shared/community.js";
+Deno.test(
+  "proof processing binds the caller ticket and never discloses the digest",
+  async () => {
+    const path = COMMUNITY + "/" + key + ".jpg";
+    const request = (extra = {}) =>
+      new Request(origin, {
+        method: "POST",
+        headers: { Authorization: "Bearer fixture" },
+        body: JSON.stringify({ request_id: key, ...extra }),
+      });
+    let reads = 0,
+      records = 0;
+    const deps = {
+      origin,
+      ticket: async () => ({ path, object_id: key, revision: "one" }),
+      download: async () => {
+        reads++;
+        return jpegBlob();
+      },
+      record: async (_: unknown, digest: string) => {
+        records++;
+        return digest.length === 64;
+      },
+    };
+    for (const res of [
+      await verifyProof(request({ path }), deps),
+      await verifyProof(request(), { ...deps, ticket: async () => null }),
+      await verifyProof(request(), {
+        ...deps,
+        ticket: async () => ({ ...(await deps.ticket()), path: "other" }),
+      }),
+      await verifyProof(request(), {
+        ...deps,
+        download: async () => new Blob(["fake"]),
+      }),
+      await verifyProof(request(), { ...deps, record: async () => false }),
+    ])
+      if (res.status !== 400 || (await res.text()) !== '{"verified":false}')
+        throw Error("unsafe failure");
+    for (const res of [
+      await verifyProof(request(), deps),
+      await verifyProof(request(), {
+        ...deps,
+        ticket: async () => ({ checked: true as const }),
+      }),
+    ])
+      if (
+        !res.ok ||
+        (await res.text()) !== '{"verified":true}' ||
+        !res.headers.get("Cache-Control")?.includes("no-store")
+      )
+        throw Error("unsafe response");
+    if (reads !== 2 || records !== 1) throw Error("access ordering");
+  },
+);

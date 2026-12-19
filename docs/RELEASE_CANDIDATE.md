@@ -70,15 +70,16 @@ After the single commit, run `ops/postflight.sql` and repeat `ops/reconcile.sql`
 
 ## 4. Update Edge Functions before the client
 
-Keep traffic paused. Use the exact package revision for all three functions and shared modules. Verify the installed Supabase CLI supports the flags and check the **isolated** project ref again. Provision secrets through a protected secret manager. Keep SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY in the Edge runtime. Set ALLOWED_ORIGIN to the exact site origin without path or trailing slash and TURNSTILE_SECRET to the matching site secret. If a verified proxy is used, set a private JAWL_PROXY_KEY of at least 32 characters and have that proxy overwrite both trusted headers. Otherwise verify the shared fallback limits. Never trust a browser-supplied IP.
+Keep traffic paused. Use the exact package revision for all four functions and shared modules. Verify the installed Supabase CLI supports the flags and check the **isolated** project ref again. Provision secrets through a protected secret manager. Keep SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY in the Edge runtime. Set ALLOWED_ORIGIN to the exact site origin without path or trailing slash and TURNSTILE_SECRET to the matching site secret. If a verified proxy is used, set a private JAWL_PROXY_KEY of at least 32 characters and have that proxy overwrite both trusted headers. Otherwise verify the shared fallback limits. Never trust a browser-supplied IP.
 
 ```sh
 npx supabase functions deploy register --project-ref "$REHEARSAL_REF" --no-verify-jwt
 npx supabase functions deploy recover  --project-ref "$REHEARSAL_REF" --no-verify-jwt
 npx supabase functions deploy photo    --project-ref "$REHEARSAL_REF" --no-verify-jwt
+npx supabase functions deploy verify-proof --project-ref "$REHEARSAL_REF"
 ```
 
-These three endpoints serve signed-out users. The gateway setting is specific to them. Registration and recovery validate Turnstile and apply quotas. Photo checks the calling identity and visibility both before and after processing, with privileged lookup isolated from the caller. Verify that the deployed bundles include register/request.js, register/serve.ts, the handlers, the shared community ID and photo renderer. Check origins, OPTIONS, failure behavior, revocation and no-store responses. Keep email and Google disabled until the namespace, provider redirects, mail routing and readiness checks pass. Never enable public signup on the strength of a Studio setting alone.
+Keep JWT verification enabled on verify-proof. Test a valid session and reject anonymous access before reopening submissions. Register, recover and photo serve signed-out users. The gateway setting is specific to them. Registration and recovery validate Turnstile and apply quotas. Photo checks the calling identity and visibility both before and after processing, with privileged lookup isolated from the caller. Verify that the deployed bundles include register/request.js, register/serve.ts, the handlers, the shared community ID and photo renderer. Check origins, OPTIONS, failure behavior, revocation and no-store responses. Keep email and Google disabled until the namespace, provider redirects, mail routing and readiness checks pass. Never enable public signup on the strength of a Studio setting alone.
 
 ## 5. Build and acceptance
 

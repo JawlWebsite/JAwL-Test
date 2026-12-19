@@ -42,7 +42,8 @@ Set TURNSTILE_SECRET and ALLOWED_ORIGIN through the protected Edge secret settin
     npx supabase functions deploy register --project-ref REF --no-verify-jwt
     npx supabase functions deploy recover --project-ref REF --no-verify-jwt
     npx supabase functions deploy photo --project-ref REF --no-verify-jwt
-ALLOWED_ORIGIN has no path and no final slash. CHECK: Dashboard > Edge Functions lists register, recover and photo.
+    npx supabase functions deploy verify-proof --project-ref REF
+ALLOWED_ORIGIN has no path and no final slash. CHECK: Dashboard > Edge Functions lists register, recover, photo and verify-proof.
 
 ## 7. Publish the site
 GitHub repository > Settings > Secrets and variables > Actions > Variables > New: VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY (public key), VITE_TURNSTILE_SITE_KEY.
