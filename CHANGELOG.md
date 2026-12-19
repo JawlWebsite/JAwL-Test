@@ -334,3 +334,7 @@
 ## 2026-12-19 · OD4-interface
 
 - Added bilingual revision forms, contributor answers, MFA hide and restore controls and read-only history after decisions.
+
+## 2026-12-19 · OD7-restore
+
+- Extended postflight and the encrypted local restore comparison to private proof receipts and Storage revision binding.

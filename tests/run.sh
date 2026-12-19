@@ -86,4 +86,20 @@ echo "PASS local dump/restore full table fingerprints"
 $P -c "insert into recovery_codes select h('race'),id from profiles where username='user3'"
 : > "$work/race"; for i in $(seq 10); do psql -tAc "select use_recovery_code('user3','race') is not null" -d jawl_test >>"$work/race" & done; wait
 [ "$(grep -c t "$work/race")" = 1 ] && echo "PASS one winner per recovery code" || { echo FAIL race; exit 1; }
+# The restored fixture must include actual receipts, not just empty schemas.
+grep -Eq '^jawl_proof_private\.used\|[1-9]' "$work/jawl_restore.txt"
+grep -Eq '^jawl_proof_private\.checked\|[1-9]' "$work/jawl_restore.txt"
+# Only in a disposable restored fixture. The connection closing rolls back
+# the simulated metadata drift on both success and failure.
+{
+  echo "begin; update storage.objects set version='unexpected' where name in (select proof from jawl_proof_private.used);"
+  sed '/^begin transaction/d; /^commit;/d' ops/postflight.sql
+  echo 'rollback;'
+} > "$work/drift.sql"
+if psql -Xq -v ON_ERROR_STOP=1 -d jawl_restore -f "$work/drift.sql" >"$work/drift.log" 2>&1; then
+  echo "FAIL mismatched restored proof revision accepted"; exit 1
+fi
+grep -q 'Claimed proof receipt or object identity mismatch' "$work/drift.log"
+psql -Xq -v ON_ERROR_STOP=1 -d jawl_restore -f ops/postflight.sql
+echo 'PASS mismatched proof revision blocked and fixture unchanged'
 TEST_SUITE

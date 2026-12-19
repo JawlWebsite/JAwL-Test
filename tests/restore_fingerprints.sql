@@ -3,5 +3,5 @@
 select format('select %L, count(*), md5(coalesce(string_agg(digest, '''' order by digest),'''')) from
  (select md5(to_jsonb(t)::text) as digest from %I.%I t) hashed',
  schemaname||'.'||tablename,schemaname,tablename)
-from pg_tables where schemaname in ('public','auth','storage') order by schemaname,tablename
+from pg_tables where schemaname in ('public','auth','storage','jawl_proof_private','jawl_assessment_private') order by schemaname,tablename
 \gexec

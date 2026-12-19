@@ -16,6 +16,22 @@ begin
  if not exists(select 1 from storage.buckets where id='jawl-proof' and public=false
    and file_size_limit=5242880 and allowed_mime_types=array['image/jpeg'])
  then raise exception 'Private proof bucket mismatch'; end if;
+ if not exists(select from pg_trigger where tgrelid='public.proof_claims'::regclass
+    and tgname='verified_proof' and tgenabled in ('O','A')
+    and tgfoid='jawl_proof_private.require_check()'::regprocedure)
+ or not exists(select from pg_policies where schemaname='storage' and tablename='objects'
+    and policyname='proof_quota' and permissive='RESTRICTIVE' and cmd='INSERT' and 'authenticated'=any(roles))
+ or not (select relrowsecurity from pg_class where oid='storage.objects'::regclass)
+ or exists(select from (values ('anon'),('authenticated')) r(role_name)
+   where has_schema_privilege(role_name,'jawl_proof_private','usage')
+   or has_schema_privilege(role_name,'jawl_assessment_private','usage'))
+ then raise exception 'Proof guard or private schema access mismatch'; end if;
+ if exists(select from jawl_proof_private.used u
+   left join jawl_proof_private.checked k on k.path=u.proof and k.digest=u.digest
+   left join storage.objects o on o.bucket_id='jawl-proof' and o.name=k.path
+    and o.id=k.object_id and o.version is not distinct from k.revision
+   where o.id is null or split_part(u.proof,'/',1)<>u.community_id::text)
+ then raise exception 'Claimed proof receipt or object identity mismatch'; end if;
  if exists(select 1 from public.reports r where not exists(select 1 from storage.objects o
       where o.bucket_id='jawl-proof' and o.name=r.proof))
  then raise exception 'Report missing proof metadata'; end if;
@@ -47,7 +63,9 @@ begin
  if exists(select 1 from public.ballots b left join public.vote_weights w using(proposal,profile_id)
    where w.profile_id is null) then raise exception 'Ballot without frozen weight'; end if;
 end $$;
-select (select count(*) from public.reports) reports,
+select (select count(*) from jawl_proof_private.checked) verification_receipts,
+ (select count(*) from jawl_proof_private.used) fingerprint_claims,
+ (select count(*) from public.reports) reports,
  (select count(*) from storage.objects where bucket_id='jawl-proof') proof_objects,
  (select count(*) from public.action_versions) action_versions,
  (select count(*) from public.proposals) proposals,
