@@ -553,6 +553,22 @@ const rows = {
   ],
   addCoefficient: ["הוספת מקדם", "Add coefficient"],
   constant: ["קבוע", "Constant"],
+  currencyPolicy: ["מדיניות המטבע", "Currency Policy"],
+  currencyHint: [
+    "השער חל על דיווחים חדשים בלבד בקטלוג ובגילוי פתוח. אישור ותקרות תגמול עדיין נדרשים. הדיווחים הקיימים לא ישתנו.",
+    "Applies to new catalog and Open Discovery submissions only. Approval and limits still apply. Existing submissions keep their rate.",
+  ],
+  currentRate: ["שער נוכחי", "Current rate"],
+  conversionPreview: [
+    "המרה לפני עיגול ותקרות",
+    "Conversion before rounding and limits",
+  ],
+  rateRange: [
+    "יש להזין 0.001 עד 1,000,000,000,000 עם עד שלוש ספרות אחרי הנקודה.",
+    "Enter 0.001 to 1,000,000,000,000 with up to three decimal places.",
+  ],
+  publishRate: ["פרסום שער חדש", "Publish new rate"],
+  rateHistory: ["20 הגרסאות האחרונות", "Latest 20 versions"],
   rate: ["ג׳אול לנקודה", "Joules per JAwL"],
   possibleRepeat: ["דיווחים דומים", "Possible repeat claims"],
   repeatCheck: [
@@ -571,8 +587,8 @@ const rows = {
   ],
   catalogPolicy: ["מדיניות תגמול לקטלוג", "Catalog reward policy"],
   policyGuide: [
-    "יחידת האנרגיה היא 1,000 ג׳אול מאושרים. המדיניות קובעת תגמול בלבד. התקרות היומיות והשבועיות חלות לכל חבר ופעולה בכל הגרסאות, לפי UTC. שמירת גרסה לא משנה פעולות. החילו אותה, בדקו ופרסמו כל פעולה בנפרד.",
-    "The energy reference remains 1,000 approved J. Policies affect rewards only. Daily and weekly limits apply per member and action across versions in UTC. Saving a policy changes no actions. Apply it, preview and publish each action separately.",
+    "מדיניות המטבע קובעת את השער הכללי. התקרות היומיות והשבועיות חלות לכל חבר ופעולה בכל הגרסאות, לפי UTC. שמירת גרסה לא משנה פעולות. החילו אותה, בדקו ופרסמו כל פעולה בנפרד.",
+    "Currency Policy sets the global rate. Daily and weekly limits apply per member and action across versions in UTC. Saving a policy changes no actions. Apply it, preview and publish each action separately.",
   ],
   actionTerms: ["תנאי התגמול לפעולה", "Action reward terms"],
   policyBase: ["גרסת בסיס", "Based on policy"],

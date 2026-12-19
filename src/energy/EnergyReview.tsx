@@ -13,6 +13,7 @@ type Terms = {
   weekly: string;
 };
 type Item = {
+  currency_rates?: { rate: string } | null;
   id: string;
   photo_key: string;
   proof: string;
@@ -177,7 +178,9 @@ function Decide({ t, item, rule }: Screen & { item: Item; rule?: Terms }) {
                 <p>{t("needTerms")}</p>
               ) : (
                 <p>
-                  {t("rewardTerms")} · v{rule.version} · {rule.rate} J / JAwL ·{" "}
+                  {t("rewardTerms")} · v{rule.version} ·{" "}
+                  {item.currency_rates &&
+                    item.currency_rates.rate + " J / JAwL ·"}{" "}
                   {t("cap")} {rule.cap}
                 </p>
               )}
@@ -266,7 +269,7 @@ export function EnergyReview({ t }: Screen) {
         const query = sb
           .from("discoveries")
           .select(
-            "id,photo_key,proof,description,submitted_at,details,memberships(profiles(display_name)),discovery_energy()",
+            "id,photo_key,proof,description,submitted_at,details,currency_rates(rate::text),memberships(profiles(display_name)),discovery_energy()",
           )
           .eq("community_id", C);
         const items = await must(
@@ -333,6 +336,7 @@ export function EnergyReview({ t }: Screen) {
             try {
               await must(
                 sb.rpc("set_discovery_rewards", {
+                  rate: "1000", // Compatibility field only. Conversion is pinned at submission.
                   c: C,
                   expected: rule?.version ?? 0,
                   ...Object.fromEntries(data),
@@ -347,7 +351,7 @@ export function EnergyReview({ t }: Screen) {
           }}
         >
           <fieldset disabled={busy}>
-            {(["rate", "cap", "daily", "weekly"] as const).map((k) => (
+            {(["cap", "daily", "weekly"] as const).map((k) => (
               <label key={k}>
                 {t(k === "daily" || k === "weekly" ? k + "Cap" : k)}
                 <input
@@ -355,9 +359,9 @@ export function EnergyReview({ t }: Screen) {
                   type="number"
                   min="0.001"
                   max="1000000000000"
-                  step={k === "rate" ? "any" : "0.001"}
+                  step="0.001"
                   required
-                  defaultValue={rule?.[k] ?? (k === "rate" ? "1000" : "")}
+                  defaultValue={rule?.[k] ?? ""}
                 />
               </label>
             ))}

@@ -798,14 +798,6 @@ export function Designer({ t }: Screen) {
         <fieldset disabled={!!d.rewardPolicy}>
           <legend>{t("actionTerms")}</legend>
           <label>
-            {t("rate")}
-            <input
-              type="number"
-              value={d.rate}
-              onChange={(e) => change({ rate: +e.target.value })}
-            />
-          </label>
-          <label>
             {t("rounding")}
             <select
               value={d.rounding ?? "nearest"}
@@ -972,8 +964,7 @@ export function Estimates({ t }: Screen) {
             <SourceList t={t} data={action.definition} />
             {action.definition.rewardPolicy && (
               <p>
-                {t("rate")} · {action.definition.rate} · {t("cap")} ·{" "}
-                {action.definition.cap} ·{" "}
+                {t("cap")} · {action.definition.cap} ·{" "}
                 {t(
                   action.definition.rounding === "down"
                     ? "floorPoint"

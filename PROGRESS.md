@@ -1,20 +1,20 @@
 # JAwL handover
 
-**B2-policy · isolated rehearsal only · Stopped at the requested milestone. Claim released. Next migration 0049 free.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**Global-rate · isolated rehearsal only · Codex released. Stop here per Founder. Next migration 0050 free after checking claims. On authorization resume B2-extension unit algebra. No scheduled currency changes or overrides.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0048. Next migration is 0049. Claude owns any further recovery implementation. Founder confirmed the §26 block. Preserve wip/claude-assisted-76b21b0 unchanged. Antigravity owns separate UX regression work. Gemini data remains excluded pending Founder approval.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0049. Next migration is 0050. Claude owns any further recovery implementation. Founder confirmed the §26 block. Preserve wip/claude-assisted-76b21b0 unchanged. Antigravity owns separate UX regression work. Gemini data remains excluded pending Founder approval.
 
 ### Shared handover · 2026-12-19
 
 - Fetch dev/reconciliation and fast-forward only. Inspect git diff --stat 76b21b0..HEAD. Recovery review 7df68b0 preserves the separate unintegrated Claude WIP 9e02a95. Never replay it or 0036. See docs/proposals/recovery-review-19.md.
 - Claude’s client patch was reconciled at 82b2312. Shared proof quotas are in 83275e3 and 0414a09. Pixel verification and cross-path admission are in b5e36c5, 926ad44 and d0c90f7. Private assessment history and controls are in cd60cd5 and f35f07b. Check the restore protections in 63a087e and the UX fixes in f4a3ab5 and 29f3d22.
 - Claude’s 0036 recovery package was integrated at 6c92484, including the supplied SQL and recovery tests. Local verification passed. Never replay the old 0036 WIP. Claude retains follow-up ownership. Hosted recovery, rotation limits and revocation still need controlled verification.
-- Migrations through 0048 are committed. There are no outstanding Codex reservations. Claim 0049 in TASKS.md only after checking remote claims. Antigravity owns UX regression tests on a separate branch. Avoid overlapping recovery or editing applied migrations.
+- Migrations through 0049 are committed. There are no outstanding Codex reservations. Claim 0050 in TASKS.md only after checking remote claims. Antigravity owns UX regression tests on a separate branch. Avoid overlapping recovery or editing applied migrations.
 - Discovery intake defaults off. 0037 handles private photo plus description and consent. 0038 separates Founder publication from rewards, keeps one Spiral key and supports bilingual pending states. 0039 accepts multiple estimates and questions without ledger access. 0040 freezes Founder decisions, policy and original issuance. 0041 links an approved example to a private inactive draft through manual formula mapping. 0042 preserves original joules, credit and vote snapshots when correcting rewards.
 - Local verification completed. Re-run sh tests/verify.sh per docs/TESTING.md after changes. The build reports a main bundle over 500 kB. Both report paths require the verify-proof function with JWT verification. 0044 enforces exact decoded image uniqueness for newly verified proofs. Legacy images and visually similar edits still need review. On a future assignment review §§33–35 and catalog_rewards before designing scheduled publication. Keep pending submissions on their pinned action versions. Extend unit coverage separately for custom units and implicit constants. Keep Gemini research excluded.
-- Hosted checks B46–B48 and OD1–OD10, PostgREST relations and MFA, real Edge and Storage access, populated backup restore and upgrade rehearsal remain pending explicit Founder approval. No live changes. A packaged source candidate is only for rehearsal.
+- Hosted checks B46–B49 and OD1–OD10, PostgREST relations and MFA, real Edge and Storage access, populated backup restore and upgrade rehearsal remain pending explicit Founder approval. No live changes. A packaged source candidate is only for rehearsal.
 
 ### Founder-approved discovery extension · OD0
 
@@ -32,6 +32,12 @@ Claude completed A2 using d99076f as the starting point. The integrated source s
 - Claude only — resume A2-recovery-audit on dev with the current base SHA. Inspect git diff 7515e4f..d99076f and intervening work. Apply git cherry-pick -n d99076f on a clean development checkout, retaining this newer handover in PROGRESS.md if it conflicts. Do not replace the current roadmap or replay older WIP. Verify the 0036 slot is still free first.
 - Review locking, reserved aliases and replacement identity checks, confirm both old sessions fail and a fresh MFA login works. Assert exact failure reasons and recipient isolation. Add explicit 0036 cases to SMOKE_TESTS.md, docs/MIGRATIONS.md and the docs/RELEASE_CANDIDATE.md matrix. The WIP has version bumps only in those guides. Check backup, postflight and package bounds. Run sh tests/verify.sh per docs/TESTING.md and review all permission changes. Update the three handover files, commit and push dev only after verification.
 - Keep Founder-assisted member recovery and orphan disposition separate pending proof and retention decisions in docs/proposals. Never delete accounts. Real Auth session behavior requires separately authorized isolated testing. No deployment or hosted changes. Resume D1-extension personal photo filtering after this checkpoint.
+
+## Global-rate · based on 767551e
+
+Implemented bilingual Currency Policy in 0049 with Founder MFA, preview, confirmation and immutable conversion versions pinned on both submission paths. CurrencyPolicy, Founder, Designer, CatalogRewards, Reports, EnergyReview and i18n now separate global conversion from action and Discovery limits. Initial rate 1,000 J per JAwL. Legacy reports retain their definition. Older pending Discovery had no rate snapshot, so migration freezes the last available Discovery rate or 1,000 if unset. No change to original SPEC, historical awards, physical measurements, balances or votes. WIP 731f6ff superseded. Local tests/verify.sh passed including SQL, populated upgrade, races, privilege review, build, PWA, 36 mocked Chromium and 8 Deno tests. Repeated migration_order, discovery and run after final ops/postflight.sql guards. Hosted B49 and real PostgREST joins remain pending. See docs/ADMIN_GUIDE.md, API, migrations and release instructions.
+
+Codex released. Stop here per Founder. Next migration 0050 free after checking claims. On authorization resume B2-extension unit algebra. No scheduled currency changes or overrides. No hosted changes.
 
 ## B2-policy · based on 6467c79
 

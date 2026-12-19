@@ -69,3 +69,5 @@ Exactly six additions in tests/expected_privileges.txt after the four-entry isol
 0045 adds authenticated SELECT on assessment_moderation for MFA staff, assessment_answers for existing viewers of the question and assessment_revisions for viewers of both endpoints. Authenticated EXECUTE on moderate_assessment requires Founder MFA, answer_assessment requires the active contributor, and revise_assessment requires the original active assessor with current participation and quota checks. The restrictive policy uses a private helper without schema usage. No direct writes or new service or guest grants.
 
 0048 adds authenticated SELECT on catalog_rewards behind Founder MFA RLS and authenticated EXECUTE on preview_catalog_reward and save_catalog_reward. Both paths require need_founder. No direct member writes, anonymous or service grants. The check helper and both internal quote functions remain private.
+
+0049 privilege review adds authenticated SELECT on currency_rates under Founder MFA RLS and EXECUTE on publish_currency with server-side Founder MFA. No client writes, anonymous access or helper grants.

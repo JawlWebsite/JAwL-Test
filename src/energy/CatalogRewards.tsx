@@ -148,23 +148,25 @@ export function CatalogRewards({
               </div>
             </>
           )}
-          {keys.map((k) => (
-            <label key={k}>
-              {t(k)}
-              <input
-                type="number"
-                min="0.001"
-                max="1000000000000"
-                step="0.001"
-                value={values[k]}
-                onChange={(e) => {
-                  edit({ ...values, [k]: e.target.value });
-                  changed(true);
-                  show(undefined);
-                }}
-              />
-            </label>
-          ))}
+          {keys
+            .filter((k) => k !== "rate")
+            .map((k) => (
+              <label key={k}>
+                {t(k)}
+                <input
+                  type="number"
+                  min="0.001"
+                  max="1000000000000"
+                  step="0.001"
+                  value={values[k]}
+                  onChange={(e) => {
+                    edit({ ...values, [k]: e.target.value });
+                    changed(true);
+                    show(undefined);
+                  }}
+                />
+              </label>
+            ))}
           <label>
             {t("rounding")}
             <select

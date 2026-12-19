@@ -29,7 +29,7 @@ Choose Spiral or Grid, the starting Spiral zoom, thumbnail size, spacing and bac
 
 Choose a saved action or start a new one. Enter names and field labels in both languages. Record the source, assumptions and accounting boundary. Give each numeric input a unit and range. The field code stays stable when you rename a label.
 
-To start with a worked example, select **New action from template** and confirm. Save any current work first. A template starts a separate action with a fresh identifier. It does not edit the saved action or issue any points. Review the suggested labels, units, ranges, rate and cap. Fill in assumptions and sources before saving. Use only verified savings for real activity.
+To start with a worked example, select **New action from template** and confirm. Save any current work first. A template starts a separate action with a fresh identifier. It does not edit the saved action or issue any points. Review the suggested labels, units, ranges and cap. Fill in assumptions and sources before saving. Use only verified savings for real activity.
 
 | Example | How the template computes joules |
 |---|---|
@@ -117,7 +117,7 @@ Enable proposed estimates, information requests and private notices separately. 
 
 ### Discovery energy review
 
-Open Discovery energy review. Publish a separate reward policy first. Review the proposed 1000 J per JAwL, choose the per-discovery cap, daily and weekly limits and rounding. No reward policy is active by default. A change applies when a new decision is made. The quoted version and award are frozen together.
+Open Discovery energy review. Publish a separate reward policy first. Choose the per-discovery cap, daily and weekly limits and rounding. No reward policy is active by default. Changes to limits and rounding apply when a new decision is made. Currency conversion is fixed at submission. The quoted version and award are frozen together.
 
 Check the original activity and proof for duplicates, including earlier catalog reports. Review estimates and questions. Copy a proposed calculation into the editor or write your own. Select additional estimates only when used as sources. Reconcile the assumptions, measurements, formula and scientific references manually. The software does not validate the science or evaluate free text. Enter the final physical joules and boundary. Read the exact reward in the confirmation before accepting. A Founder receives zero for their own activity. Decisions are final, so refresh after an uncertain response. Discovery reward adjustments are not yet supported.
 
@@ -162,9 +162,16 @@ A rejected edit leaves the prior version in place. Correct the new draft and pre
 ### Reuse a catalog reward policy
 
 1. In Founder Studio open the action designer and **Catalog reward policy**. The most recent version loads first. Use **Previous policy** and **Next policy** to inspect earlier versions.
-2. Set the reward rate, maximum per approval, daily and weekly limits and rounding. The initial rate is 1,000 approved joules per JAwL. The physical reference remains 1,000 J. A different reward rate changes points only. Values must be positive, at most one trillion and have at most three decimal places. The daily limit must cover one maximum award, and the weekly limit must cover one day.
+2. Set the maximum per approval, daily and weekly limits and rounding. Values must be positive, at most one trillion and have at most three decimal places. The daily limit must cover one maximum award, and the weekly limit must cover one day.
 3. Enter sample joules. Choose **Preview policy reward** and confirm the result when saving a new version. The sample shows a single award before any previous earnings are considered. Editing a value clears the preview. If another administrator saved first, refresh and review the new version.
 4. Choose **Apply to current action**. Check the locked values and policy number. Calculate an action estimate and publish the new action version when ready. Repeat for other actions as needed. **Use individual action terms** detaches the policy and keeps the displayed values for editing.
 5. Saving a policy alone changes no actions. Existing submissions retain the original terms. Limits are per member and action across versions, by approval date in UTC. Weeks start Monday. Going over the allowance leaves the report pending. The Founder must still approve the evidence and confirm the exact reward. Founder self-reward stays disabled.
 
 An open discovery uses the separate discovery reward settings. No multiplier or automatic repricing is enabled.
+
+## Currency Policy · מדיניות המטבע
+
+1. Sign in as Founder with MFA and open **Currency Policy**. Check the current version and joules per JAwL. The starting rate is 1,000.
+2. Enter a positive number from 0.001 through 1,000,000,000,000 with up to three decimal places. Use a decimal point and omit thousands separators. For example, enter **1000000** to convert one million physical joules into one JAwL.
+3. Check the sample before rounding and limits. Choose **Publish new rate** and confirm the change, or cancel. Refresh after an error and check the current version before retrying. The latest 20 versions appear below.
+4. New submissions in both workflows use the published rate immediately. No action edits are required. A preview can change before submission. Pending items keep their saved conversion. Approval, limits, physical measurements and earlier rewards stay intact.

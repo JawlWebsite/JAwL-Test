@@ -362,3 +362,7 @@
 ## 2026-12-19 · B2-policy
 
 - Added independent catalog reward versions in 0048 with MFA, exact preview confirmation, rounding and per-action, daily and weekly caps.
+
+## 2026-12-19 · Global-rate
+
+- Implemented bilingual Currency Policy in 0049 with Founder MFA, preview, confirmation and immutable conversion versions pinned on both submission paths.

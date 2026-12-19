@@ -1,3 +1,4 @@
+import { CurrencyPolicy } from "../energy/CurrencyPolicy";
 import { UploadPolicy } from "../energy/UploadPolicy";
 import { EnergyReview } from "../energy/EnergyReview";
 import { Participation } from "../energy/Assessment";
@@ -170,6 +171,7 @@ export function Founder({ t }: Screen) {
       />
       <Dashboard t={t} />
       {versions && <Studio t={t} versions={versions} ready={ready} />}
+      <CurrencyPolicy t={t} />
       <UploadPolicy t={t} />
       <DiscoveryPolicy t={t} />
       <Participation t={t} />

@@ -3,7 +3,7 @@ begin transaction isolation level repeatable read read only;
 do $$
 begin
  if (select array_agg(version order by version) from public.schema_migrations)
-   is distinct from array(select generate_series(1,48)) then raise exception 'Expected 0001 through 0048'; end if;
+   is distinct from array(select generate_series(1,49)) then raise exception 'Expected 0001 through 0049'; end if;
  if not exists(select 1 from pg_trigger t join pg_proc p on p.oid=t.tgfoid
    where t.tgrelid='public.memberships'::regclass and t.tgname='founder_guard'
    and t.tgenabled='O' and p.oid='public.guard_founder()'::regprocedure
@@ -11,6 +11,14 @@ begin
    or not exists(select 1 from pg_trigger where tgrelid='auth.users'::regclass
      and tgname='jawl_internal_login' and tgenabled='O' and tgfoid='public.guard_internal_login()'::regprocedure)
    then raise exception 'Founder or Auth guard missing'; end if;
+ if exists(select from public.communities c where not exists(
+    select from public.currency_rates v where v.community_id=c.id and v.version=1 and v.rate=1000))
+ or exists(select from public.reports r join public.currency_rates v on
+    (v.community_id,v.version)=(r.community_id,r.currency_version)
+    where not (r.estimate @> jsonb_build_object('currencyVersion',v.version,'currencyRate',v.rate)))
+ or (select count(*) from pg_trigger where tgenabled='O' and tgfoid='public.pin_currency()'::regprocedure
+    and (tgrelid,tgname) in (('public.reports'::regclass,'report_currency'),('public.discoveries'::regclass,'discovery_currency')))<>2
+ then raise exception 'Currency seed, snapshot or trigger mismatch'; end if;
  if exists(select from public.action_versions v where v.definition?'rewardPolicy'
    and not exists(select from public.catalog_rewards p where p.community_id=v.community_id
      and to_jsonb(p.version)=v.definition->'rewardPolicy' and v.definition @> p.terms))
