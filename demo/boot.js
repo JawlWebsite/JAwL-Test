@@ -38,6 +38,7 @@
     const label = document.createElement("label");
     label.textContent = "זהות בהדמיה / Demo identity ";
     const picker = document.createElement("select");
+    picker.style.cssText = "color-scheme:light;background:#fff;color:#172d24";
     picker.add(new Option("אורח / Guest", ""));
     for (const p of window.demoPeople) {
       const role =

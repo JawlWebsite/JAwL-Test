@@ -378,3 +378,7 @@
 ## 2026-12-19 · Demo-start
 
 - Implemented the isolated local demo shell with all six synthetic identities, the real bilingual Spiral and Studio, versioned disk persistence, seeded wallet reads and a reset button.
+
+## 2026-12-19 · Demo-report
+
+- Completed the interactive catalog reporting lifecycle using the existing application UI and new demo-only handlers.

@@ -1,7 +1,8 @@
+import { readPhoto, reportApi } from "./reporting.mjs";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig } from "vite";
-import { initialState, people, photos } from "./seed.mjs";
+import { initialState, people } from "./seed.mjs";
 
 const origin = "http://127.0.0.1:4177";
 const directory = resolve(".jawl-demo");
@@ -52,6 +53,7 @@ const emptyTables = new Set([
   "upload_limits",
   "notices",
   "notifications",
+  "safety_requests",
   "branches",
 ]);
 
@@ -84,12 +86,14 @@ function localDemo() {
         )
           return next();
 
-        const json = (data, status = 200) => {
+        const json = (data, status = 200, headers = {}) => {
           response.writeHead(status, {
+            ...headers,
             "Content-Type": "application/json",
             "Cache-Control": "no-store",
           });
           response.end(JSON.stringify(data));
+          return true;
         };
         if (request.method === "POST" && request.headers.origin !== origin)
           return json({ message: "Demo origin required" }, 403);
@@ -112,28 +116,39 @@ function localDemo() {
             save(initialState());
             return json(true);
           }
-          const body = request.method === "POST" ? await readBody(request) : {};
-          const visible = person ? photos : photos.slice(0, 1);
-          if (
-            path === "/functions/v1/photo" &&
-            visible.some((photo) => photo.key === body.key)
-          ) {
+          const upload =
+            path.startsWith("/storage/v1/object/jawl-proof/") &&
+            request.method === "POST";
+          const body = upload
+            ? { jpeg: await readPhoto(request) }
+            : request.method === "POST"
+              ? await readBody(request)
+              : {};
+          const state = load();
+          const image = (data, type = "application/octet-stream") => {
             response.writeHead(200, {
-              "Content-Type": "application/octet-stream",
+              "Content-Type": type,
               "Cache-Control": "no-store",
             });
-            return response.end(asset("./photos/" + body.key + ".jpg"));
-          }
-          if (path === "/rest/v1/rpc/spiral") {
-            return json({
-              photos: body.after_key ? [] : visible,
-              members: 5,
-              actions: 4,
-              issued: "99",
-              energy: { electricity: "99000" },
-            });
-          }
-          const { versions } = load();
+            response.end(data);
+            return true;
+          };
+          if (
+            reportApi({
+              path,
+              method: request.method,
+              query: url.searchParams,
+              person,
+              body,
+              state,
+              save,
+              json,
+              image,
+              seedImage: (key) => asset("./photos/" + key + ".jpg"),
+            })
+          )
+            return;
+          const { versions } = state;
           if (path === "/rest/v1/rpc/read_config") {
             const live = versions.find((v) => v.state === "published");
             return json({
@@ -211,17 +226,10 @@ function localDemo() {
                 data,
                 created_at: new Date().toISOString(),
               });
-              save({ schema: 1, versions });
+              save(state);
               return json(version);
             }
           }
-          if (path === "/rest/v1/rpc/my_wallet" && person)
-            return json({
-              assets: [],
-              activity: [],
-              pending: "0",
-              savings: {},
-            });
           if (
             request.method === "GET" &&
             path === "/rest/v1/" + endpoint &&
@@ -234,10 +242,7 @@ function localDemo() {
           );
         } catch (error) {
           console.error("Local demo:", error.message);
-          return json(
-            { message: "Local demo could not complete the request" },
-            400,
-          );
+          return json({ message: error.message }, 400);
         }
       });
     },

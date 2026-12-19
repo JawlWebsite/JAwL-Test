@@ -39,3 +39,40 @@ Open **http://127.0.0.1:4177/** in Edge or Chrome. Use the bilingual demo bar to
 The server uses simulated identities, three staged JPEG illustrations and an ignored `.jawl-demo/state.json` for Studio history. Role and display preferences stay in the demo browser. A separate Vite config pins the API to loopback and blocks external resources. The local Studio handlers support drafts, publication and rollback with version checks. Configuration schema enforcement remains in the production backend. Wallet balances are read-only. Reporting, Discovery submissions, assessments, approvals, transfers, voting and scheduled publication are later milestones. Unsupported API operations return a local error.
 
 The next checkpoint should connect the catalog report and proof upload to Founder review and the demo ledger, then add Discovery and community review against the same state. Use the scenario IDs and amounts in [DEMO_SCENARIOS.md](DEMO_SCENARIOS.md).
+
+## Catalog reporting walkthrough
+
+On Windows, stop the running demo with Ctrl+C and run the following in PowerShell. This assumes the checkout is in your user folder. If you cloned it elsewhere, use that path in the first command.
+
+```powershell
+Set-Location "$env:USERPROFILE\JAwL-demo"
+git switch dev/reconciliation
+git pull --ff-only origin dev/reconciliation
+npm.cmd ci
+npm.cmd run demo
+```
+
+Open http://127.0.0.1:4177/. Existing Studio versions carry forward. Reset is optional and clears Studio edits, submitted demo reports and demo photo uploads.
+
+1. Select Yael, open **Report → Energy savings estimate**, choose **Workshop LED**, enter 2 hours, and calculate **72,000 J · 72 JAwL**.
+2. Upload the synthetic file `demo/photos/workshop-led.jpg` from the checkout. To exercise public publication, check member and guest consent before submitting. Confirm the pending report in **My reports**.
+3. Switch to Noa, open **Review queue** and view the proof. Check **Approve photo publication** and approve the report. Confirmation shows 72 JAwL. A repeated approval returns the original award.
+4. Switch to Yael and check **Wallet → My wallet**. From the reset seed, her balance moves from 45 to 117 JAwL with one new reward receipt. Switch to Guest and open the Spiral grid to see the published photo. A member-only or private submission remains absent from Guest. Withdraw sharing in **My reports** to remove the photo without reversing the reward.
+
+This demo uses one published activity with the seeded 1,000 J per JAwL conversion. Uploaded JPEGs, report snapshots and review decisions are stored together with Studio versions in the local state file. Demo proof verification and review simulate application behavior. Governance, uploads for Open Discovery, Studio action-template quotes and Currency Policy editing remain separate demo work.
+
+### Founder Windows QA at 615f432
+
+| Finding | Triage |
+|---|---|
+| User names visible only on hover | Demo selector styling defect. Explicit light control colors added. Recheck native dropdown rendering on Windows. |
+| Reporting form absent and existing action selector empty | Missing demo catalog. The seeded Workshop LED now appears in both the estimate form and Founder action selector. |
+| Wallet shows no available balance | Demo returned an empty asset list. The demo now shows seeded balances and approved report credits. |
+| Currency Policy shows no editable rate | Missing demo currency policy row and publish handler. Production defect unconfirmed. |
+| Action templates load but preview has no result | Missing demo template preview RPC. The member estimate RPC for the seeded action is now supported. |
+| Governance form appears without proposals | Missing demo proposal fixtures and handlers. |
+| Long Studio and unused desktop width | Founder-observed usability issues in the rendered UI. Reproduce on the standard application before changing shared layout. |
+| Branding mixes Hebrew and English | Confirmed demo fixture issue. One bilingual title string appears in both locales. |
+| Spiral sample content needs more variety | Demo content limitation. Report publication now adds photos interactively. Expand the starter collection separately. |
+
+The Founder completed the first Windows walkthrough. The second milestone was verified locally in Chromium on Linux. No hosted application defect was confirmed by the Windows demo alone.
