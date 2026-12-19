@@ -8,11 +8,11 @@ Read AGENTS.md and check git status before switching. Fetch origin and fast-forw
 
 ### Interruption handover · 2026-12-18
 
-- Fetch dev/reconciliation and fast-forward only. Last verified client d95369d. Database checkpoint follows cc8fb97. Use git log and git show --stat on the OD5-correction commit to see all changes including supabase/migrations/0042_discovery_corrections.sql, tests/discovery.sh, tests/discovery/correction.sql and corrected.sql, ops postflight and release gates. No unfinished local code is needed.
+- Fetch dev/reconciliation and fast-forward only. Latest verified implementation 291f98d includes client d95369d and database through 0042. Use git log and git show --stat on the OD5-correction commit to see all changes including supabase/migrations/0042_discovery_corrections.sql, tests/discovery.sh, tests/discovery/correction.sql and corrected.sql, ops postflight and release gates. No unfinished local code is needed.
 - Claude’s 0036 recovery package was integrated at 6c92484, including the supplied SQL and recovery tests. Local verification passed. Never replay the old 0036 WIP. Claude retains follow-up ownership. Hosted recovery, rotation limits and revocation still need controlled verification.
 - Migrations through 0042 are committed. There are no outstanding Codex reservations. Claim 0043 in TASKS.md only after checking remote claims. Antigravity has no current assignment. Avoid overlapping recovery or editing applied migrations.
 - Discovery intake defaults off. 0037 handles private photo plus description and consent. 0038 separates Founder publication from rewards, keeps one Spiral key and supports bilingual pending states. 0039 accepts multiple estimates and questions without ledger access. 0040 freezes Founder decisions, policy and original issuance. 0041 links an approved example to a private inactive draft through manual formula mapping. 0042 preserves original joules, credit and vote snapshots when correcting rewards.
-- Next check the verification status below. If incomplete run sh tests/verify.sh per docs/TESTING.md. The build reports a main bundle over 500 kB. Claim OD3 next, review proof_claims and Storage policies plus the photo handler, then test private upload quotas and trusted image validation against both report paths. Current uniqueness protects exact paths and IDs only. Add duplicate-content screening with race, privacy and legacy-data tests before enabling intake. Then address OD4 moderation, revision links and replies. Keep Gemini research excluded.
+- Local verification completed. Re-run sh tests/verify.sh per docs/TESTING.md after changes. The build reports a main bundle over 500 kB. Claim OD3 next, review proof_claims and Storage policies plus the photo handler, then test private upload quotas and trusted image validation against both report paths. Current uniqueness protects exact paths and IDs only. Add duplicate-content screening with race, privacy and legacy-data tests before enabling intake. Then address OD4 moderation, revision links and replies. Keep Gemini research excluded.
 - Hosted checks OD1–OD7, PostgREST relations and MFA, real Edge and Storage access, populated backup restore and upgrade rehearsal remain pending explicit Founder approval. No live changes or new release ZIP.
 
 ### Founder-approved discovery extension · OD0
@@ -34,7 +34,7 @@ Claude completed A2 using d99076f as the starting point. The integrated source s
 
 ## OD5-correction · based on cc8fb97
 
-Extended Founder reward history and one-time downward corrections to discovery credits in 0042. Local database, discovery, migration order, independent review and unchanged privilege snapshot passed. Ten concurrent retries returned one receipt, one debit and one audit with prior earnings preserved. Node tests (15), build and PWA checks passed. Full browser and Deno completion pending at checkpoint. WIP 53fe1b4 on wip/discovery-corrections-cc8fb97 is superseded. Do not replay.
+Extended Founder reward history and one-time downward corrections to discovery credits in 0042. Local database, discovery, migration order, independent review and unchanged privilege snapshot passed. Ten concurrent retries returned one receipt, one debit and one audit with prior earnings preserved. Node tests (15), build and PWA checks passed. All 30 mocked Chromium tests passed, including discovery through Designer promotion. Deno checks and 5 local photo tests passed. WIP 53fe1b4 on wip/discovery-corrections-cc8fb97 is superseded. Do not replay.
 
 Codex released. Next migration 0043 unreserved. No hosted changes.
 
@@ -42,7 +42,7 @@ Codex released. Next migration 0043 unreserved. No hosted changes.
 
 Connected bilingual Designer to private approved calculations with manual mapping, required sources, exact preview and separate publication. Production build and three mocked Chromium tests passed for promotion, combined estimates and template regression. See src/energy/Promotion.tsx and docs/ADMIN_GUIDE.md. Check PostgREST filtering in OD6 before release.
 
-OD5-correction incomplete pending full verification, 0042 reserved. No hosted changes.
+Historical reservation for OD5-correction fulfilled by 291f98d. No hosted changes.
 
 ## OD6-promotion · based on 3f1e39b
 

@@ -61,7 +61,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 
 ## Priority · Open Environmental Action Discovery and Community Energy Assessment
 
-**Handover** Codex released all claims. Claude’s 0036 is integrated at 6c92484 and remains Claude’s area. Antigravity is unassigned. No migration reserved. 0043 is next after a remote claim check. See PROGRESS.md for verification and exact OD3 steps. WIP 53fe1b4 is superseded.
+**Handover** Codex released all claims. Claude’s 0036 is integrated at 6c92484 and remains Claude’s area. Antigravity is unassigned. Verified implementation 291f98d through 0042. No migration reserved. 0043 is next after a remote claim check. See PROGRESS.md for verification and exact OD3 steps. WIP 53fe1b4 is superseded.
 
 Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C1-extension and C1-audit custom actions, alongside B2, D1/D2 and F1. Claude completed 0036 and retains A2 ownership. Codex integrated discovery foundations in **0037**. 0038 adds separate publication. 0039 adds community assessments. 0040 adds independent energy decisions. 0041 adds private promotion. 0042 covers discovery corrections. Claim 0043 before extending the schema. Antigravity has no implementation assignment. Check GitHub before claiming work, avoid concurrent edits to the same files and never integrate research data without Founder approval.
 

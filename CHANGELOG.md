@@ -297,3 +297,4 @@
 
 - Extended Founder reward history and one-time downward corrections to discovery credits in 0042.
 - Handover includes Claude recovery 0036, private discovery 0037, independent publication 0038, community assessments 0039, Founder energy decisions 0040 and Designer promotion 0041. Codex claims released. Hosted validation remains pending.
+- Verified 291f98d locally, including 15 Node tests, build and PWA checks, PostgreSQL with migration order, concurrency and privilege checks, 30 mocked Chromium tests, Deno checks and 5 photo tests. No hosted tests.
