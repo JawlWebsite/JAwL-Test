@@ -142,3 +142,9 @@ Set the daily UTC allowance per account in Founder Studio. The default is 50 and
 - The person who shared the photo can open their report and choose **Assessments and information requests**. A question accepts one permanent reply while the photo is shared, questions are enabled and the decision is pending. Leave out names, addresses and identifying details.
 - In the Spiral, open a pending photo and expand your estimate. **Revise estimate** starts from the saved measurements and formula. Submitting creates a new linked entry. The original remains available. Short IDs help compare entries. Review the latest evidence and avoid combining multiple versions as separate savings.
 - In Founder energy review, expand the assessment and provide a private moderation reason. Choose **Hide from members** or **Restore for members**. Hiding a question also hides its reply. Hidden estimates cannot support a new approval. The moderation history remains available to the Founder with MFA. For completed decisions select **Moderate assessments after a decision**. Moderation never reverses a reward or removes the photograph.
+
+### Apply a threshold in a calculation
+
+1. In the formula editor choose **If greater than**, **If at least** or **If equal to**. The first comparison wraps the existing expression as **If true**. Review the default threshold and the zero in **If false**. Changing the comparison keeps both results.
+2. Choose the measurement and threshold in the same unit. Both results must use the same output unit. The editor does not infer dimensional compatibility. Enter a source for the threshold and each coefficient.
+3. Test inputs below, at and above the threshold. Both branches are evaluated for safety. A conditional cannot protect a division by zero. Set a valid input range or use another validated formula. Test the reward cap separately. Each edit requires another preview before publication.

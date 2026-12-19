@@ -12,7 +12,7 @@ export type Sources = { references?: string; coefficients?: Coefficient[] };
 
 function used(expr: Expression, key: string): boolean {
   return Array.isArray(expr)
-    ? used(expr[1], key) || used(expr[2], key)
+    ? expr.slice(1).some((child) => used(child, key))
     : expr === key;
 }
 

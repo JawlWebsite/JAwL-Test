@@ -346,3 +346,7 @@
 ## 2026-12-19 · B2-condition
 
 - Added 0046 for strict, inclusive and equality comparisons with two validated result expressions.
+
+## 2026-12-19 · B2-conditional-ui
+
+- Connected bilingual visual comparisons and two result branches to Designer, protected coefficient references and rendered shared formula summaries.

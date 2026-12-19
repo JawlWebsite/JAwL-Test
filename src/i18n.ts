@@ -502,6 +502,17 @@ const rows = {
   min: ["מינימום", "Minimum"],
   max: ["מקסימום", "Maximum"],
   addField: ["הוספת שדה", "Add field"],
+  if_gt: ["אם גדול מ־", "If greater than"],
+  if_gte: ["אם גדול או שווה ל־", "If at least"],
+  if_eq: ["אם שווה ל־", "If equal to"],
+  comparisonValue: ["ערך להשוואה", "Value to compare"],
+  comparisonLimit: ["ערך הסף", "Threshold value"],
+  conditionYes: ["כאשר התנאי מתקיים", "If true"],
+  conditionNo: ["כאשר התנאי אינו מתקיים", "If false"],
+  conditionalHint: [
+    "השוו ערכים באותה יחידה. שתי התוצאות חייבות להיות תקינות לכל קלט. בדקו מתחת לסף, בסף ומעליו.",
+    "Compare values in the same unit. Both results must be valid for every input. Test below, at and above the threshold.",
+  ],
   expression: ["נוסחת אנרגיה בג׳אול", "Energy formula in joules"],
   calculationSources: ["מקורות החישוב", "Calculation sources"],
   promotion: [
