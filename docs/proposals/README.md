@@ -71,3 +71,5 @@ Exactly six additions in tests/expected_privileges.txt after the four-entry isol
 0048 adds authenticated SELECT on catalog_rewards behind Founder MFA RLS and authenticated EXECUTE on preview_catalog_reward and save_catalog_reward. Both paths require need_founder. No direct member writes, anonymous or service grants. The check helper and both internal quote functions remain private.
 
 0049 privilege review adds authenticated SELECT on currency_rates under Founder MFA RLS and EXECUTE on publish_currency with server-side Founder MFA. No client writes, anonymous access or helper grants.
+
+0050 adds authenticated EXECUTE for schedule_config and cancel_config and SELECT on config_schedule. All three require Founder MFA. Direct writes and worker invocation remain unavailable to client roles.

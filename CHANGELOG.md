@@ -366,3 +366,7 @@
 ## 2026-12-19 · Global-rate
 
 - Implemented bilingual Currency Policy in 0049 with Founder MFA, preview, confirmation and immutable conversion versions pinned on both submission paths.
+
+## 2026-12-19 · B1-schedule
+
+- Added bilingual scheduled publication of saved Studio settings and content in 0050 with preview, UTC confirmation, cancellation, Founder MFA, revalidation and audited history.

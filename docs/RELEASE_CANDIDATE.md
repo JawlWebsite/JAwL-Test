@@ -1,4 +1,4 @@
-# JAwL rehearsal candidate · migrations 0001–0049
+# JAwL rehearsal candidate · migrations 0001–0050
 For a synthetic test project see the [Windows owner checklist](OWNER_UPGRADE.md). For real data require a documented freeze plan for Auth, REST, RPC, Storage, Edge and scheduled workers. Verify blocked writes with controlled probes and drained requests in logs. There is no single hosted switch. Stop if any channel remains writable.
 
 
@@ -70,8 +70,9 @@ psql -X -v ON_ERROR_STOP=1 'service=jawl_rehearsal' -f UPGRADE_FROM_0006.sql
 | 0047 | Run B47. Verify legacy estimates and approvals still use their pinned versions. No new API grants. |
 | 0048 | Run B48. Check MFA-only history, snapshot consistency, published action terms and unchanged ledger and governance records. No Edge update specific to this migration. |
 | 0049 | Compare saved pending terms, currency seed and snapshots. Run B49 before reopening writes. Replace Studio with the matching client. No new Edge Function change. |
+| 0050 | Verify empty queue on upgrade and owner-only worker. After postflight, separately authorize optional timer setup per MIGRATIONS.md. Run B50. No Edge changes. |
 
-After the single commit, run `ops/postflight.sql` and repeat `ops/reconcile.sql` using the same command pattern. Require versions 1–49, intact guards, private bucket policy, a clean ledger and identical pre/post reconciliation output before reopening. Compare protected history and Storage inventory separately. Review the grant inventory from `tests/privileges_snapshot.sql` under an owner connection in the authorized rehearsal. Separate provider-managed objects from JAwL objects. Inspect all differences, default ACLs, RLS, column grants, sequences and actual API responses. Never run fixture or mutation scripts against a hosted database.
+After the single commit, run `ops/postflight.sql` and repeat `ops/reconcile.sql` using the same command pattern. Require versions 1–50, intact guards, private bucket policy, a clean ledger and identical pre/post reconciliation output before reopening. Compare protected history and Storage inventory separately. Review the grant inventory from `tests/privileges_snapshot.sql` under an owner connection in the authorized rehearsal. Separate provider-managed objects from JAwL objects. Inspect all differences, default ACLs, RLS, column grants, sequences and actual API responses. Never run fixture or mutation scripts against a hosted database.
 
 ## 4. Update Edge Functions before the client
 

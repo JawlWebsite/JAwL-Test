@@ -49,8 +49,8 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] B1-review — Bilingual field comparison, version conflicts, validated history and audited restore. See §77 scenario 16 in docs/TESTING.md.
 - [x] B1-content — Migration 0021, bilingual information sections, public footer, login and registration instructions, structured FAQ, dividers and internal links with validated destinations.
 - [x] B1-appearance — Migration 0022 and bilingual presets for accent, mode, typography and text size. Preview contrast and narrow screen checks in Chromium.
-- [ ] B1-schedule (Codex, a6e2290) — Reserve 0050 for scheduled Studio configuration and content.
-- [ ] B1-extension — Complete §18 image, statistics and layout blocks, uploaded branding, scheduled publication, accessibility review and optional statistics module. Verify remaining §77 Studio scenarios with D1.
+- [x] B1-schedule — Added bilingual scheduled publication of saved Studio settings and content in 0050 with preview, UTC confirmation, cancellation, Founder MFA, revalidation and audited history.
+- [ ] B1-extension — Complete §18 image, statistics and layout blocks, uploaded branding, accessibility review and optional statistics module. Verify remaining §77 Studio scenarios with D1.
 - [x] B2 — Added versioned numeric action designer, visual expression trees, server validation and generated member estimates in migration 0013 and src/energy.
 - [x] B2-templates — Added seven editable action templates, formula summaries, unit conversion examples and tests of coefficient and reward changes across versions.
 - [x] B2-questions — Migration 0024 adds private bilingual report questions, numeric-only calculations and explicit gallery projection. Includes answer validation and review against pinned choices.
@@ -70,7 +70,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 
 ## Priority · Open Environmental Action Discovery and Community Energy Assessment
 
-**Handover** Codex released all claims. Claude’s 0036 is integrated at 6c92484 and remains Claude’s area. Antigravity owns separate QA tests. Verified schema through 0049. Next free migration 0050. See PROGRESS.md for verification and exact next steps. WIP 53fe1b4 is superseded.
+**Handover** Codex released all claims. Claude’s 0036 is integrated at 6c92484 and remains Claude’s area. Antigravity owns separate QA tests. Verified schema through 0050. Next free migration 0051. See PROGRESS.md for verification and exact next steps. WIP 53fe1b4 is superseded.
 
 Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C1-extension and C1-audit custom actions, alongside B2, D1/D2 and F1. Claude completed 0036 and retains A2 ownership. Codex integrated discovery foundations in **0037**. 0038 adds separate publication. 0039 adds community assessments. 0040 adds independent energy decisions. 0041 adds private promotion. 0042 covers discovery corrections. 0043–0044 enforce upload limits and proof verification, 0045 adds private discussion history and 0046 supports conditional results. Claim 0049 before extending the schema. Antigravity owns separate QA tests. Check GitHub before claiming work, avoid concurrent edits to the same files and never integrate research data without Founder approval.
 

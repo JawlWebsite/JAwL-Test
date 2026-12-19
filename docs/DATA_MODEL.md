@@ -1,4 +1,4 @@
-# Data model at migration 0049
+# Data model at migration 0050
 
 | Domain | Records and invariants |
 |---|---|
@@ -23,3 +23,5 @@ A discovery reward uses the original discovery ID and frozen discovery_rewards v
 0048 introduces a community catalog_rewards version stream. Each bound action version embeds the terms and rewardPolicy number. Legacy inline rates and approval windows stay valid. No backfill, change to discovery policies, issuance, multiplier, or vote-weight recomputation.
 
 0049 adds append-only currency_rates per community. New reports and discoveries reference their immutable currency_version. Reports also include currencyRate and currencyVersion in the verified estimate. Null version identifies legacy submissions. Legacy catalog approvals use the original definition. For legacy pending Discovery, version 1 preserves the last available pre-upgrade conversion or defaults to 1,000 if none existed. Historical approved points remain authoritative.
+
+0050 config_schedule references immutable saved Studio drafts. One pending entry per community can become cancelled, superseded, blocked or published. Execution rechecks the active Founder and provider readiness under the community lock. Publication copies the draft into a new published version. Audit entries link the schedule, version and actor without copying configuration contents.

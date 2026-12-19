@@ -13,7 +13,7 @@
 ## Rehearsal and recovery
 
 - Retrieve the off-site archive, verify the trusted checksums and prove decryption before the change. Restore into a separate, restricted project using a provider-supported path. Keep outbound mail, integrations and public access disabled. Restore identities and application data with original IDs, then private objects, policies, function versions and required configuration. Reconcile managed credentials and revocation state before enabling authentication.
-- Verify row counts and protected history against the original capture. Run ops/reconcile.sql and, for the 0049 candidate, ops/postflight.sql. Compare each object checksum and test authorized and denied reads. Test synthetic sign-in and MFA in the isolated rehearsal. Check grants, trigger definitions, per-asset totals, original proofs and consent withdrawals, votes and audits. Resolve every difference. Record elapsed recovery time and reviewer sign-off.
+- Verify row counts and protected history against the original capture. Run ops/reconcile.sql and, for the 0050 candidate, ops/postflight.sql. Compare each object checksum and test authorized and denied reads. Test synthetic sign-in and MFA in the isolated rehearsal. Check grants, trigger definitions, per-asset totals, original proofs and consent withdrawals, votes and audits. Resolve every difference. Record elapsed recovery time and reviewer sign-off.
 - During incident recovery preserve the source, identify later writes and reconcile them in order without duplicating issuance or resurrecting withdrawn consent. Never point users at the recovered project without specific founder approval. Record the new recovery point, repeat smoke checks and rotate affected credentials.
 
 ## Local evidence
@@ -21,3 +21,5 @@
 With GnuPG available, tests/run.sh creates a disposable key, encrypts the fixture archive, decrypts and byte-compares it, then restores into another fresh local database. It compares counts and sorted row fingerprints for every synthetic public, auth, storage and private application table and rechecks totals. The fingerprints detect fixture changes. Operational archives require independently protected cryptographic checksums. Local Storage tables contain metadata only.
 
 For a 0044 or newer source compare receipt and fingerprint claim counts to the protected source capture. Earlier proofs have no matching fingerprint by design. Preserve the original object IDs and versions. A dashboard upload of a byte-identical copy may generate a new identity. Stop on any mismatch and keep submissions closed until an authorized restore preserves the binding. Never remove the guards or reissue a reward to fix a restore.
+
+Pause the jawl-studio timer before capture and keep scheduled jobs disabled during restore. Reconcile config_schedule against draft snapshots and review due dates before any authorized restart. A restored overdue schedule could otherwise publish on the first tick.

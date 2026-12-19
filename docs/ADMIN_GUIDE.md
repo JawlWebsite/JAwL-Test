@@ -11,7 +11,7 @@ Sign in as the designated founder and verify the authenticator code. Add the bac
 
 If a different session saves a newer version, export your valid edits before reloading. Review the newer version before reapplying your changes. Importing an export replaces the editor contents and does not merge them.
 
-The editor currently covers a subset of the specification. Uploaded logos, full page layouts and scheduled publication still require development.
+The editor currently covers a subset of the specification. Uploaded logos and full page layouts still require development.
 
 ## Public content
 
@@ -175,3 +175,10 @@ An open discovery uses the separate discovery reward settings. No multiplier or 
 2. Enter a positive number from 0.001 through 1,000,000,000,000 with up to three decimal places. Use a decimal point and omit thousands separators. For example, enter **1000000** to convert one million physical joules into one JAwL.
 3. Check the sample before rounding and limits. Choose **Publish new rate** and confirm the change, or cancel. Refresh after an error and check the current version before retrying. The latest 20 versions appear below.
 4. New submissions in both workflows use the published rate immediately. No action edits are required. A preview can change before submission. Pending items keep their saved conversion. Approval, limits, physical measurements and earlier rewards stay intact.
+
+## Schedule Studio publication · תזמון פרסום
+
+1. Sign in as Founder with MFA. Save the draft. Review the saved version, preview both languages and compare all changes, including registration settings. The entire Studio configuration publishes together. Currency Policy and action definitions are separate.
+2. Under **Publication schedule**, enter the date and time in UTC. Check the version and UTC timestamp in the confirmation. If the timer is unavailable, your draft stays saved. Ask the installation administrator to check the timer.
+3. **Refresh schedule** shows the latest ten entries. To change the time, cancel the pending entry and schedule the saved draft again. Cancelling retains the draft. Saving another draft, publishing immediately or restoring an older version supersedes a pending schedule.
+4. Publication normally happens within a minute. A paused database can delay it until the next successful check. Refresh the site to load published changes. If blocked, check Founder access and provider settings, review the draft and schedule again. If already published, restore the prior version through History.

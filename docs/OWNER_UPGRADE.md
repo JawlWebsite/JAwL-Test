@@ -49,3 +49,7 @@ Keep JWT verification enabled for verify-proof. Confirm all four update times in
 - In a signed-out browser verify the Spiral hides private photos and shows only approved guest shares. Withdraw sharing and verify access stops.
 - Submit a proposal, open voting and check the displayed weight. Vote, transfer points and verify that weight stays frozen. Check results after the deadline.
 - Complete [all smoke cases](../SMOKE_TESTS.md) before reopening. Record the revision, date and redacted results. A failed check keeps the release on hold.
+
+### Optional publication timer
+
+Ask the administrator to follow the 0050 timer instructions in MIGRATIONS.md after the upgrade checks and separate approval. Confirm the timer works with a harmless test draft in isolation. Keep the timer off when restoring a backup. Review pending drafts and their dates before reactivating it. A delayed draft can publish when the timer resumes.
