@@ -785,6 +785,7 @@ const rows = {
     "אני מסכים/ה לכללי הקהילה ולמדיניות הפרטיות",
     "I accept the community rules and privacy policy",
   ],
+  authenticatorCode: ["קוד מאפליקציית האימות", "Authenticator app code"],
   code: ["קוד", "Code"],
   send: ["שליחה", "Submit"],
   out: ["יציאה", "Log out"],

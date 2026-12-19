@@ -338,3 +338,7 @@
 ## 2026-12-19 · OD7-restore
 
 - Extended postflight and the encrypted local restore comparison to private proof receipts and Storage revision binding.
+
+## 2026-12-19 · QA-mfa
+
+- Added a bilingual explicit authenticator label, numeric direction and one-time-code hint in Founder.tsx and i18n.

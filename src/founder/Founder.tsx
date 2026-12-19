@@ -72,8 +72,14 @@ export function Mfa({
       )}
       {(!additional || qr) && (
         <>
+          <label htmlFor={additional ? "backup-totp" : "founder-totp"}>
+            {t("authenticatorCode")}
+          </label>
           <input
+            id={additional ? "backup-totp" : "founder-totp"}
             inputMode="numeric"
+            autoComplete="one-time-code"
+            dir="ltr"
             placeholder={t("code")}
             value={code}
             onChange={(e) => setCode(e.target.value)}
