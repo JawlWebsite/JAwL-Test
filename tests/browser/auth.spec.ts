@@ -1304,6 +1304,25 @@ test("recovery codes clear on hide and late results cannot reappear after naviga
   await expect(secret).toHaveCount(0);
 });
 
+test("refused recovery code rotation explains the limit and shows no codes", async ({
+  page,
+}) => {
+  await founder(page);
+  await page.route("**/rpc/new_recovery_codes", (r) =>
+    r.fulfill({
+      status: 400,
+      json: { code: "P0001", message: "try later", details: null, hint: null },
+    }),
+  );
+  await page.getByRole("button", { name: "Account", exact: true }).click();
+  await page.getByRole("button", { name: /Create recovery codes/ }).click();
+  await expect(
+    page.getByText(/Too many code changes in the last hour/),
+  ).toBeVisible();
+  await expect(page.getByText(/existing codes were not changed/)).toBeVisible();
+  await expect(page.getByText("Hide codes now")).toHaveCount(0);
+});
+
 test("personal gallery scopes date, category and consent before paging", async ({
   page,
 }) => {

@@ -1,10 +1,10 @@
 # JAwL handover
 
-**OD5-correction · isolated rehearsal only · Codex released. Next migration 0043 unreserved.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**A2-client · isolated rehearsal only · Next OD3. Free migration 0043.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0042. Next migration is 0043. Claude owns any further account recovery implementation. Antigravity has no implementation claim. Gemini data remains excluded pending Founder approval.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0042. Next migration is 0043. Claude owns any further account recovery implementation. Antigravity owns separate UX regression work. Gemini data remains excluded pending Founder approval.
 
 ### Interruption handover · 2026-12-18
 
@@ -21,7 +21,7 @@ Read the 15-point decision in docs/DECISIONS.md and the additions in docs/SPEC.m
 
 ### Recovery checkpoint disposition
 
-Claude completed A2 using d99076f as the starting point. The integrated source supersedes the earlier e3a12ff WIP, the first patch snapshot 0d47245 on wip/integrate-claude-a7c7577 and the instructions below. Do not replay any of them. Further recovery work remains with Claude. The server rejects rotation with "try later" once 40 codes have retired during the preceding hour. The existing client still displays generic uncertainty on RPC failure. Review messaging separately with Claude.
+Claude completed A2 using d99076f as the starting point. The integrated source supersedes the earlier e3a12ff WIP, the first patch snapshot 0d47245 on wip/integrate-claude-a7c7577 and the instructions below. Do not replay any of them. Further recovery work remains with Claude. The server rejects rotation with "try later" once 40 codes have retired during the preceding hour. A2-client now distinguishes refused rotations from ambiguous failures.
 
 ### Interrupted 0036 checkpoint · historical only
 
@@ -31,6 +31,12 @@ Claude completed A2 using d99076f as the starting point. The integrated source s
 - Claude only — resume A2-recovery-audit on dev with the current base SHA. Inspect git diff 7515e4f..d99076f and intervening work. Apply git cherry-pick -n d99076f on a clean development checkout, retaining this newer handover in PROGRESS.md if it conflicts. Do not replace the current roadmap or replay older WIP. Verify the 0036 slot is still free first.
 - Review locking, reserved aliases and replacement identity checks, confirm both old sessions fail and a fresh MFA login works. Assert exact failure reasons and recipient isolation. Add explicit 0036 cases to SMOKE_TESTS.md, docs/MIGRATIONS.md and the docs/RELEASE_CANDIDATE.md matrix. The WIP has version bumps only in those guides. Check backup, postflight and package bounds. Run sh tests/verify.sh per docs/TESTING.md and review all permission changes. Update the three handover files, commit and push dev only after verification.
 - Keep Founder-assisted member recovery and orphan disposition separate pending proof and retention decisions in docs/proposals. Never delete accounts. Real Auth session behavior requires separately authorized isolated testing. No deployment or hosted changes. Resume D1-extension personal photo filtering after this checkpoint.
+
+## A2-client · based on 21012c4
+
+Integrated Claude’s bilingual rotation refusal message and browser test without replaying 0036. RecoveryCodes and i18n build passed with both mocked recovery code tests.
+
+Next OD3. Free migration 0043. No hosted changes.
 
 ## OD5-correction · based on cc8fb97
 

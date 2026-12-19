@@ -709,6 +709,10 @@ const rows = {
     "התצוגה נסגרה. אם לא שמרתם את הקודים, צרו קבוצה חדשה.",
     "The codes were hidden. Generate a new set if you did not save them.",
   ],
+  codesLimit: [
+    "בוצעו יותר מדי שינויי קודים בשעה האחרונה. נסו שוב מאוחר יותר. הקודים הקיימים לא השתנו.",
+    "Too many code changes in the last hour. Try again later. Your existing codes were not changed.",
+  ],
   codesUncertain: [
     "לא ניתן לאמת את מצב הקודים. לאחר חידוש החיבור צרו קודים חדשים או בטלו את כולם.",
     "Code status is uncertain. When reconnected, generate a new set or revoke all codes.",

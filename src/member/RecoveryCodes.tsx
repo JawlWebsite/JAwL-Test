@@ -48,8 +48,13 @@ export function RecoveryCodes({ t }: Screen) {
       )
         set(result);
       else status("codesUncertain");
-    } catch {
-      status("codesUncertain");
+    } catch (error) {
+      // A refused rotation changed nothing: say so instead of the uncertain-result message.
+      status(
+        create && (error as { message?: string })?.message === "try later"
+          ? "codesLimit"
+          : "codesUncertain",
+      );
     } finally {
       working(false);
     }

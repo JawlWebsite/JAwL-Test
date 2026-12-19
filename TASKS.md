@@ -7,7 +7,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 ## P0 · Phase A security and preservation
 - [x] A2-integrate — Integrated Claude’s 0036 recovery history, rotation limit, private notices and owner-only login replacement with matching SQL tests and release guards.
 - [x] A2-recovery-audit — Claude completed 0036 retention, notices, bounded rotation and stricter owner replacement. Further recovery work stays with Claude including the client rotation-limit message.
-- [ ] A2-client (Codex, c5b2e00) — Integrate Claude rotation message only.
+- [x] A2-client — Integrated Claude’s bilingual rotation refusal message and browser test without replaying 0036.
 - [x] A2-visibility — Isolated recovery codes in the account view with rotation confirmation, manual hiding, two-minute expiry and stale response protection.
 - [x] D1-gestures — Added anchored two-finger zoom and pointer dragging to PhotoLayout and Spiral with independent grid and keyboard controls.
 - [x] E1-publication — Separated publication from voting in Governance and 0035 and added vote closure audits.
@@ -62,9 +62,9 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 
 ## Priority · Open Environmental Action Discovery and Community Energy Assessment
 
-**Handover** Codex released all claims. Claude’s 0036 is integrated at 6c92484 and remains Claude’s area. Antigravity is unassigned. Verified implementation 291f98d through 0042. No migration reserved. 0043 is next after a remote claim check. See PROGRESS.md for verification and exact OD3 steps. WIP 53fe1b4 is superseded.
+**Handover** Codex released all claims. Claude’s 0036 is integrated at 6c92484 and remains Claude’s area. Antigravity owns separate QA tests. Verified implementation 291f98d through 0042. No migration reserved. 0043 is next after a remote claim check. See PROGRESS.md for verification and exact OD3 steps. WIP 53fe1b4 is superseded.
 
-Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C1-extension and C1-audit custom actions, alongside B2, D1/D2 and F1. Claude completed 0036 and retains A2 ownership. Codex integrated discovery foundations in **0037**. 0038 adds separate publication. 0039 adds community assessments. 0040 adds independent energy decisions. 0041 adds private promotion. 0042 covers discovery corrections. Claim 0043 before extending the schema. Antigravity has no implementation assignment. Check GitHub before claiming work, avoid concurrent edits to the same files and never integrate research data without Founder approval.
+Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C1-extension and C1-audit custom actions, alongside B2, D1/D2 and F1. Claude completed 0036 and retains A2 ownership. Codex integrated discovery foundations in **0037**. 0038 adds separate publication. 0039 adds community assessments. 0040 adds independent energy decisions. 0041 adds private promotion. 0042 covers discovery corrections. Claim 0043 before extending the schema. Antigravity owns separate QA tests. Check GitHub before claiming work, avoid concurrent edits to the same files and never integrate research data without Founder approval.
 
 - [x] OD0 — Record scope, dependencies and test gates. Original 85 numbered sections retained.
 - [x] OD1 — Added the member Spiral discovery status contract in Spiral, i18n and docs/API.md with one photo per key and no placeholder amounts.
