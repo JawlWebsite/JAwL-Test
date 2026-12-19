@@ -49,6 +49,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] B1-review — Bilingual field comparison, version conflicts, validated history and audited restore. See §77 scenario 16 in docs/TESTING.md.
 - [x] B1-content — Migration 0021, bilingual information sections, public footer, login and registration instructions, structured FAQ, dividers and internal links with validated destinations.
 - [x] B1-appearance — Migration 0022 and bilingual presets for accent, mode, typography and text size. Preview contrast and narrow screen checks in Chromium.
+- [ ] B1-schedule (Codex, a6e2290) — Reserve 0050 for scheduled Studio configuration and content.
 - [ ] B1-extension — Complete §18 image, statistics and layout blocks, uploaded branding, scheduled publication, accessibility review and optional statistics module. Verify remaining §77 Studio scenarios with D1.
 - [x] B2 — Added versioned numeric action designer, visual expression trees, server validation and generated member estimates in migration 0013 and src/energy.
 - [x] B2-templates — Added seven editable action templates, formula summaries, unit conversion examples and tests of coefficient and reward changes across versions.
