@@ -14,3 +14,15 @@ create table storage.objects(bucket_id text references storage.buckets,name text
 alter table storage.objects enable row level security;
 grant usage on schema storage to authenticated,anon;
 grant select,insert on storage.objects to authenticated;
+
+-- Local synthetic object identity and an explicit stand-in for trusted Edge
+-- decoding in legacy SQL fixtures. Gate tests disable this trigger.
+alter table storage.objects add column id uuid default gen_random_uuid(), add column version text default 'fixture';
+create function storage.fixture_decode() returns trigger language plpgsql security definer set search_path=pg_catalog as $$
+begin
+ if new.bucket_id='jawl-proof' and to_regprocedure('public.record_proof(text,uuid,text,text)') is not null then
+  perform public.record_proof(new.name,new.id,new.version,md5(new.name)||md5(new.name));
+ end if;
+ return new;
+end $$;
+create trigger fixture_decode after insert on storage.objects for each row execute function storage.fixture_decode();

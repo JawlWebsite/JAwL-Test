@@ -314,3 +314,7 @@
 ## 2026-12-19 · OD3-image
 
 - Added internal proofFingerprint to the photo Edge module with bounded JPEG decoding and SHA-256 over dimensions and decoded pixels.
+
+## 2026-12-19 · OD3-gate
+
+- Required trusted proof receipts for both new submission paths in 0044.

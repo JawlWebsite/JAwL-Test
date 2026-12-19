@@ -63,3 +63,5 @@ Exactly six additions in tests/expected_privileges.txt after the four-entry isol
 0041 adds authenticated SELECT on discovery_promotions behind Founder MFA RLS and authenticated EXECUTE on promote_discovery with need_founder. No direct writes, anonymous access or service grants.
 
 0043 grants authenticated SELECT on upload_limits under active membership RLS and EXECUTE on set_upload_limit with Founder MFA. Storage insert RLS invokes a private function with authenticated execute but no schema usage. No public counter access.
+
+0044 grants authenticated proof_ticket to check the active caller’s own canonical object and service_role record_proof for the trusted Edge verifier. No user grants on private receipts or fingerprints. The claim trigger requires a matching object revision and one fingerprint per community.

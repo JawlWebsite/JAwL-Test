@@ -31,11 +31,13 @@ F|new_recovery_codes()|authenticated,service_role
 F|photo_path(k uuid)|service_role
 F|preview_action(c uuid, d jsonb, inputs jsonb)|authenticated
 F|promote_discovery(c uuid, event_id uuid, a uuid, d jsonb, inputs jsonb)|authenticated
+F|proof_ticket(c uuid, request_id uuid)|authenticated
 F|propose(c uuid, proposal_id uuid, title text, category text, description text, rationale text, submit boolean)|authenticated
 F|publish_config(c uuid, new_data jsonb, expected_version integer, why text)|authenticated,service_role
 F|rate_ok(k text, max integer, secs integer)|service_role
 F|read_config(c uuid)|anon,authenticated,service_role
 F|read_notice(n uuid)|authenticated
+F|record_proof(p text, oid uuid, rev text, fingerprint text)|service_role
 F|register_username(c uuid, auth_id uuid, uname text, dname text, invite text, accepted boolean, accepted_version integer, reason text)|service_role
 F|registration_backlog(c uuid)|authenticated
 F|reply_report(report_id uuid, answer text)|authenticated

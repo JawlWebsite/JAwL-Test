@@ -82,6 +82,19 @@ done
 for pid in $pids; do wait "$pid"; done
 test "$(sort -u "$work"/debit* | wc -l)" = 1
 $P -f tests/discovery/corrected.sql -f ops/postflight.sql
+$P -f tests/discovery/gate.sql
+race_image(){
+ $P -Atc "set role authenticated; set request.jwt.claims='{\"sub\":\"10000000-0000-0000-0000-000000000002\"}'; select $1"
+}
+c=00000000-0000-0000-0000-000000000001
+race_image "submit_discovery('$c','46000000-0000-0000-0000-000000000001','duplicate')" >"$work/d1" 2>&1 & a=$!
+race_image "submit_report('$c','70000000-0000-0000-0000-000000000001',2,'{\"x1\":1}','duplicate','46000000-0000-0000-0000-000000000002',false,false)" >"$work/d2" 2>&1 & b=$!
+wins=0
+if wait "$a"; then wins=$((wins+1)); else grep -q 'proof unavailable' "$work/d1" || cat "$work/d1"; fi
+if wait "$b"; then wins=$((wins+1)); else grep -q 'proof unavailable' "$work/d2" || cat "$work/d2"; fi
+test "$wins" = 1
+grep -q 'proof unavailable' "$work/d1" "$work/d2"
+$P -c "select ok((select count(*)=1 from proof_claims where proof like '%/46000000-%'),'same pixels can only enter one pathway')"
 $P -f tests/discovery/upload.sql
 wins=0
 pids=""
