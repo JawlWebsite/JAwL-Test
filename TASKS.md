@@ -78,6 +78,7 @@ Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C
 - [x] OD3-image — Added internal proofFingerprint to the photo Edge module with bounded JPEG decoding and SHA-256 over dimensions and decoded pixels.
 - [x] OD3-gate — Required trusted proof receipts for both new submission paths in 0044.
 - [x] OD3-verify — Wired authenticated verify-proof to both upload paths in Reports and updated the four-function upgrade sequence.
+- [ ] QA-current (Codex, d0c90f7) — Address reproduced UX issues and CRLF portability. Antigravity retains new regression coverage.
 - [ ] OD3 — Remaining work includes review of historical and near-duplicate images, granular participation settings and isolated PostgREST and Edge verification. Never expose raw submission text in the guest API.
 - [x] OD4-assess — Added 0039 assessment permissions, scientific proposal validation, separate nonnumeric questions, notification settings and immutable history.
 - [x] OD4-client — Added Founder participation controls, scientific estimate and information-request forms in the member photo viewer and a private contributor history.
