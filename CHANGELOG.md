@@ -374,3 +374,7 @@
 ## 2026-12-19 · Pilot-readiness
 
 - Added [docs/PILOT_READINESS.md](docs/PILOT_READINESS.md) covering the synthetic walkthrough, hosted gates, deferred scope and guarded upgrade from 0006 to 0050.
+
+## 2026-12-19 · Demo-start
+
+- Implemented the isolated local demo shell with all six synthetic identities, the real bilingual Spiral and Studio, versioned disk persistence, seeded wallet reads and a reset button.

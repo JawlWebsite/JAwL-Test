@@ -24,3 +24,18 @@ The browser tests already provide request and response examples for Founder Stud
 ## Proposed Windows startup
 
 Once implemented, install Node.js LTS, open PowerShell in the checkout and run `npm.cmd ci` once, then `npm.cmd run demo`. Open the printed loopback URL in Edge or Chrome, use the role switch in the demo header and stop the server with Ctrl+C. The command should report an occupied port clearly and start with synthetic defaults. Project keys, Supabase accounts and Playwright Inspector are unnecessary.
+
+## Launch the first milestone on Windows
+
+From the checkout on `dev/reconciliation`, install Node.js LTS and run these commands in PowerShell.
+
+```powershell
+npm.cmd ci
+npm.cmd run demo
+```
+
+Open **http://127.0.0.1:4177/** in Edge or Chrome. Use the bilingual demo bar to enter as Guest, any of the five members or Noa, the simulated Founder. Use the app's language control to switch direction. Try the Spiral grid and photo detail, then use Founder Studio to preview, save and publish a title. Switch back to Guest to see the published title. **Reset demo** restores the seed and returns the browser to Guest. Use Ctrl+C to stop the server.
+
+The server uses simulated identities, three staged JPEG illustrations and an ignored `.jawl-demo/state.json` for Studio history. Role and display preferences stay in the demo browser. A separate Vite config pins the API to loopback and blocks external resources. The local Studio handlers support drafts, publication and rollback with version checks. Configuration schema enforcement remains in the production backend. Wallet balances are read-only. Reporting, Discovery submissions, assessments, approvals, transfers, voting and scheduled publication are later milestones. Unsupported API operations return a local error.
+
+The next checkpoint should connect the catalog report and proof upload to Founder review and the demo ledger, then add Discovery and community review against the same state. Use the scenario IDs and amounts in [DEMO_SCENARIOS.md](DEMO_SCENARIOS.md).

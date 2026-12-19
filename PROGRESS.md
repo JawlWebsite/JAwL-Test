@@ -1,6 +1,6 @@
 # JAwL handover
 
-**Pilot-readiness · isolated rehearsal only · Claim released. Next migration 0051 free after rechecking. Start with the local walkthrough. A4-live isolated recovery rehearsal requires separate approval.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**Demo-start · isolated rehearsal only · Claim released. Next demo milestone is catalog reporting, private proof and Founder approval. No migration used. Next schema migration remains 0051 after checking reservations.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
@@ -32,6 +32,12 @@ Claude completed A2 using d99076f as the starting point. The integrated source s
 - Claude only — resume A2-recovery-audit on dev with the current base SHA. Inspect git diff 7515e4f..d99076f and intervening work. Apply git cherry-pick -n d99076f on a clean development checkout, retaining this newer handover in PROGRESS.md if it conflicts. Do not replace the current roadmap or replay older WIP. Verify the 0036 slot is still free first.
 - Review locking, reserved aliases and replacement identity checks, confirm both old sessions fail and a fresh MFA login works. Assert exact failure reasons and recipient isolation. Add explicit 0036 cases to SMOKE_TESTS.md, docs/MIGRATIONS.md and the docs/RELEASE_CANDIDATE.md matrix. The WIP has version bumps only in those guides. Check backup, postflight and package bounds. Run sh tests/verify.sh per docs/TESTING.md and review all permission changes. Update the three handover files, commit and push dev only after verification.
 - Keep Founder-assisted member recovery and orphan disposition separate pending proof and retention decisions in docs/proposals. Never delete accounts. Real Auth session behavior requires separately authorized isolated testing. No deployment or hosted changes. Resume D1-extension personal photo filtering after this checkpoint.
+
+## Demo-start · based on 40e54af
+
+Implemented the isolated local demo shell with all six synthetic identities, the real bilingual Spiral and Studio, versioned disk persistence, seeded wallet reads and a reset button. Launch with npm run demo. Source in demo/ and Windows walkthrough in docs/INTERACTIVE_DEMO_PLAN.md. Passed npm test, production build and focused Chromium walkthrough for roles, two directions, gallery visibility, Studio and reset, with zero external browser requests. Verified persistence across two separate Vite processes using local API calls. Windows command syntax was reviewed and runtime was exercised on Linux. Unsupported workflow mutations remain local errors. Supersedes WIP d113e8e.
+
+Claim released. Next demo milestone is catalog reporting, private proof and Founder approval. No migration used. Next schema migration remains 0051 after checking reservations. No hosted changes.
 
 ## Pilot-readiness · based on 8ac2d6a
 
