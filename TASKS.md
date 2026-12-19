@@ -3,6 +3,7 @@
 Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. All unchecked items are open and unclaimed. Add agent, base SHA and scope beside an ID while working. Mark complete only with evidence in PROGRESS. Priorities below follow risk and §84 dependencies. Apply §§1–3, 8, 11–15 and 73–80 throughout.
 
 - [x] W1 — Reconcile source, migrations and tests. Establish shared checkpoints and isolated SQL tests.
+- [ ] Pilot-readiness (Codex, 370be95) — Documentation only. Assess synthetic exploration and 0006 to 0050 gates.
 
 ## P0 · Phase A security and preservation
 - [x] A2-integrate — Integrated Claude’s 0036 recovery history, rotation limit, private notices and owner-only login replacement with matching SQL tests and release guards.
