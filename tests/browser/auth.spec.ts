@@ -2182,3 +2182,77 @@ test("Designer explains incompatible units and missing conversions", async ({
     "התוצאה חייבת להיות בג׳אול",
   );
 });
+
+test("Catalog policies preview and save independently before explicit action binding", async ({
+  page,
+}) => {
+  await founder(page);
+  const editor = page.locator(".designer"),
+    policy = editor.locator(".catalogRewards");
+  const terms = {
+    rate: 1000,
+    cap: 2,
+    dailyCap: 3,
+    weeklyCap: 7,
+    rounding: "down",
+  };
+  await page.route("**/rest/v1/catalog_rewards?*", (r) =>
+    r.fulfill({ json: [] }),
+  );
+  await page.route("**/rpc/preview_catalog_reward", (r) =>
+    r.fulfill({ json: "1.234" }),
+  );
+  await page.route("**/rpc/save_catalog_reward", (r) => {
+    expect(r.request().postDataJSON()).toMatchObject({
+      terms,
+      joules: "1234.9",
+      expected: 0,
+      confirmed: "1.234",
+    });
+    return r.fulfill({ json: 1 });
+  });
+  await page.route("**/rpc/preview_action", (r) => {
+    expect(r.request().postDataJSON().d).toMatchObject({
+      ...terms,
+      rewardPolicy: 1,
+    });
+    return r.fulfill({ json: { joules: "5040000", points: "2" } });
+  });
+  await editor.locator(":scope > summary").click();
+  await editor
+    .getByRole("combobox", { name: "New action from template" })
+    .selectOption("quantityCoeff");
+  await policy.locator("summary").click();
+  await policy.getByLabel("JAwL cap per action").fill("2");
+  await policy.getByLabel("Daily JAwL limit").fill("3");
+  await policy.getByLabel("Weekly JAwL limit").fill("1");
+  await policy.getByLabel("Reward rounding").selectOption("down");
+  const preview = policy.getByText("Preview policy reward"),
+    save = policy.getByText("Save new policy version");
+  await expect(preview).toBeDisabled();
+  await policy.getByLabel("Weekly JAwL limit").fill("7");
+  await preview.click();
+  await expect(save).toBeEnabled();
+  await policy.getByLabel("Sample savings in joules").fill("1234.9");
+  await expect(save).toBeDisabled();
+  await preview.click();
+  await save.click();
+  const apply = policy.getByText(/Apply to current action/);
+  await expect(apply).toBeVisible();
+  const actionTerms = editor.getByRole("group", {
+    name: "Action reward terms",
+    exact: true,
+  });
+  await expect(actionTerms.getByLabel("Joules per JAwL")).toBeEnabled();
+  await apply.click();
+  await expect(actionTerms.getByLabel("Joules per JAwL")).toBeDisabled();
+  await policy.locator("summary").click();
+  await editor.getByText("Calculate estimate", { exact: true }).click();
+  await expect(editor.getByRole("status")).toContainText("5040000 J · 2 JAwL");
+  await editor.getByText(/Use individual action terms/).click();
+  await expect(
+    editor.getByRole("button", { name: "Publish", exact: true }),
+  ).toBeDisabled();
+  await page.locator(".locale").click();
+  await expect(policy.locator("summary")).toContainText("מדיניות תגמול לקטלוג");
+});

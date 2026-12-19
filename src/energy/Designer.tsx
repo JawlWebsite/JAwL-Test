@@ -1,3 +1,4 @@
+import { CatalogRewards } from "./CatalogRewards";
 import { Promotion, type Origin } from "./Promotion";
 import { Limits, type RewardLimits } from "./RewardLimits";
 import { SourceEditor, SourceList, type Sources } from "./Sources";
@@ -785,37 +786,49 @@ export function Designer({ t }: Screen) {
           fields={[...d.fields, ...(d.coefficients ?? [])]}
           change={(formula) => change({ formula })}
         />
-        <label>
-          {t("rate")}
-          <input
-            type="number"
-            value={d.rate}
-            onChange={(e) => change({ rate: +e.target.value })}
-          />
-        </label>
-        <label>
-          {t("rounding")}
-          <select
-            value={d.rounding ?? "nearest"}
-            onChange={(e) =>
-              change({
-                rounding: e.target.value === "down" ? "down" : "nearest",
-              })
-            }
+        <CatalogRewards t={t} apply={change} />
+        {d.rewardPolicy && (
+          <button
+            type="button"
+            onClick={() => change({ rewardPolicy: undefined })}
           >
-            <option value="nearest">{t("nearestPoint")}</option>
-            <option value="down">{t("floorPoint")}</option>
-          </select>
-        </label>
-        <label>
-          {t("cap")}
-          <input
-            type="number"
-            value={d.cap}
-            onChange={(e) => change({ cap: +e.target.value })}
-          />
-        </label>
-        <Limits data={d} t={t} change={change} />
+            {t("unlinkPolicy")} · v{d.rewardPolicy}
+          </button>
+        )}
+        <fieldset disabled={!!d.rewardPolicy}>
+          <legend>{t("actionTerms")}</legend>
+          <label>
+            {t("rate")}
+            <input
+              type="number"
+              value={d.rate}
+              onChange={(e) => change({ rate: +e.target.value })}
+            />
+          </label>
+          <label>
+            {t("rounding")}
+            <select
+              value={d.rounding ?? "nearest"}
+              onChange={(e) =>
+                change({
+                  rounding: e.target.value === "down" ? "down" : "nearest",
+                })
+              }
+            >
+              <option value="nearest">{t("nearestPoint")}</option>
+              <option value="down">{t("floorPoint")}</option>
+            </select>
+          </label>
+          <label>
+            {t("cap")}
+            <input
+              type="number"
+              value={d.cap}
+              onChange={(e) => change({ cap: +e.target.value })}
+            />
+          </label>
+          <Limits data={d} t={t} change={change} />
+        </fieldset>
         <label>
           <input
             type="checkbox"
@@ -957,6 +970,17 @@ export function Estimates({ t }: Screen) {
             <Guidance guide={action.definition.guide} t={t} />
             <p>{action.definition.assumptions}</p>
             <SourceList t={t} data={action.definition} />
+            {action.definition.rewardPolicy && (
+              <p>
+                {t("rate")} · {action.definition.rate} · {t("cap")} ·{" "}
+                {action.definition.cap} ·{" "}
+                {t(
+                  action.definition.rounding === "down"
+                    ? "floorPoint"
+                    : "nearestPoint",
+                )}
+              </p>
+            )}
             <Limits data={action.definition} t={t} />
             <p className="formulaSummary">
               {t("expression")}
