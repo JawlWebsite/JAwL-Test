@@ -83,6 +83,7 @@ Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C
 - [x] OD4-assess — Added 0039 assessment permissions, scientific proposal validation, separate nonnumeric questions, notification settings and immutable history.
 - [x] OD4-client — Added Founder participation controls, scientific estimate and information-request forms in the member photo viewer and a private contributor history.
 - [x] OD4-dialogue — Added 0045 for private contributor answers, immutable linked revisions and audited Founder hide or restore.
+- [ ] OD4-interface (Codex, cd60cd5) — Bilingual history, replies and moderation.
 - [ ] OD4 — Remaining work includes per-assessment moderation, explicit revision links and information replies. Immutable submissions, questions and participation controls landed in 0039 and OD4-client.
 - [x] OD5-energy — Added 0040 for versioned discovery terms and one immutable decision per discovery.
 - [x] OD5-client — Connected Founder reward policy settings, source selection, manual calculation revisions, separate energy outcomes and exact confirmation.
