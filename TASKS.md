@@ -92,6 +92,7 @@ Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C
 - [x] OD6-promotion — Added guarded 0041 for private, audited promotion to a reproducible inactive draft.
 - [x] OD6-client — Connected bilingual Designer to private approved calculations with manual mapping, required sources, exact preview and separate publication.
 - [x] OD6 — Founder Studio promotion into an inactive action draft through Designer with validated formula tree, named coefficients, units, references and evidence rules. Exclude private identifiers and text. Require preview and explicit publication. Retain versioned origin without re-crediting.
+- [ ] OD7-restore (Codex, f35f07b) — Check proof identities, private schema restore and admission guards.
 - [ ] OD7 — Complete SMOKE_TESTS OD1–OD10, role and privilege diffs, concurrency, browser, no-code and catalog regressions, populated upgrade and backup restoration. Update release order for SQL, Storage and photo Edge, client, then optional activation. Obtain explicit approval before any hosted operation.
 
 ## P2 · Functional community release
