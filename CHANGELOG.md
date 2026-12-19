@@ -370,3 +370,7 @@
 ## 2026-12-19 · B1-schedule
 
 - Added bilingual scheduled publication of saved Studio settings and content in 0050 with preview, UTC confirmation, cancellation, Founder MFA, revalidation and audited history.
+
+## 2026-12-19 · Pilot-readiness
+
+- Added [docs/PILOT_READINESS.md](docs/PILOT_READINESS.md) covering the synthetic walkthrough, hosted gates, deferred scope and guarded upgrade from 0006 to 0050.

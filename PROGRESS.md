@@ -1,6 +1,6 @@
 # JAwL handover
 
-**B1-schedule · isolated rehearsal only · Claim released. Migration 0051 free after rechecking. After separate authorization follow docs/MIGRATIONS.md for timer setup and B50 in isolation. Otherwise resume B1-extension layout blocks on request.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**Pilot-readiness · isolated rehearsal only · Claim released. Next migration 0051 free after rechecking. Start with the local walkthrough. A4-live isolated recovery rehearsal requires separate approval.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
@@ -32,6 +32,12 @@ Claude completed A2 using d99076f as the starting point. The integrated source s
 - Claude only — resume A2-recovery-audit on dev with the current base SHA. Inspect git diff 7515e4f..d99076f and intervening work. Apply git cherry-pick -n d99076f on a clean development checkout, retaining this newer handover in PROGRESS.md if it conflicts. Do not replace the current roadmap or replay older WIP. Verify the 0036 slot is still free first.
 - Review locking, reserved aliases and replacement identity checks, confirm both old sessions fail and a fresh MFA login works. Assert exact failure reasons and recipient isolation. Add explicit 0036 cases to SMOKE_TESTS.md, docs/MIGRATIONS.md and the docs/RELEASE_CANDIDATE.md matrix. The WIP has version bumps only in those guides. Check backup, postflight and package bounds. Run sh tests/verify.sh per docs/TESTING.md and review all permission changes. Update the three handover files, commit and push dev only after verification.
 - Keep Founder-assisted member recovery and orphan disposition separate pending proof and retention decisions in docs/proposals. Never delete accounts. Real Auth session behavior requires separately authorized isolated testing. No deployment or hosted changes. Resume D1-extension personal photo filtering after this checkpoint.
+
+## Pilot-readiness · based on 8ac2d6a
+
+Added [docs/PILOT_READINESS.md](docs/PILOT_READINESS.md) covering the synthetic walkthrough, hosted gates, deferred scope and guarded upgrade from 0006 to 0050. Implementation remains at 370be95. Documentation only. Checked seven sections, internal links and three Playwright filters. Two focused mocked Chromium checks passed for branded draft publication and wallet retry. Windows Inspector steps and hosted flows were not run. No full suite or package generated.
+
+Claim released. Next migration 0051 free after rechecking. Start with the local walkthrough. A4-live isolated recovery rehearsal requires separate approval. No hosted changes.
 
 ## B1-schedule · based on 94d29c8
 
