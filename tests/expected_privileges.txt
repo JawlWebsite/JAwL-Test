@@ -1,3 +1,4 @@
+F|answer_assessment(a uuid, body text)|authenticated
 F|apply_ledger()|service_role
 F|ask_review(c uuid, category text, photo uuid, explanation text)|authenticated
 F|check_config()|service_role
@@ -25,6 +26,7 @@ F|list_invites(c uuid)|authenticated,service_role
 F|live_login()|authenticated
 F|mark_welcomed(c uuid)|authenticated,service_role
 F|me()|authenticated,service_role
+F|moderate_assessment(a uuid, expected integer, hide boolean, why text)|authenticated
 F|my_wallet(c uuid, before_id bigint)|authenticated
 F|need_founder(c uuid)|authenticated,service_role
 F|new_recovery_codes()|authenticated,service_role
@@ -47,6 +49,7 @@ F|review_discovery_photo(event_id uuid, approve boolean, why text)|authenticated
 F|review_proposal(p uuid, decision text, why text)|authenticated
 F|review_quote(report_id uuid, joules numeric)|authenticated
 F|review_report(report_id uuid, decision text, reason text, joules numeric, expected_points numeric, allow_photo boolean)|authenticated
+F|revise_assessment(a uuid, request_id uuid, joules numeric, evidence jsonb)|authenticated
 F|revoke_invite(c uuid, invite_id uuid)|authenticated,service_role
 F|revoke_recovery_codes()|authenticated
 F|revoke_sessions(u uuid)|service_role
@@ -74,7 +77,10 @@ F|vote(p uuid, choice boolean)|authenticated
 F|withdraw_discovery(event_id uuid)|authenticated
 F|withdraw_photo(report_id uuid)|authenticated
 T|action_versions|authenticated|select
+T|assessment_answers|authenticated|select
+T|assessment_moderation|authenticated|select
 T|assessment_policies|authenticated|select
+T|assessment_revisions|authenticated|select
 T|assets|authenticated|select
 T|assets|service_role|select,insert,update,delete,truncate
 T|audit_log|authenticated|select

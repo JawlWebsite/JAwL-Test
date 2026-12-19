@@ -326,3 +326,7 @@
 ## 2026-12-19 · QA-current
 
 - Fixed mirrored thresholds, narrow metrics, control labels and CRLF workflow parsing after reproducing on d0c90f7.
+
+## 2026-12-19 · OD4-dialogue
+
+- Added 0045 for private contributor answers, immutable linked revisions and audited Founder hide or restore.

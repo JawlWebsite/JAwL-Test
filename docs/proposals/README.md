@@ -65,3 +65,5 @@ Exactly six additions in tests/expected_privileges.txt after the four-entry isol
 0043 grants authenticated SELECT on upload_limits under active membership RLS and EXECUTE on set_upload_limit with Founder MFA. Storage insert RLS invokes a private function with authenticated execute but no schema usage. No public counter access.
 
 0044 grants authenticated proof_ticket to check the active caller’s own canonical object and service_role record_proof for the trusted Edge verifier. No user grants on private receipts or fingerprints. The claim trigger requires a matching object revision and one fingerprint per community.
+
+0045 adds authenticated SELECT on assessment_moderation for MFA staff, assessment_answers for existing viewers of the question and assessment_revisions for viewers of both endpoints. Authenticated EXECUTE on moderate_assessment requires Founder MFA, answer_assessment requires the active contributor, and revise_assessment requires the original active assessor with current participation and quota checks. The restrictive policy uses a private helper without schema usage. No direct writes or new service or guest grants.

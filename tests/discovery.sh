@@ -68,6 +68,13 @@ test "$wins" = 1
 echo "PASS assessment limit under concurrent submissions"
 $P -f tests/discovery/energy.sql
 pids=""
+for i in $(seq 1 6); do
+ $P -Atc "set role authenticated; set request.jwt.claims='{\"sub\":\"10000000-0000-0000-0000-000000000002\"}'; select answer_assessment(id,'2 kWh') from energy_assessments where evidence->>'question'='Meter reading?'" >"$work/reply$i" &
+ pids="$pids $!"
+done
+for pid in $pids; do wait "$pid"; done
+$P -f tests/discovery/dialogue.sql
+pids=""
 for i in $(seq 1 10); do
  $P -Atc "set role authenticated; set request.jwt.claims='{\"sub\":\"10000000-0000-0000-0000-000000000001\",\"aal\":\"aal2\"}'; select test_approve()" >"$work/approval$i" &
  pids="$pids $!"
