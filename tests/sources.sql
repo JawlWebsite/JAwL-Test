@@ -11,6 +11,8 @@ set role authenticated;
 set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000007","aal":"aal2"}';
 select ok((preview_action(:c,:'d',:'sample')->>'joules')::numeric=12000000,'named car and bus coefficients');
 \ir conditions.sql
+select denied(format('select preview_action(%L,%L,%L)',:c,jsonb_set(:'d','{coefficients,1,unit}','"J/h"'),:'sample'),'incompatible formula units');
+select denied(format('select preview_action(%L,%L,%L)',:c,jsonb_set(:'d','{fields,0,unit}','"min"'),:'sample'),'formula must yield joules');
 select denied(format('select preview_action(%L,%L,%L)',:c,v,:'sample'),reason) from (values
  (:'d'::jsonb#-'{coefficients,1}','missing coefficient'),
  (:'d'::jsonb#-'{coefficients,0,source}','invalid coefficient'),

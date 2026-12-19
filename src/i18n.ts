@@ -585,6 +585,18 @@ const rows = {
   enabled: ["הצגה לחברים", "Available to members"],
   sample: ["ערכי בדיקה", "Test inputs"],
   estimate: ["חישוב אומדן", "Calculate estimate"],
+  unitsMismatch: [
+    "היחידות אינן תואמות. בדקו חיבור, חיסור, מינימום, מקסימום, השוואות ושתי תוצאות התנאי.",
+    "Units do not match. Check addition, subtraction, minimum, maximum, comparisons and both conditional results.",
+  ],
+  needsJoules: [
+    "התוצאה חייבת להיות בג׳אול. הכפילו ואט־שעה ב־3600, ואט־דקה ב־60 או קוט״ש ב־3600000.",
+    "The result must be in joules. Multiply watt-hours by 3600, watt-minutes by 60 or kWh by 3600000.",
+  ],
+  unitReview: [
+    "הבדיקה משתמשת ביחידות הבסיס של השדות. בדקו ידנית קבועים, יחידות מותאמות ומקורות. עדיף להגדיר מקדמים עם שם ויחידה, למשל J/km.",
+    "Checks use the base field units. Review bare constants, custom units and sources manually. Prefer named coefficients with units such as J/km.",
+  ],
   formulaError: [
     "בדקו את השדות, הגבולות, הנוסחה והגרסה.",
     "Check fields, answers, limits, formula and version.",

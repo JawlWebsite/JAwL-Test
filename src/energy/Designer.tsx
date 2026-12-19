@@ -395,6 +395,7 @@ export function Designer({ t }: Screen) {
   const [action, edit] = useState<Action>(newAction);
   const [quote, show] = useState<Quote | null>(null);
   const [error, fail] = useState(false);
+  const [unitIssue, explain] = useState("");
   const [busy, working] = useState(false);
   const d = action.definition;
   const change = (patch: Partial<Definition>) => {
@@ -414,6 +415,7 @@ export function Designer({ t }: Screen) {
     if (publish && !confirm(t("confirmPublish"))) return;
     working(true);
     fail(false);
+    explain("");
     try {
       const args = { c: C, d, inputs: action.sample };
       if (publish === undefined)
@@ -439,7 +441,15 @@ export function Designer({ t }: Screen) {
         list(await catalog(false));
         window.dispatchEvent(new Event("catalog-change"));
       }
-    } catch {
+    } catch (e) {
+      const reason = (e as { message?: string })?.message;
+      explain(
+        reason === "incompatible formula units"
+          ? "unitsMismatch"
+          : reason === "formula must yield joules"
+            ? "needsJoules"
+            : "",
+      );
       fail(true);
     } finally {
       working(false);
@@ -764,6 +774,7 @@ export function Designer({ t }: Screen) {
           change={change}
         />
         <h3>{t("expression")}</h3>
+        <p>{t("unitReview")}</p>
         <p>{t("unitReminder")}</p>
         <p className="card formulaSummary" dir="ltr">
           {describe(d.formula, [...d.fields, ...(d.coefficients ?? [])], lang)}
@@ -850,7 +861,7 @@ export function Designer({ t }: Screen) {
           </button>
         </div>
       </fieldset>
-      {error && <p role="alert">{t("formulaError")}</p>}
+      {error && <p role="alert">{t(unitIssue || "formulaError")}</p>}
     </details>
   );
 }

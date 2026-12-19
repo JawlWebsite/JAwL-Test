@@ -4,7 +4,7 @@
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0046. Next migration is 0047. Claude owns any further account recovery implementation. Antigravity owns separate UX regression work. Gemini data remains excluded pending Founder approval.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0046. Next migration is 0048. Claude owns any further account recovery implementation. Antigravity owns separate UX regression work. Gemini data remains excluded pending Founder approval.
 
 ### Shared handover · 2026-12-19
 

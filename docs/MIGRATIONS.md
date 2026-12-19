@@ -1,6 +1,6 @@
 # Safe incremental updates
 
-Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0046 order, gates and checks. The ops SQL files only read the selected database.
+Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0047 order, gates and checks. The ops SQL files only read the selected database.
 
 These are instructions for isolated rehearsal. Live Supabase, secrets, functions and site changes require explicit founder approval. Never reset an existing installation or remove accounts to make an upgrade pass.
 
@@ -67,3 +67,5 @@ Local coverage uses PostgreSQL 17 with synthetic Supabase tables. tests/run.sh c
 0045 adds append-only assessment moderation, revisions and question replies. Earlier assessments retain their existing audience until moderated. Existing approvals are unchanged.
 
 0046 extends the two private arithmetic functions without changing their signatures or grants. No data migration or repricing. Existing formulas use the same binary operators. Keep old clients out of service before publishing comparison formulas.
+
+0047 validates units in preview_action and save_action after normal validation. Applies to new drafts, publications and promotions only. The existing action_quote and estimate_action paths remain unchanged. A previously published definition may need unit corrections before creating another version. There is no backfill, reward recalculation or privilege expansion.
