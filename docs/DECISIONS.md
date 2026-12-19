@@ -63,3 +63,7 @@ Approved product scope, effective immediately. This extends the original 85 sect
 15. Provide Hebrew RTL and English LTR throughout, including accessibility, status, errors, notices and confirmations.
 
 Gemini Neon research remains unapproved for production use. No new scientific factor, reward rate, membership privilege or live access is authorized by this decision.
+
+## Founder amendment · Global Currency Policy
+
+The Founder may publish a global number of physical joules per JAwL Energy after MFA, preview and explicit confirmation. Start at 1,000. Both catalog reports and Open Discovery pin the current version at submission. Physical joules, review requirements, rounding and reward limits remain separate. Preserve pending and historical records, balances, approved awards and voting snapshots. This supersedes fixed conversion and action-specific rates for future submissions. No overrides, scheduling or automatic governance changes. Keep the original specification intact.

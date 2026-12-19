@@ -64,6 +64,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] B2-conditional-ui — Connected bilingual visual comparisons and two result branches to Designer, protected coefficient references and rendered shared formula summaries.
 - [x] B2-dimensions — Added automatic unit checks to Founder previews and new versions in 0047 with bilingual Designer feedback.
 - [x] B2-policy — Added independent catalog reward versions in 0048 with MFA, exact preview confirmation, rounding and per-action, daily and weekly caps.
+- [ ] Global-rate (Codex, b630243) — Reserve 0049 for global currency policy.
 - [ ] B2-extension — Add custom unit algebra and explicit conversion factors, fixed and individually reviewed outcomes, scheduled changes and full §33–35 validation. Ensure no retroactive changes.
 
 ## Priority · Open Environmental Action Discovery and Community Energy Assessment
