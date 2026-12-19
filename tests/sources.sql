@@ -10,6 +10,7 @@ select gen_random_uuid() as id,gen_random_uuid() as proof,
 set role authenticated;
 set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000007","aal":"aal2"}';
 select ok((preview_action(:c,:'d',:'sample')->>'joules')::numeric=12000000,'named car and bus coefficients');
+\ir conditions.sql
 select denied(format('select preview_action(%L,%L,%L)',:c,v,:'sample'),reason) from (values
  (:'d'::jsonb#-'{coefficients,1}','missing coefficient'),
  (:'d'::jsonb#-'{coefficients,0,source}','invalid coefficient'),

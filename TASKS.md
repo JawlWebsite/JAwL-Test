@@ -58,14 +58,14 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] B2-custom-units — Added bilingual alternative entry units and conversion factors to numeric fields in 0030, Designer, Reports and i18n.
 - [x] B2-review — Added bilingual Studio help and shared readable formulas with pinned rate, cap and rounding in Reports.
 - [x] B2-proof — Added versioned photo confirmations to submission and review in 0029, Designer, Guide, Reports and i18n.
-- [ ] B2-condition (Codex, 29f3d22) — Reserve 0046 for safe comparison and result branches in §34.
+- [x] B2-condition — Added 0046 for strict, inclusive and equality comparisons with two validated result expressions.
 - [ ] B2-extension — Add independent reward policies and limits, conditional operations, additional unit checks, fixed and individually reviewed outcomes, scheduled changes and full §33–35 validation. Ensure no retroactive changes.
 
 ## Priority · Open Environmental Action Discovery and Community Energy Assessment
 
-**Handover** Codex released all claims. Claude’s 0036 is integrated at 6c92484 and remains Claude’s area. Antigravity owns separate QA tests. Verified database cd60cd5 through 0045. 0046 reserved for B2-condition. See PROGRESS.md for verification and exact next steps. WIP 53fe1b4 is superseded.
+**Handover** Codex released all claims. Claude’s 0036 is integrated at 6c92484 and remains Claude’s area. Antigravity owns separate QA tests. Verified database cd60cd5 through 0045. Next free migration 0047. See PROGRESS.md for verification and exact next steps. WIP 53fe1b4 is superseded.
 
-Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C1-extension and C1-audit custom actions, alongside B2, D1/D2 and F1. Claude completed 0036 and retains A2 ownership. Codex integrated discovery foundations in **0037**. 0038 adds separate publication. 0039 adds community assessments. 0040 adds independent energy decisions. 0041 adds private promotion. 0042 covers discovery corrections. Claim 0046 before extending the schema. Antigravity owns separate QA tests. Check GitHub before claiming work, avoid concurrent edits to the same files and never integrate research data without Founder approval.
+Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C1-extension and C1-audit custom actions, alongside B2, D1/D2 and F1. Claude completed 0036 and retains A2 ownership. Codex integrated discovery foundations in **0037**. 0038 adds separate publication. 0039 adds community assessments. 0040 adds independent energy decisions. 0041 adds private promotion. 0042 covers discovery corrections. Claim 0047 before extending the schema. Antigravity owns separate QA tests. Check GitHub before claiming work, avoid concurrent edits to the same files and never integrate research data without Founder approval.
 
 - [x] OD0 — Record scope, dependencies and test gates. Original 85 numbered sections retained.
 - [x] OD1 — Added the member Spiral discovery status contract in Spiral, i18n and docs/API.md with one photo per key and no placeholder amounts.

@@ -342,3 +342,7 @@
 ## 2026-12-19 · QA-mfa
 
 - Added a bilingual explicit authenticator label, numeric direction and one-time-code hint in Founder.tsx and i18n.
+
+## 2026-12-19 · B2-condition
+
+- Added 0046 for strict, inclusive and equality comparisons with two validated result expressions.
