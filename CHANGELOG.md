@@ -354,3 +354,7 @@
 ## 2026-12-19 · A2-review19
 
 - Reviewed Claude’s recovery draft and added permanent interruption procedures in AGENTS.md.
+
+## 2026-12-19 · B2-dimensions
+
+- Added automatic unit checks to Founder previews and new versions in 0047 with bilingual Designer feedback.

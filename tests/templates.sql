@@ -20,6 +20,7 @@ select fails(format('select preview_action(%L,%L,%L)',:c,d,'{"x1":1,"x2":2}'))
  from examples where key='energyDifference';
 create temporary table previews as select id,preview_action(:c,d,sample) as quote from examples;
 select save_action(:c,id,0,d,sample,true) from examples;
+\ir dimensions.sql
 set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000002"}';
 select ok(estimate_action(:c,id,1,sample)=quote,'member template quote '||key) from examples join previews using(id);
 set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000007","aal":"aal2"}';

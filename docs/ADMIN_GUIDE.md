@@ -148,3 +148,13 @@ Set the daily UTC allowance per account in Founder Studio. The default is 50 and
 1. In the formula editor choose **If greater than**, **If at least** or **If equal to**. The first comparison wraps the existing expression as **If true**. Review the default threshold and the zero in **If false**. Changing the comparison keeps both results.
 2. Choose the measurement and threshold in the same unit. Both results must use the same output unit. The editor does not infer dimensional compatibility. Enter a source for the threshold and each coefficient.
 3. Test inputs below, at and above the threshold. Both branches are evaluated for safety. A conditional cannot protect a division by zero. Set a valid input range or use another validated formula. Test the reward cap separately. Each edit requires another preview before publication.
+
+### Check units before saving
+
+Use the same base units on both sides of a comparison, sum, difference, minimum or maximum. Both results of a condition need compatible units. Entry units are converted to the base field unit before calculation. Do not convert a second time.
+
+- For watts and hours, multiply the product by 3600. For watts and minutes use 60. Multiply kWh by 3600000.
+- For distance in km use a named J/km coefficient. A J/item coefficient matches count. Verify the cited factor and scope yourself.
+- If a valid formula is rejected, use a supported template with explicit conversions. The first check recognizes common products and ratios, not arbitrary algebraic rearrangements. Plain numeric constants and legacy implicit factors such as kilometres times a number require manual scientific review. Custom unit labels do not establish conversion accuracy.
+
+A rejected edit leaves the prior version in place. Correct the new draft and preview again.

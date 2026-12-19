@@ -2154,3 +2154,31 @@ test("Founder adds a conditional result, changes the threshold and previews agai
   await expect(editor.locator(".formulaSummary")).toContainText("> 2 then");
   await expect(editor.locator(".formulaSummary")).toContainText("5040000");
 });
+
+test("Designer explains incompatible units and missing conversions", async ({
+  page,
+}) => {
+  await founder(page);
+  const editor = page.locator(".designer");
+  await editor.locator(":scope > summary").click();
+  await editor
+    .getByRole("combobox", { name: "New action from template" })
+    .selectOption("powerHours");
+  let message = "incompatible formula units";
+  await page.route("**/rpc/preview_action", (r) =>
+    r.fulfill({ status: 400, json: { code: "P0001", message } }),
+  );
+  const preview = editor.getByRole("button", { name: "Calculate estimate" });
+  await preview.click();
+  await expect(editor.getByRole("alert")).toContainText("Units do not match");
+  message = "formula must yield joules";
+  await preview.click();
+  await expect(editor.getByRole("alert")).toContainText("watt-hours by 3600");
+  await expect(
+    editor.getByRole("button", { name: "Publish", exact: true }),
+  ).toBeDisabled();
+  await page.locator(".locale").click();
+  await expect(editor.getByRole("alert")).toContainText(
+    "התוצאה חייבת להיות בג׳אול",
+  );
+});
