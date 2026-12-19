@@ -1,6 +1,7 @@
 F|answer_assessment(a uuid, body text)|authenticated
 F|apply_ledger()|service_role
 F|ask_review(c uuid, category text, photo uuid, explanation text)|authenticated
+F|cancel_config(c uuid, job uuid)|authenticated
 F|check_config()|service_role
 F|close_vote(p uuid)|authenticated
 F|complete_registration(c uuid, uname text, dname text, invite text, accepted boolean, accepted_version integer, reason text)|authenticated
@@ -60,6 +61,7 @@ F|rollback_config(c uuid, to_version integer, expected_version integer)|authenti
 F|save_action(c uuid, a uuid, expected_version integer, d jsonb, inputs jsonb, publish boolean)|authenticated
 F|save_catalog_reward(c uuid, expected integer, terms jsonb, joules numeric, confirmed numeric)|authenticated
 F|save_config_draft(c uuid, new_data jsonb, expected_version integer)|authenticated
+F|schedule_config(c uuid, expected integer, due_at timestamp with time zone)|authenticated
 F|set_assessment_policy(c uuid, expected integer, estimates boolean, questions boolean, notices boolean, daily_limit integer)|authenticated
 F|set_discovery_policy(c uuid, expected integer, enabled boolean, daily_limit integer)|authenticated
 F|set_discovery_rewards(c uuid, expected integer, rate numeric, cap numeric, rounding text, daily numeric, weekly numeric)|authenticated
@@ -97,6 +99,7 @@ T|communities|authenticated|select
 T|communities|service_role|select,insert,update,delete,truncate
 T|community_roles|authenticated|select
 T|community_roles|service_role|select,insert,update,delete,truncate
+T|config_schedule|authenticated|select
 T|config_versions|authenticated|select
 T|config_versions|service_role|select,insert,update,delete,truncate
 T|currency_rates|authenticated|select

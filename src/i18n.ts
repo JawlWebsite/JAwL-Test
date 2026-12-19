@@ -775,6 +775,34 @@ const rows = {
   section_methods: ["שיטות הרשמה", "Sign-up methods"],
   section_registration_mode: ["מצב הרשמה", "Registration mode"],
   section_name: ["שם", "Name"],
+  scheduleTitle: ["תזמון פרסום", "Publication schedule"],
+  scheduleHelp: [
+    "בדקו בתצוגה המקדימה את התוכן ואת כל ההגדרות, כולל הרשמה. הפרסום יבוצע בבדיקה הראשונה לאחר המועד, בדרך כלל תוך דקה. שמירה או פרסום חדשים מבטלים את התזמון.",
+    "Preview all content and settings, including registration. Publication runs on the first timer check after the chosen time, normally within a minute. A new save or publication replaces the schedule.",
+  ],
+  saveBeforeSchedule: [
+    "שמרו טיוטה ובדקו אותה לפני תזמון.",
+    "Save a draft and review it before scheduling.",
+  ],
+  publicationTime: ["מועד פרסום (UTC)", "Publication date and time (UTC)"],
+  scheduleAction: ["תזמון הטיוטה", "Schedule draft"],
+  cancelSchedule: ["ביטול הפרסום המתוזמן", "Cancel scheduled publication"],
+  schedulePending: ["ממתין לפרסום", "Scheduled"],
+  scheduleCancelled: ["בוטל", "Cancelled"],
+  scheduleBlocked: [
+    "הפרסום נחסם. בדקו הרשאות והגדרות.",
+    "Publication blocked. Check permissions and settings.",
+  ],
+  scheduleReplaced: ["הוחלף בגרסה חדשה", "Superseded"],
+  timerUnavailable: [
+    "שירות התזמון אינו פעיל. פנו למנהל המערכת. הטיוטה נשמרה.",
+    "Timer unavailable. Ask the administrator to check setup. Your draft is saved.",
+  ],
+  scheduleError: [
+    "לא ניתן לאמת את התזמון. רעננו ובדקו לפני ניסיון נוסף.",
+    "Could not verify the schedule. Refresh and check before retrying.",
+  ],
+  refreshSchedule: ["רענון התזמון", "Refresh schedule"],
   saveDraft: ["שמירת טיוטה", "Save draft"],
   publish: ["פרסום", "Publish"],
   settingsFailed: [

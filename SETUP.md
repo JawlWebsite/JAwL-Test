@@ -18,7 +18,7 @@ CHECK: project status is healthy.
 ## 2. Database
 For a **new empty test project only**, use the verified release ZIP. Open FRESH_INSTALL.sql in Notepad. Copy the entire file into Dashboard → SQL Editor → New query and run once. Stop at any error. Run ops/status.sql and ops/postflight.sql to confirm the complete installation. Do not run individual files.
 
-This candidate ends at 0049. For an existing installation follow the [owner upgrade guide](docs/OWNER_UPGRADE.md) instead.
+This candidate ends at 0050. For an existing installation follow the [owner upgrade guide](docs/OWNER_UPGRADE.md) instead.
 
 ## 3. Turnstile (human check)
 Cloudflare > Turnstile > Add widget. Hostnames: YOURGITHUBNAME.github.io. Copy Site key and Secret key.

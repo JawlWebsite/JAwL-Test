@@ -2297,3 +2297,47 @@ test("Currency Policy previews, confirms and reloads global versions in both lan
   await page.locator(".locale").click();
   await expect(box.locator("summary").first()).toHaveText("מדיניות המטבע");
 });
+
+test("Studio schedules only the previewed saved draft and cancels in Hebrew", async ({
+  page,
+}) => {
+  await founder(page);
+  const studio = page.locator(".studio"),
+    panel = studio.locator(".schedule");
+  let history: any[] = [];
+  await page.route("**/rest/v1/config_schedule?*", (r) =>
+    r.fulfill({ json: history }),
+  );
+  await page.route("**/rpc/schedule_config", (r) => {
+    expect(r.request().postDataJSON()).toMatchObject({
+      expected: 1,
+      due_at: "2099-02-02T15:30:00.000Z",
+    });
+    history = [
+      { id: "abc", draft: 1, due_at: "2099-02-02T15:30:00Z", state: "pending" },
+    ];
+    return r.fulfill({ json: "abc" });
+  });
+  await page.route("**/rpc/cancel_config", (r) => {
+    expect(r.request().postDataJSON().job).toBe("abc");
+    history[0].state = "cancelled";
+    return r.fulfill({ status: 204 });
+  });
+  await page.getByLabel("Application name").fill("Future");
+  await studio.getByText("Save draft").click();
+  await expect(studio.locator(".preview h1")).toContainText("Future");
+  const time = panel.getByLabel(/Publication date/),
+    schedule = panel.getByText(/Schedule draft/);
+  await time.fill("2001-02-02T15:30");
+  await expect(schedule).toBeDisabled();
+  await time.fill("2099-02-02T15:30");
+  await schedule.click();
+  await expect(panel.getByText(/Scheduled ·/)).toContainText("15:30 UTC");
+  await page.locator(".locale").click();
+  await panel.getByText("ביטול הפרסום המתוזמן").click();
+  await expect(panel.getByText(/בוטל/)).toBeVisible();
+  await page.locator(".locale").click();
+  await page.getByLabel("Application name").fill("Unsaved");
+  await expect(schedule).toHaveCount(0);
+  await expect(page.locator("main > header h1")).toContainText("JAwL");
+});

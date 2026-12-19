@@ -1,3 +1,4 @@
+import { Schedule } from "./Schedule";
 import { presentation, options, appearanceKeys } from "./appearance";
 import { infoPages, pageIds, type InfoPage } from "../core/types";
 import { Review, contentFields } from "./Review";
@@ -505,6 +506,18 @@ export function Studio({ t, versions, ready }: Props) {
           <Information content={page} lang={lang} preview />
         </div>
         <Review t={t} before={live?.data ?? {}} after={data} />
+        <Schedule
+          t={t}
+          working={working}
+          draft={
+            !stale &&
+            !brokenLink &&
+            latest?.state === "draft" &&
+            latest.data === data
+              ? expected_version
+              : undefined
+          }
+        />
         {restore && (
           <p>
             {t("restoreNote")} · v{restore.version}

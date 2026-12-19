@@ -3,7 +3,7 @@ begin transaction isolation level repeatable read read only;
 do $$
 begin
  if (select array_agg(version order by version) from public.schema_migrations)
-   is distinct from array(select generate_series(1,49)) then raise exception 'Expected 0001 through 0049'; end if;
+   is distinct from array(select generate_series(1,50)) then raise exception 'Expected 0001 through 0050'; end if;
  if not exists(select 1 from pg_trigger t join pg_proc p on p.oid=t.tgfoid
    where t.tgrelid='public.memberships'::regclass and t.tgname='founder_guard'
    and t.tgenabled='O' and p.oid='public.guard_founder()'::regprocedure
@@ -23,6 +23,12 @@ begin
    and not exists(select from public.catalog_rewards p where p.community_id=v.community_id
      and to_jsonb(p.version)=v.definition->'rewardPolicy' and v.definition @> p.terms))
  then raise exception 'Catalog policy snapshot mismatch'; end if;
+ if exists(select from public.config_schedule s where s.state='pending' and not exists(
+   select from public.config_versions v where v.community_id=s.community_id and v.state='draft' and v.version=s.draft
+   and v.version=(select max(version) from public.config_versions where community_id=s.community_id)))
+ or exists(select from unnest(array['anon','authenticated','service_role']) r
+   where has_function_privilege(r,'public.publish_due_configs()','EXECUTE'))
+ then raise exception 'Invalid scheduled draft or worker privileges'; end if;
  if exists(select 1 from public.config_versions where state='published' and public.valid_settings(data) is not true)
  then raise exception 'Legacy publication requires private review. Preserve originals.'; end if;
  if not exists(select 1 from storage.buckets where id='jawl-proof' and public=false
