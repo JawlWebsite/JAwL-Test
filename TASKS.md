@@ -62,7 +62,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 
 ## Priority · Open Environmental Action Discovery and Community Energy Assessment
 
-**Handover** Codex released all claims. Claude’s 0036 is integrated at 6c92484 and remains Claude’s area. Antigravity owns separate QA tests. Verified implementation 291f98d through 0042. Next free migration 0044. See PROGRESS.md for verification and exact OD3 steps. WIP 53fe1b4 is superseded.
+**Handover** Codex released all claims. Claude’s 0036 is integrated at 6c92484 and remains Claude’s area. Antigravity owns separate QA tests. Verified implementation 291f98d through 0042. 0044 reserved for OD3-gate. See PROGRESS.md for verification and exact OD3 steps. WIP 53fe1b4 is superseded.
 
 Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C1-extension and C1-audit custom actions, alongside B2, D1/D2 and F1. Claude completed 0036 and retains A2 ownership. Codex integrated discovery foundations in **0037**. 0038 adds separate publication. 0039 adds community assessments. 0040 adds independent energy decisions. 0041 adds private promotion. 0042 covers discovery corrections. Claim 0044 before extending the schema. Antigravity owns separate QA tests. Check GitHub before claiming work, avoid concurrent edits to the same files and never integrate research data without Founder approval.
 
@@ -76,6 +76,7 @@ Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C
 - [x] OD3-quota — Added shared atomic daily proof upload limits in 0043 covering both pathways and unattached uploads.
 - [x] OD3-controls — Connected shared daily upload controls to Founder Studio in Hebrew and English.
 - [x] OD3-image — Added internal proofFingerprint to the photo Edge module with bounded JPEG decoding and SHA-256 over dimensions and decoded pixels.
+- [ ] OD3-gate (Codex, b5e36c5) — Reserve 0044 for private proof checks and duplicate rejection.
 - [ ] OD3 — Remaining work includes server image validation, duplicate image review, granular participation settings and isolated PostgREST and Edge verification. Never expose raw submission text in the guest API.
 - [x] OD4-assess — Added 0039 assessment permissions, scientific proposal validation, separate nonnumeric questions, notification settings and immutable history.
 - [x] OD4-client — Added Founder participation controls, scientific estimate and information-request forms in the member photo viewer and a private contributor history.
