@@ -7,7 +7,7 @@ One fictional community, גינת השקד / Almond Garden. Reset restores the r
 | noa_demo | נועה ברק / Noa Barak | Founder, simulated MFA | 0 |
 | yael_demo | יעל רימון / Yael Rimon | Member | 45 |
 | amir_demo | אמיר שקד / Amir Shaked | Member | 30 |
-| lior_demo | ליאור גפן / Lior Gefen | Member | 18 |
+| lior_demo | ליאור גפן / Lior Gefen | Member | 15 |
 | maya_demo | מאיה אלון / Maya Alon | Member | 9 |
 | daniel_demo | דניאל תמר / Daniel Tamar | Member | 0 |
 
@@ -34,7 +34,7 @@ The Founder can review both estimates and explicitly approve 27,000 J using the 
 
 ## Wallet and governance
 
-Opening balances come from the four approved awards and a settled historical transfer of 6 JAwL from Amir to Yael and 3 JAwL from Lior to Yael, followed by a settled transfer of 3 JAwL from Yael back to Lior. Expect **99 JAwL total**. Keep one receipt per transfer and two corresponding wallet views.
+Opening balances come from the four approved awards and a settled historical transfer of 6 JAwL from Amir to Yael and 3 JAwL from Lior to Yael. Expect **99 JAwL total**. Keep one receipt per transfer and two corresponding wallet views.
 
 - **Draft** by Maya, מד צריכה להשאלה / Loan a plug-in power meter. Submit for Founder review, publish and open voting. Use a future deadline. Exercise the normal publication stages.
 - **Voting** by Lior, עמדת ייבוש משותפת / Shared drying station. Seed a linear voting snapshot from opening balances, with Yael voting yes and Amir voting no. Show both weighted totals and the configured quorum and approval rules.
