@@ -6,7 +6,8 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] Demo-start — Implemented the isolated local demo shell with all six synthetic identities, the real bilingual Spiral and Studio, versioned disk persistence, seeded wallet reads and a reset button.
 - [x] Demo-report — Completed the interactive catalog reporting lifecycle using the existing application UI and new demo-only handlers.
 - [x] Demo-discovery — Completed the isolated Open Discovery lifecycle with photo intake, independent consent-gated publication, peer estimates and questions, contributor replies and final energy decisions.
-- [ ] Demo-wallet-governance — Simulate transfers, proposal review and voting snapshots against persistent local demo balances.
+- [ ] Demo-wallet (Codex, 4b771c6) — Persist demo transfers and wallet history.
+- [ ] Demo-governance — Simulate proposal review and voting snapshots.
 - [x] Pilot-readiness — Added [docs/PILOT_READINESS.md](docs/PILOT_READINESS.md) covering the synthetic walkthrough, hosted gates, deferred scope and guarded upgrade from 0006 to 0050.
 
 ## P0 · Phase A security and preservation
