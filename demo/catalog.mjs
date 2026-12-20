@@ -113,6 +113,12 @@ export function actionQuote(d, inputs, currency) {
     !["electricity", "transport", "thermal"].includes(d.boundary)
   )
     throw Error("Invalid action definition");
+  if (
+    (d.dailyCap != null && (!validAmount(d.dailyCap) || d.dailyCap < d.cap)) ||
+    (d.weeklyCap != null &&
+      (!validAmount(d.weeklyCap) || d.weeklyCap < (d.dailyCap ?? d.cap)))
+  )
+    throw Error("Invalid action reward limits");
   const variables = new Map();
   for (const field of d.fields) {
     const n = inputs[field.key];
@@ -168,6 +174,40 @@ export function activeAction(state, id, version) {
   return row;
 }
 
+const policies = (state) => (state.catalogRewards ??= []);
+const amountKeys = ["rate", "cap", "dailyCap", "weeklyCap"];
+const validAmount = (value) =>
+  typeof value === "number" &&
+  value >= 0.001 &&
+  value <= 1e12 &&
+  /^\d+(\.\d{1,3})?$/.test(String(value));
+
+function verifyTerms(terms) {
+  if (
+    !terms ||
+    Object.keys(terms).length !== 5 ||
+    !amountKeys.every((key) => validAmount(terms[key])) ||
+    !["down", "nearest"].includes(terms.rounding) ||
+    terms.cap > terms.dailyCap ||
+    terms.dailyCap > terms.weeklyCap
+  )
+    throw Error("Invalid catalog reward");
+}
+
+function checkBinding(state, definition) {
+  if (
+    definition?.rewardPolicy != null &&
+    !policies(state).some(
+      (row) =>
+        row.version === definition.rewardPolicy &&
+        [...amountKeys, "rounding"].every(
+          (key) => row.terms[key] === definition[key],
+        ),
+    )
+  )
+    throw Error("Catalog reward mismatch");
+}
+
 export function catalogApi({
   path,
   method,
@@ -190,6 +230,43 @@ export function catalogApi({
           )
         : [],
     );
+  if (method === "GET" && path === "/rest/v1/catalog_rewards") {
+    const expected = query.get("version");
+    return json(
+      founder
+        ? policies(state)
+            .filter((row) => !expected || expected === "eq." + row.version)
+            .slice(0, 1)
+        : [],
+    );
+  }
+  if (
+    (rpc("preview_catalog_reward") || rpc("save_catalog_reward")) &&
+    founder
+  ) {
+    verifyTerms(body.terms);
+    if (
+      !/^\d+(\.\d{1,12})?$/.test(String(body.joules)) ||
+      Number(body.joules) > 1e18
+    )
+      throw Error("Invalid sample energy");
+    const points = rewardPoints(
+      body.terms,
+      Number(body.joules),
+      currentCurrency(state).rate,
+    );
+    if (rpc("preview_catalog_reward")) return json(String(points));
+    const latest = policies(state)[0]?.version ?? 0;
+    if (
+      body.expected !== latest ||
+      body.confirmed == null ||
+      Number(body.confirmed) !== points
+    )
+      throw Error("Stale reward policy or changed preview");
+    policies(state).unshift({ version: latest + 1, terms: body.terms });
+    save(state);
+    return json(latest + 1);
+  }
   if (rpc("estimate_action") && person)
     return json(
       actionQuote(
@@ -215,8 +292,10 @@ export function catalogApi({
     save(state);
     return json(version);
   }
-  if (rpc("preview_action") && founder)
+  if (rpc("preview_action") && founder) {
+    checkBinding(state, body.d);
     return json(actionQuote(body.d, body.inputs, currentCurrency(state)));
+  }
   if (rpc("save_action") && founder) {
     const { a, d, inputs, expected_version, publish } = body;
     const rows = catalog(state);
@@ -227,6 +306,7 @@ export function catalogApi({
         expected_version
     )
       throw Error("Action changed. Reload the catalog.");
+    checkBinding(state, d);
     actionQuote(d, inputs, currentCurrency(state));
     const version = expected_version + 1;
     rows.unshift({

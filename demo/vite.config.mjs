@@ -1,3 +1,8 @@
+import {
+  publishDueConfigs,
+  scheduleApi,
+  supersedeSchedule,
+} from "./schedule.mjs";
 import { noticeApi } from "./notifications.mjs";
 import { catalogApi } from "./catalog.mjs";
 import { governanceApi } from "./governance.mjs";
@@ -83,6 +88,15 @@ function localDemo() {
       ];
     },
     configureServer(server) {
+      const timer = setInterval(() => {
+        try {
+          publishDueConfigs(load(), save);
+        } catch (error) {
+          console.error("Demo publication:", error.message);
+        }
+      }, 1000);
+      timer.unref();
+      server.httpServer?.once("close", () => clearInterval(timer));
       server.middlewares.use(async (request, response, next) => {
         // Keep all browser resources and connections on this dedicated origin.
         response.setHeader(
@@ -137,6 +151,7 @@ function localDemo() {
               ? await readBody(request)
               : {};
           const state = load();
+          publishDueConfigs(state, save);
           const image = (data, type = "application/octet-stream") => {
             response.writeHead(200, {
               "Content-Type": type,
@@ -158,6 +173,7 @@ function localDemo() {
             seedImage: (key) => asset("./photos/" + key + ".jpg"),
           };
           if (
+            scheduleApi(args) ||
             noticeApi(args) ||
             walletApi(args) ||
             catalogApi(args) ||
@@ -233,6 +249,7 @@ function localDemo() {
                   : body.new_data;
               if (!data || typeof data !== "object" || Array.isArray(data))
                 return json({ message: "Invalid demo configuration" }, 400);
+              supersedeSchedule(state);
               const draft = endpoint === "save_config_draft";
               if (!draft)
                 for (const version of versions)

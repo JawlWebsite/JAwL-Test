@@ -1,3 +1,4 @@
+import { checkRewardWindows } from "./reward-limits.mjs";
 import { notify } from "./notifications.mjs";
 import {
   activeAction,
@@ -221,6 +222,21 @@ export function reportApi({
       throw Error("Review reason required");
     if (body.decision === "approved" && Number(body.expected_points) !== points)
       throw Error("Review quote changed");
+    if (body.decision === "approved") {
+      const { dailyCap, weeklyCap } = row.action_versions.definition;
+      checkRewardWindows(
+        reports.filter(
+          (other) =>
+            other.status === "approved" &&
+            other.contributor === row.contributor &&
+            (other.action_id ?? "a1000000-0000-4000-8000-000000000001") ===
+              (row.action_id ?? "a1000000-0000-4000-8000-000000000001"),
+        ),
+        points,
+        dailyCap,
+        weeklyCap,
+      );
+    }
     // An approved report is the single source for its credit and its activity receipt.
     Object.assign(row, {
       status: body.decision,

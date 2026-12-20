@@ -406,3 +406,7 @@
 ## 2026-12-19 · Demo-usability
 
 - Organized Founder controls into linked sections, widened the desktop workspace, improved bilingual text direction and localized the readable demo identity picker.
+
+## 2026-12-19 · Demo-studio-complete
+
+- Connected scheduled Studio publication, cancellation and history, and versioned reusable catalog reward policies to the demo store.
