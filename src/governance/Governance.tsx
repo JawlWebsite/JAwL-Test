@@ -151,6 +151,7 @@ function Editor({ t, run, item }: Screen & { run: Run; item?: Proposal }) {
         <label key={k}>
           {t(k === "description" ? "proposalBody" : k)}
           <textarea
+            dir="auto"
             value={draft[k]}
             maxLength={
               { title: 120, category: 60, description: 4000, rationale: 2000 }[
@@ -198,13 +199,13 @@ function Item({
   return (
     <article className="card">
       <strong>
-        {r.title} · {r.category}
+        <bdi>{r.title}</bdi> · <bdi>{r.category}</bdi>
       </strong>
       <p>
         {t(r.state)} · {t(rule.model)} · v{rule.version}
       </p>
-      <p>{r.description}</p>
-      <p>{r.rationale}</p>
+      <p dir="auto">{r.description}</p>
+      <p dir="auto">{r.rationale}</p>
       {r.reason && <p>{r.reason}</p>}
       {r.author === owner && ["draft", "clarify"].includes(r.state) && (
         <Editor t={t} run={run} item={r} />

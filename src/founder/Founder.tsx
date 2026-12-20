@@ -161,148 +161,179 @@ export function Founder({ t }: Screen) {
   useEffect(() => {
     load().catch(() => setOut(t("error")));
   }, []);
+  const sections = [
+    ["founder-overview", "founderOverview"],
+    ["founder-content", "studio"],
+    ["founder-energy", "founderEnergy"],
+    ["founder-review", "founderReview"],
+    ["founder-members", "members"],
+  ] as const;
   return (
-    <section>
-      <Mfa
-        key={factorKey}
-        t={t}
-        additional
-        done={() => setFactorKey((k) => k + 1)}
-      />
-      <Dashboard t={t} />
-      {versions && <Studio t={t} versions={versions} ready={ready} />}
-      <CurrencyPolicy t={t} />
-      <UploadPolicy t={t} />
-      <DiscoveryPolicy t={t} />
-      <Participation t={t} />
-      <DiscoveryQueue t={t} />
-      <EnergyReview t={t} />
-      <Designer t={t} />
-      <Reports t={t} admin />
-      <Corrections t={t} />
-      <h3>{t("members")}</h3>
-      {unfinished && (
-        <p>
-          {t("unfinished")} · {unfinished.overHour}
-          <br />
-          {t("overMonth")} · {unfinished.overMonth}
-        </p>
-      )}
-      {members.map((m) => (
-        <div key={m.profile_id}>
-          {m.profiles?.display_name} ({m.profiles?.username})
-          {m.applied_at && (
-            <p>
-              {t(m.application_method)} ·{" "}
-              {new Date(m.applied_at).toLocaleDateString()} · {t("terms")} v
-              {m.accepted_version}
-            </p>
-          )}
-          {m.joining_reason && <blockquote>{m.joining_reason}</blockquote>}
-          <details>
-            <summary>{t("decisions")}</summary>
-            {history
-              .filter((h) => h.entity === m.profile_id)
-              .map((h) => (
-                <p key={h.id}>
-                  {new Date(h.created_at).toLocaleDateString()} ·{" "}
-                  {t(h.old_value)} → {t(h.new_value)} {h.reason}
-                </p>
-              ))}
-          </details>
-          {m.role !== "founder" && (
-            <select
-              aria-label={
-                t("membershipStatus") +
-                " · " +
-                (m.profiles?.username || m.profiles?.display_name || "")
-              }
-              value={m.status}
-              onChange={(e) =>
-                act(
-                  sb.rpc("set_membership", {
-                    c: C,
-                    p: m.profile_id,
-                    s: e.target.value,
-                  }),
-                )
-              }
-            >
-              {["pending", "active", "rejected", "suspended"].map((s) => (
-                <option key={s} value={s}>
-                  {t(s)}
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
-      ))}
-      <h3>{t("invites")}</h3>
-      <label>
-        {t("uses")}
-        <input
-          type="number"
-          min="1"
-          value={uses}
-          onChange={(e) => setUses(+e.target.value)}
-        />
-      </label>
-      <label>
-        {t("expires")}
-        <input
-          type="datetime-local"
-          value={expires}
-          onChange={(e) => setExp(e.target.value)}
-        />
-      </label>
-      <select
-        aria-label={t("inviteApproval")}
-        value={need}
-        onChange={(e) => setNeed(e.target.value)}
-      >
-        <option value="">{t("byMode")}</option>
-        <option value="true">{t("yes")}</option>
-        <option value="false">{t("no")}</option>
-      </select>
-      <button
-        onClick={async () => {
-          try {
-            setOut(
-              await must(
-                sb.rpc("create_invite", {
-                  c: C,
-                  n: uses,
-                  expires: expires ? new Date(expires).toISOString() : null,
-                  needs_approval: need ? need === "true" : null,
-                }),
-              ),
-            );
-            await load();
-          } catch {
-            setOut(t("error"));
-          }
-        }}
-      >
-        {t("create")}
-      </button>
-      <p dir="ltr">{out}</p>
-      {invites
-        .filter((i) => !i.revoked_at)
-        .map((i) => (
-          <div key={i.id}>
-            {t("uses")}: {i.uses_left}{" "}
-            {i.expires_at && new Date(i.expires_at).toLocaleString()}{" "}
-            {i.requires_approval != null &&
-              t(i.requires_approval ? "yes" : "no")}
-            <button
-              onClick={() =>
-                act(sb.rpc("revoke_invite", { c: C, invite_id: i.id }))
-              }
-            >
-              {t("revoke")}
-            </button>
-          </div>
+    <section className="founder-workspace">
+      <h2>{t("founderWorkspace")}</h2>
+      <nav className="founder-jump" aria-label={t("founderWorkspace")}>
+        {sections.map(([id, label]) => (
+          <a key={id} href={"#" + id}>
+            {t(label)}
+          </a>
         ))}
+      </nav>
+      <section className="founder-section" aria-labelledby="founder-overview">
+        <h3 id="founder-overview">{t("founderOverview")}</h3>
+        <Dashboard t={t} />
+        <Mfa
+          key={factorKey}
+          t={t}
+          additional
+          done={() => setFactorKey((k) => k + 1)}
+        />
+      </section>
+      <section className="founder-section" aria-labelledby="founder-content">
+        <h3 id="founder-content">{t("founderContent")}</h3>
+        {versions && <Studio t={t} versions={versions} ready={ready} />}
+      </section>
+      <section className="founder-section" aria-labelledby="founder-energy">
+        <h3 id="founder-energy">{t("founderEnergy")}</h3>
+        <CurrencyPolicy t={t} />
+        <Designer t={t} />
+        <UploadPolicy t={t} />
+        <DiscoveryPolicy t={t} />
+        <Participation t={t} />
+      </section>
+      <section className="founder-section" aria-labelledby="founder-review">
+        <h3 id="founder-review">{t("founderReview")}</h3>
+        <Reports t={t} admin />
+        <DiscoveryQueue t={t} />
+        <EnergyReview t={t} />
+        <Corrections t={t} />
+      </section>
+      <section className="founder-section" aria-labelledby="founder-members">
+        <h3 id="founder-members">{t("members")}</h3>
+        {unfinished && (
+          <p>
+            {t("unfinished")} · {unfinished.overHour}
+            <br />
+            {t("overMonth")} · {unfinished.overMonth}
+          </p>
+        )}
+        <div className="founder-member-grid">
+          {members.map((m) => (
+            <div key={m.profile_id}>
+              {m.profiles?.display_name} ({m.profiles?.username})
+              {m.applied_at && (
+                <p>
+                  {t(m.application_method)} ·{" "}
+                  {new Date(m.applied_at).toLocaleDateString()} · {t("terms")} v
+                  {m.accepted_version}
+                </p>
+              )}
+              {m.joining_reason && <blockquote>{m.joining_reason}</blockquote>}
+              <details>
+                <summary>{t("decisions")}</summary>
+                {history
+                  .filter((h) => h.entity === m.profile_id)
+                  .map((h) => (
+                    <p key={h.id}>
+                      {new Date(h.created_at).toLocaleDateString()} ·{" "}
+                      {t(h.old_value)} → {t(h.new_value)} {h.reason}
+                    </p>
+                  ))}
+              </details>
+              {m.role !== "founder" && (
+                <select
+                  aria-label={
+                    t("membershipStatus") +
+                    " · " +
+                    (m.profiles?.username || m.profiles?.display_name || "")
+                  }
+                  value={m.status}
+                  onChange={(e) =>
+                    act(
+                      sb.rpc("set_membership", {
+                        c: C,
+                        p: m.profile_id,
+                        s: e.target.value,
+                      }),
+                    )
+                  }
+                >
+                  {["pending", "active", "rejected", "suspended"].map((s) => (
+                    <option key={s} value={s}>
+                      {t(s)}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+          ))}
+        </div>
+        <h4>{t("invites")}</h4>
+        <label>
+          {t("uses")}
+          <input
+            type="number"
+            min="1"
+            value={uses}
+            onChange={(e) => setUses(+e.target.value)}
+          />
+        </label>
+        <label>
+          {t("expires")}
+          <input
+            type="datetime-local"
+            value={expires}
+            onChange={(e) => setExp(e.target.value)}
+          />
+        </label>
+        <select
+          aria-label={t("inviteApproval")}
+          value={need}
+          onChange={(e) => setNeed(e.target.value)}
+        >
+          <option value="">{t("byMode")}</option>
+          <option value="true">{t("yes")}</option>
+          <option value="false">{t("no")}</option>
+        </select>
+        <button
+          onClick={async () => {
+            try {
+              setOut(
+                await must(
+                  sb.rpc("create_invite", {
+                    c: C,
+                    n: uses,
+                    expires: expires ? new Date(expires).toISOString() : null,
+                    needs_approval: need ? need === "true" : null,
+                  }),
+                ),
+              );
+              await load();
+            } catch {
+              setOut(t("error"));
+            }
+          }}
+        >
+          {t("create")}
+        </button>
+        <p dir="ltr">{out}</p>
+        {invites
+          .filter((i) => !i.revoked_at)
+          .map((i) => (
+            <div key={i.id}>
+              {t("uses")}: {i.uses_left}{" "}
+              {i.expires_at && new Date(i.expires_at).toLocaleString()}{" "}
+              {i.requires_approval != null &&
+                t(i.requires_approval ? "yes" : "no")}
+              <button
+                onClick={() =>
+                  act(sb.rpc("revoke_invite", { c: C, invite_id: i.id }))
+                }
+              >
+                {t("revoke")}
+              </button>
+            </div>
+          ))}
+      </section>
     </section>
   );
 }

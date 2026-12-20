@@ -74,7 +74,13 @@ export function initialState() {
         created_at: "2026-12-18T12:00:00Z",
         data: {
           registration_mode: "approval",
-          public: { title: "גינת השקד · Almond Garden" },
+          public: {
+            title: "JAwL",
+            welcome: {
+              he: "ברוכים הבאים לגינת השקד",
+              en: "Welcome to Almond Garden",
+            },
+          },
         },
       },
     ],

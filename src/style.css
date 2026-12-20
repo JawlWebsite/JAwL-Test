@@ -474,3 +474,40 @@ main label > input[type="checkbox"] {
   max-height: none;
   width: 200%;
 }
+
+.founder-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.75rem 1.25rem;
+}
+.founder-jump a {
+  display: inline-block;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  color: var(--green);
+}
+.founder-section {
+  padding-block: 0.75rem;
+  border-block-start: 1px solid var(--border);
+}
+.founder-section h3[id] {
+  scroll-margin-block-start: 1rem;
+}
+.founder-member-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem;
+}
+.founder-member-grid > div {
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+@media (min-width: 64rem) {
+  main:has(.tabs),
+  main:has(.founder-workspace) {
+    width: min(92%, 70rem);
+  }
+}

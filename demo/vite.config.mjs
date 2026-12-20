@@ -18,6 +18,13 @@ function load() {
   try {
     const data = JSON.parse(readFileSync(statePath, "utf8"));
     if (data.schema !== 1) throw Error("Unsupported demo state version");
+    const original = data.versions.find((version) => version.version === 1)
+      ?.data.public;
+    if (original?.title === "גינת השקד · Almond Garden") {
+      const seed = initialState().versions[0].data.public;
+      original.title = seed.title;
+      original.welcome ??= seed.welcome;
+    }
     return data;
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
