@@ -112,3 +112,17 @@ Open **Account → My photos** to review your catalog proofs and Discovery histo
 As Amir, browse the Spiral grid and open the workshop lamp or shared tool shelf. Yael's opt-in **Read-only member profile** shows her authorized shared photos. Guest view does not include her profile or name. The cycle parking and tool shelf examples give the member Spiral more variety without adding simulated credits.
 
 Send Amir a transfer or open a new vote, then switch to Amir and open **Notifications**. Mark the notice read and reload. This local inbox also supports new report decisions, Discovery energy decisions and new community discussions subject to the demo participation setting.
+
+## Founder layout and language
+
+Use the links at the top of **Founder workspace** to jump to overview, Studio, catalog and energy policies, review, or members. The signed-in layout uses more desktop width and remains single-column at small widths. The identity picker follows the app's language and uses explicit text and background colors. The original bilingual seed title now displays the neutral JAwL brand and separate Hebrew and English welcome copy. Saved custom titles and account data carry forward.
+
+### Short Founder checklist
+
+1. Enter as Yael, send Amir 5.125 JAwL and check both histories. Open Amir's inbox and mark the transfer read.
+2. Submit a proposal as a member. As Noa, publish it and open voting. Vote with Yael, then transfer again and confirm the captured weight still matches the pre-transfer figure.
+3. As Noa, preview a new currency rate, publish it, and check history. Preview and publish a catalog draft, then select it as a member. Check that an older pending submission still uses its own conversion.
+4. In **Account → My photos**, view a private image. Open Yael's read-only profile from a shared photo as a member. Switch to Guest and check that the contributor identity is absent.
+5. Switch between Hebrew and English and check the native Windows selector. Stop and restart the demo and repeat the balance and vote checks. Keep the local state file and skip Reset to preserve data.
+
+Limitations of this rehearsal include the demo-only formula evaluator, synthetic identity and proof checks, optional profile metadata only for the opted-in seed member, and the local inbox. Notifications do not send email or push messages. Proposal and action data remain synthetic. Studio scheduling and reusable reward policy editing remain separate demo work.

@@ -34,18 +34,14 @@
     bar.style.cssText =
       "padding:0.7rem 1rem;background:#193f34;color:white;display:flex;gap:0.7rem;align-items:center;flex-wrap:wrap";
     const title = document.createElement("strong");
-    title.textContent = "הדמיה מקומית · Local simulation";
     const label = document.createElement("label");
-    label.textContent = "זהות בהדמיה / Demo identity ";
+    const caption = document.createElement("span");
+    label.append(caption);
     const picker = document.createElement("select");
     picker.style.cssText =
       "color-scheme:light;background:#fff;color:#172d24;max-inline-size:100%";
-    picker.add(new Option("אורח / Guest", ""));
-    for (const p of window.demoPeople) {
-      const role =
-        p.role === "founder" ? "מייסדת / Founder (mock MFA)" : "חבר/ה / Member";
-      picker.add(new Option(p.he + " / " + p.en + " · " + role, p.id));
-    }
+    picker.add(new Option("", ""));
+    for (const p of window.demoPeople) picker.add(new Option("", p.id));
     for (const option of picker.options)
       option.style.cssText = "color:#172d24;background:#fff";
     picker.value = person?.id ?? "";
@@ -56,12 +52,37 @@
     label.append(picker);
     const reset = document.createElement("button");
     reset.type = "button";
-    reset.textContent = "איפוס הדגמה / Reset demo";
     const status = document.createElement("span");
     status.setAttribute("role", "status");
-    status.textContent = "Spiral + Studio / ספירלה וסטודיו";
+    const hebrew = () => document.documentElement.lang === "he";
+    const localize = () => {
+      const he = hebrew();
+      title.textContent = he ? "הדמיה מקומית" : "Local simulation";
+      caption.textContent = he ? "זהות בהדמיה " : "Demo identity ";
+      picker.options[0].textContent = he ? "אורח" : "Guest";
+      window.demoPeople.forEach((p, i) => {
+        const role =
+          p.role === "founder"
+            ? he
+              ? "מייסדת (אימות מדומה)"
+              : "Founder (mock MFA)"
+            : he
+              ? "חבר/ה"
+              : "Member";
+        picker.options[i + 1].textContent = (he ? p.he : p.en) + " · " + role;
+      });
+      reset.textContent = he ? "איפוס הדגמה" : "Reset demo";
+    };
+    new MutationObserver(localize).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["lang"],
+    });
+    localize();
     reset.onclick = async () => {
-      if (!confirm("לאפס נתוני הדגמה? / Reset synthetic demo data?")) return;
+      if (
+        !confirm(hebrew() ? "לאפס נתוני הדגמה?" : "Reset synthetic demo data?")
+      )
+        return;
       reset.disabled = true;
       try {
         const result = await fetch("/__demo/reset", { method: "POST" });
@@ -75,7 +96,7 @@
         }
         location.reload();
       } catch {
-        status.textContent = "האיפוס נכשל / Reset failed";
+        status.textContent = hebrew() ? "האיפוס נכשל" : "Reset failed";
         reset.disabled = false;
       }
     };

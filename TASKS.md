@@ -10,7 +10,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] Demo-governance — Added seeded bilingual proposals and the local proposal lifecycle with private drafts, Founder publication, frozen linear, earned, equal and square-root weights, voting deadlines, results and implementation status.
 - [x] Demo-studio — Added editable demo Currency Policy with versioning, conversion previews and confirmation, plus persistent catalog drafts, previews and publication.
 - [x] Demo-account — Added an Account photo section using the existing report and Discovery histories, consent-filtered read-only profile cards, private persistent notifications, two staged Spiral photographs and explicit selector option contrast.
-- [ ] Demo-usability (Codex, 1e5434e) — Group Founder controls and improve desktop width and bilingual presentation.
+- [x] Demo-usability — Organized Founder controls into linked sections, widened the desktop workspace, improved bilingual text direction and localized the readable demo identity picker.
 - [x] Pilot-readiness — Added [docs/PILOT_READINESS.md](docs/PILOT_READINESS.md) covering the synthetic walkthrough, hosted gates, deferred scope and guarded upgrade from 0006 to 0050.
 
 ## P0 · Phase A security and preservation

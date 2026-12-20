@@ -402,3 +402,7 @@
 ## 2026-12-19 · Demo-account
 
 - Added an Account photo section using the existing report and Discovery histories, consent-filtered read-only profile cards, private persistent notifications, two staged Spiral photographs and explicit selector option contrast.
+
+## 2026-12-19 · Demo-usability
+
+- Organized Founder controls into linked sections, widened the desktop workspace, improved bilingual text direction and localized the readable demo identity picker.
