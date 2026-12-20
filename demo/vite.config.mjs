@@ -1,3 +1,4 @@
+import { governanceApi } from "./governance.mjs";
 import { walletApi } from "./wallet.mjs";
 import { discoveryApi } from "./discovery.mjs";
 import { readPhoto, reportApi } from "./reporting.mjs";
@@ -147,7 +148,13 @@ function localDemo() {
             image,
             seedImage: (key) => asset("./photos/" + key + ".jpg"),
           };
-          if (walletApi(args) || discoveryApi(args) || reportApi(args)) return;
+          if (
+            walletApi(args) ||
+            governanceApi(args) ||
+            discoveryApi(args) ||
+            reportApi(args)
+          )
+            return;
           const { versions } = state;
           if (path === "/rest/v1/rpc/read_config") {
             const live = versions.find((v) => v.state === "published");

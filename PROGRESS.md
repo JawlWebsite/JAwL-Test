@@ -1,6 +1,6 @@
 # JAwL handover
 
-**Demo-wallet · isolated rehearsal only · Claim released. Next milestone is demo community governance.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**Demo-governance · isolated rehearsal only · Claim released. Next milestone is interactive Currency Policy and catalog authoring.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
@@ -32,6 +32,12 @@ Claude completed A2 using d99076f as the starting point. The integrated source s
 - Claude only — resume A2-recovery-audit on dev with the current base SHA. Inspect git diff 7515e4f..d99076f and intervening work. Apply git cherry-pick -n d99076f on a clean development checkout, retaining this newer handover in PROGRESS.md if it conflicts. Do not replace the current roadmap or replay older WIP. Verify the 0036 slot is still free first.
 - Review locking, reserved aliases and replacement identity checks, confirm both old sessions fail and a fresh MFA login works. Assert exact failure reasons and recipient isolation. Add explicit 0036 cases to SMOKE_TESTS.md, docs/MIGRATIONS.md and the docs/RELEASE_CANDIDATE.md matrix. The WIP has version bumps only in those guides. Check backup, postflight and package bounds. Run sh tests/verify.sh per docs/TESTING.md and review all permission changes. Update the three handover files, commit and push dev only after verification.
 - Keep Founder-assisted member recovery and orphan disposition separate pending proof and retention decisions in docs/proposals. Never delete accounts. Real Auth session behavior requires separately authorized isolated testing. No deployment or hosted changes. Resume D1-extension personal photo filtering after this checkpoint.
+
+## Demo-governance · based on d9d1ce7
+
+Added seeded bilingual proposals and the local proposal lifecycle with private drafts, Founder publication, frozen linear, earned, equal and square-root weights, voting deadlines, results and implementation status. The seed includes open and closed votes. Passed 19 npm tests and two focused Chromium governance regressions.
+
+Claim released. Next milestone is interactive Currency Policy and catalog authoring. No hosted changes.
 
 ## Demo-wallet · based on 1f3283a
 

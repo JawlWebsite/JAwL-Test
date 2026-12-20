@@ -20,6 +20,18 @@ const historical = [
   },
 ];
 
+export function earnedUnits(state, person) {
+  return [
+    ...(state.reports ?? []).filter((row) => row.status === "approved"),
+    ...discoveryCredits(state),
+  ]
+    .filter((row) => row.contributor === person.id)
+    .reduce(
+      (units, row) => units + Math.round(row.points * 1000),
+      ({ yael: 36, amir: 36, lior: 18, maya: 9 }[person.id] ?? 0) * 1000,
+    );
+}
+
 export function balanceUnits(state, person) {
   const rewards = [
     ...(state.reports ?? []).filter((row) => row.status === "approved"),

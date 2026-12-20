@@ -94,3 +94,7 @@ The demo uses synthetic proof verification and local versioned decisions. Curren
 ## Wallet and transfers
 
 As Yael, open **Wallet → My wallet**. Find `amir_demo` by exact username, enter **5.125**, and confirm. From the reset seed, Yael moves from 45 to 39.875 JAwL and Amir from 30 to 35.125. Switch roles to see both views of the same receipt, with the counterparty named in the selected language. Try an amount above the available balance to exercise rejection. Transfers are local synthetic points and carry forward on restart.
+
+## Community governance
+
+Open **Votes → Governance** to see a proposal awaiting Founder review, a live vote for a shared drying station, and a closed lighting audit. As Maya, submit a new proposal. As Noa, publish it and then open voting. Return as Yael or Amir to vote. Send a transfer after voting opens and compare the wallet to the unchanged **Your weight** figure. The seed includes a closed result so you can inspect history immediately. New votes use the configured deadline and the policy bound to that proposal.

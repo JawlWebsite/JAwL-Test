@@ -390,3 +390,7 @@
 ## 2026-12-19 · Demo-wallet
 
 - Added persistent demo transfers with integer thousandths, exact recipient lookup, balance checks, single receipt on replay and bilingual counterparty history.
+
+## 2026-12-19 · Demo-governance
+
+- Added seeded bilingual proposals and the local proposal lifecycle with private drafts, Founder publication, frozen linear, earned, equal and square-root weights, voting deadlines, results and implementation status.
