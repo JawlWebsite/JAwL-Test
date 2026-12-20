@@ -1,6 +1,6 @@
 # JAwL handover
 
-**Demo-walkthrough-ui · isolated rehearsal only · Claim released. Next milestone is independent local HTTP lifecycle and restart verification plus the Hebrew walkthrough.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**Demo-final-verification · isolated rehearsal only · All four claims released. Use the Hebrew Founder walkthrough. Existing Windows state upgrades without reset. No migration used. Keep recovery v2 with Claude.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
@@ -32,6 +32,12 @@ Claude completed A2 using d99076f as the starting point. The integrated source s
 - Claude only — resume A2-recovery-audit on dev with the current base SHA. Inspect git diff 7515e4f..d99076f and intervening work. Apply git cherry-pick -n d99076f on a clean development checkout, retaining this newer handover in PROGRESS.md if it conflicts. Do not replace the current roadmap or replay older WIP. Verify the 0036 slot is still free first.
 - Review locking, reserved aliases and replacement identity checks, confirm both old sessions fail and a fresh MFA login works. Assert exact failure reasons and recipient isolation. Add explicit 0036 cases to SMOKE_TESTS.md, docs/MIGRATIONS.md and the docs/RELEASE_CANDIDATE.md matrix. The WIP has version bumps only in those guides. Check backup, postflight and package bounds. Run sh tests/verify.sh per docs/TESTING.md and review all permission changes. Update the three handover files, commit and push dev only after verification.
 - Keep Founder-assisted member recovery and orphan disposition separate pending proof and retention decisions in docs/proposals. Never delete accounts. Real Auth session behavior requires separately authorized isolated testing. No deployment or hosted changes. Resume D1-extension personal photo filtering after this checkpoint.
+
+## Demo-final-verification · based on 0c024f9
+
+Verified the simulated lifecycle through a repeatable loopback HTTP test with disposable on-disk legacy state, real JPEG bytes, rate pinning, Discovery promotion, transfer replay, corrections, vote snapshots, scheduled publication on restart and consent withdrawal. Actual local Chromium also passed scheduled draft cancellation and reusable reward preview and save. Full tests/verify.sh passed with 24 Node tests, production build, PWA check, isolated SQL and migration and privilege suites, 38 browser tests, Deno checks and 8 Deno tests. Added docs/FOUNDER_WALKTHROUGH_HE.md with Windows update and all demo workflows. Linux verification only. Hosted verification and native Windows visual review remain open.
+
+All four claims released. Use the Hebrew Founder walkthrough. Existing Windows state upgrades without reset. No migration used. Keep recovery v2 with Claude. No hosted changes.
 
 ## Demo-walkthrough-ui · based on a6e8e0e
 

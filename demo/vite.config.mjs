@@ -15,12 +15,9 @@ import { resolve } from "node:path";
 import { defineConfig } from "vite";
 import { initialState, people } from "./seed.mjs";
 
-const origin = "http://127.0.0.1:4177";
-const directory = resolve(".jawl-demo");
-const statePath = resolve(directory, "state.json");
 const asset = (name) => readFileSync(new URL(name, import.meta.url));
 
-function load() {
+function load(statePath) {
   try {
     const data = JSON.parse(readFileSync(statePath, "utf8"));
     if (data.schema !== 1) throw Error("Unsupported demo state version");
@@ -38,7 +35,7 @@ function load() {
   }
 }
 
-function save(state) {
+function save(directory, statePath, state) {
   mkdirSync(directory, { recursive: true });
   const temporary = statePath + ".tmp";
   writeFileSync(temporary, JSON.stringify(state, null, 2));
@@ -75,7 +72,10 @@ const emptyTables = new Set([
   "branches",
 ]);
 
-function localDemo() {
+function localDemo({ origin, directory }) {
+  const statePath = resolve(directory, "state.json");
+  const loadState = () => load(statePath);
+  const saveState = (state) => save(directory, statePath, state);
   return {
     name: "jawl-local-demo",
     apply: "serve",
@@ -91,7 +91,7 @@ function localDemo() {
     configureServer(server) {
       const timer = setInterval(() => {
         try {
-          publishDueConfigs(load(), save);
+          publishDueConfigs(loadState(), saveState);
         } catch (error) {
           console.error("Demo publication:", error.message);
         }
@@ -102,7 +102,7 @@ function localDemo() {
         // Keep all browser resources and connections on this dedicated origin.
         response.setHeader(
           "Content-Security-Policy",
-          "default-src 'self'; connect-src 'self' ws://127.0.0.1:4177; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+          `default-src 'self'; connect-src 'self' ${origin.replace("http:", "ws:")}; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'`,
         );
         const url = new URL(request.url, origin);
         const path = url.pathname;
@@ -140,7 +140,7 @@ function localDemo() {
             );
           }
           if (path === "/__demo/reset" && request.method === "POST") {
-            save(initialState());
+            saveState(initialState());
             return json(true);
           }
           const upload =
@@ -151,8 +151,8 @@ function localDemo() {
             : request.method === "POST"
               ? await readBody(request)
               : {};
-          const state = load();
-          publishDueConfigs(state, save);
+          const state = loadState();
+          publishDueConfigs(state, saveState);
           const image = (data, type = "application/octet-stream") => {
             response.writeHead(200, {
               "Content-Type": type,
@@ -168,7 +168,7 @@ function localDemo() {
             person,
             body,
             state,
-            save,
+            save: saveState,
             json,
             image,
             seedImage: (key) => asset("./photos/" + key + ".jpg"),
@@ -263,7 +263,7 @@ function localDemo() {
                 data,
                 created_at: new Date().toISOString(),
               });
-              save(state);
+              saveState(state);
               return json(version);
             }
           }
@@ -286,22 +286,31 @@ function localDemo() {
   };
 }
 
-export default defineConfig({
-  envDir: false,
-  define: {
-    "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(origin),
-    "import.meta.env.VITE_SUPABASE_ANON_KEY": JSON.stringify("local-demo-only"),
-    "import.meta.env.VITE_TURNSTILE_SITE_KEY":
-      JSON.stringify("local-demo-only"),
-  },
-  plugins: [localDemo()],
-  server: {
-    host: "127.0.0.1",
-    port: 4177,
-    strictPort: true,
-    cors: false,
-    fs: {
-      deny: ["**/.jawl-demo/**", "**/.env*", "**/.git/**", "**/*.{crt,pem}"],
+export function demoConfig({
+  port = 4177,
+  directory = resolve(".jawl-demo"),
+} = {}) {
+  const origin = "http://127.0.0.1:" + port;
+  return defineConfig({
+    envDir: false,
+    define: {
+      "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(origin),
+      "import.meta.env.VITE_SUPABASE_ANON_KEY":
+        JSON.stringify("local-demo-only"),
+      "import.meta.env.VITE_TURNSTILE_SITE_KEY":
+        JSON.stringify("local-demo-only"),
     },
-  },
-});
+    plugins: [localDemo({ origin, directory })],
+    server: {
+      host: "127.0.0.1",
+      port,
+      strictPort: true,
+      cors: false,
+      fs: {
+        deny: ["**/.jawl-demo/**", "**/.env*", "**/.git/**", "**/*.{crt,pem}"],
+      },
+    },
+  });
+}
+
+export default demoConfig();

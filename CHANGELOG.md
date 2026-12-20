@@ -418,3 +418,7 @@
 ## 2026-12-19 · Demo-walkthrough-ui
 
 - Added three-step guided editing to the existing advanced action designer, with bilingual step labels and accessible current-step feedback.
+
+## 2026-12-19 · Demo-final-verification
+
+- Verified the simulated lifecycle through a repeatable loopback HTTP test with disposable on-disk legacy state, real JPEG bytes, rate pinning, Discovery promotion, transfer replay, corrections, vote snapshots, scheduled publication on restart and consent withdrawal.

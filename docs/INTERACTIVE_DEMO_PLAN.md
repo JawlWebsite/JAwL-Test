@@ -59,7 +59,7 @@ Open http://127.0.0.1:4177/. Existing Studio versions carry forward. Reset is op
 3. Switch to Noa, open **Review queue** and view the proof. Check **Approve photo publication** and approve the report. Confirmation shows 72 JAwL. A repeated approval returns the original award.
 4. Switch to Yael and check **Wallet → My wallet**. From the reset seed, her balance moves from 45 to 117 JAwL with one new reward receipt. Switch to Guest and open the Spiral grid to see the published photo. A member-only or private submission remains absent from Guest. Withdraw sharing in **My reports** to remove the photo without reversing the reward.
 
-This demo uses one published activity with the seeded 1,000 J per JAwL conversion. Uploaded JPEGs, report snapshots and review decisions are stored together with Studio versions in the local state file. Demo proof verification and review simulate application behavior. The next section covers Open Discovery. Governance, Studio action-template quotes and Currency Policy editing remain separate demo work.
+This demo uses one published activity with the seeded 1,000 J per JAwL conversion. Uploaded JPEGs, report snapshots and review decisions are stored together with Studio versions in the local state file. Demo proof verification and review simulate application behavior. Later sections cover Open Discovery, governance and action authoring.
 
 ### Founder Windows QA at 615f432
 
@@ -89,7 +89,7 @@ Use the same Windows update commands above. Keep `.jawl-demo/state.json` and lea
 6. As **Daniel**, open **Wallet → My wallet** and check one 27 JAwL reward receipt and the balance increase. Open the same Spiral photo to see approved energy. Reopen after restarting the server to check persistence.
 7. For a different published photo, select **Energy savings could not be established** in the energy review, give a reason and confirm. The photograph stays visible within its consent settings and the wallet gains no credit. Either the new photo or the seeded example can be used for this path. Use separate actions when demonstrating both paths, since energy decisions are final.
 
-The demo uses synthetic proof verification and local versioned decisions. Currency Policy editing, outgoing notifications, transfer simulation and governance remain separate milestones.
+The demo uses synthetic proof verification and local versioned decisions. Currency, transfers, governance and the local inbox are described below.
 
 ## Wallet and transfers
 
@@ -103,7 +103,7 @@ Open **Votes → Governance** to see a proposal awaiting Founder review, a live 
 
 As Noa, open **Currency Policy**, enter 2,000 J per JAwL, check the conversion preview and confirm. Expand version history to see both rates. Open the action designer and choose **Workshop LED** to preview an existing action, or start with **Electric dryer cycles avoided**. Calculate the sample, save a draft, calculate again and publish. Switch to a member and choose the published action under **Report**. Pending reports and Discoveries retain their original rate at review, even after a change to the global rate or action.
 
-The local catalog evaluator supports the visual builder's arithmetic, conditional nodes and coefficients. Hosted unit validation and standalone reusable policy authoring remain separate.
+The local catalog evaluator supports the visual builder's arithmetic, conditional nodes and coefficients. The hosted evaluator also validates dimensional units. Reusable policy authoring is described below.
 
 ## Personal photos, profiles and notifications
 
@@ -125,7 +125,7 @@ Use the links at the top of **Founder workspace** to jump to overview, Studio, c
 4. In **Account → My photos**, view a private image. Open Yael's read-only profile from a shared photo as a member. Switch to Guest and check that the contributor identity is absent.
 5. Switch between Hebrew and English and check the native Windows selector. Stop and restart the demo and repeat the balance and vote checks. Keep the local state file and skip Reset to preserve data.
 
-Limitations of this rehearsal include the demo-only formula evaluator, synthetic identity and proof checks, optional profile metadata only for the opted-in seed member, and the local inbox. Notifications do not send email or push messages. Proposal and action data remain synthetic. Studio scheduling and reusable reward policy editing remain separate demo work.
+Limitations of this rehearsal include the demo-only formula evaluator, synthetic identity and proof checks, optional profile metadata only for the opted-in seed member, and the local inbox. Notifications do not send email or push messages. Proposal and action data remain synthetic.
 
 ## Scheduled publication, reusable rewards and advanced Discovery
 
@@ -138,3 +138,10 @@ As Noa, hide an assessment and verify it disappears from the member's history, t
 Open **Reward corrections**, load a demo award, and enter a lower total with a reason. For example, change 27 JAwL to 20. The wallet shows a separate debit of 7 JAwL. The original award, measured joules and existing voting snapshots stay visible. The demo rejects a correction that the current balance cannot cover.
 
 The action designer now offers **Guided action editing**. The three steps cover action details, measurements and calculation, then reward, preview and publication. Turn guided editing off for the full editor. The same fields, saved versions and calculation result carry across both views. The member Spiral adds staged summer shading and rainwater examples with undetermined energy and no points.
+
+
+## Verification and handover
+
+Start the evening review with the [Hebrew Founder walkthrough](FOUNDER_WALKTHROUGH_HE.md). Keep the current demo state file for upgrade and restart checks.
+
+Run `node --test demo/lifecycle.test.mjs` to repeat the independent loopback test. It starts a separate Vite instance on port 4186 and removes its own temporary state directory after completion. It checks real synthetic JPEG uploads, legacy state compatibility, rate changes, catalog and Discovery approval, promotion, transfer replay, reward correction, voting snapshots, scheduled publication after restart and photo withdrawal. The standard browser suite exercises the app against fixtures. The loopback test uses the demo backend and a real on-disk store. Hosted Supabase acceptance and native Windows visual review remain separate.

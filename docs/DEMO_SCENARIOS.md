@@ -41,3 +41,5 @@ Opening balances come from the four approved awards and a settled historical tra
 - **Snapshot check** from the reset state. Transfer 5 JAwL from Yael to Daniel. Wallets become 40 and 5 and total supply stays 99. Repeat the same transfer request and expect the same receipt. The open proposal keeps Yael’s weight at 45 and Daniel’s at zero, even if Daniel later receives an approved reward. A new voting window can capture the changed balances.
 
 See the [interactive demo plan](INTERACTIVE_DEMO_PLAN.md) and [data model](DATA_MODEL.md).
+
+The [Hebrew Founder walkthrough](FOUNDER_WALKTHROUGH_HE.md) adds the scheduled Studio, guided catalog, promotion and correction scenarios.
