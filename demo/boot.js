@@ -38,13 +38,16 @@
     const label = document.createElement("label");
     label.textContent = "זהות בהדמיה / Demo identity ";
     const picker = document.createElement("select");
-    picker.style.cssText = "color-scheme:light;background:#fff;color:#172d24";
+    picker.style.cssText =
+      "color-scheme:light;background:#fff;color:#172d24;max-inline-size:100%";
     picker.add(new Option("אורח / Guest", ""));
     for (const p of window.demoPeople) {
       const role =
         p.role === "founder" ? "מייסדת / Founder (mock MFA)" : "חבר/ה / Member";
       picker.add(new Option(p.he + " / " + p.en + " · " + role, p.id));
     }
+    for (const option of picker.options)
+      option.style.cssText = "color:#172d24;background:#fff";
     picker.value = person?.id ?? "";
     picker.onchange = () => {
       localStorage.setItem(roleKey, picker.value);
@@ -66,6 +69,9 @@
         for (const key of Object.keys(localStorage)) {
           if (key === sessionKey || key === roleKey || key.startsWith("jawl:"))
             localStorage.removeItem(key);
+        }
+        for (const key of Object.keys(sessionStorage)) {
+          if (key.startsWith("jawl-transfer:")) sessionStorage.removeItem(key);
         }
         location.reload();
       } catch {

@@ -1,7 +1,8 @@
+import { notify } from "./notifications.mjs";
 import { currentCurrency } from "./catalog.mjs";
 import { isDeepStrictEqual } from "node:util";
 import { COMMUNITY } from "../supabase/functions/_shared/community.js";
-import { demoCurrency } from "./seed.mjs";
+import { demoCurrency, demoProfile } from "./seed.mjs";
 
 const seedId = "d1000000-0000-4000-8000-000000000001";
 const proofPath = (id) => COMMUNITY + "/" + id + ".jpg";
@@ -22,7 +23,7 @@ export function discoveryState(state) {
       version: 1,
       estimates: true,
       questions: true,
-      notices: false,
+      notices: true,
       daily_limit: 12,
     },
     rewards: {
@@ -99,7 +100,12 @@ export function discoveryPhotos(state, person) {
     .map((row) => ({
       key: row.photo_key,
       submitted: row.submitted_at,
-      ...(person ? { name: row.memberships.profiles.display_name } : {}),
+      ...(person
+        ? {
+            name: row.memberships.profiles.display_name,
+            profile: demoProfile(row.contributor),
+          }
+        : {}),
       assessment: row.discovery_energy?.outcome ?? "pending",
       joules: row.discovery_energy?.joules ?? null,
       points: row.discovery_energy?.points ?? null,
@@ -227,7 +233,7 @@ export function discoveryApi({
           : {
               estimates: body.estimates === true,
               questions: body.questions === true,
-              notices: false,
+              notices: body.notices === true,
               daily_limit: body.daily_limit,
             };
     }
@@ -393,6 +399,12 @@ export function discoveryApi({
       entry.prior = { previous: prior.id };
     }
     assessments.unshift(entry);
+    if (data.participation.notices) {
+      const kindLabel = kind === "estimate" ? "newAssessment" : "newQuestion";
+      if (item.contributor !== person.id)
+        notify(state, item.contributor, kindLabel, entry.id);
+      if (!founder) notify(state, "noa", kindLabel, entry.id);
+    }
     return persist(entry.id);
   }
   if (rpc("answer_assessment") || rpc("moderate_assessment")) {
@@ -426,6 +438,8 @@ export function discoveryApi({
     )
       return deny();
     entry.assessment_answers = { answer: body.body };
+    if (data.participation.notices)
+      notify(state, entry.assessor, "assessmentAnswered", entry.id);
     return persist(null);
   }
   if (rpc("discovery_quote") || rpc("decide_energy")) {
@@ -502,6 +516,7 @@ export function discoveryApi({
     }
     row.decision = decision;
     row.discovery_energy = energy;
+    notify(state, row.contributor, "energyDecision", row.id);
     return persist(energy.points);
   }
   return false;

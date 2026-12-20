@@ -104,3 +104,11 @@ Open **Votes → Governance** to see a proposal awaiting Founder review, a live 
 As Noa, open **Currency Policy**, enter 2,000 J per JAwL, check the conversion preview and confirm. Expand version history to see both rates. Open the action designer and choose **Workshop LED** to preview an existing action, or start with **Electric dryer cycles avoided**. Calculate the sample, save a draft, calculate again and publish. Switch to a member and choose the published action under **Report**. Pending reports and Discoveries retain their original rate at review, even after a change to the global rate or action.
 
 The local catalog evaluator supports the visual builder's arithmetic, conditional nodes and coefficients. Hosted unit validation and standalone reusable policy authoring remain separate.
+
+## Personal photos, profiles and notifications
+
+Open **Account → My photos** to review your catalog proofs and Discovery history, including submissions that are private or awaiting review. Use **View proof** to enlarge a photo and **Withdraw sharing** to take it out of the Spiral. Your earned credit remains in the wallet.
+
+As Amir, browse the Spiral grid and open the workshop lamp or shared tool shelf. Yael's opt-in **Read-only member profile** shows her authorized shared photos. Guest view does not include her profile or name. The cycle parking and tool shelf examples give the member Spiral more variety without adding simulated credits.
+
+Send Amir a transfer or open a new vote, then switch to Amir and open **Notifications**. Mark the notice read and reload. This local inbox also supports new report decisions, Discovery energy decisions and new community discussions subject to the demo participation setting.

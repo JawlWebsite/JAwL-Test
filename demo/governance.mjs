@@ -1,3 +1,4 @@
+import { notify } from "./notifications.mjs";
 import { people } from "./seed.mjs";
 import { balanceUnits, earnedUnits } from "./wallet.mjs";
 
@@ -199,6 +200,7 @@ export function governanceApi({
         voting_policies: { ...data.policies[0] },
         ...update,
       });
+    if (submit) notify(state, people[0].id, "submitted", id);
     return commit(id);
   }
   if (!row) return reject("Proposal unavailable");
@@ -244,6 +246,9 @@ export function governanceApi({
     }
     row.state = decision;
     row.reason = why ?? row.reason;
+    if (decision === "voting") {
+      for (const member of people) notify(state, member.id, "voting", row.id);
+    } else notify(state, row.author, decision, row.id);
     return commit(null);
   }
   if (endpoint === "track_decision") {
@@ -275,6 +280,7 @@ export function governanceApi({
     row.passed = tally(row, person.id).passed;
     row.state = "closed";
     if (row.passed) row.implementation = "awaiting";
+    for (const member of people) notify(state, member.id, "voteClosed", row.id);
     return commit(null);
   }
   if (

@@ -138,7 +138,10 @@ export function DiscoveryPolicy({ t }: Screen) {
   );
 }
 
-export function Discoveries({ t }: Screen) {
+export function Discoveries({
+  t,
+  historyOnly = false,
+}: Screen & { historyOnly?: boolean }) {
   const { rule, failed } = usePolicy();
   const [items, set] = useState<Original[]>([]);
   const [page, go] = useState(0);
@@ -187,7 +190,7 @@ export function Discoveries({ t }: Screen) {
   return (
     <details className="discoveries">
       <summary>{t("discovery")}</summary>
-      {rule?.enabled && (
+      {!historyOnly && rule?.enabled && (
         <>
           <p>{t("discoveryHint")}</p>
           <p>

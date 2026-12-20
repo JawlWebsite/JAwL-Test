@@ -1,3 +1,4 @@
+import { notify } from "./notifications.mjs";
 import {
   activeAction,
   actionQuote,
@@ -6,7 +7,7 @@ import {
 } from "./catalog.mjs";
 import { balanceUnits, demoAsset, transferActivity } from "./wallet.mjs";
 import { discoveryCredits, discoveryPhotos } from "./discovery.mjs";
-import { photos } from "./seed.mjs";
+import { demoProfile, people, photos } from "./seed.mjs";
 
 const bucket = "/storage/v1/object/jawl-proof/";
 const photoPath =
@@ -67,9 +68,17 @@ export function reportApi({
   const founder = person?.role === "founder";
   const reports = (state.reports ??= []);
   const uploads = (state.uploads ??= {});
-  const visible = person
-    ? photos.filter((photo) => photo.key !== "drying-rack")
-    : photos.slice(0, 1);
+  const visible = (person ? photos : photos.slice(0, 1)).map(
+    ({ member, ...photo }) => ({
+      ...photo,
+      ...(person && member
+        ? {
+            name: people.find((p) => p.id === member).he,
+            profile: demoProfile(member),
+          }
+        : {}),
+    }),
+  );
   const published = publicReports(reports, person);
   const rpc = (name) => method === "POST" && path === "/rest/v1/rpc/" + name;
   const deny = () => json({ message: "Demo record unavailable" }, 403);
@@ -224,6 +233,7 @@ export function reportApi({
         points,
         photo_approved: body.allow_photo === true && row.share_members,
       });
+    notify(state, row.contributor, row.status, row.id);
     save(state);
     return json(points);
   }
@@ -246,6 +256,12 @@ export function reportApi({
               key: r.id,
               submitted: r.submitted_at,
               action: r.action_versions.definition.name,
+              ...(person
+                ? {
+                    name: r.profiles.display_name,
+                    profile: demoProfile(r.contributor),
+                  }
+                : {}),
               joules: String(r.approved_j),
               points: String(r.points),
             })),

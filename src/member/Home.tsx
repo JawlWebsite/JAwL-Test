@@ -87,9 +87,9 @@ export function Home({ t, user }: AccountScreen) {
           {tab === "spiral" && <Spiral t={t} nav={nav} />}
           {visible("report") && (
             <div hidden={tab !== "report"}>
-              <Discoveries t={t} />
+              {tab !== "account" && <Discoveries t={t} />}
               <Estimates t={t} />
-              <Reports t={t} />
+              {tab !== "account" && <Reports t={t} />}
             </div>
           )}
           {visible("wallet") && (
@@ -128,6 +128,13 @@ export function Home({ t, user }: AccountScreen) {
         (m.status !== "active" || tab === "account") &&
         (m.role !== "founder" || aal === "aal2") && (
           <>
+            {m.status === "active" && tab === "account" && (
+              <section aria-label={t("personalPhotos")}>
+                <h3>{t("personalPhotos")}</h3>
+                <Reports t={t} />
+                <Discoveries t={t} historyOnly />
+              </section>
+            )}
             <RecoveryCodes key={user.id} t={t} />
             {settings.methods?.google && (
               <button

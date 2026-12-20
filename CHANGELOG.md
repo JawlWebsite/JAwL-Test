@@ -398,3 +398,7 @@
 ## 2026-12-19 · Demo-studio
 
 - Added editable demo Currency Policy with versioning, conversion previews and confirmation, plus persistent catalog drafts, previews and publication.
+
+## 2026-12-19 · Demo-account
+
+- Added an Account photo section using the existing report and Discovery histories, consent-filtered read-only profile cards, private persistent notifications, two staged Spiral photographs and explicit selector option contrast.

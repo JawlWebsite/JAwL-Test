@@ -1,3 +1,4 @@
+import { notify } from "./notifications.mjs";
 import { people } from "./seed.mjs";
 import { discoveryCredits } from "./discovery.mjs";
 
@@ -127,6 +128,7 @@ export function walletApi({ path, method, person, body, state, json, save }) {
     created_at: new Date().toISOString(),
   };
   transfers.push(row);
+  notify(state, target.id, "transfer", row.id);
   save(state);
   return json(row.id);
 }

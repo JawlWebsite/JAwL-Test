@@ -26,9 +26,16 @@ export const people = names.map(([id, he, en, balance], index) => {
   };
 });
 
+// One member has opted in to a read-only shared profile in the synthetic seed.
+export const demoProfile = (id) =>
+  id === "yael"
+    ? { id: "demo-profile-yael", name: { he: "יעל רימון", en: "Yael Rimon" } }
+    : undefined;
+
 export const photos = [
   {
     key: "workshop-led",
+    member: "yael",
     action: { he: "מנורת לד בסדנה", en: "Workshop LED" },
     joules: "36000",
     points: "36",
@@ -39,7 +46,22 @@ export const photos = [
     joules: "18000",
     points: "18",
   },
-  { key: "drying-rack", assessment: "pending", joules: null, points: null },
+  {
+    key: "cycle-parking",
+    member: "lior",
+    assessment: "undetermined",
+    joules: null,
+    points: null,
+    action: { he: "חניה לאופניים בסדנה", en: "Workshop cycle parking" },
+  },
+  {
+    key: "tool-shelf",
+    member: "yael",
+    assessment: "undetermined",
+    joules: null,
+    points: null,
+    action: { he: "מדף כלים לשימוש חוזר", en: "Shared shelf for reused tools" },
+  },
 ].map((photo) => ({ submitted: "2026-12-18", ...photo }));
 
 export function initialState() {

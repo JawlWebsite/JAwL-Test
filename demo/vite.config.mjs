@@ -1,3 +1,4 @@
+import { noticeApi } from "./notifications.mjs";
 import { catalogApi } from "./catalog.mjs";
 import { governanceApi } from "./governance.mjs";
 import { walletApi } from "./wallet.mjs";
@@ -150,6 +151,7 @@ function localDemo() {
             seedImage: (key) => asset("./photos/" + key + ".jpg"),
           };
           if (
+            noticeApi(args) ||
             walletApi(args) ||
             catalogApi(args) ||
             governanceApi(args) ||

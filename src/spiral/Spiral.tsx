@@ -10,6 +10,7 @@ type Photo = {
   key: string;
   name?: string;
   action?: Copy;
+  profile?: { id: string; name: Copy };
   submitted?: string;
   assessment?: "pending" | "rejected" | "undetermined" | "approved";
   joules?: string | null;
@@ -99,9 +100,10 @@ function EnergyStatus({ item, t }: Screen & { item: Photo }) {
 
 function Viewer({
   item,
+  shared,
   close,
   t,
-}: Screen & { item: Photo; close: () => void }) {
+}: Screen & { item: Photo; shared: Photo[]; close: () => void }) {
   const modal = useRef<HTMLDialogElement>(null);
   const lang = t("languageCode") as Language;
   useEffect(() => {
@@ -125,6 +127,22 @@ function Viewer({
             </p>
           ))}
           <EnergyStatus item={item} t={t} />
+          {item.profile && (
+            <details>
+              <summary>{t("publicProfile")}</summary>
+              <h3>{item.profile.name[lang]}</h3>
+              {shared
+                .filter((photo) => photo.profile?.id === item.profile?.id)
+                .map((photo) => (
+                  <figure key={photo.key}>
+                    <Picture item={photo} t={t} />
+                    <figcaption>
+                      {photo.action?.[lang] ?? t("discovery")}
+                    </figcaption>
+                  </figure>
+                ))}
+            </details>
+          )}
           {item.assessment && (
             <Suspense fallback={null}>
               <Assessment
@@ -288,7 +306,14 @@ export function Spiral({ t, nav }: Screen & { nav?: Navigation }) {
       {more && (
         <button onClick={() => load(photos.at(-1)?.key)}>{t("more")}</button>
       )}
-      {item && <Viewer item={item} close={() => view(undefined)} t={t} />}
+      {item && (
+        <Viewer
+          item={item}
+          shared={photos}
+          close={() => view(undefined)}
+          t={t}
+        />
+      )}
     </section>
   );
 }

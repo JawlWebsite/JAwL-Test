@@ -385,6 +385,8 @@ const rows = {
   clearFilters: ["ניקוי סינון", "Clear filters"],
   newerReports: ["דיווחים חדשים יותר", "Newer reports"],
   olderReports: ["דיווחים ישנים יותר", "Older reports"],
+  personalPhotos: ["התמונות שלי", "My photos"],
+  publicProfile: ["פרופיל חבר לקריאה בלבד", "Read-only member profile"],
   myReports: ["הדיווחים שלי", "My reports"],
   startTemplate: ["פעולה חדשה מתבנית", "New action from template"],
   templateChoice: ["בחירת תבנית חישוב", "Choose a calculation template"],
