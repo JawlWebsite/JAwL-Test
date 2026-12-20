@@ -2341,3 +2341,40 @@ test("Studio schedules only the previewed saved draft and cancels in Hebrew", as
   await expect(schedule).toHaveCount(0);
   await expect(page.locator("main > header h1")).toContainText("JAwL");
 });
+
+test("Founder can switch between guided and advanced editing without losing inputs", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await founder(page);
+  await page.route("**/rpc/preview_action", (route) =>
+    route.fulfill({
+      json: { joules: "5040000", points: "5040", boundary: "electricity" },
+    }),
+  );
+  const editor = page.locator(".designer");
+  await editor.locator("summary").first().click();
+  await editor.getByLabel("Guided action editing").check();
+  await editor
+    .getByLabel("New action from template")
+    .selectOption("quantityCoeff");
+  await editor.getByRole("button", { name: "Next step" }).click();
+  await expect(
+    editor.getByRole("button", { name: "Measurements and calculation" }),
+  ).toHaveAttribute("aria-current", "step");
+  await editor.getByRole("button", { name: "Next step" }).click();
+  await editor.getByRole("button", { name: "Calculate estimate" }).click();
+  await expect(editor.getByRole("status")).toContainText(
+    "5040000 J · 5040 JAwL",
+  );
+  await page.locator(".locale").click();
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(
+    editor.getByRole("button", { name: "תגמול, תצוגה מקדימה ופרסום" }),
+  ).toHaveAttribute("aria-current", "step");
+  await editor.getByRole("checkbox", { name: "עריכת פעולה מודרכת" }).uncheck();
+  await expect(
+    editor.getByRole("button", { name: "חישוב אומדן", exact: true }),
+  ).toBeVisible();
+  await expect(editor.getByRole("status")).toContainText("5040000 J");
+});

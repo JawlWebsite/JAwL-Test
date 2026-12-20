@@ -398,6 +398,14 @@ export function Designer({ t }: Screen) {
   const [error, fail] = useState(false);
   const [unitIssue, explain] = useState("");
   const [busy, working] = useState(false);
+  const [guided, setGuided] = useState(false);
+  const [step, setStep] = useState(0);
+  const steps = [
+    "actionStepBasics",
+    "actionStepCalculation",
+    "actionStepPublish",
+  ];
+
   const d = action.definition;
   const change = (patch: Partial<Definition>) => {
     edit({ ...action, definition: { ...d, ...patch } });
@@ -460,411 +468,470 @@ export function Designer({ t }: Screen) {
     <details className="designer">
       <summary>{t("designer")}</summary>
       <fieldset disabled={busy}>
-        <select
-          disabled={!!origin}
-          aria-label={t("action")}
-          value={action.version ? action.action_id : ""}
-          onChange={(e) => {
-            edit(
-              actions.find((x) => x.action_id === e.target.value) ??
-                newAction(),
-            );
-            show(null);
-            fail(false);
-          }}
-        >
-          <option value="">{t("newAction")}</option>
-          {actions.map((x) => (
-            <option value={x.action_id} key={x.action_id}>
-              {x.definition.name[lang]} · v{x.version} ·{" "}
-              {t(x.published ? "published" : "draft")}
-            </option>
-          ))}
-        </select>
-        {!!action.version && (
-          <button
-            type="button"
-            onClick={() => {
-              if (!confirm(t("reuseConfirm"))) return;
-              const copy = structuredClone(action);
-              copy.definition.name = { he: "", en: "" };
-              copy.definition.active = false;
-              edit({
-                ...copy,
-                action_id: crypto.randomUUID(),
-                version: 0,
-                published: false,
-              });
-              show(null);
-              fail(false);
+        <label className="action-guide-toggle">
+          <input
+            type="checkbox"
+            checked={guided}
+            onChange={(e) => {
+              setGuided(e.target.checked);
+              setStep(0);
             }}
+          />
+          {t("guidedAction")}
+        </label>
+        {guided && (
+          <div
+            className="row action-steps"
+            role="group"
+            aria-label={t("guidedAction")}
           >
-            {t("reuseAction")}
-          </button>
+            {steps.map((key, index) => (
+              <button
+                key={key}
+                type="button"
+                aria-current={step === index ? "step" : undefined}
+                onClick={() => setStep(index)}
+              >
+                {t(key)}
+              </button>
+            ))}
+          </div>
         )}
-        <label>
-          {t("startTemplate")}
+        <section hidden={guided && step !== 0} aria-label={t(steps[0])}>
           <select
             disabled={!!origin}
-            value=""
+            aria-label={t("action")}
+            value={action.version ? action.action_id : ""}
             onChange={(e) => {
-              const key = e.target.value as keyof typeof templates;
-              if (!key || !confirm(t("templateConfirm"))) return;
-              edit(fromTemplate(key));
+              edit(
+                actions.find((x) => x.action_id === e.target.value) ??
+                  newAction(),
+              );
               show(null);
               fail(false);
             }}
           >
-            <option value="" disabled>
-              {t("templateChoice")}
-            </option>
-            {Object.keys(templates).map((k) => (
-              <option key={k} value={k}>
-                {t(k)}
+            <option value="">{t("newAction")}</option>
+            {actions.map((x) => (
+              <option value={x.action_id} key={x.action_id}>
+                {x.definition.name[lang]} · v{x.version} ·{" "}
+                {t(x.published ? "published" : "draft")}
               </option>
             ))}
           </select>
-        </label>
-        {!action.version && (
-          <Promotion
-            t={t}
-            origin={origin}
-            choose={(row) => {
-              link(row);
-              show(null);
-              fail(false);
-              if (row) change({ active: false, boundary: row.boundary });
-            }}
-          />
-        )}
-        <p>{t("provisional")}</p>
-        {locales.map((l) => (
-          <label key={l}>
-            {t("action")} · {l}
-            <input
-              dir={l === "he" ? "rtl" : "ltr"}
-              value={d.name[l]}
-              onChange={(e) =>
-                change({ name: { ...d.name, [l]: e.target.value } })
-              }
-            />
+          {!!action.version && (
+            <button
+              type="button"
+              onClick={() => {
+                if (!confirm(t("reuseConfirm"))) return;
+                const copy = structuredClone(action);
+                copy.definition.name = { he: "", en: "" };
+                copy.definition.active = false;
+                edit({
+                  ...copy,
+                  action_id: crypto.randomUUID(),
+                  version: 0,
+                  published: false,
+                });
+                show(null);
+                fail(false);
+              }}
+            >
+              {t("reuseAction")}
+            </button>
+          )}
+          <label>
+            {t("startTemplate")}
+            <select
+              disabled={!!origin}
+              value=""
+              onChange={(e) => {
+                const key = e.target.value as keyof typeof templates;
+                if (!key || !confirm(t("templateConfirm"))) return;
+                edit(fromTemplate(key));
+                show(null);
+                fail(false);
+              }}
+            >
+              <option value="" disabled>
+                {t("templateChoice")}
+              </option>
+              {Object.keys(templates).map((k) => (
+                <option key={k} value={k}>
+                  {t(k)}
+                </option>
+              ))}
+            </select>
           </label>
-        ))}
-        <GuideEditor
-          t={t}
-          guide={d.guide}
-          change={(guide) => change({ guide })}
-        />
-        <fieldset>
-          <legend>{t("photoRules")}</legend>
-          <p>{t("evidenceRule")}</p>
-          {photoOptions.map((key) => (
-            <label key={key}>
+          {!action.version && (
+            <Promotion
+              t={t}
+              origin={origin}
+              choose={(row) => {
+                link(row);
+                show(null);
+                fail(false);
+                if (row) change({ active: false, boundary: row.boundary });
+              }}
+            />
+          )}
+          <p>{t("provisional")}</p>
+          {locales.map((l) => (
+            <label key={l}>
+              {t("action")} · {l}
               <input
-                type="checkbox"
-                checked={d.photoChecks?.includes(key) ?? false}
-                onChange={(e) => {
-                  const checks = d.photoChecks ?? [];
-                  change({
-                    photoChecks: e.target.checked
-                      ? [...checks, key]
-                      : checks.filter((x) => x !== key),
-                  });
-                }}
+                dir={l === "he" ? "rtl" : "ltr"}
+                value={d.name[l]}
+                onChange={(e) =>
+                  change({ name: { ...d.name, [l]: e.target.value } })
+                }
               />
-              {t(key)}
             </label>
           ))}
-        </fieldset>
-        <label>
-          {t("assumptions")}
-          <textarea
-            maxLength={1000}
-            value={d.assumptions}
-            onChange={(e) => change({ assumptions: e.target.value })}
+          <GuideEditor
+            t={t}
+            guide={d.guide}
+            change={(guide) => change({ guide })}
           />
-        </label>
-        <label>
-          {t("boundary")}
-          <select
-            disabled={!!origin}
-            value={d.boundary}
-            onChange={(e) => change({ boundary: e.target.value })}
-          >
-            {["electricity", "thermal", "transport"].map((k) => (
-              <option key={k} value={k}>
-                {t(k)}
-              </option>
-            ))}
-          </select>
-        </label>
-        {d.fields.map((f) => (
-          <fieldset key={f.key}>
-            <legend>{f.key}</legend>
-            {locales.map((l) => (
-              <label key={l}>
-                {t("fieldName")} · {l}
+          <fieldset>
+            <legend>{t("photoRules")}</legend>
+            <p>{t("evidenceRule")}</p>
+            {photoOptions.map((key) => (
+              <label key={key}>
                 <input
-                  dir={l === "he" ? "rtl" : "ltr"}
-                  value={f.label[l]}
-                  onChange={(e) =>
-                    field(f.key, { label: { ...f.label, [l]: e.target.value } })
-                  }
+                  type="checkbox"
+                  checked={d.photoChecks?.includes(key) ?? false}
+                  onChange={(e) => {
+                    const checks = d.photoChecks ?? [];
+                    change({
+                      photoChecks: e.target.checked
+                        ? [...checks, key]
+                        : checks.filter((x) => x !== key),
+                    });
+                  }}
                 />
+                {t(key)}
               </label>
             ))}
-            <label>
-              {t("unit")}
-              <select
-                value={f.unit}
-                onChange={(e) =>
-                  field(f.key, {
-                    unit: e.target.value,
-                    entryUnit: f.entryUnit
-                      ? { ...f.entryUnit, factor: 0 }
-                      : undefined,
-                  })
-                }
-              >
-                {[
-                  "count",
-                  "km",
-                  "min",
-                  "h",
-                  "kWh",
-                  "W",
-                  "J",
-                  "bulb_h",
-                  "device_h",
-                ].map((k) => (
-                  <option key={k}>{k}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              <input
-                type="checkbox"
-                checked={!!f.entryUnit}
-                onChange={(e) =>
-                  field(f.key, {
-                    entryUnit: e.target.checked
-                      ? { label: { he: "", en: "" }, factor: 1 }
-                      : undefined,
-                  })
-                }
-              />
-              {t("customEntry")}
-            </label>
-            {f.entryUnit && (
-              <fieldset>
-                <legend>{t("customEntry")}</legend>
-                {locales.map((l) => (
-                  <label key={l}>
-                    {t("entryName")} · {l}
+          </fieldset>
+          <label>
+            {t("assumptions")}
+            <textarea
+              maxLength={1000}
+              value={d.assumptions}
+              onChange={(e) => change({ assumptions: e.target.value })}
+            />
+          </label>
+          <label>
+            {t("boundary")}
+            <select
+              disabled={!!origin}
+              value={d.boundary}
+              onChange={(e) => change({ boundary: e.target.value })}
+            >
+              {["electricity", "thermal", "transport"].map((k) => (
+                <option key={k} value={k}>
+                  {t(k)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </section>
+        <section hidden={guided && step !== 1} aria-label={t(steps[1])}>
+          {d.fields.map((f) => (
+            <fieldset key={f.key}>
+              <legend>{f.key}</legend>
+              {locales.map((l) => (
+                <label key={l}>
+                  {t("fieldName")} · {l}
+                  <input
+                    dir={l === "he" ? "rtl" : "ltr"}
+                    value={f.label[l]}
+                    onChange={(e) =>
+                      field(f.key, {
+                        label: { ...f.label, [l]: e.target.value },
+                      })
+                    }
+                  />
+                </label>
+              ))}
+              <label>
+                {t("unit")}
+                <select
+                  value={f.unit}
+                  onChange={(e) =>
+                    field(f.key, {
+                      unit: e.target.value,
+                      entryUnit: f.entryUnit
+                        ? { ...f.entryUnit, factor: 0 }
+                        : undefined,
+                    })
+                  }
+                >
+                  {[
+                    "count",
+                    "km",
+                    "min",
+                    "h",
+                    "kWh",
+                    "W",
+                    "J",
+                    "bulb_h",
+                    "device_h",
+                  ].map((k) => (
+                    <option key={k}>{k}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={!!f.entryUnit}
+                  onChange={(e) =>
+                    field(f.key, {
+                      entryUnit: e.target.checked
+                        ? { label: { he: "", en: "" }, factor: 1 }
+                        : undefined,
+                    })
+                  }
+                />
+                {t("customEntry")}
+              </label>
+              {f.entryUnit && (
+                <fieldset>
+                  <legend>{t("customEntry")}</legend>
+                  {locales.map((l) => (
+                    <label key={l}>
+                      {t("entryName")} · {l}
+                      <input
+                        dir={l === "he" ? "rtl" : "ltr"}
+                        maxLength={40}
+                        value={f.entryUnit?.label[l]}
+                        onChange={(e) => {
+                          if (f.entryUnit)
+                            field(f.key, {
+                              entryUnit: {
+                                ...f.entryUnit,
+                                label: {
+                                  ...f.entryUnit.label,
+                                  [l]: e.target.value,
+                                },
+                              },
+                            });
+                        }}
+                      />
+                    </label>
+                  ))}
+                  <label>
+                    {t("unitFactor")} · {f.unit}
                     <input
-                      dir={l === "he" ? "rtl" : "ltr"}
-                      maxLength={40}
-                      value={f.entryUnit?.label[l]}
+                      type="number"
+                      step="any"
+                      min="0.000000001"
+                      max="1000000000"
+                      value={f.entryUnit.factor || ""}
                       onChange={(e) => {
                         if (f.entryUnit)
                           field(f.key, {
                             entryUnit: {
                               ...f.entryUnit,
-                              label: {
-                                ...f.entryUnit.label,
-                                [l]: e.target.value,
-                              },
+                              factor: Number(e.target.value),
                             },
                           });
                       }}
                     />
                   </label>
+                  <p>
+                    1 {f.entryUnit.label[lang]} = {f.entryUnit.factor} {f.unit}
+                  </p>
+                </fieldset>
+              )}
+              <label>
+                <input
+                  type="checkbox"
+                  checked={f.integer}
+                  onChange={() => field(f.key, { integer: !f.integer })}
+                />{" "}
+                {t("whole")}
+              </label>
+              <div className="row">
+                {(["min", "max"] as const).map((k) => (
+                  <label key={k}>
+                    {t(k)}
+                    <input
+                      type="number"
+                      value={f[k]}
+                      onChange={(e) => field(f.key, { [k]: +e.target.value })}
+                    />
+                  </label>
                 ))}
-                <label>
-                  {t("unitFactor")} · {f.unit}
-                  <input
-                    type="number"
-                    step="any"
-                    min="0.000000001"
-                    max="1000000000"
-                    value={f.entryUnit.factor || ""}
-                    onChange={(e) => {
-                      if (f.entryUnit)
-                        field(f.key, {
-                          entryUnit: {
-                            ...f.entryUnit,
-                            factor: Number(e.target.value),
-                          },
-                        });
-                    }}
-                  />
-                </label>
-                <p>
-                  1 {f.entryUnit.label[lang]} = {f.entryUnit.factor} {f.unit}
-                </p>
-              </fieldset>
+              </div>
+              <label>
+                {t("numericDefault")}
+                <input
+                  type="number"
+                  min={f.min}
+                  max={f.max}
+                  step={f.integer ? 1 : "any"}
+                  value={d.defaults?.[f.key] ?? ""}
+                  onChange={(e) => {
+                    const defaults = { ...d.defaults };
+                    if (e.target.value === "") delete defaults[f.key];
+                    else defaults[f.key] = e.target.valueAsNumber;
+                    change({ defaults });
+                  }}
+                />
+              </label>
+            </fieldset>
+          ))}
+          <button
+            disabled={d.fields.length >= 12}
+            onClick={() => {
+              const key = "x" + (d.fields.length + 1);
+              edit({
+                ...action,
+                definition: { ...d, fields: [...d.fields, blankField(key)] },
+                sample: { ...action.sample, [key]: 1 },
+              });
+              show(null);
+            }}
+          >
+            {t("addField")}
+          </button>
+          <QuestionEditor
+            t={t}
+            questions={d.questions ?? []}
+            used={d.fields.map((f) => f.key)}
+            change={(questions, clear) => {
+              const sample = { ...action.sample };
+              if (clear) delete sample[clear];
+              edit({ ...action, sample, definition: { ...d, questions } });
+              show(null);
+            }}
+          />
+          <SourceEditor
+            required={!!origin}
+            t={t}
+            data={d}
+            formula={d.formula}
+            change={change}
+          />
+          <h3>{t("expression")}</h3>
+          <p>{t("unitReview")}</p>
+          <p>{t("unitReminder")}</p>
+          <p className="card formulaSummary" dir="ltr">
+            {describe(
+              d.formula,
+              [...d.fields, ...(d.coefficients ?? [])],
+              lang,
             )}
+          </p>
+          <Formula
+            t={t}
+            value={d.formula}
+            fields={[...d.fields, ...(d.coefficients ?? [])]}
+            change={(formula) => change({ formula })}
+          />
+        </section>
+        <section hidden={guided && step !== 2} aria-label={t(steps[2])}>
+          <CatalogRewards t={t} apply={change} />
+          {d.rewardPolicy && (
+            <button
+              type="button"
+              onClick={() => change({ rewardPolicy: undefined })}
+            >
+              {t("unlinkPolicy")} · v{d.rewardPolicy}
+            </button>
+          )}
+          <fieldset disabled={!!d.rewardPolicy}>
+            <legend>{t("actionTerms")}</legend>
             <label>
-              <input
-                type="checkbox"
-                checked={f.integer}
-                onChange={() => field(f.key, { integer: !f.integer })}
-              />{" "}
-              {t("whole")}
+              {t("rounding")}
+              <select
+                value={d.rounding ?? "nearest"}
+                onChange={(e) =>
+                  change({
+                    rounding: e.target.value === "down" ? "down" : "nearest",
+                  })
+                }
+              >
+                <option value="nearest">{t("nearestPoint")}</option>
+                <option value="down">{t("floorPoint")}</option>
+              </select>
             </label>
-            <div className="row">
-              {(["min", "max"] as const).map((k) => (
-                <label key={k}>
-                  {t(k)}
-                  <input
-                    type="number"
-                    value={f[k]}
-                    onChange={(e) => field(f.key, { [k]: +e.target.value })}
-                  />
-                </label>
-              ))}
-            </div>
             <label>
-              {t("numericDefault")}
+              {t("cap")}
               <input
                 type="number"
-                min={f.min}
-                max={f.max}
-                step={f.integer ? 1 : "any"}
-                value={d.defaults?.[f.key] ?? ""}
-                onChange={(e) => {
-                  const defaults = { ...d.defaults };
-                  if (e.target.value === "") delete defaults[f.key];
-                  else defaults[f.key] = e.target.valueAsNumber;
-                  change({ defaults });
-                }}
+                value={d.cap}
+                onChange={(e) => change({ cap: +e.target.value })}
               />
             </label>
+            <Limits data={d} t={t} change={change} />
           </fieldset>
-        ))}
-        <button
-          disabled={d.fields.length >= 12}
-          onClick={() => {
-            const key = "x" + (d.fields.length + 1);
-            edit({
-              ...action,
-              definition: { ...d, fields: [...d.fields, blankField(key)] },
-              sample: { ...action.sample, [key]: 1 },
-            });
-            show(null);
-          }}
-        >
-          {t("addField")}
-        </button>
-        <QuestionEditor
-          t={t}
-          questions={d.questions ?? []}
-          used={d.fields.map((f) => f.key)}
-          change={(questions, clear) => {
-            const sample = { ...action.sample };
-            if (clear) delete sample[clear];
-            edit({ ...action, sample, definition: { ...d, questions } });
-            show(null);
-          }}
-        />
-        <SourceEditor
-          required={!!origin}
-          t={t}
-          data={d}
-          formula={d.formula}
-          change={change}
-        />
-        <h3>{t("expression")}</h3>
-        <p>{t("unitReview")}</p>
-        <p>{t("unitReminder")}</p>
-        <p className="card formulaSummary" dir="ltr">
-          {describe(d.formula, [...d.fields, ...(d.coefficients ?? [])], lang)}
-        </p>
-        <Formula
-          t={t}
-          value={d.formula}
-          fields={[...d.fields, ...(d.coefficients ?? [])]}
-          change={(formula) => change({ formula })}
-        />
-        <CatalogRewards t={t} apply={change} />
-        {d.rewardPolicy && (
-          <button
-            type="button"
-            onClick={() => change({ rewardPolicy: undefined })}
-          >
-            {t("unlinkPolicy")} · v{d.rewardPolicy}
-          </button>
-        )}
-        <fieldset disabled={!!d.rewardPolicy}>
-          <legend>{t("actionTerms")}</legend>
           <label>
-            {t("rounding")}
-            <select
-              value={d.rounding ?? "nearest"}
-              onChange={(e) =>
-                change({
-                  rounding: e.target.value === "down" ? "down" : "nearest",
-                })
-              }
-            >
-              <option value="nearest">{t("nearestPoint")}</option>
-              <option value="down">{t("floorPoint")}</option>
-            </select>
-          </label>
-          <label>
-            {t("cap")}
             <input
-              type="number"
-              value={d.cap}
-              onChange={(e) => change({ cap: +e.target.value })}
-            />
+              type="checkbox"
+              disabled={!!origin}
+              checked={d.active}
+              onChange={() => change({ active: !d.active })}
+            />{" "}
+            {t("enabled")}
           </label>
-          <Limits data={d} t={t} change={change} />
-        </fieldset>
-        <label>
-          <input
-            type="checkbox"
-            disabled={!!origin}
-            checked={d.active}
-            onChange={() => change({ active: !d.active })}
-          />{" "}
-          {t("enabled")}
-        </label>
-        <h3>{t("sample")}</h3>
-        <Inputs
-          t={t}
-          action={action}
-          example
-          values={action.sample}
-          change={(sample) => {
-            edit({ ...action, sample });
-            show(null);
-          }}
-        />
-        <button
-          disabled={missingAnswer(d.questions, action.sample)}
-          onClick={() => run()}
-        >
-          {t("estimate")}
-        </button>
-        {quote && output(quote)}
-        <div className="row">
+          <h3>{t("sample")}</h3>
+          <Inputs
+            t={t}
+            action={action}
+            example
+            values={action.sample}
+            change={(sample) => {
+              edit({ ...action, sample });
+              show(null);
+            }}
+          />
           <button
-            disabled={
-              missingAnswer(d.questions, action.sample) ||
-              (!!origin &&
-                (!d.references?.trim() ||
-                  !quote ||
-                  decimal(quote.joules) !== decimal(origin.joules)))
-            }
-            onClick={() => run(false)}
+            disabled={missingAnswer(d.questions, action.sample)}
+            onClick={() => run()}
           >
-            {t("saveDraft")}
+            {t("estimate")}
           </button>
-          <button disabled={!quote || !!origin} onClick={() => run(true)}>
-            {t("publish")}
-          </button>
-        </div>
+          {quote && output(quote)}
+          <div className="row">
+            <button
+              disabled={
+                missingAnswer(d.questions, action.sample) ||
+                (!!origin &&
+                  (!d.references?.trim() ||
+                    !quote ||
+                    decimal(quote.joules) !== decimal(origin.joules)))
+              }
+              onClick={() => run(false)}
+            >
+              {t("saveDraft")}
+            </button>
+            <button disabled={!quote || !!origin} onClick={() => run(true)}>
+              {t("publish")}
+            </button>
+          </div>
+        </section>
+        {guided && (
+          <div className="row action-steps">
+            <button
+              type="button"
+              disabled={step === 0}
+              onClick={() => setStep(step - 1)}
+            >
+              {t("actionBack")}
+            </button>
+            <button
+              type="button"
+              disabled={step === steps.length - 1}
+              onClick={() => setStep(step + 1)}
+            >
+              {t("actionNext")}
+            </button>
+          </div>
+        )}
       </fieldset>
       {action.version > 0 && (
         <p aria-live="polite">

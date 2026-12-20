@@ -62,6 +62,25 @@ export const photos = [
     points: null,
     action: { he: "מדף כלים לשימוש חוזר", en: "Shared shelf for reused tools" },
   },
+  {
+    key: "shade-window",
+    member: "maya",
+    assessment: "undetermined",
+    joules: null,
+    points: null,
+    action: { he: "הצללת חלון בקיץ", en: "Summer window shading" },
+  },
+  {
+    key: "seedling-water",
+    member: "amir",
+    assessment: "undetermined",
+    joules: null,
+    points: null,
+    action: {
+      he: "השקיית שתילים במים שנאספו",
+      en: "Watering seedlings with collected water",
+    },
+  },
 ].map((photo) => ({ submitted: "2026-12-18", ...photo }));
 
 export function initialState() {

@@ -414,3 +414,7 @@
 ## 2026-12-19 · Demo-discovery-advanced
 
 - Implemented Discovery promotion with exact sample matching, private inactive drafts and publication through the normal action editor.
+
+## 2026-12-19 · Demo-walkthrough-ui
+
+- Added three-step guided editing to the existing advanced action designer, with bilingual step labels and accessible current-step feedback.

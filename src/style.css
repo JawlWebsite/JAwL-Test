@@ -511,3 +511,17 @@ main label > input[type="checkbox"] {
     width: min(92%, 70rem);
   }
 }
+
+.action-steps {
+  flex-wrap: wrap;
+  margin-block: 0.75rem;
+}
+.action-steps [aria-current="step"] {
+  border-color: var(--green);
+  color: var(--green);
+  font-weight: 700;
+}
+.action-steps button:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
