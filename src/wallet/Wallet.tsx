@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Screen } from "../core/types";
+import type { Copy, Language, Screen } from "../core/types";
 import { sb, must, C } from "../api";
 
 type Asset = {
@@ -17,6 +17,7 @@ type Transaction = {
   symbol: string;
   created_at: string;
   incoming: boolean;
+  counterparty?: Copy;
   amount: string;
 };
 type Summary = {
@@ -263,6 +264,12 @@ export function Wallet({ t, sender }: Screen & { sender: string }) {
                 {x.incoming ? "+" : "−"}
                 {x.amount} {x.symbol}
               </bdi>
+              {x.counterparty && (
+                <>
+                  {" "}
+                  · <bdi>{x.counterparty[t("languageCode") as Language]}</bdi>
+                </>
+              )}
             </p>
           ))}
           {!!data.activity.length && data.activity.length % 25 === 0 && (

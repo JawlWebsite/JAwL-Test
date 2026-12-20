@@ -1,3 +1,4 @@
+import { balanceUnits, demoAsset, transferActivity } from "./wallet.mjs";
 import { discoveryCredits, discoveryPhotos } from "./discovery.mjs";
 import { demoCurrency, photos } from "./seed.mjs";
 
@@ -306,24 +307,9 @@ export function reportApi({
       ...discoveryCredits(state).filter((row) => row.contributor === person.id),
     ].sort((a, b) => b.reviewed_at.localeCompare(a.reviewed_at));
     const credit = sum(approved, "points");
-    return json({
-      assets: [
-        {
-          id: "demo-energy",
-          symbol: "JAwL",
-          balance: String(total(person.balance + credit)),
-          earned: String(
-            total(
-              ({ yael: 36, amir: 36, lior: 18, maya: 9 }[person.id] ?? 0) +
-                credit,
-            ),
-          ),
-          precision: 3,
-          eligible: true,
-          transferable: false,
-        },
-      ],
-      activity: approved
+    const activity = [
+      ...transferActivity(state, person),
+      ...approved
         .filter((r) => r.points > 0)
         .map((r) => ({
           id: r.id,
@@ -333,6 +319,29 @@ export function reportApi({
           created_at: r.reviewed_at,
           incoming: true,
         })),
+    ].sort(
+      (a, b) =>
+        b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id),
+    );
+    const previous = activity.findIndex((row) => row.id === body.before_id);
+    return json({
+      assets: [
+        {
+          id: demoAsset,
+          symbol: "JAwL",
+          balance: String(balanceUnits(state, person) / 1000),
+          earned: String(
+            total(
+              ({ yael: 36, amir: 36, lior: 18, maya: 9 }[person.id] ?? 0) +
+                credit,
+            ),
+          ),
+          precision: 3,
+          eligible: true,
+          transferable: true,
+        },
+      ],
+      activity: activity.slice(previous + 1, previous + 26),
       pending: String(
         total(
           owned

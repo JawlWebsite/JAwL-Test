@@ -386,3 +386,7 @@
 ## 2026-12-19 · Demo-discovery
 
 - Completed the isolated Open Discovery lifecycle with photo intake, independent consent-gated publication, peer estimates and questions, contributor replies and final energy decisions.
+
+## 2026-12-19 · Demo-wallet
+
+- Added persistent demo transfers with integer thousandths, exact recipient lookup, balance checks, single receipt on replay and bilingual counterparty history.

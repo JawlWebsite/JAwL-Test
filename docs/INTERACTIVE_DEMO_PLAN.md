@@ -90,3 +90,7 @@ Use the same Windows update commands above. Keep `.jawl-demo/state.json` and lea
 7. For a different published photo, select **Energy savings could not be established** in the energy review, give a reason and confirm. The photograph stays visible within its consent settings and the wallet gains no credit. Either the new photo or the seeded example can be used for this path. Use separate actions when demonstrating both paths, since energy decisions are final.
 
 The demo uses synthetic proof verification and local versioned decisions. Currency Policy editing, outgoing notifications, transfer simulation and governance remain separate milestones.
+
+## Wallet and transfers
+
+As Yael, open **Wallet → My wallet**. Find `amir_demo` by exact username, enter **5.125**, and confirm. From the reset seed, Yael moves from 45 to 39.875 JAwL and Amir from 30 to 35.125. Switch roles to see both views of the same receipt, with the counterparty named in the selected language. Try an amount above the available balance to exercise rejection. Transfers are local synthetic points and carry forward on restart.

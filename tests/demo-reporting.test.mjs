@@ -101,7 +101,7 @@ test("demo report credits once and requires separate photo approval and consent"
     );
   }
   assert.equal(rpc("my_wallet", member, {}).data.assets[0].balance, "333");
-  assert.equal(rpc("my_wallet", member, {}).data.activity.length, 4);
+  assert.equal(rpc("my_wallet", member, {}).data.activity.filter(row => row.type === "reward").length, 4);
   assert.equal(call("/rest/v1/reports", other, {}, "GET").data.length, 0);
   const publicReport = state.reports[0];
   rpc("withdraw_photo", member, { report_id: publicReport.id });

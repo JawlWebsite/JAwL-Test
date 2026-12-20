@@ -1,0 +1,120 @@
+import { people } from "./seed.mjs";
+import { discoveryCredits } from "./discovery.mjs";
+
+export const demoAsset = "demo-energy";
+const requestId = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const historical = [
+  {
+    id: "opening-1",
+    from: "amir",
+    to: "yael",
+    units: 6000,
+    created_at: "2026-12-18T15:00:00Z",
+  },
+  {
+    id: "opening-2",
+    from: "lior",
+    to: "yael",
+    units: 3000,
+    created_at: "2026-12-18T15:15:00Z",
+  },
+];
+
+export function balanceUnits(state, person) {
+  const rewards = [
+    ...(state.reports ?? []).filter((row) => row.status === "approved"),
+    ...discoveryCredits(state),
+  ];
+  return (
+    rewards
+      .filter((row) => row.contributor === person.id)
+      .reduce(
+        (units, row) => units + Math.round(row.points * 1000),
+        person.balance * 1000,
+      ) +
+    (state.transfers ?? []).reduce(
+      (units, row) =>
+        units +
+        (row.to === person.id
+          ? row.units
+          : row.from === person.id
+            ? -row.units
+            : 0),
+      0,
+    )
+  );
+}
+
+export function transferActivity(state, person) {
+  return [...historical, ...(state.transfers ?? [])]
+    .filter((row) => row.from === person.id || row.to === person.id)
+    .map((row) => {
+      const incoming = row.to === person.id;
+      const peer = people.find((p) => p.id === (incoming ? row.from : row.to));
+      return {
+        id: row.id,
+        symbol: "JAwL",
+        type: "transfer",
+        incoming,
+        amount: String(row.units / 1000),
+        created_at: row.created_at,
+        counterparty: { he: peer.he, en: peer.en },
+      };
+    });
+}
+
+export function walletApi({ path, method, person, body, state, json, save }) {
+  if (
+    method !== "POST" ||
+    !["/rest/v1/rpc/find_recipient", "/rest/v1/rpc/transfer"].includes(path)
+  )
+    return false;
+  const reject = (message) => json({ code: "P0001", message }, 400);
+  if (!person) return reject("Active membership required");
+  if (path.endsWith("/find_recipient")) {
+    const target = people.find(
+      (p) =>
+        p.id !== person.id &&
+        p.profile.username ===
+          String(body.username_query ?? "")
+            .trim()
+            .toLowerCase(),
+    );
+    return json(target ? [{ profile_id: target.id, ...target.profile }] : []);
+  }
+  const target = people.find(
+    (p) => p.id === body.recipient && p.id !== person.id,
+  );
+  const amount = String(body.amt ?? "");
+  if (
+    !target ||
+    body.a !== demoAsset ||
+    !requestId.test(body.request_id) ||
+    !/^\d{1,10}(\.\d{1,3})?$/.test(amount)
+  )
+    return reject("Invalid demo transfer");
+  const [whole, fraction = ""] = amount.split(".");
+  const units = Number(whole) * 1000 + Number(fraction.padEnd(3, "0"));
+  if (units <= 0) return reject("Invalid transfer amount");
+  const transfers = (state.transfers ??= []);
+  const prior = transfers.find(
+    (row) => row.request === body.request_id && row.from === person.id,
+  );
+  if (prior)
+    return prior.to === target.id && prior.units === units
+      ? json(prior.id)
+      : reject("Transfer request already used");
+  if (balanceUnits(state, person) < units)
+    return reject("Insufficient balance");
+  const row = {
+    id: "demo-transfer-" + (transfers.length + 1),
+    from: person.id,
+    to: target.id,
+    units,
+    request: body.request_id,
+    created_at: new Date().toISOString(),
+  };
+  transfers.push(row);
+  save(state);
+  return json(row.id);
+}
