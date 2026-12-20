@@ -18,7 +18,7 @@ import {
 } from "./Questions";
 import templates from "./templates.json";
 import { Evidence } from "./Reports";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { C, must, sb } from "../api";
 import type { Copy, Language, Screen } from "../core/types";
 
@@ -282,6 +282,14 @@ function Quantity({
           }}
         />
       </label>
+      <small>
+        {t("fieldRange")} ·{" "}
+        <bdi>
+          {display(integer ? Math.ceil(min) : min)}–{display(max)}{" "}
+          {entry === "custom" ? alternate : entry}
+        </bdi>
+        {integer && <> · {t("whole")}</>}
+      </small>
       {(units[unit] || extra) && (
         <label>
           {t("entryUnit")} · {name}
@@ -353,12 +361,46 @@ function Inputs({
     </>
   );
 }
-function output(q: Quote) {
+function QuoteResult({ t, quote }: Screen & { quote: Quote }) {
+  const result = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    result.current?.scrollIntoView({ block: "nearest" });
+  }, [quote]);
   return (
-    <p className="card" role="status" dir="ltr">
-      {q.joules} J · {q.points} JAwL
-    </p>
+    <div ref={result} className="card" role="status">
+      <strong>{t("quoteResult")}</strong>
+      <br />
+      <bdi dir="ltr">
+        {quote.joules} J · {quote.points} JAwL
+      </bdi>
+    </div>
   );
+}
+
+function quoteError(e: unknown) {
+  const reason = String(
+    (e as { message?: string })?.message ?? "",
+  ).toLowerCase();
+  switch (reason) {
+    case "invalid field or input":
+      return "quoteInputs";
+    case "invalid action definition":
+      return "quoteNames";
+    case "action changed. reload the catalog.":
+    case "reload definition":
+    case "definition changed":
+      return "quoteVersion";
+    case "invalid action reward limits":
+      return "quoteLimits";
+    case "energy savings must be nonnegative":
+      return "quoteNegative";
+    case "incompatible formula units":
+      return "unitsMismatch";
+    case "formula must yield joules":
+      return "needsJoules";
+    default:
+      return "formulaError";
+  }
 }
 
 async function catalog(publishedOnly: boolean) {
@@ -451,14 +493,8 @@ export function Designer({ t }: Screen) {
         window.dispatchEvent(new Event("catalog-change"));
       }
     } catch (e) {
-      const reason = (e as { message?: string })?.message;
-      explain(
-        reason === "incompatible formula units"
-          ? "unitsMismatch"
-          : reason === "formula must yield joules"
-            ? "needsJoules"
-            : "",
-      );
+      show(null);
+      explain(quoteError(e));
       fail(true);
     } finally {
       working(false);
@@ -895,7 +931,12 @@ export function Designer({ t }: Screen) {
           >
             {t("estimate")}
           </button>
-          {quote && output(quote)}
+          {busy && <p role="status">{t("calculating")}</p>}
+          {missingAnswer(d.questions, action.sample) && (
+            <p>{t("answerFirst")}</p>
+          )}
+          {error && <p role="alert">{t(unitIssue || "formulaError")}</p>}
+          {quote && <QuoteResult t={t} quote={quote} />}
           <div className="row">
             <button
               disabled={
@@ -938,7 +979,6 @@ export function Designer({ t }: Screen) {
           {t(action.published ? "published" : "draft")} · v{action.version}
         </p>
       )}
-      {error && <p role="alert">{t(unitIssue || "formulaError")}</p>}
     </details>
   );
 }
@@ -955,7 +995,7 @@ export function Estimates({ t }: Screen) {
   const [id, choose] = useState("");
   const [values, change] = useState<Answers>({});
   const [quote, show] = useState<Quote | null>(null);
-  const [error, fail] = useState(false);
+  const [error, fail] = useState("");
   const [busy, working] = useState(false);
   useEffect(() => {
     const load = () =>
@@ -967,7 +1007,7 @@ export function Estimates({ t }: Screen) {
           change({});
           show(null);
         })
-        .catch(() => fail(true));
+        .catch(() => fail("error"));
     load();
     window.addEventListener("catalog-change", load);
     return () => window.removeEventListener("catalog-change", load);
@@ -997,7 +1037,7 @@ export function Estimates({ t }: Screen) {
                 choose("");
                 change({});
                 show(null);
-                fail(false);
+                fail("");
               }}
             >
               <option value="">{t("allCategories")}</option>
@@ -1019,7 +1059,7 @@ export function Estimates({ t }: Screen) {
             choose(e.target.value);
             change({ ...selected?.definition.defaults });
             show(null);
-            fail(false);
+            fail("");
           }}
         >
           <option value="">{t("action")}</option>
@@ -1072,7 +1112,7 @@ export function Estimates({ t }: Screen) {
               disabled={missingAnswer(action.definition.questions, values)}
               onClick={async () => {
                 working(true);
-                fail(false);
+                fail("");
                 show(null);
                 try {
                   show(
@@ -1085,8 +1125,8 @@ export function Estimates({ t }: Screen) {
                       }),
                     ),
                   );
-                } catch {
-                  fail(true);
+                } catch (e) {
+                  fail(quoteError(e));
                 } finally {
                   working(false);
                 }
@@ -1094,9 +1134,13 @@ export function Estimates({ t }: Screen) {
             >
               {t("estimate")}
             </button>
+            {busy && <p role="status">{t("calculating")}</p>}
+            {missingAnswer(action.definition.questions, values) && (
+              <p>{t("answerFirst")}</p>
+            )}
             {quote && (
               <>
-                {output(quote)}
+                <QuoteResult t={t} quote={quote} />
                 <Evidence
                   t={t}
                   photoChecks={action.definition.photoChecks}
@@ -1109,7 +1153,7 @@ export function Estimates({ t }: Screen) {
           </>
         )}
       </fieldset>
-      {error && <p role="alert">{t("formulaError")}</p>}
+      {error && <p role="alert">{t(error)}</p>}
     </details>
   );
 }

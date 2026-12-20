@@ -2,7 +2,11 @@
 
 Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. All unchecked items are open and unclaimed. Add agent, base SHA and scope beside an ID while working. Mark complete only with evidence in PROGRESS. Priorities below follow risk and §84 dependencies. Apply §§1–3, 8, 11–15 and 73–80 throughout.
 
-- [ ] Demo-walkthrough-blockers (Codex, base 51a1d31) — Reproduce and fix five Founder walkthrough failures on fresh and persisted demo state. No migration.
+- [x] Demo-walkthrough-blockers — Reproduced and repaired legacy estimates, Discovery uploads, the unexplained proof prerequisite and selected-step contrast. Actual UI regressions and evidence are in PROGRESS. Claim released for Founder review.
+- [ ] Walkthrough-operations — After Founder review, implement linked Founder queues and the member overview, direct notifications, primary tab activities, separate photo dates and RTL checks.
+- [ ] Walkthrough-recipient — Scope eligible recipient search and explicit selection and confirmation with privacy-preserving limits.
+- [ ] Walkthrough-trust — After review, implement three Founder MFA-controlled grants and test actual authorization, revocation, evidence, atomic issuance, consent and preserved history. Settle the issuance-only timing first. Claude retains recovery v2.
+- [ ] Walkthrough-sharing — After review, preselect member sharing on new reports with visible opt-out. Preserve guest opt-in and saved choices.
 - [x] W1 — Reconcile source, migrations and tests. Establish shared checkpoints and isolated SQL tests.
 - [x] Demo-start — Implemented the isolated local demo shell with all six synthetic identities, the real bilingual Spiral and Studio, versioned disk persistence, seeded wallet reads and a reset button.
 - [x] Demo-report — Completed the interactive catalog reporting lifecycle using the existing application UI and new demo-only handlers.

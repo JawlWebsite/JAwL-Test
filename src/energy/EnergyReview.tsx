@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { C, must, sb } from "../api";
 import type { Screen } from "../core/types";
 import { ProofViewer } from "./ProofViewer";
@@ -29,7 +29,12 @@ const fields = [
   "references",
 ] as const;
 
-function Decide({ t, item, rule }: Screen & { item: Item; rule?: Terms }) {
+function Decide({
+  t,
+  item,
+  rule,
+  onSaved,
+}: Screen & { item: Item; rule?: Terms; onSaved: () => void }) {
   const [busy, working] = useState(false);
   const [error, fail] = useState(false);
   const [inspected, inspect] = useState(false);
@@ -47,15 +52,26 @@ function Decide({ t, item, rule }: Screen & { item: Item; rule?: Terms }) {
         ? "energyRejected"
         : "energyUndetermined",
   );
-  const blocked =
-    !why.trim() ||
-    (approve &&
-      (!rule ||
-        !inspected ||
-        !draft.joules ||
-        !fields.every((k) => draft[k]?.trim())));
+  const hintId = useId();
+  const validEnergy =
+    !!draft.joules?.trim() &&
+    Number.isFinite(Number(draft.joules)) &&
+    Number(draft.joules) >= 0 &&
+    Number(draft.joules) <= 1e18;
+  const missing =
+    approve && !rule
+      ? "needTerms"
+      : approve && !inspected
+        ? "inspectForEnergy"
+        : approve && !validEnergy
+          ? "needEnergy"
+          : approve && !fields.every((k) => draft[k]?.trim())
+            ? "needCalculation"
+            : !why.trim()
+              ? "needReason"
+              : "";
   async function decide() {
-    if (blocked || busy) return;
+    if (missing || busy) return;
     working(true);
     fail(false);
     try {
@@ -102,6 +118,7 @@ function Decide({ t, item, rule }: Screen & { item: Item; rule?: Terms }) {
           expected_points,
         }),
       );
+      onSaved();
       window.dispatchEvent(new Event("reports-change"));
     } catch {
       fail(true);
@@ -233,7 +250,24 @@ function Decide({ t, item, rule }: Screen & { item: Item; rule?: Terms }) {
               onChange={(e) => reason(e.target.value)}
             />
           </label>
-          <button disabled={blocked}>{t("confirmEnergy")}</button>
+          {missing && (
+            <div id={hintId}>
+              {missing === "inspectForEnergy" ? (
+                <button type="button" onClick={() => show(true)}>
+                  {t(missing)}
+                </button>
+              ) : (
+                <p>{t(missing)}</p>
+              )}
+            </div>
+          )}
+          <button
+            disabled={!!missing}
+            aria-describedby={missing ? hintId : undefined}
+          >
+            {t("confirmEnergy")}
+          </button>
+          {busy && <p role="status">{t("savingDecision")}</p>}
         </fieldset>
       </form>
       {error && <p role="alert">{t("decisionFailed")}</p>}
@@ -248,6 +282,7 @@ export function EnergyReview({ t }: Screen) {
   const [failed, fail] = useState(false);
   const [open, expand] = useState(false);
   const [version, reload] = useState(0);
+  const [receipt, setReceipt] = useState("");
   const [archive, history] = useState(false);
   const [page, go] = useState(0);
   useEffect(() => {
@@ -379,6 +414,11 @@ export function EnergyReview({ t }: Screen) {
           </fieldset>
         </form>
       </details>
+      {receipt && (
+        <p role="status">
+          {t("decisionSaved")} · <bdi>{receipt}</bdi>
+        </p>
+      )}
       {open &&
         rows.slice(0, 10).map((item) =>
           archive ? (
@@ -387,7 +427,13 @@ export function EnergyReview({ t }: Screen) {
               <AssessmentList staff t={t} photo={item.photo_key} />
             </article>
           ) : (
-            <Decide key={item.id} t={t} item={item} rule={rule} />
+            <Decide
+              key={item.id}
+              t={t}
+              item={item}
+              rule={rule}
+              onSaved={() => setReceipt(item.description)}
+            />
           ),
         )}
       {page > 0 && (

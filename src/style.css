@@ -518,6 +518,7 @@ main label > input[type="checkbox"] {
 }
 .action-steps [aria-current="step"] {
   border-color: var(--green);
+  background: var(--paper);
   color: var(--green);
   font-weight: 700;
 }

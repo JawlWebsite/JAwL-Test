@@ -1,10 +1,29 @@
 # JAwL handover
 
-**Demo-final-verification · isolated rehearsal only · All four claims released. Use the Hebrew Founder walkthrough. Existing Windows state upgrades without reset. No migration used. Keep recovery v2 with Claude.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**Demo-walkthrough-blockers · functional repairs ready for Founder review. Claim released. Use the existing Windows demo state without resetting it.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
 Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0050. Next migration is 0051. Claude owns any further recovery implementation. Founder confirmed the §26 block. Preserve wip/claude-assisted-76b21b0 unchanged. Antigravity owns separate UX regression work. Gemini data remains excluded pending Founder approval.
+
+### Functional blocker handover · base 51a1d31 · 2026-12-20
+
+The reproduction used Chromium with the real SDK and localhost adapter. Stock fresh templates, a two-hour LED estimate and a small JPEG worked. The stock estimates also worked on a copy of an older, populated synthetic workspace file. The exact Windows state, browser and original images were unavailable. The following cases were independently reproduced on the unchanged 51a1d31 code.
+
+| Walkthrough finding | Before | Verified repair |
+|---|---|---|
+| Founder and member estimates | A real 34ec301 Studio publication had per-report cap 500 and daily cap 50. Both roles received `Invalid action reward limits` for one valid hour. The adapter applied reusable-policy ordering to legacy standalone actions. It also rejected SQL-compatible field names such as `cycles` and `power`. | Both roles see 36,000 J and 36 JAwL on the original action, and 10,080,000 J and 10,080 JAwL on the named-field action. A 72 JAwL approval against the 50 daily cap still fails with the report pending. Results appear at the calculate control with bilingual progress, ranges and validation feedback. |
+| Valid Discovery photograph rejected | A detailed synthetic image passed the browser converter, but the multipart request exceeded the demo's 2,200,000-byte ceiling. The UI reported a generic image error. Old receipts also counted toward a lifetime limit of 12. | The adapter enforces the same 5 MiB processed-photo limit as the frontend, with bounded multipart overhead. The browser submits the large photo. Existing proofs stay intact. Quotas use the UTC day with conservative dating of old unmatched receipts. A decoding failure and two valid images refused for quota now produce different, actionable messages. |
+| Two estimates selected and final energy decision disabled | With two sources, 30,000 J and all five explanation fields complete, the proof inspection prerequisite still blocked confirmation. Selecting sources did not inspect the proof. | The outstanding prerequisite appears beside confirmation and opens the proof. After decoding and closing it, the UI records one final decision using both sources and a reward of 30 JAwL at the original rate. A receipt remains visible after the item leaves the queue. |
+| Selected button text disappeared | Computed foreground and background matched on the selected guided step. Contrast was 1:1 with keyboard focus. | The selected label passes the 4.5:1 contrast assertion with keyboard focus in both dark and light modes. |
+
+The old browser suite supplied calculation responses through Playwright routes. The prior HTTP lifecycle posted directly with a small synthetic JPEG, and its legacy state covered transfers and settings. Neither covered an action published by an older Studio, real browser-sized multipart uploads, selected-step contrast or the unexplained proof gate. The retained real-UI tests now run inside `tests/verify.sh`. The backend SQL already permitted independent action limits and named fields. No hosted defect was established.
+
+Files touched include the demo catalog and upload adapters, shared Designer, Reports and EnergyReview controls, translations and CSS, the frozen Studio fixture, browser and quota regressions, verification runner and walkthrough documentation. The original 85 spec sections are preserved. The Founder’s new product directions are recorded in the appended spec addendum, decisions and roadmap only.
+
+**Local verification.** Seven real-UI cases failed against the unchanged baseline (five walkthrough cases and both roles using the genuine 34ec301 publication). The final demo run passed all 8 Chromium cases and the HTTP restart lifecycle. The combined verifier passed the production build, PWA check, disposable PostgreSQL suites, guarded populated upgrade, migration ordering, unchanged privilege snapshot, 38 mocked Chromium tests, Deno checks and 8 Deno tests. Its Node phase passed 25 tests; after adding the over-limit check, the final Node rerun passed 26/26. No hosted service was accessed.
+
+**Resume after Founder review.** Use the Windows commands and repeated-check section of [the Hebrew walkthrough](docs/FOUNDER_WALKTHROUGH_HE.md). If a stock walkthrough still fails, record the browser version, action/version, displayed unit and values, gate or exact feedback and the synthetic photo type and size. Native Windows verification remains pending. The next authorized implementation scope must follow Founder review. No migration reserved, next free number 0051 after checking claims. Preserve Claude's recovery v2 assignment.
 
 ### Shared handover · 2026-12-19
 

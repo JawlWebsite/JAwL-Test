@@ -646,6 +646,88 @@ const rows = {
   cap: ["תקרת נקודות לפעולה", "JAwL cap per action"],
   enabled: ["הצגה לחברים", "Available to members"],
   sample: ["ערכי בדיקה", "Test inputs"],
+  calculating: ["מחשב אומדן…", "Calculating estimate…"],
+  quoteResult: ["תוצאת האומדן", "Estimated savings and reward"],
+  answerFirst: [
+    "השלימו את שאלות החובה לחישוב האומדן.",
+    "Complete the required questions to calculate an estimate.",
+  ],
+  fieldRange: ["טווח מותר", "Allowed range"],
+  quoteInputs: [
+    "בדקו את הכמויות מול הטווח המוצג לכל שדה.",
+    "Enter a quantity within the displayed range for each field.",
+  ],
+  quoteNames: [
+    "בדקו את שמות הפעולה והשדות בעברית ובאנגלית ואת הגדרות הפעולה.",
+    "Check the action and field names in both languages and the action settings.",
+  ],
+  quoteVersion: [
+    "גרסת הפעולה השתנתה. טענו מחדש ובדקו את הנתונים לפני חישוב נוסף.",
+    "The action version changed. Reload and review the inputs before estimating again.",
+  ],
+  quoteLimits: [
+    "בדקו את התקרות לפעולה, ליום ולשבוע.",
+    "Check the per-action, daily and weekly reward limits.",
+  ],
+  quoteNegative: [
+    "הנוסחה החזירה חיסכון שלילי. בדקו את הבסיס ואת הצריכה בפועל.",
+    "The formula returned negative savings. Check the baseline and actual consumption.",
+  ],
+  photoInput: [
+    "בחרו תמונת JPEG, PNG או WebP עד 12 MB.",
+    "Choose a JPEG, PNG or WebP photo up to 12 MB.",
+  ],
+  photoDecode: [
+    "לא ניתן לקרוא את התמונה. ייצאו אותה מחדש כ־JPEG או PNG.",
+    "This photo could not be decoded. Export it again as JPEG or PNG.",
+  ],
+  photoTooLarge: [
+    "התמונה המעובדת גדולה מ־5 MiB. בחרו תמונה קטנה יותר.",
+    "The processed photo exceeds 5 MiB. Choose a smaller photo.",
+  ],
+  photoUpload: [
+    "העלאת התמונה נכשלה. בדקו את החיבור ונסו שוב.",
+    "Photo upload failed. Check the connection and try again.",
+  ],
+  photoQuota: [
+    "נוצלו 12 העלאות בהדמיה להיום. אפשר לנסות שוב אחרי חצות UTC.",
+    "The demo allows 12 uploads per member per UTC day. Try again after midnight UTC.",
+  ],
+  photoVerify: [
+    "אימות התמונה נכשל. בדקו שהיא תקינה ושטרם הוגשה, ונסו שוב.",
+    "Photo verification failed. Check that the photo is valid and has not already been used, then retry.",
+  ],
+  photoSubmit: [
+    "התמונה הועלתה אך ההגשה לא הושלמה. בדקו את הפרטים ונסו שוב.",
+    "The photo uploaded, but submission did not finish. Check the details and retry.",
+  ],
+  photoSending: [
+    "מעבד ושולח את התמונה לבדיקה…",
+    "Processing and submitting the photo…",
+  ],
+  photoRequired: ["בחרו תמונת הוכחה.", "Choose a proof photo."],
+  descriptionRequired: [
+    "הוסיפו תיאור לפעולה.",
+    "Describe the environmental action.",
+  ],
+  inspectForEnergy: [
+    "פתחו את תמונת ההוכחה לפני אישור החלטת האנרגיה.",
+    "Open the proof photo before confirming the energy decision.",
+  ],
+  needCalculation: [
+    "השלימו את הנוסחה, המדידות, ההנחות והמקורות.",
+    "Complete the formula, measurements, assumptions and references.",
+  ],
+  needEnergy: [
+    "הזינו ערך בג׳אול בין 0 ל־10¹⁸.",
+    "Enter physical joules between 0 and 10¹⁸.",
+  ],
+  needReason: ["הוסיפו נימוק להחלטה.", "Enter the decision reason."],
+  savingDecision: [
+    "בודק ושומר את ההחלטה…",
+    "Checking and saving the decision…",
+  ],
+  decisionSaved: ["החלטת האנרגיה נשמרה.", "Energy decision recorded."],
   estimate: ["חישוב אומדן", "Calculate estimate"],
   unitsMismatch: [
     "היחידות אינן תואמות. בדקו חיבור, חיסור, מינימום, מקסימום, השוואות ושתי תוצאות התנאי.",

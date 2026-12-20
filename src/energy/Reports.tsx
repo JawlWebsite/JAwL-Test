@@ -15,7 +15,7 @@ async function normalize(file: File) {
     file.size > 12000000 ||
     !["image/jpeg", "image/png", "image/webp"].includes(file.type)
   )
-    throw Error();
+    throw Error("photoInput");
   const bitmap = await createImageBitmap(file);
   try {
     const ratio = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
@@ -29,7 +29,7 @@ async function normalize(file: File) {
       canvas.toBlob(
         (blob) => {
           if (blob && blob.size <= 5242880) resolve(blob);
-          else reject(Error());
+          else reject(Error(blob ? "photoTooLarge" : "photoDecode"));
         },
         "image/jpeg",
         0.86,
@@ -74,13 +74,23 @@ export function Evidence({
   const [request, uploaded] = useState("");
   const [busy, working] = useState(false),
     [msg, message] = useState("");
+  const missing = !file
+    ? "photoRequired"
+    : discovery && !description.trim()
+      ? "descriptionRequired"
+      : !complete
+        ? "photoConfirm"
+        : "";
   async function submit() {
-    if (!file || !complete || (discovery && !description.trim())) return;
+    if (!file || missing || busy) return;
     working(true);
+    message("");
+    let stage = "photoDecode";
     try {
       const id = request || crypto.randomUUID();
       if (!request) {
         const photo = await normalize(file);
+        stage = "photoUpload";
         await must(
           sb.storage.from(bucket).upload(C + "/" + id + ".jpg", photo, {
             contentType: "image/jpeg",
@@ -90,10 +100,12 @@ export function Evidence({
         );
         uploaded(id);
       }
+      stage = "photoVerify";
       const verification = await must(
         sb.functions.invoke("verify-proof", { body: { request_id: id } }),
       );
       if (verification?.verified !== true) throw Error("verification failed");
+      stage = "photoSubmit";
       await must(
         sb.rpc(discovery ? "submit_discovery" : "submit_report", {
           c: C,
@@ -110,13 +122,18 @@ export function Evidence({
       refresh();
     } catch (e) {
       const reason = (e as { message?: string })?.message;
-      message(
-        reason === "daily discovery limit"
-          ? "discoveryBlocked"
-          : reason === "discovery disabled"
-            ? "discoveryDisabled"
-            : "proofFailed",
-      );
+      const known: Record<string, string> = {
+        "daily discovery limit": "discoveryBlocked",
+        "discovery disabled": "discoveryDisabled",
+        "Demo photo limit": "photoQuota",
+        "Demo upload exceeds size limit": "photoTooLarge",
+        "Action changed. Reload the catalog.": "quoteVersion",
+        "definition changed": "quoteVersion",
+        photoInput: "photoInput",
+        photoDecode: "photoDecode",
+        photoTooLarge: "photoTooLarge",
+      };
+      message(known[reason ?? ""] ?? stage);
     } finally {
       working(false);
     }
@@ -149,6 +166,7 @@ export function Evidence({
           accept="image/jpeg,image/png,image/webp"
           onChange={(e) => {
             confirmPhoto({});
+            message("");
             select(e.target.files?.[0]);
             uploaded("");
           }}
@@ -192,10 +210,9 @@ export function Evidence({
         />
         {t("shareGuests")}
       </label>
-      <button
-        disabled={!file || !complete || (!!discovery && !description.trim())}
-        onClick={submit}
-      >
+      {missing && <p>{t(missing)}</p>}
+      {busy && <p role="status">{t("photoSending")}</p>}
+      <button disabled={!!missing} onClick={submit}>
         {t("report")}
       </button>
       {msg && <p role="alert">{t(msg)}</p>}

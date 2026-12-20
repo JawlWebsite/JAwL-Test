@@ -23,12 +23,14 @@ const publicReports = (reports, person) =>
       (person || r.share_guests),
   );
 
+const maxPhotoBytes = 5 * 1024 * 1024;
 export async function readPhoto(request) {
   const chunks = [];
   let size = 0;
   for await (const chunk of request) {
     size += chunk.length;
-    if (size > 2_200_000) throw Error("Demo upload exceeds size limit");
+    if (size > maxPhotoBytes + 65536)
+      throw Error("Demo upload exceeds size limit");
     chunks.push(chunk);
   }
   const contentType = request.headers["content-type"] ?? "";
@@ -43,6 +45,8 @@ export async function readPhoto(request) {
   if (!image || typeof image === "string" || image.type !== "image/jpeg")
     throw Error("JPEG required");
   const jpeg = Buffer.from(await image.arrayBuffer());
+  if (jpeg.length > maxPhotoBytes)
+    throw Error("Demo upload exceeds size limit");
   if (
     jpeg.length < 4 ||
     jpeg[0] !== 255 ||
@@ -94,11 +98,29 @@ export function reportApi({
         : deny();
     }
     if (method !== "POST" || uploads[proof] || !body.jpeg) return deny();
+    const now = new Date().toISOString();
+    const today = now.slice(0, 10);
+    // Older receipts lack a timestamp. Prefer their preserved submission date.
+    // Count unmatched receipts today once, including when this request is denied.
+    let datedLegacy = false;
+    const existing = Object.entries(uploads).filter(
+      ([, u]) => u.owner === person.id,
+    );
+    for (const [key, upload] of existing) {
+      if (upload.uploaded_at) continue;
+      upload.uploaded_at =
+        reports.find((r) => r.proof === key)?.submitted_at ??
+        state.discovery?.rows.find((r) => r.proof === key)?.submitted_at ??
+        now;
+      datedLegacy = true;
+    }
     if (
-      Object.values(uploads).filter((u) => u.owner === person.id).length >= 12
-    )
+      existing.filter(([, u]) => u.uploaded_at.startsWith(today)).length >= 12
+    ) {
+      if (datedLegacy) save(state);
       throw Error("Demo photo limit");
-    uploads[proof] = { owner: person.id, jpeg: body.jpeg };
+    }
+    uploads[proof] = { owner: person.id, jpeg: body.jpeg, uploaded_at: now };
     save(state);
     return json({ Key: "jawl-proof/" + proof });
   }

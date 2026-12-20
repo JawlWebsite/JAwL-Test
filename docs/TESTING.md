@@ -53,3 +53,9 @@ Run sh tests/independent_review.sh for the independent calculation, wallet, issu
 ### Isolated discovery rehearsal
 
 Run `sh tests/discovery.sh` as a non-root user with PostgreSQL binaries on PATH. It upgrades a populated 0036 database and verifies proof backfill, then tests the entire current chain in a second database in the same disposable cluster. The suite checks privilege differences, session and role denial, direct writes, private Storage access, catalog compatibility, proof reuse, quota contention and replay. The synthetic Storage metadata does not validate real image contents.
+
+### Founder walkthrough through the actual demo
+
+Run `node --test demo/*.test.mjs` from the repository with Playwright Chromium installed, or set `CHROMIUM_PATH` to the system Chromium. The combined verifier includes this command. The HTTP lifecycle runs on port 4186 and the browser walkthrough uses 4187. Each creates and removes its own disposable state directory. Neither uses the owner's active demo file. The browser test exercises the real SDK, file picker, image processing and demo adapter without route mocks.
+
+The schema-1 fixture in `demo/fixtures/studio-34ec301.json` was saved by opening the actual 34ec301 Studio as Noa, selecting Workshop LED, entering a daily cap of 50, calculating and publishing version 2. It retains the original version 1 and original currency. The test adds a separate two-input action from `tests/actions.sql`, two assessment sources and synthetic old upload receipts. Keep the fixture frozen so a seed or adapter change cannot erase the compatibility case.

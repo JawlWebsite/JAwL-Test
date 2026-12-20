@@ -114,17 +114,18 @@ export function actionQuote(d, inputs, currency) {
     !["electricity", "transport", "thermal"].includes(d.boundary)
   )
     throw Error("Invalid action definition");
+  // SQL 0032 permits independent action limits. Only reusable policies (0048)
+  // require ordered caps. Approval still checks the applicable UTC windows.
   if (
-    (d.dailyCap != null && (!validAmount(d.dailyCap) || d.dailyCap < d.cap)) ||
-    (d.weeklyCap != null &&
-      (!validAmount(d.weeklyCap) || d.weeklyCap < (d.dailyCap ?? d.cap)))
+    (d.dailyCap != null && !validAmount(d.dailyCap)) ||
+    (d.weeklyCap != null && !validAmount(d.weeklyCap))
   )
     throw Error("Invalid action reward limits");
   const variables = new Map();
   for (const field of d.fields) {
     const n = inputs[field.key];
     if (
-      !/^x\d+$/.test(field.key) ||
+      !/^[a-z][a-z0-9_]{0,23}$/.test(field.key) ||
       variables.has(field.key) ||
       !text(field.label?.he, 120) ||
       !text(field.label?.en, 120) ||

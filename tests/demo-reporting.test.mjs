@@ -116,3 +116,103 @@ test("demo report credits once and requires separate photo approval and consent"
   assert.equal(rpc("spiral", undefined, {}).data.photos.length, 1);
   assert.equal(rpc("my_wallet", member, {}).data.assets[0].balance, "333");
 });
+
+test("old demo receipts retain their evidence and the twelve-upload quota renews by UTC day", () => {
+  const state = initialState();
+  const owner = people[1];
+  const prefix = "00000000-0000-0000-0000-000000000001/";
+  const pathFor = (n) =>
+    prefix + "b1000000-0000-4000-8000-" + String(n).padStart(12, "0") + ".jpg";
+  state.uploads = {};
+  state.reports = [];
+  for (let i = 1; i <= 12; i++) {
+    state.uploads[pathFor(i)] = {
+      owner: owner.id,
+      jpeg: "preserved",
+      verified: true,
+    };
+    state.reports.push({
+      proof: pathFor(i),
+      submitted_at: "2020-12-18T12:00:00Z",
+    });
+  }
+  const upload = (n) =>
+    reportApi({
+      state,
+      path: "/storage/v1/object/jawl-proof/" + pathFor(n),
+      method: "POST",
+      body: { jpeg: "new" },
+      person: owner,
+      save() {},
+      json: () => true,
+    });
+  for (let i = 13; i <= 24; i++) assert.equal(upload(i), true);
+  assert.throws(() => upload(25), /Demo photo limit/);
+  assert.equal(state.uploads[pathFor(1)].jpeg, "preserved");
+  assert.equal(
+    state.uploads[pathFor(1)].uploaded_at,
+    state.reports[0].submitted_at,
+  );
+  assert.equal(Object.keys(state.uploads).length, 24);
+});
+
+test("independent legacy action caps still block over-limit approval after a valid estimate", () => {
+  const [founder, member] = people;
+  const state = initialState();
+  const args = {
+    state,
+    method: "POST",
+    query: new URLSearchParams(),
+    save() {},
+    json: (data) => data,
+  };
+  const [action] = catalogApi({
+    ...args,
+    person: member,
+    method: "GET",
+    path: "/rest/v1/action_versions",
+  });
+  state.actions = [
+    { ...action, definition: { ...action.definition, dailyCap: 50 } },
+  ];
+  const id = "b1000000-0000-4000-8000-000000000099";
+  state.uploads = {
+    ["00000000-0000-0000-0000-000000000001/" + id + ".jpg"]: {
+      owner: member.id,
+      verified: true,
+    },
+  };
+  const submit = reportApi({
+    ...args,
+    person: member,
+    path: "/rest/v1/rpc/submit_report",
+    body: {
+      a: action.action_id,
+      v: 1,
+      inputs: { x1: 2 },
+      description: "Synthetic",
+      share_members: false,
+      share_guests: false,
+      request_id: id,
+    },
+  });
+  assert.equal(submit, id);
+  assert.equal(state.reports[0].estimate.points, "72");
+  assert.throws(
+    () =>
+      reportApi({
+        ...args,
+        person: founder,
+        path: "/rest/v1/rpc/review_report",
+        body: {
+          report_id: id,
+          decision: "approved",
+          expected_points: "72",
+          publish_photo: false,
+        },
+      }),
+    /daily reward limit/,
+  );
+  assert.equal(state.reports[0].status, "pending");
+  assert.equal(state.reports[0].points, undefined);
+});

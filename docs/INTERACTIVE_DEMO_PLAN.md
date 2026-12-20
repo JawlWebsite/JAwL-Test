@@ -145,3 +145,9 @@ The action designer now offers **Guided action editing**. The three steps cover 
 Start the evening review with the [Hebrew Founder walkthrough](FOUNDER_WALKTHROUGH_HE.md). Keep the current demo state file for upgrade and restart checks.
 
 Run `node --test demo/lifecycle.test.mjs` to repeat the independent loopback test. It starts a separate Vite instance on port 4186 and removes its own temporary state directory after completion. It checks real synthetic JPEG uploads, legacy state compatibility, rate changes, catalog and Discovery approval, promotion, transfer replay, reward correction, voting snapshots, scheduled publication after restart and photo withdrawal. The standard browser suite exercises the app against fixtures. The loopback test uses the demo backend and a real on-disk store. Hosted Supabase acceptance and native Windows visual review remain separate.
+
+### Windows walkthrough regressions after 51a1d31
+
+The combined verification now opens the real demo with a saved Studio configuration from 34ec301. Both Founder and member must obtain 36,000 J and 36 JAwL for one hour at the opening currency rate, even with a tighter daily limit than the per-report cap. Named field identifiers also work. This test uses the same UI and loopback adapter as the Windows launcher. The original Windows state file was unavailable.
+
+Use a JPEG, PNG or WebP of up to 12 MB. The browser processes it to a JPEG up to 5 MiB. The demo accepts that same processed size and allows 12 uploads per identity per UTC day across both entry points. Submission limits apply separately. Existing evidence stays on disk. In energy review, complete the calculation and reason, open the proof and check the reward in the confirmation. Selecting an assessment links its provenance. It does not inspect the evidence or replace the final calculation.

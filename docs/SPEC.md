@@ -2640,3 +2640,7 @@ JAwL is successful when:
 Build JAwL not as a closed, finished application, but as a living, configurable, secure and open environmental community ecosystem.
 
 **Welcome to the JAwL world!**
+
+### Founder-approved walkthrough addendum · 2026-12-20
+
+For §§30–35 and the member, wallet, privacy and Founder management workflows, apply the approved operational dashboard, recipient discovery, individually granted catalog automation and new-report sharing requirements in [the walkthrough decisions](DECISIONS.md#founder-walkthrough-decisions--2026-12-20--approved-awaiting-implementation). These additions preserve historical choices, rewards, approval records and voting weights. The original 85 sections remain in full.

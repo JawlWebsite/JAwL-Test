@@ -422,3 +422,8 @@
 ## 2026-12-19 · Demo-final-verification
 
 - Verified the simulated lifecycle through a repeatable loopback HTTP test with disposable on-disk legacy state, real JPEG bytes, rate pinning, Discovery promotion, transfer replay, corrections, vote snapshots, scheduled publication on restart and consent withdrawal.
+
+## 2026-12-20 · Demo-walkthrough-blockers
+
+- Restored estimates for older standalone action limits and SQL-compatible named fields. Aligned demo proof size with browser processing, changed the lifetime demo receipt count to a UTC-day quota and preserved old evidence. Added stage-specific upload messages, visible calculation results, proof-inspection guidance, a decision receipt and readable focused step labels in the shared interface.
+- Added a frozen configuration from the real 34ec301 Studio and loopback Chromium regressions to the combined verifier. Recorded the approved follow-up product decisions for Founder review.
