@@ -7,7 +7,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] Demo-report — Completed the interactive catalog reporting lifecycle using the existing application UI and new demo-only handlers.
 - [x] Demo-discovery — Completed the isolated Open Discovery lifecycle with photo intake, independent consent-gated publication, peer estimates and questions, contributor replies and final energy decisions.
 - [x] Demo-wallet — Added persistent demo transfers with integer thousandths, exact recipient lookup, balance checks, single receipt on replay and bilingual counterparty history.
-- [ ] Demo-governance — Simulate proposal review and voting snapshots.
+- [ ] Demo-governance (Codex, 90c70b4) — Simulate proposal review and voting snapshots.
 - [x] Pilot-readiness — Added [docs/PILOT_READINESS.md](docs/PILOT_READINESS.md) covering the synthetic walkthrough, hosted gates, deferred scope and guarded upgrade from 0006 to 0050.
 
 ## P0 · Phase A security and preservation
