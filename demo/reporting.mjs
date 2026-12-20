@@ -2,6 +2,7 @@ import { checkRewardWindows } from "./reward-limits.mjs";
 import { notify } from "./notifications.mjs";
 import {
   activeAction,
+  starterAction,
   actionQuote,
   currentCurrency,
   rewardPoints,
@@ -229,8 +230,8 @@ export function reportApi({
           (other) =>
             other.status === "approved" &&
             other.contributor === row.contributor &&
-            (other.action_id ?? "a1000000-0000-4000-8000-000000000001") ===
-              (row.action_id ?? "a1000000-0000-4000-8000-000000000001"),
+            (other.action_id ?? starterAction.action_id) ===
+              (row.action_id ?? starterAction.action_id),
         ),
         points,
         dailyCap,
@@ -299,6 +300,16 @@ export function reportApi({
     const credit = sum(approved, "points");
     const activity = [
       ...transferActivity(state, person),
+      ...(state.corrections ?? [])
+        .filter((row) => row.contributor === person.id)
+        .map((row) => ({
+          id: row.id,
+          type: "correction",
+          symbol: "JAwL",
+          amount: String(row.units / 1000),
+          incoming: false,
+          created_at: row.created_at,
+        })),
       ...approved
         .filter((r) => r.points > 0)
         .map((r) => ({

@@ -1,6 +1,6 @@
 # JAwL handover
 
-**Demo-studio-complete · isolated rehearsal only · Claim released. Next milestone is advanced Discovery and corrections.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**Demo-discovery-advanced · isolated rehearsal only · Claim released. Next milestone is guided builder and Spiral usability.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
@@ -32,6 +32,12 @@ Claude completed A2 using d99076f as the starting point. The integrated source s
 - Claude only — resume A2-recovery-audit on dev with the current base SHA. Inspect git diff 7515e4f..d99076f and intervening work. Apply git cherry-pick -n d99076f on a clean development checkout, retaining this newer handover in PROGRESS.md if it conflicts. Do not replace the current roadmap or replay older WIP. Verify the 0036 slot is still free first.
 - Review locking, reserved aliases and replacement identity checks, confirm both old sessions fail and a fresh MFA login works. Assert exact failure reasons and recipient isolation. Add explicit 0036 cases to SMOKE_TESTS.md, docs/MIGRATIONS.md and the docs/RELEASE_CANDIDATE.md matrix. The WIP has version bumps only in those guides. Check backup, postflight and package bounds. Run sh tests/verify.sh per docs/TESTING.md and review all permission changes. Update the three handover files, commit and push dev only after verification.
 - Keep Founder-assisted member recovery and orphan disposition separate pending proof and retention decisions in docs/proposals. Never delete accounts. Real Auth session behavior requires separately authorized isolated testing. No deployment or hosted changes. Resume D1-extension personal photo filtering after this checkpoint.
+
+## Demo-discovery-advanced · based on ef9055a
+
+Implemented Discovery promotion with exact sample matching, private inactive drafts and publication through the normal action editor. Added single reasoned correction debits for catalog and Discovery rewards with replay protection, sufficient balance checks and preserved vote snapshots. Verified moderation visibility, linked estimate revisions and contributor replies. Passed 24 Node tests and focused Chromium promotion, moderation and reward correction regressions.
+
+Claim released. Next milestone is guided builder and Spiral usability. No hosted changes.
 
 ## Demo-studio-complete · based on 380f20e
 

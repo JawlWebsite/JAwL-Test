@@ -1,3 +1,4 @@
+import { correctionApi } from "./corrections.mjs";
 import {
   publishDueConfigs,
   scheduleApi,
@@ -173,6 +174,7 @@ function localDemo() {
             seedImage: (key) => asset("./photos/" + key + ".jpg"),
           };
           if (
+            correctionApi(args) ||
             scheduleApi(args) ||
             noticeApi(args) ||
             walletApi(args) ||

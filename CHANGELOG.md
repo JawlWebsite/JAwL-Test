@@ -410,3 +410,7 @@
 ## 2026-12-19 · Demo-studio-complete
 
 - Connected scheduled Studio publication, cancellation and history, and versioned reusable catalog reward policies to the demo store.
+
+## 2026-12-19 · Demo-discovery-advanced
+
+- Implemented Discovery promotion with exact sample matching, private inactive drafts and publication through the normal action editor.

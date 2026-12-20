@@ -21,16 +21,23 @@ const historical = [
   },
 ];
 
-export function earnedUnits(state, person) {
-  return [
-    ...(state.reports ?? []).filter((row) => row.status === "approved"),
-    ...discoveryCredits(state),
-  ]
+export function correctionUnits(state, person) {
+  return (state.corrections ?? [])
     .filter((row) => row.contributor === person.id)
-    .reduce(
-      (units, row) => units + Math.round(row.points * 1000),
-      ({ yael: 36, amir: 36, lior: 18, maya: 9 }[person.id] ?? 0) * 1000,
-    );
+    .reduce((sum, row) => sum + row.units, 0);
+}
+export function earnedUnits(state, person) {
+  return (
+    [
+      ...(state.reports ?? []).filter((row) => row.status === "approved"),
+      ...discoveryCredits(state),
+    ]
+      .filter((row) => row.contributor === person.id)
+      .reduce(
+        (units, row) => units + Math.round(row.points * 1000),
+        ({ yael: 36, amir: 36, lior: 18, maya: 9 }[person.id] ?? 0) * 1000,
+      ) - correctionUnits(state, person)
+  );
 }
 
 export function balanceUnits(state, person) {
@@ -54,7 +61,8 @@ export function balanceUnits(state, person) {
             ? -row.units
             : 0),
       0,
-    )
+    ) -
+    correctionUnits(state, person)
   );
 }
 

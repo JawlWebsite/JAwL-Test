@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { demoCurrency } from "./seed.mjs";
 
 const { rate } = demoCurrency;
@@ -20,7 +21,7 @@ const definition = {
   ],
   formula: ["*", "x1", 36000],
 };
-const starterAction = {
+export const starterAction = {
   action_id: "a1000000-0000-4000-8000-000000000001",
   version: 1,
   published: true,
@@ -206,6 +207,45 @@ function checkBinding(state, definition) {
     )
   )
     throw Error("Catalog reward mismatch");
+}
+
+export function promoteDraft(state, source, { a, d, inputs }) {
+  const links = (state.promotions ??= {});
+  const rows = catalog(state);
+  if (links[source.id]) {
+    const old = rows.find((row) => row.action_id === a && row.version === 1);
+    if (
+      links[source.id] === a &&
+      old &&
+      isDeepStrictEqual(old.definition, d) &&
+      isDeepStrictEqual(old.sample, inputs)
+    )
+      return 1;
+    throw Error("Discovery already promoted");
+  }
+  if (
+    source.discovery_energy?.outcome !== "approved" ||
+    a === source.id ||
+    !uuid.test(a) ||
+    rows.some((row) => row.action_id === a) ||
+    d?.active !== false ||
+    !text(d.references) ||
+    d.boundary !== source.discovery_energy.boundary
+  )
+    throw Error("Inactive referenced draft required");
+  checkBinding(state, d);
+  const preview = actionQuote(d, inputs, currentCurrency(state));
+  if (Number(preview.joules) !== Number(source.discovery_energy.joules))
+    throw Error("Sample must reproduce approved Discovery energy");
+  rows.unshift({
+    action_id: a,
+    definition: d,
+    sample: inputs,
+    version: 1,
+    published: false,
+  });
+  links[source.id] = a;
+  return 1;
 }
 
 export function catalogApi({

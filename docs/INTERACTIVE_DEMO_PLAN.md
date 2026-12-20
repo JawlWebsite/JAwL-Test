@@ -126,3 +126,13 @@ Use the links at the top of **Founder workspace** to jump to overview, Studio, c
 5. Switch between Hebrew and English and check the native Windows selector. Stop and restart the demo and repeat the balance and vote checks. Keep the local state file and skip Reset to preserve data.
 
 Limitations of this rehearsal include the demo-only formula evaluator, synthetic identity and proof checks, optional profile metadata only for the opted-in seed member, and the local inbox. Notifications do not send email or push messages. Proposal and action data remain synthetic. Studio scheduling and reusable reward policy editing remain separate demo work.
+
+## Scheduled publication, reusable rewards and advanced Discovery
+
+Save a Studio draft, enter a future UTC time, and schedule it. Refresh after the due time to see the new published version. Cancel a different scheduled draft and verify it remains in history. The local timer checks once per second while the demo is running and processes overdue work on restart. A newer Studio save supersedes an outstanding schedule. The production timer uses its own separately configured facility.
+
+In the action designer, open **Catalog reward policy**, preview terms, publish a policy version, and apply it to the action before saving the action version. Editing a policy creates a new version. Older action definitions and pending conversion rates stay pinned.
+
+As Noa, hide an assessment and verify it disappears from the member's history, then restore it. As an assessor, revise an estimate and check both versions. After approving a Discovery's energy, select it in the designer's promotion panel. Map the calculation to a referenced action whose sample reproduces the approved joules. Save an inactive draft, review it, then enable and publish it as a new action. The original Discovery and award stay in history.
+
+Open **Reward corrections**, load a demo award, and enter a lower total with a reason. For example, change 27 JAwL to 20. The wallet shows a separate debit of 7 JAwL. The original award, measured joules and existing voting snapshots stay visible. The demo rejects a correction that the current balance cannot cover.

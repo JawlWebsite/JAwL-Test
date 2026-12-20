@@ -1,5 +1,5 @@
 import { notify } from "./notifications.mjs";
-import { currentCurrency } from "./catalog.mjs";
+import { currentCurrency, promoteDraft } from "./catalog.mjs";
 import { isDeepStrictEqual } from "node:util";
 import { COMMUNITY } from "../supabase/functions/_shared/community.js";
 import { demoCurrency, demoProfile } from "./seed.mjs";
@@ -121,6 +121,7 @@ export function discoveryCredits(state) {
       points: Number(row.discovery_energy.points),
       approved_j: Number(row.discovery_energy.joules),
       boundary: row.discovery_energy.boundary,
+      version: row.discovery_energy.policy,
       reviewed_at: row.discovery_energy.reviewed_at,
     }));
 }
@@ -189,6 +190,31 @@ export function discoveryApi({
       ? image(seedImage("drying-rack"), "image/jpeg")
       : deny();
 
+  if (table("discovery_energy")) {
+    return json(
+      founder
+        ? page(
+            rows
+              .filter(
+                (row) =>
+                  row.discovery_energy?.outcome === "approved" &&
+                  !state.promotions?.[row.id],
+              )
+              .map((row) => ({
+                ...row.discovery_energy,
+                discovery: row.id,
+                calculation: row.decision?.calculation ?? {},
+              }))
+              .sort((a, b) => b.reviewed_at.localeCompare(a.reviewed_at)),
+            query,
+          )
+        : [],
+    );
+  }
+  if (rpc("promote_discovery")) {
+    if (!founder || !row) return deny();
+    return persist(promoteDraft(state, row, body));
+  }
   if (table("discovery_policies")) return json(person ? [data.intake] : []);
   if (table("assessment_policies"))
     return json(person ? [data.participation] : []);
@@ -312,6 +338,12 @@ export function discoveryApi({
     if (!hasText(body.why, 500) || typeof body.approve !== "boolean")
       throw Error("Photo review reason required");
     row.discovery_publications = { approved: body.approve, reason: body.why };
+    notify(
+      state,
+      row.contributor,
+      body.approve ? "discoveryShared" : "discoveryDeclined",
+      row.id,
+    );
     return persist(null);
   }
   if (rpc("withdraw_discovery")) {
@@ -325,13 +357,20 @@ export function discoveryApi({
     if (!person || !item) return json([]);
     return json(
       page(
-        assessments.filter(
-          (entry) =>
-            entry.photo_key === photo &&
-            (founder ||
-              item.contributor === person.id ||
-              (visible(item, person) && entry.assessor === person.id)),
-        ),
+        assessments
+          .filter(
+            (entry) =>
+              entry.photo_key === photo &&
+              (founder || !entry.assessment_moderation?.[0]?.hidden) &&
+              (founder ||
+                item.contributor === person.id ||
+                (visible(item, person) && entry.assessor === person.id)),
+          )
+          .map((entry) => {
+            if (founder) return entry;
+            const { assessment_moderation, ...shared } = entry;
+            return shared;
+          }),
         query,
       ),
     );
@@ -344,6 +383,7 @@ export function discoveryApi({
       ? rows.find((candidate) => candidate.photo_key === prior.photo_key)
       : row;
     const kind = prior ? "estimate" : body.kind;
+    if (rpc("revise_assessment") && !prior) return deny();
     if (
       !person ||
       !item ||
@@ -360,7 +400,10 @@ export function discoveryApi({
         : deny();
     if (
       prior &&
-      (prior.assessor !== person.id || prior.kind !== "estimate" || prior.next)
+      (prior.assessor !== person.id ||
+        prior.kind !== "estimate" ||
+        prior.next ||
+        prior.assessment_moderation?.[0]?.hidden)
     )
       return deny();
     if (
@@ -430,7 +473,7 @@ export function discoveryApi({
       !person ||
       item.contributor !== person.id ||
       item.discovery_energy ||
-      item.discovery_withdrawals ||
+      !visible(item, person) ||
       entry.kind !== "question" ||
       entry.assessment_answers ||
       entry.assessment_moderation?.[0]?.hidden ||
@@ -462,6 +505,7 @@ export function discoveryApi({
           (entry) =>
             entry.id === id &&
             entry.kind === "estimate" &&
+            !entry.assessment_moderation?.[0]?.hidden &&
             entry.photo_key === row.photo_key,
         ),
       )
