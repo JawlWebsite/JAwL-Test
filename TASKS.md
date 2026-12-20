@@ -14,6 +14,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] Demo-studio-complete — Connected scheduled Studio publication, cancellation and history, and versioned reusable catalog reward policies to the demo store.
 - [x] Demo-discovery-advanced — Implemented Discovery promotion with exact sample matching, private inactive drafts and publication through the normal action editor.
 - [x] Demo-walkthrough-ui — Added three-step guided editing to the existing advanced action designer, with bilingual step labels and accessible current-step feedback.
+- [ ] Demo-final-verification (Codex, 1e00cbb) — Verify the full local lifecycle and write a Hebrew Founder walkthrough.
 - [x] Pilot-readiness — Added [docs/PILOT_READINESS.md](docs/PILOT_READINESS.md) covering the synthetic walkthrough, hosted gates, deferred scope and guarded upgrade from 0006 to 0050.
 
 ## P0 · Phase A security and preservation
