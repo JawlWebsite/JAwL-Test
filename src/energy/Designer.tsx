@@ -866,6 +866,11 @@ export function Designer({ t }: Screen) {
           </button>
         </div>
       </fieldset>
+      {action.version > 0 && (
+        <p aria-live="polite">
+          {t(action.published ? "published" : "draft")} · v{action.version}
+        </p>
+      )}
       {error && <p role="alert">{t(unitIssue || "formulaError")}</p>}
     </details>
   );

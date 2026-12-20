@@ -1,3 +1,4 @@
+import { catalogApi } from "../demo/catalog.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { reportApi } from "../demo/reporting.mjs";
@@ -6,8 +7,8 @@ import { initialState, people } from "../demo/seed.mjs";
 test("demo report credits once and requires separate photo approval and consent", () => {
   const state = initialState();
   const [founder, member, other] = people;
-  const call = (path, person, body = {}, method = "POST") =>
-    reportApi({
+  const call = (path, person, body = {}, method = "POST") => {
+    const args = {
       path,
       person,
       body,
@@ -16,7 +17,9 @@ test("demo report credits once and requires separate photo approval and consent"
       state,
       save() {},
       json: (data, status = 200) => ({ data, status }),
-    });
+    };
+    return catalogApi(args) || reportApi(args);
+  };
   const rpc = (name, person, body) =>
     call("/rest/v1/rpc/" + name, person, body);
   const {
@@ -101,7 +104,12 @@ test("demo report credits once and requires separate photo approval and consent"
     );
   }
   assert.equal(rpc("my_wallet", member, {}).data.assets[0].balance, "333");
-  assert.equal(rpc("my_wallet", member, {}).data.activity.filter(row => row.type === "reward").length, 4);
+  assert.equal(
+    rpc("my_wallet", member, {}).data.activity.filter(
+      (row) => row.type === "reward",
+    ).length,
+    4,
+  );
   assert.equal(call("/rest/v1/reports", other, {}, "GET").data.length, 0);
   const publicReport = state.reports[0];
   rpc("withdraw_photo", member, { report_id: publicReport.id });

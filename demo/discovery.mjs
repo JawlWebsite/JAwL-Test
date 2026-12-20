@@ -1,3 +1,4 @@
+import { currentCurrency } from "./catalog.mjs";
 import { isDeepStrictEqual } from "node:util";
 import { COMMUNITY } from "../supabase/functions/_shared/community.js";
 import { demoCurrency } from "./seed.mjs";
@@ -290,7 +291,7 @@ export function discoveryApi({
       share_guests: body.share_guests === true,
       memberships: { profiles: { display_name: person.he } },
       details: {},
-      currency_rates: { ...demoCurrency },
+      currency_rates: { ...currentCurrency(state) },
     });
     return persist(body.request_id);
   }

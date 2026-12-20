@@ -1,0 +1,243 @@
+import { demoCurrency } from "./seed.mjs";
+
+const { rate } = demoCurrency;
+const definition = {
+  name: { he: "מנורת לד בסדנה", en: "Workshop LED" },
+  active: true,
+  boundary: "electricity",
+  rate,
+  cap: 500,
+  assumptions: "Synthetic measurement · 10 W saved per hour / מדידה מדומה",
+  fields: [
+    {
+      key: "x1",
+      label: { en: "Hours of use", he: "שעות שימוש" },
+      unit: "h",
+      integer: false,
+      min: 0.1,
+      max: 12,
+    },
+  ],
+  formula: ["*", "x1", 36000],
+};
+const starterAction = {
+  action_id: "a1000000-0000-4000-8000-000000000001",
+  version: 1,
+  published: true,
+  definition,
+  sample: { x1: 1 },
+};
+
+const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const positive = (n) => typeof n === "number" && Number.isFinite(n) && n > 0;
+const text = (v, max = 2000) =>
+  typeof v === "string" && v.trim() && v.length <= max;
+const currencies = (state) =>
+  (state.currencyRates ??= [
+    { ...demoCurrency, created_at: "2026-12-18T00:00:00Z" },
+  ]);
+const catalog = (state) => (state.actions ??= [starterAction]);
+export const currentCurrency = (state) => currencies(state)[0];
+
+function calculate(node, variables, depth = 0) {
+  if (depth > 10) throw Error("Calculation is too deeply nested");
+  if (Number.isFinite(node) && Math.abs(node) <= 1e18) return node;
+  if (typeof node === "string" && variables.has(node))
+    return variables.get(node);
+  if (!Array.isArray(node) || ![3, 5].includes(node.length))
+    throw Error("Invalid calculation");
+  const [op, ...args] = node;
+  const [a, b, yes, no] = args.map((arg) =>
+    calculate(arg, variables, depth + 1),
+  );
+  let value;
+  switch (op) {
+    case "+":
+      value = a + b;
+      break;
+    case "-":
+      value = a - b;
+      break;
+    case "*":
+      value = a * b;
+      break;
+    case "/":
+      value = a / b;
+      break;
+    case "min":
+      value = Math.min(a, b);
+      break;
+    case "max":
+      value = Math.max(a, b);
+      break;
+    case "if_gt":
+      value = a > b ? yes : no;
+      break;
+    case "if_gte":
+      value = a >= b ? yes : no;
+      break;
+    case "if_eq":
+      value = a === b ? yes : no;
+      break;
+    default:
+      throw Error("Unsupported operator");
+  }
+  if (
+    node.length !== (op.startsWith("if_") ? 5 : 3) ||
+    !Number.isFinite(value) ||
+    Math.abs(value) > 1e18
+  )
+    throw Error("Invalid calculation result");
+  return value;
+}
+
+export function rewardPoints(d, joules, rate = demoCurrency.rate) {
+  const units = (joules / rate) * 1000;
+  return Math.min(
+    d.cap,
+    (d.rounding === "down" ? Math.floor(units) : Math.round(units)) / 1000,
+  );
+}
+
+export function actionQuote(d, inputs, currency) {
+  if (
+    !d ||
+    !inputs ||
+    !text(d.name?.he, 120) ||
+    !text(d.name?.en, 120) ||
+    !Array.isArray(d.fields) ||
+    d.fields.length < 1 ||
+    d.fields.length > 12 ||
+    !positive(d.cap) ||
+    d.cap > 1e12 ||
+    !["electricity", "transport", "thermal"].includes(d.boundary)
+  )
+    throw Error("Invalid action definition");
+  const variables = new Map();
+  for (const field of d.fields) {
+    const n = inputs[field.key];
+    if (
+      !/^x\d+$/.test(field.key) ||
+      variables.has(field.key) ||
+      !text(field.label?.he, 120) ||
+      !text(field.label?.en, 120) ||
+      !Number.isFinite(field.min) ||
+      !Number.isFinite(field.max) ||
+      field.min < 0 ||
+      field.max < field.min ||
+      !Number.isFinite(n) ||
+      n < field.min ||
+      n > field.max ||
+      (field.integer && !Number.isInteger(n))
+    )
+      throw Error("Invalid field or input");
+    variables.set(field.key, n);
+  }
+  for (const c of d.coefficients ?? []) {
+    if (
+      !/^@\d+$/.test(c.key) ||
+      variables.has(c.key) ||
+      !Number.isFinite(c.value) ||
+      Math.abs(c.value) > 1e18
+    )
+      throw Error("Invalid coefficient");
+    variables.set(c.key, c.value);
+  }
+  for (const q of d.questions ?? []) {
+    const value = inputs[q.key];
+    if (q.required && (value == null || value === ""))
+      throw Error("Required answer missing");
+  }
+  const joules = calculate(d.formula, variables);
+  if (joules < 0) throw Error("Energy savings must be nonnegative");
+  return {
+    joules: String(joules),
+    points: String(rewardPoints(d, joules, currency.rate)),
+    boundary: d.boundary,
+    currencyRate: currency.rate,
+    currencyVersion: currency.version,
+  };
+}
+
+export function activeAction(state, id, version) {
+  const row = catalog(state).find(
+    (row) => row.action_id === id && row.published,
+  );
+  if (!row?.definition.active || row.version !== version)
+    throw Error("Action changed. Reload the catalog.");
+  return row;
+}
+
+export function catalogApi({
+  path,
+  method,
+  query,
+  person,
+  body,
+  state,
+  json,
+  save,
+}) {
+  const founder = person?.role === "founder";
+  const rpc = (name) => method === "POST" && path === "/rest/v1/rpc/" + name;
+  if (method === "GET" && path === "/rest/v1/currency_rates")
+    return json(founder ? currencies(state).slice(0, 20) : []);
+  if (method === "GET" && path === "/rest/v1/action_versions")
+    return json(
+      person
+        ? catalog(state).filter(
+            (row) => (founder && !query.has("published")) || row.published,
+          )
+        : [],
+    );
+  if (rpc("estimate_action") && person)
+    return json(
+      actionQuote(
+        activeAction(state, body.a, body.v).definition,
+        body.inputs,
+        currentCurrency(state),
+      ),
+    );
+  if (rpc("publish_currency") && founder) {
+    const rate = Number(body.new_rate);
+    const history = currencies(state);
+    if (
+      body.confirmed !== true ||
+      body.expected !== history[0].version ||
+      !/^\d{1,13}(\.\d{1,3})?$/.test(String(body.new_rate)) ||
+      rate < 0.001 ||
+      rate > 1e12 ||
+      rate === history[0].rate
+    )
+      throw Error("Invalid rate or stale currency version");
+    const version = body.expected + 1;
+    history.unshift({ version, rate, created_at: new Date().toISOString() });
+    save(state);
+    return json(version);
+  }
+  if (rpc("preview_action") && founder)
+    return json(actionQuote(body.d, body.inputs, currentCurrency(state)));
+  if (rpc("save_action") && founder) {
+    const { a, d, inputs, expected_version, publish } = body;
+    const rows = catalog(state);
+    if (
+      !uuid.test(a) ||
+      typeof publish !== "boolean" ||
+      (rows.find((row) => row.action_id === a)?.version ?? 0) !==
+        expected_version
+    )
+      throw Error("Action changed. Reload the catalog.");
+    actionQuote(d, inputs, currentCurrency(state));
+    const version = expected_version + 1;
+    rows.unshift({
+      action_id: a,
+      definition: d,
+      sample: inputs,
+      version,
+      published: publish,
+    });
+    save(state);
+    return json(version);
+  }
+  return false;
+}

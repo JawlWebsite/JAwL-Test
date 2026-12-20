@@ -1,3 +1,4 @@
+import { catalogApi } from "./catalog.mjs";
 import { governanceApi } from "./governance.mjs";
 import { walletApi } from "./wallet.mjs";
 import { discoveryApi } from "./discovery.mjs";
@@ -150,6 +151,7 @@ function localDemo() {
           };
           if (
             walletApi(args) ||
+            catalogApi(args) ||
             governanceApi(args) ||
             discoveryApi(args) ||
             reportApi(args)

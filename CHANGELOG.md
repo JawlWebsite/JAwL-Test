@@ -394,3 +394,7 @@
 ## 2026-12-19 · Demo-governance
 
 - Added seeded bilingual proposals and the local proposal lifecycle with private drafts, Founder publication, frozen linear, earned, equal and square-root weights, voting deadlines, results and implementation status.
+
+## 2026-12-19 · Demo-studio
+
+- Added editable demo Currency Policy with versioning, conversion previews and confirmation, plus persistent catalog drafts, previews and publication.

@@ -1,60 +1,12 @@
+import {
+  activeAction,
+  actionQuote,
+  currentCurrency,
+  rewardPoints,
+} from "./catalog.mjs";
 import { balanceUnits, demoAsset, transferActivity } from "./wallet.mjs";
 import { discoveryCredits, discoveryPhotos } from "./discovery.mjs";
-import { demoCurrency, photos } from "./seed.mjs";
-
-const { rate } = demoCurrency;
-const definition = {
-  name: { he: "מנורת לד בסדנה", en: "Workshop LED" },
-  active: true,
-  boundary: "electricity",
-  rate,
-  cap: 500,
-  assumptions: "Synthetic measurement · 10 W saved per hour / מדידה מדומה",
-  fields: [
-    {
-      key: "x1",
-      label: { en: "Hours of use", he: "שעות שימוש" },
-      unit: "h",
-      min: 0.1,
-      max: 12,
-    },
-  ],
-  formula: ["*", "x1", 36000],
-};
-const action = {
-  action_id: "a1000000-0000-4000-8000-000000000001",
-  version: 1,
-  published: true,
-  definition,
-  sample: { x1: 1 },
-};
-
-function amount(joules, conversion = rate) {
-  return Math.min(
-    definition.cap,
-    Math.round((joules / conversion) * 1000) / 1000,
-  );
-}
-
-function estimate({ a, v, inputs }) {
-  const hours = inputs?.x1;
-  if (
-    a !== action.action_id ||
-    v !== 1 ||
-    !Number.isFinite(hours) ||
-    hours < 0.1 ||
-    hours > 12
-  )
-    throw Error("Invalid catalog action or hours");
-  const joules = Math.round(hours * 36000 * 1000) / 1000;
-  return {
-    joules: String(joules),
-    points: String(amount(joules)),
-    boundary: definition.boundary,
-    currencyRate: rate,
-    currencyVersion: 1,
-  };
-}
+import { photos } from "./seed.mjs";
 
 const bucket = "/storage/v1/object/jawl-proof/";
 const photoPath =
@@ -167,6 +119,10 @@ export function reportApi({
       (share_guests && !share_members)
     )
       throw Error("Invalid report details");
+    const action = activeAction(state, body.a, body.v);
+    const definition = action.definition;
+    if (definition.photoChecks?.some((key) => inputs?.["_" + key] !== true))
+      throw Error("Required photo check missing");
     reports.unshift({
       id: body.request_id,
       proof,
@@ -176,19 +132,17 @@ export function reportApi({
       share_guests,
       contributor: person.id,
       status: "pending",
-      version: 1,
+      version: action.version,
+      action_id: action.action_id,
       profiles: { display_name: person.he },
       action_versions: { definition },
-      estimate: estimate(body),
+      estimate: actionQuote(definition, inputs, currentCurrency(state)),
       submitted_at: new Date().toISOString(),
       photo_approved: false,
     });
     save(state);
     return json(body.request_id);
   }
-  if (path === "/rest/v1/action_versions" && method === "GET")
-    return json(person ? [action] : []);
-  if (rpc("estimate_action") && person) return json(estimate(body));
   if (path === "/rest/v1/reports" && method === "GET") {
     const rows = reports.filter(
       (r) =>
@@ -243,7 +197,11 @@ export function reportApi({
     const points =
       row.contributor === person.id
         ? 0
-        : amount(joules, row.estimate.currencyRate);
+        : rewardPoints(
+            row.action_versions.definition,
+            joules,
+            row.estimate.currencyRate,
+          );
     if (rpc("review_quote")) return json(points);
     if (!["approved", "rejected"].includes(body.decision))
       throw Error("Demo supports approval and rejection");
@@ -287,7 +245,7 @@ export function reportApi({
             ...published.map((r) => ({
               key: r.id,
               submitted: r.submitted_at,
-              action: definition.name,
+              action: r.action_versions.definition.name,
               joules: String(r.approved_j),
               points: String(r.points),
             })),

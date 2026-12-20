@@ -98,3 +98,9 @@ As Yael, open **Wallet → My wallet**. Find `amir_demo` by exact username, ente
 ## Community governance
 
 Open **Votes → Governance** to see a proposal awaiting Founder review, a live vote for a shared drying station, and a closed lighting audit. As Maya, submit a new proposal. As Noa, publish it and then open voting. Return as Yael or Amir to vote. Send a transfer after voting opens and compare the wallet to the unchanged **Your weight** figure. The seed includes a closed result so you can inspect history immediately. New votes use the configured deadline and the policy bound to that proposal.
+
+## Founder currency and catalog walkthrough
+
+As Noa, open **Currency Policy**, enter 2,000 J per JAwL, check the conversion preview and confirm. Expand version history to see both rates. Open the action designer and choose **Workshop LED** to preview an existing action, or start with **Electric dryer cycles avoided**. Calculate the sample, save a draft, calculate again and publish. Switch to a member and choose the published action under **Report**. Pending reports and Discoveries retain their original rate at review, even after a change to the global rate or action.
+
+The local catalog evaluator supports the visual builder's arithmetic, conditional nodes and coefficients. Hosted unit validation and standalone reusable policy authoring remain separate.
