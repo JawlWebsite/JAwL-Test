@@ -112,6 +112,7 @@ function Viewer({
       <button onClick={close}>{t("close")}</button>
       <Picture item={item} large t={t} />
       {item.name && <RequestReview t={t} kind="photo" photo={item.key} />}
+      {!item.name && item.assessment && <EnergyStatus item={item} t={t} />}
       {item.name && (
         <>
           <h2>{item.action?.[lang] ?? t("discovery")}</h2>

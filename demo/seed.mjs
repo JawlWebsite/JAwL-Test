@@ -1,3 +1,5 @@
+export const demoCurrency = { version: 1, rate: 1000 };
+
 const names = [
   ["noa", "נועה ברק", "Noa Barak", 0],
   ["yael", "יעל רימון", "Yael Rimon", 45],
