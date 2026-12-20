@@ -1,3 +1,4 @@
+import { discoveryApi } from "./discovery.mjs";
 import { readPhoto, reportApi } from "./reporting.mjs";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -133,21 +134,19 @@ function localDemo() {
             response.end(data);
             return true;
           };
-          if (
-            reportApi({
-              path,
-              method: request.method,
-              query: url.searchParams,
-              person,
-              body,
-              state,
-              save,
-              json,
-              image,
-              seedImage: (key) => asset("./photos/" + key + ".jpg"),
-            })
-          )
-            return;
+          const args = {
+            path,
+            method: request.method,
+            query: url.searchParams,
+            person,
+            body,
+            state,
+            save,
+            json,
+            image,
+            seedImage: (key) => asset("./photos/" + key + ".jpg"),
+          };
+          if (discoveryApi(args) || reportApi(args)) return;
           const { versions } = state;
           if (path === "/rest/v1/rpc/read_config") {
             const live = versions.find((v) => v.state === "published");

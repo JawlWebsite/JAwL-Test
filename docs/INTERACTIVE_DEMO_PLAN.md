@@ -59,7 +59,7 @@ Open http://127.0.0.1:4177/. Existing Studio versions carry forward. Reset is op
 3. Switch to Noa, open **Review queue** and view the proof. Check **Approve photo publication** and approve the report. Confirmation shows 72 JAwL. A repeated approval returns the original award.
 4. Switch to Yael and check **Wallet → My wallet**. From the reset seed, her balance moves from 45 to 117 JAwL with one new reward receipt. Switch to Guest and open the Spiral grid to see the published photo. A member-only or private submission remains absent from Guest. Withdraw sharing in **My reports** to remove the photo without reversing the reward.
 
-This demo uses one published activity with the seeded 1,000 J per JAwL conversion. Uploaded JPEGs, report snapshots and review decisions are stored together with Studio versions in the local state file. Demo proof verification and review simulate application behavior. Governance, uploads for Open Discovery, Studio action-template quotes and Currency Policy editing remain separate demo work.
+This demo uses one published activity with the seeded 1,000 J per JAwL conversion. Uploaded JPEGs, report snapshots and review decisions are stored together with Studio versions in the local state file. Demo proof verification and review simulate application behavior. The next section covers Open Discovery. Governance, Studio action-template quotes and Currency Policy editing remain separate demo work.
 
 ### Founder Windows QA at 615f432
 
@@ -76,3 +76,17 @@ This demo uses one published activity with the seeded 1,000 J per JAwL conversio
 | Spiral sample content needs more variety | Demo content limitation. Report publication now adds photos interactively. Expand the starter collection separately. |
 
 The Founder completed the first Windows walkthrough. The second milestone was verified locally in Chromium on Linux. No hosted application defect was confirmed by the Windows demo alone.
+
+## Open Discovery and community assessment walkthrough
+
+Use the same Windows update commands above. Keep `.jawl-demo/state.json` and leave **Reset demo** alone to retain local Studio edits, catalog reports, photos and earned rewards. Discovery data initializes alongside the existing state on first use. The seeded Daniel example is available after updating, even with existing catalog data.
+
+1. Select **Daniel**. Open **Report → Environmental discovery**. Upload `demo/photos/drying-rack.jpg`, enter “ייבשתי כלי גינה על מתלה ללא מאוורר / I air-dried garden tools on a rack with the fan off,” and select member and guest consent. Submit without estimating joules. The original proof stays private.
+2. Switch to **Noa** and open **Discovery photo review**. Inspect the proof, record a reason and choose **Approve photo only**. Open the newly shared photo in the Spiral grid. It shows **Energy assessment pending** in both languages. Guest view keeps the photo anonymous. Publication grants no wallet credit.
+3. Switch to **Yael** or **Amir**, open the new photo and select **Request more information**. Ask “כמה זמן המאוורר היה פועל? / How long would the fan have run?” Under **Propose energy savings**, enter 27,000 J, formula `15 W × 1800 s`, measurement `1800 s`, assumption `fan off for the full interval`, and reference `synthetic watt-meter reading`. The separate seeded drying-rack photo already has a question and estimate for immediate exploration.
+4. Switch to **Daniel**. In **Report → Environmental discovery**, open **Assessments and information requests** on his submission, expand the question and reply “חצי שעה לפי הטיימר / Half an hour according to the timer.”
+5. As **Noa**, open **Discovery energy review** and inspect the proof. Expand an estimate, use **Copy into final calculation**, verify the joules and evidence, enter a decision reason and confirm. At the seeded conversion of 1,000 J per JAwL and default reward limits, 27,000 J yields **27 JAwL**. The submission pins the conversion rate. The decision uses the current Discovery cap, rounding and daily and weekly limits.
+6. As **Daniel**, open **Wallet → My wallet** and check one 27 JAwL reward receipt and the balance increase. Open the same Spiral photo to see approved energy. Reopen after restarting the server to check persistence.
+7. For a different published photo, select **Energy savings could not be established** in the energy review, give a reason and confirm. The photograph stays visible within its consent settings and the wallet gains no credit. Either the new photo or the seeded example can be used for this path. Use separate actions when demonstrating both paths, since energy decisions are final.
+
+The demo uses synthetic proof verification and local versioned decisions. Currency Policy editing, outgoing notifications, transfer simulation and governance remain separate milestones.

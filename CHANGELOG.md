@@ -382,3 +382,7 @@
 ## 2026-12-19 · Demo-report
 
 - Completed the interactive catalog reporting lifecycle using the existing application UI and new demo-only handlers.
+
+## 2026-12-19 · Demo-discovery
+
+- Completed the isolated Open Discovery lifecycle with photo intake, independent consent-gated publication, peer estimates and questions, contributor replies and final energy decisions.

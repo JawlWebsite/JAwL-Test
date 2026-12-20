@@ -1,6 +1,6 @@
 # JAwL handover
 
-**Demo-report · isolated rehearsal only · Claim released. Next demo milestone is Open Discovery submissions and assessments against the same local state. No migration used. Check reservations before using schema 0051.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**Demo-discovery · isolated rehearsal only · Claim released. Next demo milestone is transfers and governance. Currency Policy editing and outgoing notices remain separate demo work. No migration used. Windows update preserves the local state file.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
@@ -32,6 +32,12 @@ Claude completed A2 using d99076f as the starting point. The integrated source s
 - Claude only — resume A2-recovery-audit on dev with the current base SHA. Inspect git diff 7515e4f..d99076f and intervening work. Apply git cherry-pick -n d99076f on a clean development checkout, retaining this newer handover in PROGRESS.md if it conflicts. Do not replace the current roadmap or replay older WIP. Verify the 0036 slot is still free first.
 - Review locking, reserved aliases and replacement identity checks, confirm both old sessions fail and a fresh MFA login works. Assert exact failure reasons and recipient isolation. Add explicit 0036 cases to SMOKE_TESTS.md, docs/MIGRATIONS.md and the docs/RELEASE_CANDIDATE.md matrix. The WIP has version bumps only in those guides. Check backup, postflight and package bounds. Run sh tests/verify.sh per docs/TESTING.md and review all permission changes. Update the three handover files, commit and push dev only after verification.
 - Keep Founder-assisted member recovery and orphan disposition separate pending proof and retention decisions in docs/proposals. Never delete accounts. Real Auth session behavior requires separately authorized isolated testing. No deployment or hosted changes. Resume D1-extension personal photo filtering after this checkpoint.
+
+## Demo-discovery · based on d47af7b
+
+Completed the isolated Open Discovery lifecycle with photo intake, independent consent-gated publication, peer estimates and questions, contributor replies and final energy decisions. Seeded a bilingual drying-rack example automatically alongside existing state. Shared wallet and Spiral derive Discovery credits from final decisions and retain the previous catalog reports. Demo currency is pinned at the existing 1000 J per JAwL seed. The guest photo viewer now displays pending or final assessment status when the response carries it. Passed 17 npm tests, build, three focused Playwright regressions and a complete local Chromium walkthrough with zero external requests. Restart checks retained Yael at 117 and Daniel at 27 with one Discovery receipt. Undetermined and duplicate approvals covered in focused tests. WIP 7d21323 superseded.
+
+Claim released. Next demo milestone is transfers and governance. Currency Policy editing and outgoing notices remain separate demo work. No migration used. Windows update preserves the local state file. No hosted changes.
 
 ## Demo-report · based on 8080d42
 

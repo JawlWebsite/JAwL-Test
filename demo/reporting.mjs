@@ -1,6 +1,7 @@
-import { photos } from "./seed.mjs";
+import { discoveryCredits, discoveryPhotos } from "./discovery.mjs";
+import { demoCurrency, photos } from "./seed.mjs";
 
-const rate = 1000;
+const { rate } = demoCurrency;
 const definition = {
   name: { he: "מנורת לד בסדנה", en: "Workshop LED" },
   active: true,
@@ -113,7 +114,9 @@ export function reportApi({
   const founder = person?.role === "founder";
   const reports = (state.reports ??= []);
   const uploads = (state.uploads ??= {});
-  const visible = person ? photos : photos.slice(0, 1);
+  const visible = person
+    ? photos.filter((photo) => photo.key !== "drying-rack")
+    : photos.slice(0, 1);
   const published = publicReports(reports, person);
   const rpc = (name) => method === "POST" && path === "/rest/v1/rpc/" + name;
   const deny = () => json({ message: "Demo record unavailable" }, 403);
@@ -150,6 +153,8 @@ export function reportApi({
       return json({ verified: true });
     }
     if (!uploads[proof].verified) return deny();
+    if (state.discovery?.rows.some((row) => row.id === body.request_id))
+      return deny();
     if (reports.some((r) => r.id === body.request_id))
       return json(body.request_id);
     const { description, inputs, share_members, share_guests } = body;
@@ -270,7 +275,10 @@ export function reportApi({
     return row ? image(Buffer.from(uploads[row.proof].jpeg, "base64")) : deny();
   }
   if (rpc("spiral")) {
-    const approved = reports.filter((r) => r.status === "approved");
+    const approved = [
+      ...reports.filter((r) => r.status === "approved"),
+      ...discoveryCredits(state),
+    ];
     return json({
       photos: body.after_key
         ? []
@@ -282,17 +290,21 @@ export function reportApi({
               joules: String(r.approved_j),
               points: String(r.points),
             })),
+            ...discoveryPhotos(state, person),
             ...visible,
           ],
       members: 5,
       actions: 4 + approved.length,
       issued: String(total(99 + sum(approved, "points"))),
-      energy: { electricity: String(99000 + sum(approved, "approved_j")) },
+      energy: savings(approved, 99000),
     });
   }
   if (rpc("my_wallet") && person) {
     const owned = reports.filter((r) => r.contributor === person.id);
-    const approved = owned.filter((r) => r.status === "approved");
+    const approved = [
+      ...owned.filter((r) => r.status === "approved"),
+      ...discoveryCredits(state).filter((row) => row.contributor === person.id),
+    ].sort((a, b) => b.reviewed_at.localeCompare(a.reviewed_at));
     const credit = sum(approved, "points");
     return json({
       assets: [
@@ -328,7 +340,7 @@ export function reportApi({
             .reduce((n, r) => n + Number(r.estimate.points), 0),
         ),
       ),
-      savings: { electricity: String(sum(approved, "approved_j")) },
+      savings: savings(approved),
     });
   }
   return false;
@@ -339,4 +351,18 @@ function total(value) {
 }
 function sum(rows, key) {
   return total(rows.reduce((n, row) => n + row[key], 0));
+}
+
+function savings(rows, opening = 0) {
+  const totals = { electricity: opening };
+  for (const row of rows) {
+    const boundary = row.boundary ?? row.estimate.boundary;
+    totals[boundary] = (totals[boundary] ?? 0) + row.approved_j;
+  }
+  return Object.fromEntries(
+    Object.entries(totals).map(([boundary, joules]) => [
+      boundary,
+      String(total(joules)),
+    ]),
+  );
 }
