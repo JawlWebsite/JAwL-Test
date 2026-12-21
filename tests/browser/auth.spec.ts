@@ -423,7 +423,7 @@ test("founder builds two input formula and publishes after preview", async ({
   await expect(editor.getByRole("status")).toContainText("2000 J");
   await publish.click();
   await page.getByRole("button", { name: "Report", exact: true }).click();
-  await page.getByText("Energy savings estimate").click();
+  if (!await page.locator(".catalog-estimate").evaluate(element => element.open)) await page.getByText("Energy savings estimate").click();
   expect(rows[0].definition.formula).toEqual(["*", "x1", "x2"]);
   expect(rows[0].sample).toEqual({ x1: 2, x2: 1000 });
 });
@@ -555,6 +555,7 @@ test("founder previews and publishes bilingual tabs and gallery, then restores W
   await expect(
     page.getByRole("button", { name: /Create recovery codes/ }),
   ).toBeVisible();
+  await page.getByRole("button", {name:"Founder workspace"}).click();
   await edit.click();
   await group("Wallet").getByRole("checkbox").check();
   await publish.click();
@@ -833,9 +834,9 @@ test("founder publishes report questions and reviews private responses with a pr
     r.fulfill({ json: catalog }),
   );
   await page.route("**/rest/v1/reports?*", (r) => {
-    expect(new URL(r.request().url()).searchParams.get("select")).toContain(
-      "profiles!reports_contributor_fkey",
-    );
+    const selection = new URL(r.request().url()).searchParams.get("select");
+    if (selection?.includes("action_versions"))
+      expect(selection).toContain("profiles!reports_contributor_fkey");
     return r.fulfill({ json: reports });
   });
   await page.route("**/rpc/preview_action", (r) => r.fulfill({ json: quote }));
@@ -967,7 +968,7 @@ test("founder publishes report questions and reviews private responses with a pr
   const calculator = page.locator("details").filter({
     has: page.locator("summary", { hasText: "Energy savings estimate" }),
   });
-  await calculator.locator("summary").click();
+  if (!await calculator.evaluate(element => element.open)) await calculator.locator("summary").click();
   const choices = calculator
     .getByRole("combobox", { name: "Action", exact: true })
     .locator("option");
@@ -1025,6 +1026,7 @@ test("founder publishes report questions and reviews private responses with a pr
   await expect(
     calculator.getByText("Submitted for review", { exact: true }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Founder workspace" }).click();
   const queue = page
     .locator("details")
     .filter({ has: page.locator("summary", { hasText: "Review queue · 1" }) });
@@ -1522,6 +1524,7 @@ test("Spiral discovery separates pending energy from zero and updates the same p
       },
     });
   });
+  await page.getByRole("button", {name:"Spiral", exact:true}).click();
   await page.evaluate(() => window.dispatchEvent(new Event("reports-change")));
   const entry = page.locator(".spiral .orbit button");
   const modal = page.getByRole("dialog");
@@ -1689,6 +1692,7 @@ test("Founder must inspect a discovery before approving photo alone", async ({
   await page.route("**/rest/v1/discoveries?*", (r) => {
     const q = new URL(r.request().url()).searchParams;
     if (q.has("contributor")) return r.fulfill({ json: [] });
+    if (!q.has("share_members")) return r.fulfill({ json: [] });
     expect(q.get("share_members")).toBe("eq.true");
     expect(q.get("discovery_publications")).toBe("is.null");
     expect(q.get("discovery_withdrawals")).toBe("is.null");
@@ -1801,6 +1805,7 @@ test("community estimates and requests use a pending photo and never issue rewar
   await settings.getByRole("spinbutton").fill("4");
   await settings.getByText("Publish participation rules").click();
   await expect(settings.locator("summary")).toContainText("v1");
+  await page.getByRole("button", {name:"Spiral", exact:true}).click();
   await page.evaluate(() => window.dispatchEvent(new Event("reports-change")));
   await page.locator(".spiral .orbit button").click();
   const modal = page.getByRole("dialog");

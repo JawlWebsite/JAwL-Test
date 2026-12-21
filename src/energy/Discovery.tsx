@@ -335,7 +335,7 @@ function PhotoDecision({ t, row }: Screen & { row: Original }) {
     }
   }
   return (
-    <article className="card">
+    <article id={"photo-" + row.id} className="card">
       <p>
         {new Date(row.submitted_at).toLocaleString()} · {audience}
       </p>

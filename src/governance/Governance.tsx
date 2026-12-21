@@ -197,7 +197,7 @@ function Item({
     }
   }, [r]);
   return (
-    <article className="card">
+    <article id={"proposal-" + r.id} className="card">
       <strong>
         <bdi>{r.title}</bdi> · <bdi>{r.category}</bdi>
       </strong>

@@ -16,7 +16,7 @@ import { Founder, Mfa } from "../founder/Founder";
 import { sb, C, here, must } from "../api";
 import type { AccountScreen, Membership } from "../core/types";
 export function Home({ t, user }: AccountScreen) {
-  const [selected, selectTab] = useState<ModuleId>();
+  const [selected, selectTab] = useState<ModuleId | "founder">();
   const [settings, setSettings] = useState<Settings>({});
   const [m, setM] = useState<Membership | null | undefined>(undefined),
     [msg, setMsg] = useState(""),
@@ -48,11 +48,21 @@ export function Home({ t, user }: AccountScreen) {
   useEffect(() => {
     load().catch(fail);
   }, []);
+  useEffect(() => {
+    const go = () => selectTab("governance");
+    window.addEventListener("founder-governance", go);
+    return () => window.removeEventListener("founder-governance", go);
+  }, []);
   const language = t("languageCode") as Language;
   const nav: Navigation = settings.public?.navigation ?? defaultNavigation;
-  const tab = nav.tabs.some((x) => x.visible && x.id === selected)
-    ? selected!
-    : nav.home;
+  const tab =
+    selected === "founder" && m?.role === "founder"
+      ? "founder"
+      : nav.tabs.some((x) => x.visible && x.id === selected)
+        ? selected!
+        : m?.role === "founder" && aal === "aal2" && nav.home === "spiral"
+          ? "founder"
+          : nav.home;
   const visible = (id: ModuleId) =>
     nav.tabs.some((x) => x.id === id && x.visible);
   const out = <button onClick={() => sb.auth.signOut()}>{t("out")}</button>;
@@ -84,12 +94,34 @@ export function Home({ t, user }: AccountScreen) {
               selectTab(id);
             }}
           />
+          {m.role === "founder" && aal === "aal2" && (
+            <button
+              className="founder-tab"
+              aria-current={tab === "founder" ? "page" : undefined}
+              onClick={() => selectTab("founder")}
+            >
+              {t("founderWorkspace")}
+            </button>
+          )}
+          {m.role === "founder" && aal === "aal2" && tab === "founder" && (
+            <Founder t={t} />
+          )}
           {tab === "spiral" && <Spiral t={t} nav={nav} />}
           {visible("report") && (
-            <div hidden={tab !== "report"}>
-              {tab !== "account" && <Discoveries t={t} />}
-              <Estimates t={t} />
-              {tab !== "account" && <Reports t={t} />}
+            <div className="report-workspace" hidden={tab !== "report"}>
+              <header className="report-intro">
+                <h2>{t("reportActivity")}</h2>
+                <p>{t("reportIntro")}</p>
+              </header>
+              <div className="report-columns">
+                <div className="report-primary">
+                  <Estimates t={t} primary />
+                </div>
+                <div className="report-secondary">
+                  <Discoveries t={t} />
+                  <Reports t={t} />
+                </div>
+              </div>
             </div>
           )}
           {visible("wallet") && (
@@ -122,8 +154,7 @@ export function Home({ t, user }: AccountScreen) {
       {m?.status === "pending" && (
         <button onClick={() => load().catch(fail)}>{t("refresh")}</button>
       )}
-      {m?.role === "founder" &&
-        (aal === "aal2" ? <Founder t={t} /> : <Mfa t={t} done={load} />)}
+      {m?.role === "founder" && aal !== "aal2" && <Mfa t={t} done={load} />}
       {m &&
         (m.status !== "active" || tab === "account") &&
         (m.role !== "founder" || aal === "aal2") && (

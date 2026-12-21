@@ -330,7 +330,7 @@ function Review({
     refresh();
   }
   return (
-    <article className="card">
+    <article id={admin ? "report-" + r.id : undefined} className="card">
       <strong>
         {d.name[lang]} · {t(r.status)}
       </strong>
@@ -671,7 +671,7 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
     };
   }, [admin, filters, page, lang]);
   return (
-    <details>
+    <details className={admin ? "report-queue" : undefined}>
       <summary>
         {t(admin ? "reviewQueue" : "myReports")} · {total}
       </summary>

@@ -134,7 +134,7 @@ function Decide({
     );
   }
   return (
-    <article className="card">
+    <article id={"energy-" + item.id} className="card">
       <h3>
         {member} · {new Date(item.submitted_at).toLocaleDateString()}
       </h3>

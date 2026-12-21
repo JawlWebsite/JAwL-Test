@@ -427,3 +427,8 @@
 
 - Restored estimates for older standalone action limits and SQL-compatible named fields. Aligned demo proof size with browser processing, changed the lifetime demo receipt count to a UTC-day quota and preserved old evidence. Added stage-specific upload messages, visible calculation results, proof-inspection guidance, a decision receipt and readable focused step labels in the shared interface.
 - Added a frozen configuration from the real 34ec301 Studio and loopback Chromium regressions to the combined verifier. Recorded the approved follow-up product decisions for Founder review.
+
+## 2026-12-20 · Walkthrough-visual
+
+- Brought catalog reporting to the front of the member Report screen, added an MFA-gated Founder operation dashboard with six linked queues, and applied a wider responsive light presentation with bilingual labels and the existing dark/theme support.
+- Confirmed sequential Discovery assessment submission through Chromium, preserved existing conversion history, and added the real-interface regression. Updated browser navigation expectations and saved four review screenshots. No migration or hosted change.

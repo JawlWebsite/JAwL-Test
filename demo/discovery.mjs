@@ -354,7 +354,9 @@ export function discoveryApi({
   if (table("energy_assessments")) {
     const photo = query.get("photo_key")?.slice(3);
     const item = rows.find((candidate) => candidate.photo_key === photo);
-    if (!person || !item) return json([]);
+    if (!person) return json([]);
+    if (!item && founder && !photo) return json(page(assessments, query));
+    if (!item) return json([]);
     return json(
       page(
         assessments

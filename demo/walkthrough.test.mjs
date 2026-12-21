@@ -108,7 +108,8 @@ async function session(t, role) {
 }
 async function open(page, selector) {
   const pane = page.locator(selector);
-  await pane.locator(":scope > summary").click();
+  if (!(await pane.evaluate((element) => element.open)))
+    await pane.locator(":scope > summary").click();
   return pane;
 }
 async function report(page) {
@@ -132,7 +133,8 @@ for (const role of ["noa", "yael"]) {
             has: page.getByText("Energy savings estimate", { exact: true }),
           })
           .last();
-        await pane.locator(":scope > summary").click();
+        if (!(await pane.evaluate((element) => element.open)))
+          await pane.locator(":scope > summary").click();
       }
       await pane
         .getByLabel("Action", { exact: true })
@@ -163,7 +165,12 @@ test("Founder previews the saved multi-variable action in the actual editor", as
 test("member enters valid quantities for the same saved action", async (t) => {
   const page = await session(t, "yael");
   await report(page);
-  await page.getByText("Energy savings estimate", { exact: true }).click();
+  if (
+    !(await page
+      .locator(".catalog-estimate")
+      .evaluate((element) => element.open))
+  )
+    await page.getByText("Energy savings estimate", { exact: true }).click();
   await page
     .getByLabel("Action", { exact: true })
     .selectOption(laundry.action_id);
@@ -264,6 +271,58 @@ test("Discovery distinguishes unreadable photos and an exhausted quota on repeat
     );
   }
 });
+test("a member can submit a second independent assessment from the same photo", async (t) => {
+  const page = await session(t, "yael");
+  await page.getByRole("button", { name: "Grid", exact: true }).click();
+  const photos = page.locator(".gallery button");
+  await photos.first().waitFor();
+  let found = false;
+  for (let index = 0; index < (await photos.count()); index++) {
+    await photos.nth(index).click();
+    const dialog = page.getByRole("dialog");
+    if ((await dialog.innerText()).includes("Energy assessment pending")) {
+      found = true;
+      break;
+    }
+    await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  }
+  assert.ok(found, "pending discovery is visible to an active member");
+  const dialog = page.getByRole("dialog");
+  for (const joules of [27000, 30000]) {
+    await dialog
+      .getByRole("button", { name: "Propose energy savings" })
+      .click();
+    await dialog.getByLabel("Proposed joules saved").fill(String(joules));
+    for (const [label, value] of Object.entries({
+      "Calculation formula": "15 W × 1800 s",
+      "Measurements and units": "1800 s",
+      "Calculation assumptions": "Fan off throughout",
+      "Scientific references": "Synthetic watt-meter reading",
+    }))
+      await dialog.getByLabel(label).fill(value);
+    await dialog
+      .getByRole("button", { name: "Send for Founder review" })
+      .click();
+    await expect(
+      dialog.getByText("Submission recorded for review"),
+    ).toBeVisible();
+    await expect(
+      dialog.getByRole("button", { name: "Propose energy savings" }),
+    ).toBeVisible();
+  }
+  const state = JSON.parse(
+    await readFile(resolve(directory, "state.json"), "utf8"),
+  );
+  assert.equal(
+    state.discovery.assessments.filter(
+      (row) =>
+        row.assessor === "yael" &&
+        row.photo_key === "drying-rack" &&
+        row.kind === "estimate",
+    ).length,
+    2,
+  );
+});
 test("two sources and 30000 J require proof inspection and then allow one decision", async (t) => {
   const page = await session(t, "noa");
   const queue = await open(page, ".energyReview");
@@ -273,8 +332,8 @@ test("two sources and 30000 J require proof inspection and then allow one decisi
   const estimates = item
     .locator(".assessmentRecord")
     .filter({ hasText: "Use estimate as a source" });
-  await expect(estimates).toHaveCount(2);
-  for (const record of await estimates.all()) {
+  await expect(estimates).toHaveCount(4);
+  for (const record of (await estimates.all()).slice(0, 2)) {
     await record.locator("summary").click();
     await record.getByLabel("Use estimate as a source").check();
   }

@@ -983,7 +983,10 @@ export function Designer({ t }: Screen) {
   );
 }
 
-export function Estimates({ t }: Screen) {
+export function Estimates({
+  t,
+  primary = false,
+}: Screen & { primary?: boolean }) {
   const lang = t("languageCode") as Language;
   const [category, filter] = useState("");
   const categoryId = (guide?: Guide) =>
@@ -1024,7 +1027,7 @@ export function Estimates({ t }: Screen) {
   const action = visible.find((x) => x.action_id === id);
   if (!actions.length) return error ? <p role="alert">{t("error")}</p> : null;
   return (
-    <details>
+    <details className="catalog-estimate" open={primary}>
       <summary>{t("calculator")}</summary>
       <fieldset disabled={busy}>
         {!!categories.size && (

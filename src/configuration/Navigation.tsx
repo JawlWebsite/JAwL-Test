@@ -53,7 +53,7 @@ export function Tabs({
 }: {
   nav: Navigation;
   lang: Language;
-  current: ModuleId;
+  current: ModuleId | "founder";
   choose?: (id: ModuleId) => void;
 }) {
   return (

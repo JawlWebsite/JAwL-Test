@@ -39,7 +39,7 @@
     label.append(caption);
     const picker = document.createElement("select");
     picker.style.cssText =
-      "color-scheme:light;background:#fff;color:#172d24;max-inline-size:100%";
+      "color-scheme:light;background:#fff;color:#172d24;max-inline-size:100%;width:auto;min-width:14rem";
     picker.add(new Option("", ""));
     for (const p of window.demoPeople) picker.add(new Option("", p.id));
     for (const option of picker.options)
@@ -52,6 +52,7 @@
     label.append(picker);
     const reset = document.createElement("button");
     reset.type = "button";
+    reset.style.cssText = "width:auto;flex:0 0 auto";
     const status = document.createElement("span");
     status.setAttribute("role", "status");
     const hebrew = () => document.documentElement.lang === "he";

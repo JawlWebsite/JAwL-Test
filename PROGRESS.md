@@ -1,10 +1,20 @@
 # JAwL handover
 
-**Demo-walkthrough-blockers · functional repairs ready for Founder review. Claim released. Use the existing Windows demo state without resetting it.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**Walkthrough-visual · reporting and Founder operation screens ready for Founder visual review. Claim released. Use the existing Windows demo state without resetting it.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
 Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0050. Next migration is 0051. Claude owns any further recovery implementation. Founder confirmed the §26 block. Preserve wip/claude-assisted-76b21b0 unchanged. Antigravity owns separate UX regression work. Gemini data remains excluded pending Founder approval.
+
+### Visual review checkpoint · 2026-12-20
+
+Scope: two screens only. Member Report opens the existing catalog estimate form immediately, beside Discovery and report history. MFA-authorized Founder home opens an operational dashboard with pending reports, consented photo requests, energy decisions, clarification replies, proposals and membership requests. Queue links open their matching review detail, including asynchronously loaded energy records. Studio, accounting, privacy and approval paths remain in place. The clean light layout uses the existing palette and dark mode, wider desktop workspace, responsive columns and bilingual labels.
+
+**Phase 1 findings.** The local preserved synthetic state has immutable currency versions 1 (1,000 J/JAwL) and 2 (2,000 J/JAwL, dated 2026-12-20T06:28:19.348Z). The second rate is a persisted publication, not a seed default; the exact Windows file is unavailable, so the source of that Windows change is unresolved. No rate or demo state was reset or edited. The real Chromium demo interface accepted two sequential independent assessments from the same pending photograph; the behavior is now a regression case. The older Studio action estimate still agrees for Founder and member in the real interface (36,000 J and 36 JAwL), and the named-field action passed both roles at 10,080,000 J and 10,080 JAwL in the previous checkpoint.
+
+**Verification.** `npm test`: 26/26 passed. `npm run build`: passed (existing 500 kB chunk warning). Mocked Chromium suite: 37/38 passed on the initial full run; the remaining test had an outdated assumption that the review queue remained visible after opening Report. Its navigation step was updated; the focused rerun passed 1/1 and the final full run passed 38/38. Disposable real-interface walkthrough: 10/10 cases passed, including the second assessment and independent estimate checks. Four desktop/mobile Hebrew RTL and English LTR demo browser checks passed with no page errors or horizontal overflow; the Founder queue link opened the matching record. Screenshots: `docs/screenshots/yael-he-1365.png`, `yael-en-390.png`, `noa-he-1365.png`, `noa-en-390.png`. No hosted tests ran.
+
+**Remaining.** Founder must review the two screens visually. Native Windows persisted-state rate provenance requires the original synthetic state or publication audit record; do not reset it. Queue counts show up to the first 20 records per type, and clarification replies use the first 100 assessments. The remaining walkthrough UX tasks stay in TASKS. No migration reserved; next free number 0051 after checking remote claims. No hosted or main changes.
 
 ### Functional blocker handover · base 51a1d31 · 2026-12-20
 

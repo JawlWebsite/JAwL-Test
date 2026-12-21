@@ -4,6 +4,7 @@ import { EnergyReview } from "../energy/EnergyReview";
 import { Participation } from "../energy/Assessment";
 import { Corrections } from "./Corrections";
 import { Dashboard } from "./Dashboard";
+import { Operations } from "./Operations";
 import { Reports } from "../energy/Reports";
 import { DiscoveryPolicy, DiscoveryQueue } from "../energy/Discovery";
 import { Designer } from "../energy/Designer";
@@ -163,10 +164,10 @@ export function Founder({ t }: Screen) {
   }, []);
   const sections = [
     ["founder-overview", "founderOverview"],
-    ["founder-content", "studio"],
-    ["founder-energy", "founderEnergy"],
     ["founder-review", "founderReview"],
     ["founder-members", "members"],
+    ["founder-content", "studio"],
+    ["founder-energy", "founderEnergy"],
   ] as const;
   return (
     <section className="founder-workspace">
@@ -180,13 +181,27 @@ export function Founder({ t }: Screen) {
       </nav>
       <section className="founder-section" aria-labelledby="founder-overview">
         <h3 id="founder-overview">{t("founderOverview")}</h3>
-        <Dashboard t={t} />
+        <Operations
+          t={t}
+          pendingMembers={members.filter((m) => m.status === "pending")}
+        />
+        <details className="founder-analytics">
+          <summary>{t("dashboard")}</summary>
+          <Dashboard t={t} />
+        </details>
         <Mfa
           key={factorKey}
           t={t}
           additional
           done={() => setFactorKey((k) => k + 1)}
         />
+      </section>
+      <section className="founder-section" aria-labelledby="founder-review">
+        <h3 id="founder-review">{t("founderReview")}</h3>
+        <Reports t={t} admin />
+        <DiscoveryQueue t={t} />
+        <EnergyReview t={t} />
+        <Corrections t={t} />
       </section>
       <section className="founder-section" aria-labelledby="founder-content">
         <h3 id="founder-content">{t("founderContent")}</h3>
@@ -200,13 +215,6 @@ export function Founder({ t }: Screen) {
         <DiscoveryPolicy t={t} />
         <Participation t={t} />
       </section>
-      <section className="founder-section" aria-labelledby="founder-review">
-        <h3 id="founder-review">{t("founderReview")}</h3>
-        <Reports t={t} admin />
-        <DiscoveryQueue t={t} />
-        <EnergyReview t={t} />
-        <Corrections t={t} />
-      </section>
       <section className="founder-section" aria-labelledby="founder-members">
         <h3 id="founder-members">{t("members")}</h3>
         {unfinished && (
@@ -218,7 +226,7 @@ export function Founder({ t }: Screen) {
         )}
         <div className="founder-member-grid">
           {members.map((m) => (
-            <div key={m.profile_id}>
+            <div key={m.profile_id} id={"member-" + m.profile_id}>
               {m.profiles?.display_name} ({m.profiles?.username})
               {m.applied_at && (
                 <p>
