@@ -369,10 +369,11 @@ function QuoteResult({ t, quote }: Screen & { quote: Quote }) {
   return (
     <div ref={result} className="card" role="status">
       <strong>{t("quoteResult")}</strong>
-      <br />
-      <bdi dir="ltr">
-        {quote.joules} J · {quote.points} JAwL
-      </bdi>
+      <div className="quote-values">
+        <bdi dir="ltr">{quote.joules} J</bdi>
+        <span aria-hidden="true"> · </span>
+        <bdi dir="ltr">{quote.points} JAwL</bdi>
+      </div>
     </div>
   );
 }

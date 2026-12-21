@@ -1,5 +1,11 @@
 # JAwL development history
 
+## 2026-12-21 · Visual-redesign-2
+
+- Refined the shared app shell and original SVG tab icons, preserving Founder-customized navigation and theme controls. Added a compact mobile bottom bar and responsive desktop spacing.
+- Made Founder operation queues active-first and responsive. Clarified member report estimate, photo evidence and form hierarchy without altering approval or reward behavior.
+- Fixed a real CSS regression where nested Studio preview tabs covered an actionable mobile control. Verified 26 Node tests, 10 demo lifecycle tests, 38 Chromium tests, 10 local browser visual checks, a real catalog estimate, dark mode and the production build. Captured before/after evidence and limitations in `docs/VISUAL_ACCEPTANCE.md`.
+
 ## 2026-12-17 · W1 · dev/reconciliation
 
 - Established AGENTS.md and CLAUDE.md, prioritized SPEC §§1–85 in TASKS.md and replaced the ZIP handoff with a branch checkpoint in PROGRESS.md.

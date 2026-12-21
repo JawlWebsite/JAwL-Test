@@ -45,6 +45,20 @@ export const defaultNavigation: Navigation = {
   ],
 };
 
+const navigationPaths: Record<ModuleId, string> = {
+  spiral: "M12 3a9 9 0 1 0 9 9c0-5-3-7-7-7a5 5 0 1 0 5 5c0-3-2-4-4-4a3 3 0 1 0 3 3c0-1-1-2-2-2",
+  report: "M12 4v16 M4 12h16",
+  wallet: "M4 7V5a2 2 0 0 1 2-2h13 M4 7h15a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2 M16 14h4",
+  governance: "M4 20V11 M10 20V5 M16 20V9 M22 20H2",
+  account: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M4 21v-3a8 8 0 0 1 16 0v3",
+};
+function TabIcon({ tab }: { tab: Tab }) {
+  const standard = defaultNavigation.tabs.find((item) => item.id === tab.id)?.icon;
+  return tab.icon === standard ? (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={navigationPaths[tab.id]} /></svg>
+  ) : <span aria-hidden="true">{tab.icon}</span>;
+}
+
 export function Tabs({
   nav,
   lang,
@@ -67,18 +81,20 @@ export function Tabs({
           choose ? (
             <button
               key={x.id}
+              data-tab={x.id}
               aria-current={current === x.id ? "page" : undefined}
               onClick={() => choose(x.id)}
             >
-              <span aria-hidden="true">{x.icon}</span>
+              <TabIcon tab={x} />
               {x.label[lang]}
             </button>
           ) : (
             <div
               key={x.id}
+              data-tab={x.id}
               aria-current={current === x.id ? "page" : undefined}
             >
-              <span>{x.icon}</span>
+              <TabIcon tab={x} />
               {x.label[lang]}
             </div>
           ),

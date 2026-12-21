@@ -1,10 +1,20 @@
 # JAwL handover
 
-**Visual-redesign-1 · approved two-screen visual redesign ready for Founder review. Claim released. Preserve existing Windows demo state.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**Visual-redesign-2 · two-screen high-fidelity visual acceptance pass ready for Founder review. Claim released. Preserve existing Windows demo state.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Starting SHA `99cc631`; final checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
 Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0050. Next migration is 0051. Claude owns any further recovery implementation. Founder confirmed the §26 block. Preserve wip/claude-assisted-76b21b0 unchanged. Antigravity owns separate UX regression work. Gemini data remains excluded pending Founder approval.
+
+### Visual-redesign-2 checkpoint · 2026-12-21
+
+Starting at `99cc631`, inspected the three Founder-provided reference images: the original green application (primary visual direction), the JAwL Founder dashboard mockup, and the JAwL member/reporting mockup. Refined only the shared shell, Founder operations and member reporting presentation. The app now uses a compact cream/green workspace, local SVG tab icons with Founder custom icons retained, a true mobile bottom bar, active-first review queues in two mobile or three desktop columns, clearer report fields, a mandatory photo input and distinct physical-joule versus JAwL estimate figures. The existing Founder-controlled appearance and dark mode remain. No data, approval, accounting, privacy or hosted behavior was changed.
+
+Real browser inspection found a regression in the first CSS pass: nested Founder Studio preview tabs inherited the fixed mobile navigation and covered a real report action. Scoping the rule to the app's top-level tabs resolved it. The previously failing focused browser cases passed 3/3 and the full isolated Chromium suite passed **38/38**. `npm test` passed **26/26**; local demo lifecycle tests passed **10/10**; `npm run build` passed. Actual local demo Chromium checks passed **10/10** across Founder/member, Hebrew RTL/English LTR, 1365px/390px and Hebrew 360px, with no page errors or horizontal overflow. A separate real UI interaction calculated **5,040,000 J / 2,520 JAwL** from a catalog action and showed the required proof input. Dark mobile screenshots and keyboard focus were inspected. These are local/synthetic or mocked checks, **not hosted Supabase verification**.
+
+See `docs/VISUAL_ACCEPTANCE.md` and its before/after screenshots in `docs/screenshots/visual-redesign-final/`. Self-review is **83/100**, below the requested 85 target, primarily because the references' dimensional illustration language and richer action photography have not been reproduced. Founder visual approval is pending. The prior tracked screenshots in `docs/screenshots/` remain historical; only the new subdirectory contains this pass. The unexplained Windows persisted currency change remains unresolved and untouched.
+
+Affected source: `src/configuration/Navigation.tsx`, `src/energy/Designer.tsx`, `src/founder/Operations.tsx`, `src/style.css`; documentation and screenshots as above. No migration reserved; next available number is **0051**, subject to remote claim check. Next developer: check Founder feedback first; if authorized, improve fidelity in a separate bounded visual pass without changing functional contracts. Recheck the exact Windows persisted currency audit separately when the Founder can supply it. Claim released; no WIP branch needed. No hosted access, deployment or main change.
 
 ### Approved visual redesign checkpoint · 2026-12-21
 

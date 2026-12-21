@@ -203,14 +203,14 @@ export function Operations({
       selector: ".founder-member-grid",
       prefix: "member-",
     },
-  ];
+  ].sort((a, b) => Number(b.items.length > 0) - Number(a.items.length > 0));
   return (
     <section className="operations" aria-label={t("operationalQueue")}>
       <h3>{t("operationalQueue")}</h3>
       {failed && <p role="alert">{t("error")}</p>}
       <div className="operations-grid">
         {all.map((queue) => (
-          <section className={"operations-card" + (queue.items.length ? "" : " operations-empty")} key={queue.key}>
+          <section data-queue={queue.key} className={"operations-card" + (queue.items.length ? " operations-active" : " operations-empty")} key={queue.key}>
             <h4>
               <span className="operations-icon"><QueueIcon name={queue.key} /></span>
               <span className="operations-title">{t(queue.key)}</span>
