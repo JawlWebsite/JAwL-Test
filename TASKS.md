@@ -3,6 +3,7 @@
 Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. All unchecked items are open and unclaimed. Add agent, base SHA and scope beside an ID while working. Mark complete only with evidence in PROGRESS. Priorities below follow risk and §84 dependencies. Apply §§1–3, 8, 11–15 and 73–80 throughout.
 
 - [x] Demo-walkthrough-blockers — Reproduced and repaired legacy estimates, Discovery uploads, the unexplained proof prerequisite and selected-step contrast. Actual UI regressions and evidence are in PROGRESS. Claim released for Founder review.
+- [ ] Visual-redesign-1 (Codex, base 75cc1b9) — Approved design system on member reporting and Founder operational dashboard; preserve behavior and provide browser screenshots.
 - [x] Walkthrough-visual — Investigated persisted currency and second assessment; delivered the reporting and Founder operation screens, actual-browser checks and screenshots. Claim released for Founder visual review; see PROGRESS. Native Windows rate provenance remains unknown.
 - [ ] Walkthrough-operations — After Founder visual review, complete the member overview, direct notifications, primary tab activities, separate photo dates and RTL checks. Founder queues were linked in Walkthrough-visual.
 - [ ] Walkthrough-recipient — Scope eligible recipient search and explicit selection and confirmation with privacy-preserving limits.
