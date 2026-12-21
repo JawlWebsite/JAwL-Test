@@ -9,6 +9,7 @@ import { Wallet } from "../wallet/Wallet";
 import { Discoveries } from "../energy/Discovery";
 import { Reports } from "../energy/Reports";
 import { Estimates } from "../energy/Designer";
+import { ReportSummary } from "./ReportSummary";
 import { useEffect, useState } from "react";
 import { Welcome } from "./Welcome";
 import { Finish } from "../auth/Forms";
@@ -110,9 +111,11 @@ export function Home({ t, user }: AccountScreen) {
           {visible("report") && (
             <div className="report-workspace" hidden={tab !== "report"}>
               <header className="report-intro">
+                <svg className="report-mark" aria-hidden="true" viewBox="0 0 64 64" fill="none"><path d="M51 11C28 11 14 22 14 40c0 8 5 13 13 13 18 0 27-19 24-42Z" fill="currentColor" opacity=".2"/><path d="M51 11C28 11 14 22 14 40c0 8 5 13 13 13 18 0 27-19 24-42ZM18 48c8-12 16-19 27-26" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg>
                 <h2>{t("reportActivity")}</h2>
                 <p>{t("reportIntro")}</p>
               </header>
+              {tab === "report" && <ReportSummary t={t} />}
               <div className="report-columns">
                 <div className="report-primary">
                   <Estimates t={t} primary />

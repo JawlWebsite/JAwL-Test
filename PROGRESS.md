@@ -1,10 +1,20 @@
 # JAwL handover
 
-**Walkthrough-visual · reporting and Founder operation screens ready for Founder visual review. Claim released. Use the existing Windows demo state without resetting it.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
+**Visual-redesign-1 · approved two-screen visual redesign ready for Founder review. Claim released. Preserve existing Windows demo state.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Baseline `f41ac94`. The checkpoint SHA is the branch tip (`git log -1 --oneline`). No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
 Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0050. Next migration is 0051. Claude owns any further recovery implementation. Founder confirmed the §26 block. Preserve wip/claude-assisted-76b21b0 unchanged. Antigravity owns separate UX regression work. Gemini data remains excluded pending Founder approval.
+
+### Approved visual redesign checkpoint · 2026-12-21
+
+Applied the Founder-provided JAwL mobile mockup as a visual direction to member Report and the MFA-gated Founder operational dashboard. Added warm cream and green work surfaces, purposeful leaf and queue icons, compact mobile composition, stronger balance and physical-joule hierarchy, and priority styling for actionable queues. The report still exposes the real catalog form, Discovery and history. The dashboard still links individual records, with empty queues visible. Shared tokens derive from the Founder palette and retain dark mode. The original Studio, branding controls and configuration remain.
+
+The mockup's carbon statistic, marketing phrases, illustration-dependent action, optional-proof implication and unapproved personal greeting were excluded. Existing wallet values and approved joule totals come from `my_wallet`; no invented metrics or copy were added. The secondary inspiration image was not present in the supplied workspace; the provided JAwL mockup was the primary reference. The separate content, research-priority and recovery-boundary decisions are in docs/DECISIONS.md. The original specification remains unchanged.
+
+Screenshots: before `docs/screenshots/before-{yael,noa}-{he-1365,en-390}.png`; after `docs/screenshots/{yael,noa}-{he,en}-{1365,390}.png`; dark mobile `docs/screenshots/yael-he-dark-390.png` and `noa-en-dark-390.png`. All images use synthetic local demo state. No state reset or hosted access occurred. Existing unexplained Windows rate change remains open.
+
+Verification: production build passed with the pre-existing large-chunk warning; Node tests 26/26; local real-UI demo lifecycle 10/10. Desktop/mobile Hebrew RTL and English LTR screenshots were inspected; no page errors or horizontal overflow. Dark mobile screenshots and keyboard focus were inspected. The full mocked Chromium suite passed 38/38 on its final isolated run. An earlier concurrent run timed out in one action-builder case; that case passed 1/1 alone and in the final full run. Keyboard focus and the existing color-contrast browser assertion passed. Changed source: `src/member/Home.tsx`, `src/member/ReportSummary.tsx`, `src/founder/Operations.tsx`, `src/style.css`, and demo-only `demo/boot.js`; decisions and handover files plus screenshots were updated. Remaining limitation: the local mockup source image was available in the conversation, but the secondary inspiration image was not present as a file; new environmental photographs and claims were deliberately excluded. Next work depends on Founder visual review; do not redesign other screens under this claim. No migration, next free 0051 after checking remote claims.
 
 ### Visual review checkpoint · 2026-12-20
 

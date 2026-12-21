@@ -31,6 +31,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     const bar = document.createElement("aside");
+    bar.className = "demo-bar";
     bar.style.cssText =
       "padding:0.7rem 1rem;background:#193f34;color:white;display:flex;gap:0.7rem;align-items:center;flex-wrap:wrap";
     const title = document.createElement("strong");
@@ -102,6 +103,9 @@
       }
     };
     bar.append(title, label, reset, status);
+    const compact = document.createElement("style");
+    compact.textContent = "@media(max-width:48rem){.demo-bar{display:grid!important;grid-template-columns:1fr auto;gap:.25rem .5rem!important;padding:.4rem .75rem!important}.demo-bar strong{grid-column:1;grid-row:1}.demo-bar label{grid-column:1/-1;display:flex;align-items:center;gap:.5rem;min-width:0}.demo-bar label span{white-space:nowrap}.demo-bar select{flex:1;min-width:0!important;margin:0!important;padding:.35rem!important}.demo-bar button{grid-column:2;grid-row:1;margin:0!important;padding:.35rem!important}.demo-bar [role=status]{grid-column:1/-1}}";
+    document.head.append(compact);
     document.body.prepend(bar);
   });
 })();

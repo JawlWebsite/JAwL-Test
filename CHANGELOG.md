@@ -432,3 +432,7 @@
 
 - Brought catalog reporting to the front of the member Report screen, added an MFA-gated Founder operation dashboard with six linked queues, and applied a wider responsive light presentation with bilingual labels and the existing dark/theme support.
 - Confirmed sequential Discovery assessment submission through Chromium, preserved existing conversion history, and added the real-interface regression. Updated browser navigation expectations and saved four review screenshots. No migration or hosted change.
+
+## 2026-12-21 · Visual-redesign-1
+
+- Recorded the approved visual, interface-copy, research-priority and recovery-boundary decisions. Applied the visual system to member reporting and Founder operational review without changing approval, accounting or privacy rules.

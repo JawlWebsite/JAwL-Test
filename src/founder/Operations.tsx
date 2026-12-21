@@ -5,6 +5,19 @@ import type { Screen } from "../core/types";
 type Work = { id: string; label: string; target?: string; panel?: string };
 type Queue = { key: string; items: Work[]; selector: string; prefix: string };
 
+const glyphs: Record<string, string> = {
+  pendingReports: "M4 5h16v14H4z M8 9h8 M8 13h6",
+  pendingPhotos: "M3 5h18v14H3z M6 16l4-4 3 3 3-5 3 6 M8 9h.01",
+  pendingEnergy: "M13 2L5 13h6l-1 9 9-12h-6l1-8z",
+  clarificationReplies: "M4 4h16v12H9l-5 4V4z M8 9h8",
+  pendingProposals: "M4 20h16 M7 17V9 M12 17V4 M17 17v-6",
+  pendingMembers: "M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M2 20v-3a6 6 0 0 1 12 0v3 M17 7a3 3 0 0 1 0 6 M16 15a5 5 0 0 1 6 5",
+};
+
+function QueueIcon({ name }: { name: string }) {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={glyphs[name]} /></svg>;
+}
+
 function openRecord(selector: string, id: string) {
   const queue = document.querySelector(selector);
   if (queue instanceof HTMLDetailsElement) queue.open = true;
@@ -197,9 +210,11 @@ export function Operations({
       {failed && <p role="alert">{t("error")}</p>}
       <div className="operations-grid">
         {all.map((queue) => (
-          <section className="operations-card" key={queue.key}>
+          <section className={"operations-card" + (queue.items.length ? "" : " operations-empty")} key={queue.key}>
             <h4>
-              {t(queue.key)} <b>{queue.items.length}</b>
+              <span className="operations-icon"><QueueIcon name={queue.key} /></span>
+              <span className="operations-title">{t(queue.key)}</span>
+              <b>{queue.items.length}</b>
             </h4>
             {queue.items.map((item) => (
               <a
