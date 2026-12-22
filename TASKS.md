@@ -7,7 +7,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] Visual-redesign-1 — Approved design system on member reporting and Founder operational dashboard, with real-browser screenshots and unchanged workflows. Claim released for Founder visual review; see PROGRESS.
 - [x] Walkthrough-visual — Investigated persisted currency and second assessment; delivered the reporting and Founder operation screens, actual-browser checks and screenshots. Claim released for Founder visual review; see PROGRESS. Native Windows rate provenance remains unknown.
 - [ ] Walkthrough-operations — After Founder visual review, complete the member overview, direct notifications, primary tab activities, separate photo dates and RTL checks. Founder queues were linked in Walkthrough-visual.
-- [ ] Walkthrough-recipient — Scope eligible recipient search and explicit selection and confirmation with privacy-preserving limits.
+- [ ] Walkthrough-recipient (Codex, base b63718a, migration 0051 reserved) — Active-community recipient search by username or partial display name, bounded results and server-side search quota, explicit selection and confirmation. Production, demo, authorization and browser checks. Claim active.
 - [ ] Walkthrough-trust — After review, implement three Founder MFA-controlled grants and test actual authorization, revocation, evidence, atomic issuance, consent and preserved history. Settle the issuance-only timing first. Claude retains recovery v2.
 - [ ] Walkthrough-sharing — After review, preselect member sharing on new reports with visible opt-out. Preserve guest opt-in and saved choices.
 - [x] W1 — Reconcile source, migrations and tests. Establish shared checkpoints and isolated SQL tests.
