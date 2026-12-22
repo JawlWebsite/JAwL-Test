@@ -32,6 +32,9 @@ test("a confirmed demo transfer debits and credits exact units once across reloa
       .profile_id,
     amir.id,
   );
+  assert.equal(call("find_recipient", { username_query: "שקד" }).data[0].profile_id, amir.id);
+  assert.deepEqual(call("find_recipient", { username_query: "אמ" }).data, []);
+  assert.deepEqual(call("find_recipient", { username_query: "yael" }).data, []);
   assert.equal(call("transfer", { ...body, amt: "46" }).status, 400);
   assert.equal(call("transfer", { ...body, recipient: yael.id }).status, 400);
   const receipt = call("transfer", body).data;
@@ -49,4 +52,7 @@ test("a confirmed demo transfer debits and credits exact units once across reloa
     transferActivity(state, yael).at(-1).counterparty.he,
     "אמיר שקד",
   );
+  for (let i = 0; i < 17; i++) assert.equal(call("find_recipient", { username_query: "demo" }).status, 200);
+  assert.equal(call("find_recipient", { username_query: "demo" }).status, 400);
+  assert.equal(state.recipientSearchWindows[`${yael.id}:day:${new Date().toISOString().slice(0, 10)}`], 20);
 });

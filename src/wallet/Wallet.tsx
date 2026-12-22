@@ -42,6 +42,7 @@ function Send({
   sender,
 }: Screen & { asset: Asset; refresh: () => void; sender: string }) {
   const [query, search] = useState("");
+  const [results, showResults] = useState<Recipient[]>([]);
   const [to, select] = useState<Recipient>();
   const [amount, change] = useState("");
   const [busy, working] = useState(false);
@@ -52,14 +53,19 @@ function Send({
     working(true);
     message("");
     confirmReceipt("");
+    showResults([]);
+    select(undefined);
     try {
-      const result: Recipient[] = await must(
-        sb.rpc("find_recipient", { c: C, username_query: query }),
-      );
-      if (!result.length) throw Error();
-      select(result[0]);
+      const response = await sb.rpc("find_recipient", { c: C, username_query: query });
+      if (response.error) {
+        message(response.error.message.includes("recipient search limit") ? "recipientSearchLimit" : "error");
+        return;
+      }
+      const result = response.data as Recipient[];
+      showResults(result);
+      if (!result.length) message("noRecipient");
     } catch {
-      message("noRecipient");
+      message("error");
     } finally {
       working(false);
     }
@@ -114,6 +120,7 @@ function Send({
       sessionStorage.removeItem(key);
       confirmReceipt(String(result.data));
       search("");
+      showResults([]);
       change("");
       select(undefined);
       refresh();
@@ -135,16 +142,32 @@ function Send({
           onChange={(e) => {
             search(e.target.value);
             select(undefined);
+            showResults([]);
+            message("");
           }}
         />
       </label>
-      <button disabled={!query.trim()} onClick={find}>
+      <button disabled={query.trim().length < 3 || query.trim().length > 40} onClick={find}>
         {t("find")}
       </button>
+      {results.length > 0 && (
+        <div className="recipient-results" role="group" aria-label={t("recipientResults")}>
+          {results.map((person) => (
+            <button
+              type="button"
+              key={person.profile_id}
+              aria-pressed={to?.profile_id === person.profile_id}
+              onClick={() => select(person)}
+            >
+              <bdi>{person.display_name}</bdi> · <bdi>@{person.username}</bdi>
+            </button>
+          ))}
+        </div>
+      )}
       {to && (
         <>
           <p>
-            <bdi>{to.display_name}</bdi> · <bdi>@{to.username}</bdi>
+            {t("recipientSelected")} · <bdi>{to.display_name}</bdi> · <bdi>@{to.username}</bdi>
           </p>
           <label>
             {t("amount")}

@@ -3,7 +3,7 @@ begin transaction isolation level repeatable read read only;
 do $$
 begin
  if (select array_agg(version order by version) from public.schema_migrations)
-   is distinct from array(select generate_series(1,50)) then raise exception 'Expected 0001 through 0050'; end if;
+   is distinct from array(select generate_series(1,51)) then raise exception 'Expected 0001 through 0051'; end if;
  if not exists(select 1 from pg_trigger t join pg_proc p on p.oid=t.tgfoid
    where t.tgrelid='public.memberships'::regclass and t.tgname='founder_guard'
    and t.tgenabled='O' and p.oid='public.guard_founder()'::regprocedure
@@ -29,6 +29,12 @@ begin
  or exists(select from unnest(array['anon','authenticated','service_role']) r
    where has_function_privilege(r,'public.publish_due_configs()','EXECUTE'))
  then raise exception 'Invalid scheduled draft or worker privileges'; end if;
+ if not (select relrowsecurity from pg_class where oid='public.recipient_search_windows'::regclass)
+ or exists(select from unnest(array['anon','authenticated','service_role']) r
+   where has_table_privilege(r,'public.recipient_search_windows','SELECT'))
+ or has_function_privilege('anon','public.find_recipient(uuid,text)','EXECUTE')
+ or not has_function_privilege('authenticated','public.find_recipient(uuid,text)','EXECUTE')
+ then raise exception 'Recipient search privacy mismatch'; end if;
  if exists(select 1 from public.config_versions where state='published' and public.valid_settings(data) is not true)
  then raise exception 'Legacy publication requires private review. Preserve originals.'; end if;
  if not exists(select 1 from storage.buckets where id='jawl-proof' and public=false

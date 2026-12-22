@@ -1,5 +1,11 @@
 # JAwL development history
 
+## 2026-12-21 · Walkthrough-recipient · 0051
+
+- Added active-community recipient lookup by username or partial display name with a five-result cap, literal matching and private 20-per-minute and 100-per-UTC-day search counters. Existing transfer and ledger logic is unchanged.
+- Required explicit recipient selection in the bilingual wallet, mirrored the behavior in the persistent synthetic demo and kept the selected account in the final transfer confirmation.
+- Passed local build, 26 Node tests, 10 demo lifecycle tests, 38 Chromium tests, full synthetic PostgreSQL upgrade and restore, migration order, independent review and an unchanged privilege snapshot. Hosted C3a remains pending.
+
 ## 2026-12-21 · Visual-redesign-2
 
 - Refined the shared app shell and original SVG tab icons, preserving Founder-customized navigation and theme controls. Added a compact mobile bottom bar and responsive desktop spacing.

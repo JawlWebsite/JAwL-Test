@@ -795,6 +795,9 @@ main:has(.founder-workspace) .founder-tab[aria-current="page"] { display: none; 
 .report-columns .quote-values bdi:last-child { font-size: 1rem; }
 .report-columns .catalog-estimate input[type="file"] { height: auto; padding: .8rem; border: 1px dashed var(--green); border-radius: 1rem; background: var(--app-cream); font-size: .85rem; }
 .report-columns .catalog-estimate input[type="file"]::file-selector-button { margin-inline-end: .65rem; padding: .4rem .65rem; border: 1px solid var(--green); border-radius: .65rem; background: var(--paper); color: var(--green); font: inherit; font-weight: 650; cursor: pointer; }
+.recipient-results { display: grid; gap: .4rem; margin-block: .5rem; }
+.recipient-results button { margin: 0; background: var(--paper); color: var(--ink); text-align: start; }
+.recipient-results button[aria-pressed="true"] { border: 2px solid var(--green); background: var(--app-tint); }
 /* Founder Studio previews retain their exact configured contrast values. */
 .preview .tabs [aria-current] { background: var(--accent); box-shadow: none; }
 .report-workspace[hidden] { display: none !important; }

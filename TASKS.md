@@ -7,7 +7,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] Visual-redesign-1 — Approved design system on member reporting and Founder operational dashboard, with real-browser screenshots and unchanged workflows. Claim released for Founder visual review; see PROGRESS.
 - [x] Walkthrough-visual — Investigated persisted currency and second assessment; delivered the reporting and Founder operation screens, actual-browser checks and screenshots. Claim released for Founder visual review; see PROGRESS. Native Windows rate provenance remains unknown.
 - [ ] Walkthrough-operations — After Founder visual review, complete the member overview, direct notifications, primary tab activities, separate photo dates and RTL checks. Founder queues were linked in Walkthrough-visual.
-- [ ] Walkthrough-recipient (Codex, base b63718a, migration 0051 reserved) — Active-community recipient search by username or partial display name, bounded results and server-side search quota, explicit selection and confirmation. Production, demo, authorization and browser checks. Claim active.
+- [x] Walkthrough-recipient (Codex, base b63718a, migration 0051) — Active-community username or partial-name search, five-result and server-side search limits, explicit selection, bilingual feedback and unchanged atomic transfer. Production, demo, SQL, browser, privilege and upgrade checks in PROGRESS. Claim released; hosted C3a pending.
 - [ ] Walkthrough-trust — After review, implement three Founder MFA-controlled grants and test actual authorization, revocation, evidence, atomic issuance, consent and preserved history. Settle the issuance-only timing first. Claude retains recovery v2.
 - [ ] Walkthrough-sharing — After review, preselect member sharing on new reports with visible opt-out. Preserve guest opt-in and saved choices.
 - [x] W1 — Reconcile source, migrations and tests. Establish shared checkpoints and isolated SQL tests.
@@ -91,7 +91,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 
 ## Priority · Open Environmental Action Discovery and Community Energy Assessment
 
-**Handover** Codex released all claims. Claude’s 0036 is integrated at 6c92484 and remains Claude’s area. Antigravity owns separate QA tests. Verified schema through 0050. Next free migration 0051. See PROGRESS.md for verification and exact next steps. WIP 53fe1b4 is superseded.
+**Handover** Codex released all claims. Claude’s 0036 is integrated at 6c92484 and remains Claude’s area. Antigravity owns separate QA tests. Verified schema through 0051. Next free migration 0052 after checking remote claims. See PROGRESS.md for verification and exact next steps. WIP 53fe1b4 is superseded.
 
 Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C1-extension and C1-audit custom actions, alongside B2, D1/D2 and F1. Claude completed 0036 and retains A2 ownership. Codex integrated discovery foundations in **0037**. 0038 adds separate publication. 0039 adds community assessments. 0040 adds independent energy decisions. 0041 adds private promotion. 0042 covers discovery corrections. 0043–0044 enforce upload limits and proof verification, 0045 adds private discussion history and 0046 supports conditional results. Claim 0049 before extending the schema. Antigravity owns separate QA tests. Check GitHub before claiming work, avoid concurrent edits to the same files and never integrate research data without Founder approval.
 

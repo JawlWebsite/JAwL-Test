@@ -453,7 +453,10 @@ test("wallet retains transfer key across a lost receipt", async ({ page }) => {
   );
   await page.route("**/rpc/find_recipient", (r) =>
     r.fulfill({
-      json: [{ username: "dana", display_name: "Dana", profile_id: "member" }],
+      json: [
+        { username: "dana", display_name: "Dana", profile_id: "member" },
+        { username: "maya", display_name: "Maya", profile_id: "other" },
+      ],
     }),
   );
   await page.route("**/rpc/transfer", (r) => {
@@ -465,8 +468,12 @@ test("wallet retains transfer key across a lost receipt", async ({ page }) => {
   await page.getByRole("button", { name: "Wallet", exact: true }).click();
   await page.getByText("My wallet").click();
   await page.getByText("Refresh balance").click();
-  await page.getByLabel("Recipient’s exact username").fill("dana");
+  await page.getByLabel("Recipient username or name").fill("dan");
   await page.getByText("Find recipient").click();
+  await expect(page.getByRole("group", { name: "Matching recipients" }).getByRole("button")).toHaveCount(2);
+  await expect(page.getByLabel("Amount", { exact: true })).toHaveCount(0);
+  await page.getByRole("group", { name: "Matching recipients" }).getByRole("button", { name: /Dana/ }).click();
+  await expect(page.getByText(/Selected recipient.*Dana/)).toBeVisible();
   await page.getByLabel("Amount", { exact: true }).fill("1.001");
   await page.getByText("Confirm transfer").click();
   await expect(page.getByText(/Outcome unknown/)).toBeVisible();

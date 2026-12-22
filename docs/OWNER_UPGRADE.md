@@ -45,7 +45,7 @@ Keep JWT verification enabled for verify-proof. Confirm all four update times in
 ## Quick check with invented accounts
 
 - Founder signs in with TOTP. A member sees no Founder controls. Publish and restore a Studio title. Refresh in a second browser and check both changes.
-- Submit an action with a photo. Confirm the review shows the submitted answers. Approve once and check the exact wallet credit. Transfer a small amount and check both balances and receipts.
+- Submit an action with a photo. Confirm the review shows the submitted answers. Approve once and check the exact wallet credit. Search for a synthetic recipient by part of their name, select the exact account, transfer a small amount and check both balances and receipts. A missing result or rate-limit message blocks the transfer until resolved.
 - In a signed-out browser verify the Spiral hides private photos and shows only approved guest shares. Withdraw sharing and verify access stops.
 - Submit a proposal, open voting and check the displayed weight. Vote, transfer points and verify that weight stays frozen. Check results after the deadline.
 - Complete [all smoke cases](../SMOKE_TESTS.md) before reopening. Record the revision, date and redacted results. A failed check keeps the release on hold.

@@ -93,15 +93,38 @@ export function walletApi({ path, method, person, body, state, json, save }) {
   const reject = (message) => json({ code: "P0001", message }, 400);
   if (!person) return reject("Active membership required");
   if (path.endsWith("/find_recipient")) {
-    const target = people.find(
-      (p) =>
-        p.id !== person.id &&
-        p.profile.username ===
-          String(body.username_query ?? "")
-            .trim()
-            .toLowerCase(),
-    );
-    return json(target ? [{ profile_id: target.id, ...target.profile }] : []);
+    const query = String(body.username_query ?? "").trim().toLocaleLowerCase();
+    if (query.length < 3 || query.length > 40) return json([]);
+    const now = new Date();
+    const windows = (state.recipientSearchWindows ??= {});
+    for (const [kind, bucket, cap] of [
+      ["minute", now.toISOString().slice(0, 16), 20],
+      ["day", now.toISOString().slice(0, 10), 100],
+    ]) {
+      if ((windows[`${person.id}:${kind}:${bucket}`] ?? 0) >= cap)
+        return reject("recipient search limit");
+    }
+    for (const [kind, bucket] of [
+      ["minute", now.toISOString().slice(0, 16)],
+      ["day", now.toISOString().slice(0, 10)],
+    ]) {
+      const key = `${person.id}:${kind}:${bucket}`;
+      windows[key] = (windows[key] ?? 0) + 1;
+    }
+    save(state);
+    const matches = people
+      .filter((p) => p.id !== person.id &&
+        (p.profile.username.toLocaleLowerCase().includes(query) ||
+          p.profile.display_name.toLocaleLowerCase().includes(query)))
+      .sort((a, b) => {
+        const rank = (p) => p.profile.username.toLocaleLowerCase() === query ? 0
+          : p.profile.display_name.toLocaleLowerCase() === query ? 1
+            : p.profile.username.toLocaleLowerCase().startsWith(query) ? 2 : 3;
+        return rank(a) - rank(b) || a.profile.display_name.localeCompare(b.profile.display_name);
+      })
+      .slice(0, 5)
+      .map((p) => ({ profile_id: p.id, ...p.profile }));
+    return json(matches);
   }
   const target = people.find(
     (p) => p.id === body.recipient && p.id !== person.id,

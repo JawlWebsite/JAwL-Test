@@ -1,6 +1,6 @@
 # JAwL private pilot readiness
 
-**Assessment at [370be95](https://github.com/JawlWebsite/JAwL-Test/commit/370be95), schema 0050.** Ready for a guided local walkthrough. **Hold invitations to a persistent pilot** until the checks below pass on an isolated installation. Leave the existing 0006 project intact. This assessment uses [SPEC §§1–85](SPEC.md), [Founder decisions](DECISIONS.md) and the [open roadmap](../TASKS.md). It does not certify production readiness.
+**Historical assessment at [370be95](https://github.com/JawlWebsite/JAwL-Test/commit/370be95), schema 0050.** The current development candidate extends to 0051; use [the current release runbook](RELEASE_CANDIDATE.md) for any later rehearsal. Ready for a guided local walkthrough. **Hold invitations to a persistent pilot** until the checks below pass on an isolated installation. Leave the existing 0006 project intact. This assessment uses [SPEC §§1–85](SPEC.md), [Founder decisions](DECISIONS.md) and the [open roadmap](../TASKS.md). It does not certify production readiness.
 
 ## 1. What you can explore
 
