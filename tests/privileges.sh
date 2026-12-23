@@ -19,6 +19,7 @@ $P -f tests/stub.sql
 $P -c "alter default privileges in schema public grant all on functions to anon, authenticated, service_role; alter default privileges in schema public grant all on sequences to anon, authenticated, service_role"
 for f in supabase/migrations/*.sql; do $P -f "$f"; done
 $P -f tests/privileges.sql
+$P -f tests/search_path.sql
 $P -tA -f tests/privileges_snapshot.sql > "$work/actual.txt"
 if diff -u tests/expected_privileges.txt "$work/actual.txt"; then echo "PASS privilege snapshot unchanged"; else echo "FAIL privileges changed: review each change before updating the baseline"; exit 1; fi
 SUITE

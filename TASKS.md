@@ -7,7 +7,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 The Founder's six required improvements to the JAwL-Test upgrade plan. Hosted steps each need separate Founder approval. Planned order: B, C, D, A, F.
 
 - [ ] RC-A — Maintenance boundary and reopening order in the runbooks. The Data API must return before the client test, with signups still off, because the client and all four Edge Functions use it. Uploads become possible once the upgrade creates the proof bucket. Resolve the provider-backup stop in docs/OWNER_UPGRADE.md against the current no-Pro direction.
-- [ ] RC-B — search_path migration 0052 (reserved). Pin pg_catalog, public, pg_temp.
+- [x] RC-B — 0052 pins pg_catalog, public, pg_temp on the 27 functions that lacked it, with a behavior test, a general rule in tests/privileges.sh and a postflight check. Hosted advisor check pending the upgrade.
 - [ ] RC-C — Edge Function access table and a photo rate limit.
 - [ ] RC-D — Read-only before and after comparison. Besides 13 columns, expect 7 triggers and 5 constraints added to 0006 tables.
 - [x] RC-E — Assisted recovery v2 reviewed and deferred. See A2-assisted.
@@ -104,7 +104,7 @@ The Founder's six required improvements to the JAwL-Test upgrade plan. Hosted st
 
 ## Priority · Open Environmental Action Discovery and Community Energy Assessment
 
-**Handover** Claude Code is sole owner since 2026-12-23. No other claims are open. Verified schema through 0051. Next free migration 0052 after checking remote claims. See PROGRESS.md for verification and exact next steps. WIP 53fe1b4 is superseded.
+**Handover** Claude Code is sole owner since 2026-12-23. No other claims are open. Verified schema through 0052. Next free migration 0053 after checking remote claims. See PROGRESS.md for verification and exact next steps. WIP 53fe1b4 is superseded.
 
 Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C1-extension and C1-audit custom actions, alongside B2, D1/D2 and F1. 0036 is complete. Codex integrated discovery foundations in **0037**. 0038 adds separate publication. 0039 adds community assessments. 0040 adds independent energy decisions. 0041 adds private promotion. 0042 covers discovery corrections. 0043–0044 enforce upload limits and proof verification, 0045 adds private discussion history and 0046 supports conditional results. Claim the next free migration number before extending the schema. Check GitHub before claiming work, avoid concurrent edits to the same files and never integrate research data without Founder approval.
 

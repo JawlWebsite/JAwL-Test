@@ -1,6 +1,6 @@
 # Safe incremental updates
 
-Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0051 order, gates and checks. The ops SQL files only read the selected database.
+Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0052 order, gates and checks. The ops SQL files only read the selected database.
 
 These are instructions for isolated rehearsal. Live Supabase, secrets, functions and site changes require explicit founder approval. Never reset an existing installation or remove accounts to make an upgrade pass.
 
@@ -77,3 +77,5 @@ Local coverage uses PostgreSQL 17 with synthetic Supabase tables. tests/run.sh c
 0050 adds Studio publication scheduling without enabling a timer. Ordinary publication stays available. After postflight and separate authorization, enable pg_cron in the intended writable installation and run supabase/optional/studio_timer.sql once as the migration owner. This optional script writes a named job and is excluded from automatic migrations. Check cron.job and cron.job_run_details for jawl-studio and successful minute runs. Test B50 before relying on it. Stop the job before maintenance and keep it off in restores until all pending entries have been reviewed. Overdue entries run at the next tick.
 
 0051 adds private recipient-search counters and replaces the existing recipient lookup with bounded name or username matching. It stores no query text. No existing transfer, balance or ledger row changes. Test short and wildcard input, cross-community and inactive accounts, the five-result limit, 20 searches per minute, 100 per UTC day, direct table denial and transfer confirmation. Install the matching wallet client before reopening transfers. No Edge update is specific to 0051.
+
+0052 pins search_path to pg_catalog, public, pg_temp on 27 functions from 0001–0006 and later that had no setting or only public. Function bodies are unchanged, so the founder guard fingerprint in preflight and postflight still matches. h(text) can no longer be inlined, which affects only invitation and recovery-code lookups. No rows, grants or signatures change.

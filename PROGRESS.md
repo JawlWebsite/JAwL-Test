@@ -4,11 +4,15 @@
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0051. 0052 is reserved for RC-B. Follow RC-A to RC-F in TASKS.md. Assisted recovery is deferred. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0052. Next free number is 0053 after checking claims. Follow RC-A to RC-F in TASKS.md. Assisted recovery is deferred. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
 
 ### Ownership and handover verification · 2026-12-23
 
 Starting at `71cb376`. An independent run of `sh tests/verify.sh` passed on PostgreSQL 17.12 (the hosted version), Node 22.24 and Deno 2.9.10: 26 Node, 38 mocked Chromium, 10 demo and 8 Deno tests, plus build, PWA, all SQL suites and an unchanged privilege snapshot. It used `CHROMIUM_PATH` because the pinned Playwright build was not installed; a first run without it stopped at the PWA step. The regenerated 0006 upgrade SQL matched the handover package byte for byte (SHA-256 `b3448003e914bc0ed8fc5c6a3d45808dd03140c02c70fab2b42427e5243a9203`). That digest is reference only and will change with 0052. On a synthetic 0006 fixture the upgrade changed no existing row and no existing column, constraint, trigger, index or policy definition. Hosted facts in the package were not rechecked.
+
+### RC-B search_path · 2026-12-23
+
+Added 0052 and tests/search_path.sql, and extended status, postflight, package, SETUP and the runbooks. On PostgreSQL 17.12 tests/run.sh (both populated 0006 histories, fresh install, encrypted restore), discovery, migration_order, independent_review and privileges passed, with no privilege snapshot difference. Negative checks confirmed that postflight rejects a function pinned to public alone and that the behavior test then fails. No client or Edge change. No hosted access.
 
 ### Walkthrough-recipient checkpoint · 2026-12-21
 

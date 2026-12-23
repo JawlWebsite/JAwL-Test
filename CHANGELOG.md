@@ -1,5 +1,10 @@
 # JAwL development history
 
+## 2026-12-23 · RC-B · 0052
+
+- Pinned search_path to pg_catalog, public, pg_temp on 27 functions. Settings only, no body, grant or data changes.
+- Added a behavior test, a rule for every application function and a postflight check.
+
 ## 2026-12-23 · Ownership and release amendments
 
 - Recorded Claude Code as sole owner of dev/reconciliation and added RC-A to RC-F for the Founder's upgrade amendments.

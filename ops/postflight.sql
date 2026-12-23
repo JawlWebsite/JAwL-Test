@@ -3,7 +3,21 @@ begin transaction isolation level repeatable read read only;
 do $$
 begin
  if (select array_agg(version order by version) from public.schema_migrations)
-   is distinct from array(select generate_series(1,51)) then raise exception 'Expected 0001 through 0051'; end if;
+   is distinct from array(select generate_series(1,52)) then raise exception 'Expected 0001 through 0052'; end if;
+ if exists(select from unnest(array[
+    'public.forbid_change()','public.guard_founder()','public.guard_precision()','public.guard_config()',
+    'public.check_config()','public.h(text)','public.need_founder(uuid)','public.apply_ledger()','public.me()',
+    'public.is_active(uuid)','public.is_founder(uuid)','public.founder_mfa(uuid)','public.guard_active()',
+    'public.transfer(uuid,uuid,uuid,numeric,uuid)','public.set_membership(uuid,uuid,text,text)',
+    'public.bootstrap_founder(uuid,uuid)','public.rollback_config(uuid,integer,integer)',
+    'public.register_profile(uuid,uuid,text,text,text,text)',
+    'public.complete_registration(uuid,text,text,text)','public.orphan_auth_users()',
+    'public.admit(uuid,uuid,text)','public.join_community(uuid,text)',
+    'public.create_invite(uuid,integer,timestamptz,boolean)','public.list_invites(uuid)',
+    'public.revoke_invite(uuid,uuid)','public.revoke_sessions(uuid)','public.mark_welcomed(uuid)'
+   ]) f(signature) left join pg_proc p on p.oid=to_regprocedure(f.signature)
+   where not coalesce(p.proconfig @> array['search_path=pg_catalog, public, pg_temp'],false))
+ then raise exception 'Function search_path mismatch'; end if;
  if not exists(select 1 from pg_trigger t join pg_proc p on p.oid=t.tgfoid
    where t.tgrelid='public.memberships'::regclass and t.tgname='founder_guard'
    and t.tgenabled='O' and p.oid='public.guard_founder()'::regprocedure

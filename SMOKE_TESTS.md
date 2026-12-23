@@ -14,8 +14,8 @@ Use separate browser profiles for a guest, founder before and after MFA, two act
 |---|---|
 | U1 | Verify target, revision, hashes, project origin and three public build settings. Confirm that no privileged key appears in client files, logs, the service worker or exports. |
 | U2 | Restore an authorized encrypted backup to a separate recovery environment. Compare file inventory, object checksums, logins, role assignments, published configuration, audit history and per-asset balances. |
-| U3 | Rehearse a populated 0006 upgrade through 0051. Preflight accepts the verified guard with or without the version 6 row, rejects a repeated upgrade and stops on unexpected structure. Compare before and after totals and each populated history. |
-| U4 | Verify versions 1–51 are recorded in sequence, both founder and Auth triggers, RLS, target-specific grants, provider flags, storage policies and the PostgREST schema cache. Compare role grants including sequences against the reviewed snapshot. |
+| U3 | Rehearse a populated 0006 upgrade through 0052. Preflight accepts the verified guard with or without the version 6 row, rejects a repeated upgrade and stops on unexpected structure. Compare before and after totals and each populated history. |
+| U4 | Verify versions 1–52 are recorded in sequence, both founder and Auth triggers, RLS, target-specific grants, provider flags, storage policies and the PostgREST schema cache. Compare role grants including sequences against the reviewed snapshot. |
 | U5 | Confirm register, recover, photo and verify-proof revisions and allowed origin. verify-proof keeps gateway JWT verification on and rejects anonymous calls. OPTIONS works for the approved site. Invalid input, unsupported methods, oversized requests and failed challenges produce safe failures. Observe no sensitive logs. |
 
 ## Sign-in, membership and recovery
