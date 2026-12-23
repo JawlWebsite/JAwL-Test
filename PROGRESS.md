@@ -10,6 +10,14 @@ Read AGENTS.md and check git status before switching. Fetch origin and fast-forw
 
 Starting at `71cb376`. An independent run of `sh tests/verify.sh` passed on PostgreSQL 17.12 (the hosted version), Node 22.24 and Deno 2.9.10: 26 Node, 38 mocked Chromium, 10 demo and 8 Deno tests, plus build, PWA, all SQL suites and an unchanged privilege snapshot. It used `CHROMIUM_PATH` because the pinned Playwright build was not installed; a first run without it stopped at the PWA step. The regenerated 0006 upgrade SQL matched the handover package byte for byte (SHA-256 `b3448003e914bc0ed8fc5c6a3d45808dd03140c02c70fab2b42427e5243a9203`). That digest is reference only and will change with 0052. On a synthetic 0006 fixture the upgrade changed no existing row and no existing column, constraint, trigger, index or policy definition. Hosted facts in the package were not rechecked.
 
+### Hosted read-only check · JAwL-Test · 2026-12-23
+
+With the Founder's approval, status, preflight_0006, reconcile and snapshot_0006 ran on JAwL-Test. Nothing was changed. Status and preflight passed at version 6, and no balance differs from the ledger. This is not the baseline, which must be captured after access is closed. The SQL connector shows only the last result of a file with several queries, so use psql to record the full reconcile output.
+
+Hosted differs from the local rehearsal in one way: service_role has only truncate, references, trigger and maintain on the 14 old tables, not select, insert, update or delete. With that difference, all 14 hosted structure digests were reproduced locally. No Edge Function reads tables directly. Under the hosted grants the bundle applied, service_role could execute all six functions the Edge Functions need, and five of six SQL suites passed. The privileges suite reported only those 14 service_role lines. Expect the same 14 differences from tests/expected_privileges.txt on hosted.
+
+Next: the Founder decides on the hosted upgrade in docs/MAINTENANCE.md. The export step needs the Founder's computer with Docker and the database password.
+
 ### RC-F frozen bundle · 2026-12-23
 
 Verified commit `99e559a825310ed5a6fb7860f9e7f8fa38712038`, from a fresh clone. UPGRADE_FROM_0006.sql SHA-256 `2eff2b24ec1532d8529d8b9b1d5220daf0eeaa2792bf0e055d1c5584f08ebdb6`. The earlier package digest b3448003 is obsolete. Every step of tests/verify.sh passed, run in parallel groups: 26 Node, build, PWA, six SQL suites, 38 mocked Chromium, 10 demo and 10 Deno tests. One demo test first hit a 5-second page timeout while other suites and the Supabase stack were running; the demo suite then passed three times on its own. The documented restore and this bundle also passed on the local Supabase stack. Later commits must leave the bundle digest unchanged or repeat RC-F. Next is the Founder's decision on the hosted steps in docs/MAINTENANCE.md.
