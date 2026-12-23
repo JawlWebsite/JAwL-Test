@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 import { photo } from "./handler.ts";
+import { photoLimit } from "./limit.js";
 
 Deno.serve((req) => {
   const url = Deno.env.get("SUPABASE_URL")!;
@@ -11,6 +12,14 @@ Deno.serve((req) => {
         global: { headers: token ? { Authorization: token } : {} },
       });
       return (await caller.rpc("visible_photo", { k: key })).data === true;
+    },
+    async allowed() {
+      const server = createClient(
+        url,
+        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      );
+      const limit = photoLimit(req.headers, Deno.env.get("JAWL_PROXY_KEY"));
+      return (await server.rpc("rate_ok", limit)).data === true;
     },
     async download(key) {
       // The privileged client never inherits the incoming bearer header.

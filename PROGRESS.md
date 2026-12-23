@@ -10,6 +10,10 @@ Read AGENTS.md and check git status before switching. Fetch origin and fast-forw
 
 Starting at `71cb376`. An independent run of `sh tests/verify.sh` passed on PostgreSQL 17.12 (the hosted version), Node 22.24 and Deno 2.9.10: 26 Node, 38 mocked Chromium, 10 demo and 8 Deno tests, plus build, PWA, all SQL suites and an unchanged privilege snapshot. It used `CHROMIUM_PATH` because the pinned Playwright build was not installed; a first run without it stopped at the PWA step. The regenerated 0006 upgrade SQL matched the handover package byte for byte (SHA-256 `b3448003e914bc0ed8fc5c6a3d45808dd03140c02c70fab2b42427e5243a9203`). That digest is reference only and will change with 0052. On a synthetic 0006 fixture the upgrade changed no existing row and no existing column, constraint, trigger, index or policy definition. Hosted facts in the package were not rechecked.
 
+### RC-C Edge Function access · 2026-12-23
+
+Added supabase/functions/photo/limit.js, a per-minute limit in the photo handler and the access table in docs/SECURITY.md. No migration. Every step of tests/verify.sh passed on this code, run in parallel groups instead of through the script: 26 Node, build, PWA, all five SQL suites, unchanged privilege snapshot, 38 mocked Chromium, 10 demo and 10 Deno tests. The real JWT gateway, limits and proxy remain unverified on hosted (U6, A7). Next is RC-D, then RC-A and RC-F. No hosted access.
+
 ### RC-B search_path · 2026-12-23
 
 Added 0052 and tests/search_path.sql, and extended status, postflight, package, SETUP and the runbooks. On PostgreSQL 17.12 tests/run.sh (both populated 0006 histories, fresh install, encrypted restore), discovery, migration_order, independent_review and privileges passed, with no privilege snapshot difference. Negative checks confirmed that postflight rejects a function pinned to public alone and that the behavior test then fails. No client or Edge change. No hosted access.

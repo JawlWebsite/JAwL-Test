@@ -17,6 +17,7 @@ Use separate browser profiles for a guest, founder before and after MFA, two act
 | U3 | Rehearse a populated 0006 upgrade through 0052. Preflight accepts the verified guard with or without the version 6 row, rejects a repeated upgrade and stops on unexpected structure. Compare before and after totals and each populated history. |
 | U4 | Verify versions 1–52 are recorded in sequence, both founder and Auth triggers, RLS, target-specific grants, provider flags, storage policies and the PostgREST schema cache. Compare role grants including sequences against the reviewed snapshot. |
 | U5 | Confirm register, recover, photo and verify-proof revisions and allowed origin. verify-proof keeps gateway JWT verification on and rejects anonymous calls. OPTIONS works for the approved site. Invalid input, unsupported methods, oversized requests and failed challenges produce safe failures. Observe no sensitive logs. |
+| U6 | Browse several gallery pages as a guest and as a member without a limit. Then exceed 240 photo requests in a minute as one synthetic member. Expect 429 with an empty body, recovery in the next minute and no effect on another member or a guest. Verify the hosted function reads the account from the session, not a supplied header. |
 
 ## Sign-in, membership and recovery
 

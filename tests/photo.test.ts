@@ -42,6 +42,7 @@ Deno.test(
   "photo denies access before download and rejects invalid request shapes",
   async () => {
     let reads = 0,
+      limits = 0,
       checks = 0;
     for (const body of [
       { key, large: "true" },
@@ -55,6 +56,10 @@ Deno.test(
           checks++;
           return false;
         },
+        allowed: async () => {
+          limits++;
+          return true;
+        },
         download: async () => {
           reads++;
           return null;
@@ -63,7 +68,7 @@ Deno.test(
       if (response.status !== 404 || (await response.text()) !== "")
         throw Error("unsafe denial");
     }
-    if (reads || checks !== 1) throw Error("unexpected service operation");
+    if (reads || limits || checks !== 1) throw Error("unexpected service operation");
   },
 );
 Deno.test(
@@ -73,6 +78,7 @@ Deno.test(
     const response = await photo(post({ key }), {
       origin,
       visible: async () => ++checks === 1,
+      allowed: async () => true,
       download: async () => jpegBlob(),
     });
     if (
@@ -89,6 +95,7 @@ Deno.test(
     const access = {
       origin,
       visible: async (k: string) => k === key,
+      allowed: async () => true,
       download: async () => jpegBlob(),
     };
     const preflight = await photo(
@@ -109,6 +116,56 @@ Deno.test(
       throw Error("delivery");
   },
 );
+
+Deno.test("a limited photo request stops before the download", async () => {
+  let reads = 0;
+  const response = await photo(post({ key }), {
+    origin,
+    visible: async () => true,
+    allowed: async () => false,
+    download: async () => {
+      reads++;
+      return jpegBlob();
+    },
+  });
+  if (
+    response.status !== 429 ||
+    reads ||
+    (await response.text()) !== "" ||
+    !response.headers.get("cache-control")?.includes("no-store")
+  )
+    throw Error("limit");
+});
+
+import { photoLimit } from "../supabase/functions/photo/limit.js";
+Deno.test("photo limits separate members, guests and proxied addresses", () => {
+  const token = (claims: unknown) =>
+    "Bearer e30." +
+    btoa(JSON.stringify(claims)).replaceAll("=", "").replaceAll("+", "-")
+      .replaceAll("/", "_") +
+    ".signature";
+  const secret = "s".repeat(32);
+  const proxied = {
+    "x-jawl-proxy-key": secret,
+    "x-jawl-client-ip": "192.0.2.7",
+  };
+  for (
+    const [headers, proxy, expected] of [
+      [{}, undefined, "photo:guest"],
+      [{ authorization: token({ role: "anon" }) }, undefined, "photo:guest"],
+      [{ authorization: token({ sub: "x" }) }, undefined, "photo:guest"],
+      [{ authorization: "Bearer publishable" }, undefined, "photo:guest"],
+      [{ authorization: token({ sub: key }) }, secret, "photo:user:" + key],
+      [proxied, secret, "photo:ip:192.0.2.7"],
+      [proxied, undefined, "photo:guest"],
+      [{ "x-forwarded-for": "192.0.2.7" }, secret, "photo:guest"],
+    ] as [Record<string, string>, string | undefined, string][]
+  ) {
+    const limit = photoLimit(new Headers(headers), proxy);
+    if (limit.k !== expected || limit.k.length > 128 || limit.secs !== 60)
+      throw Error(limit.k + " instead of " + expected);
+  }
+});
 
 import { proofFingerprint } from "../supabase/functions/photo/image.ts";
 Deno.test(

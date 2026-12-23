@@ -4,6 +4,21 @@ Only public Supabase URL, publishable key and Turnstile site key belong in VITE 
 
 Use a separate isolated project for rehearsals. Protect infrastructure accounts with MFA and enroll two TOTP factors for the founder. Inspect all default table/function grants and security-definer search paths there. Compare RLS access as guest, pending, rejected, suspended, active, founder without MFA and founder with MFA. Check mismatched community and revoked session denial over direct APIs. Test signed URL expiry and guest withdrawal. Existing Storage policies must never grant broad reads, updates or deletions.
 
+## Edge Function access
+
+From the source, not from hosted tests. CORS allows only ALLOWED_ORIGIN and responses are no-store, but CORS is not access control.
+
+| Function | Gateway JWT | Why | Authorization inside | Limits |
+|---|---|---|---|---|
+| register | off | No account exists yet | Input checks, Turnstile bound to the site hostname, then a service-role user creation and register_username, where the database applies mode, invitation and approval | 5 per hour per address |
+| recover | off | The caller cannot sign in | Turnstile, a single-use code checked in the database, then a service-role password change and session revocation | 5 per hour per address and 5 per hour per username |
+| photo | off | Guests may see consented photos | visible_photo runs with the caller's own token before and after processing. Denials are an identical 404 | 240 per minute per member or proxied address, 600 per minute shared by all other guests, then 429. 5 MiB and 4 megapixels |
+| verify-proof | on | Members only | Gateway JWT plus a Bearer header, proof_ticket for the owner's own upload, exact path, service-role record_proof | 12 unverified tickets per minute per member, plus the daily upload quota |
+
+Addresses come only from a trusted proxy that holds JAWL_PROXY_KEY. Without one, all registrations share 60 per hour and all recoveries share another 60, so one person who keeps passing Turnstile can block everyone. That is acceptable for synthetic testing only. **Set up and verify a trusted proxy before inviting real members.** The photo limit is charged after visibility passes, so the token's account ID has already been verified by the database API, and a limited guest bucket never affects signed-in members. Anyone passing Turnstile can still use up one username's recovery attempts for an hour.
+
+If register_username fails twice, the Auth user remains without a profile. The person can sign in and resume, and nothing is deleted automatically.
+
 ## Rotation and response
 
 1. Identify the affected credential and scope. For any live change obtain explicit founder approval. Preserve relevant audit evidence without copying secrets.

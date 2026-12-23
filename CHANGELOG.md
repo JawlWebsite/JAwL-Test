@@ -1,5 +1,10 @@
 # JAwL development history
 
+## 2026-12-23 · RC-C
+
+- Limited photo processing per member, trusted address or shared guest bucket, charged after visibility and before the private download.
+- Documented gateway settings, authorization and limits for all four Edge Functions, and the trusted proxy requirement before real members.
+
 ## 2026-12-23 · RC-B · 0052
 
 - Pinned search_path to pg_catalog, public, pg_temp on 27 functions. Settings only, no body, grant or data changes.

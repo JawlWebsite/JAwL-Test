@@ -4,6 +4,8 @@ import { renderPhoto } from "./image.ts";
 type Access = {
   origin: string;
   visible: (key: string) => Promise<boolean>;
+  // Called only after visibility passes, before the privileged download.
+  allowed: () => Promise<boolean>;
   download: (key: string) => Promise<Blob | null>;
 };
 
@@ -31,6 +33,8 @@ export async function photo(req: Request, access: Access) {
     )
       return denied();
     if (!(await access.visible(key))) return denied();
+    if (!(await access.allowed()))
+      return new Response(null, { status: 429, headers });
     const data = await access.download(key);
     if (!data || data.size > 5242880) return denied();
     const bytes = renderPhoto(

@@ -8,7 +8,7 @@ The Founder's six required improvements to the JAwL-Test upgrade plan. Hosted st
 
 - [ ] RC-A — Maintenance boundary and reopening order in the runbooks. The Data API must return before the client test, with signups still off, because the client and all four Edge Functions use it. Uploads become possible once the upgrade creates the proof bucket. Resolve the provider-backup stop in docs/OWNER_UPGRADE.md against the current no-Pro direction.
 - [x] RC-B — 0052 pins pg_catalog, public, pg_temp on the 27 functions that lacked it, with a behavior test, a general rule in tests/privileges.sh and a postflight check. Hosted advisor check pending the upgrade.
-- [ ] RC-C — Edge Function access table and a photo rate limit.
+- [x] RC-C — Edge Function access table in docs/SECURITY.md and a photo rate limit per member, proxied address or shared guest bucket. A trusted proxy stays required before real members. Hosted U6 pending.
 - [ ] RC-D — Read-only before and after comparison. Besides 13 columns, expect 7 triggers and 5 constraints added to 0006 tables.
 - [x] RC-E — Assisted recovery v2 reviewed and deferred. See A2-assisted.
 - [ ] RC-F — Regenerate, hash and fully verify the bundle from the frozen commit, and record the digest in PROGRESS.md before any approval request.

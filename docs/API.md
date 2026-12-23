@@ -5,7 +5,7 @@ The development client uses Supabase JS v2 over HTTPS. Supply the project's publ
 | Scope | Current entry points |
 |---|---|
 | Guest | read_config, spiral, visible_photo. The public gallery provides anonymous keys and aggregate totals only. |
-| Public Edge | POST register and recover with Turnstile verification. Responses use a result code. POST photo accepts a random key and optional large flag. It verifies the caller twice and returns re-encoded JPEG bytes as application/octet-stream or 404. |
+| Public Edge | POST register and recover with Turnstile verification. Responses use a result code. POST photo accepts a random key and optional large flag. It verifies the caller twice and returns re-encoded JPEG bytes as application/octet-stream, 404 for any denial or 429 when a visible photo exceeds the per-minute limit. |
 | Authenticated | live_login, me, complete_registration, join_community, mark_welcomed, new_recovery_codes, revoke_recovery_codes, ask_review and read_notice. Each has its own session, eligibility and role checks. |
 | Active member | estimate_action, submit_report, reply_report, withdraw_photo, find_recipient, my_wallet, transfer, propose, vote, tally and close_vote. Transfer and submission clients must preserve request IDs across ambiguous outcomes. |
 | Founder with MFA | set_membership, invitation management, incomplete_registrations, registration_backlog, validate_config, save_config_draft, publish_config, rollback_config, preview_action, save_action, review_quote, review_report, resolve_request, set_voting_policy, review_proposal, track_decision and founder_dashboard. |
