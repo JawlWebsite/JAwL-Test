@@ -11,7 +11,7 @@ The Founder's six required improvements to the JAwL-Test upgrade plan. Hosted st
 - [x] RC-C — Edge Function access table in docs/SECURITY.md and a photo rate limit per member, proxied address or shared guest bucket. A trusted proxy stays required before real members. Hosted U6 pending.
 - [x] RC-D — ops/snapshot_0006.sql must be identical before and after, ops/additions.sql accepts only the reviewed additions. tests/reconciliation.sh proves both, with 27 tampering cases.
 - [x] RC-E — Assisted recovery v2 reviewed and deferred. See A2-assisted.
-- [ ] RC-F — Regenerate, hash and fully verify the bundle from the frozen commit, and record the digest in PROGRESS.md before any approval request.
+- [x] RC-F — Bundle regenerated from 99e559a and verified. UPGRADE_FROM_0006.sql SHA-256 `2eff2b24ec1532d8529d8b9b1d5220daf0eeaa2792bf0e055d1c5584f08ebdb6`. Any later change to supabase/migrations, ops/preflight_0006.sql, ops/postflight.sql or ops/upgrade.py invalidates it. Hosted approval still required.
 
 ## Walkthrough and demo
 
