@@ -1,10 +1,14 @@
 # JAwL handover
 
-**Walkthrough-recipient · bounded recipient search ready for Founder review. Claim released. Preserve existing Windows demo state.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. Starting SHA `b63718a`, claim `59a515c`; final checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. No live deployment or hosted database changes. PR review and live approval remain separate.
+**Release candidate preparation. Claude Code is sole development and integration owner since 2026-12-23.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. No live deployment or hosted database changes. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0051. Next migration is 0052 after checking claims. Claude owns any further recovery implementation. Founder confirmed the §26 block. Preserve wip/claude-assisted-76b21b0 unchanged. Antigravity owns separate UX regression work. Gemini data remains excluded pending Founder approval.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0051. 0052 is reserved for RC-B. Follow RC-A to RC-F in TASKS.md. Assisted recovery is deferred. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
+
+### Ownership and handover verification · 2026-12-23
+
+Starting at `71cb376`. An independent run of `sh tests/verify.sh` passed on PostgreSQL 17.12 (the hosted version), Node 22.24 and Deno 2.9.10: 26 Node, 38 mocked Chromium, 10 demo and 8 Deno tests, plus build, PWA, all SQL suites and an unchanged privilege snapshot. It used `CHROMIUM_PATH` because the pinned Playwright build was not installed; a first run without it stopped at the PWA step. The regenerated 0006 upgrade SQL matched the handover package byte for byte (SHA-256 `b3448003e914bc0ed8fc5c6a3d45808dd03140c02c70fab2b42427e5243a9203`). That digest is reference only and will change with 0052. On a synthetic 0006 fixture the upgrade changed no existing row and no existing column, constraint, trigger, index or policy definition. Hosted facts in the package were not rechecked.
 
 ### Walkthrough-recipient checkpoint · 2026-12-21
 

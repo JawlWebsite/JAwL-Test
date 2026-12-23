@@ -2,13 +2,26 @@
 
 Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. All unchecked items are open and unclaimed. Add agent, base SHA and scope beside an ID while working. Mark complete only with evidence in PROGRESS. Priorities below follow risk and §84 dependencies. Apply §§1–3, 8, 11–15 and 73–80 throughout.
 
+## Release candidate · upgrade amendments A–F (Claude Code, base 71cb376)
+
+The Founder's six required improvements to the JAwL-Test upgrade plan. Hosted steps each need separate Founder approval. Planned order: B, C, D, A, F.
+
+- [ ] RC-A — Maintenance boundary and reopening order in the runbooks. The Data API must return before the client test, with signups still off, because the client and all four Edge Functions use it. Uploads become possible once the upgrade creates the proof bucket. Resolve the provider-backup stop in docs/OWNER_UPGRADE.md against the current no-Pro direction.
+- [ ] RC-B — search_path migration 0052 (reserved). Pin pg_catalog, public, pg_temp.
+- [ ] RC-C — Edge Function access table and a photo rate limit.
+- [ ] RC-D — Read-only before and after comparison. Besides 13 columns, expect 7 triggers and 5 constraints added to 0006 tables.
+- [x] RC-E — Assisted recovery v2 reviewed and deferred. See A2-assisted.
+- [ ] RC-F — Regenerate, hash and fully verify the bundle from the frozen commit, and record the digest in PROGRESS.md before any approval request.
+
+## Walkthrough and demo
+
 - [x] Demo-walkthrough-blockers — Reproduced and repaired legacy estimates, Discovery uploads, the unexplained proof prerequisite and selected-step contrast. Actual UI regressions and evidence are in PROGRESS. Claim released for Founder review.
 - [x] Visual-redesign-2 (Codex, base 99cc631) — Founder dashboard and member reporting visual pass, shared app shell and real-browser visual acceptance. Claim released. Evidence and remaining reference-fidelity gap: docs/VISUAL_ACCEPTANCE.md; Founder visual review pending.
 - [x] Visual-redesign-1 — Approved design system on member reporting and Founder operational dashboard, with real-browser screenshots and unchanged workflows. Claim released for Founder visual review; see PROGRESS.
 - [x] Walkthrough-visual — Investigated persisted currency and second assessment; delivered the reporting and Founder operation screens, actual-browser checks and screenshots. Claim released for Founder visual review; see PROGRESS. Native Windows rate provenance remains unknown.
 - [ ] Walkthrough-operations — After Founder visual review, complete the member overview, direct notifications, primary tab activities, separate photo dates and RTL checks. Founder queues were linked in Walkthrough-visual.
 - [x] Walkthrough-recipient (Codex, base b63718a, migration 0051) — Active-community username or partial-name search, five-result and server-side search limits, explicit selection, bilingual feedback and unchanged atomic transfer. Production, demo, SQL, browser, privilege and upgrade checks in PROGRESS. Claim released; hosted C3a pending.
-- [ ] Walkthrough-trust — After review, implement three Founder MFA-controlled grants and test actual authorization, revocation, evidence, atomic issuance, consent and preserved history. Settle the issuance-only timing first. Claude retains recovery v2.
+- [ ] Walkthrough-trust — After review, implement three Founder MFA-controlled grants and test actual authorization, revocation, evidence, atomic issuance, consent and preserved history. Settle the issuance-only timing first.
 - [ ] Walkthrough-sharing — After review, preselect member sharing on new reports with visible opt-out. Preserve guest opt-in and saved choices.
 - [x] W1 — Reconcile source, migrations and tests. Establish shared checkpoints and isolated SQL tests.
 - [x] Demo-start — Implemented the isolated local demo shell with all six synthetic identities, the real bilingual Spiral and Studio, versioned disk persistence, seeded wallet reads and a reset button.
@@ -52,7 +65,7 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 - [x] A2 — Local recovery and abuse controls (§§20, 25–26, 36, 75). Owner reassignment tested in review.sql. See A5 for hosted rehearsal.
 - [ ] A3-live — Inspect actual Supabase grants, provider withdrawal and default privileges during isolated setup.
 - [x] A2-review19 — Reviewed Claude’s recovery draft and added permanent interruption procedures in AGENTS.md.
-- [ ] A2-assisted — Blocked on §26 proof and delivery decisions. See docs/proposals/recovery-review-19.md and WIP 9e02a95. No reservation.
+- [ ] A2-assisted — Reviewed and deferred by the Founder on 2026-12-23. Not in this release. v2 resolves the §26 Founder-visible token but has four reproduced defects. See docs/proposals/recovery-review-v2.md and wip/claude-recovery-v2-71cb376. v1 stays rejected (docs/proposals/recovery-review-19.md, WIP 9e02a95). No reservation.
 - [ ] A2-live — Verify Turnstile, trusted proxy routing, backup factor and owner recovery on isolated Supabase alongside A5. Review residual post-CAPTCHA lockout and fallback quotas.
 - [x] A3 — Migration 0009 enforces typed configuration, optimistic concurrency, version-linked audits and provider readiness on publication and rollback. Founder switches reflect setup.
 - [x] A4 — Added populated migration, rollback and encrypted local restore checks plus docs/MIGRATIONS.md and backup guidance.
@@ -91,9 +104,9 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 
 ## Priority · Open Environmental Action Discovery and Community Energy Assessment
 
-**Handover** Codex released all claims. Claude’s 0036 is integrated at 6c92484 and remains Claude’s area. Antigravity owns separate QA tests. Verified schema through 0051. Next free migration 0052 after checking remote claims. See PROGRESS.md for verification and exact next steps. WIP 53fe1b4 is superseded.
+**Handover** Claude Code is sole owner since 2026-12-23. No other claims are open. Verified schema through 0051. Next free migration 0052 after checking remote claims. See PROGRESS.md for verification and exact next steps. WIP 53fe1b4 is superseded.
 
-Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C1-extension and C1-audit custom actions, alongside B2, D1/D2 and F1. Claude completed 0036 and retains A2 ownership. Codex integrated discovery foundations in **0037**. 0038 adds separate publication. 0039 adds community assessments. 0040 adds independent energy decisions. 0041 adds private promotion. 0042 covers discovery corrections. 0043–0044 enforce upload limits and proof verification, 0045 adds private discussion history and 0046 supports conditional results. Claim 0049 before extending the schema. Antigravity owns separate QA tests. Check GitHub before claiming work, avoid concurrent edits to the same files and never integrate research data without Founder approval.
+Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C1-extension and C1-audit custom actions, alongside B2, D1/D2 and F1. 0036 is complete. Codex integrated discovery foundations in **0037**. 0038 adds separate publication. 0039 adds community assessments. 0040 adds independent energy decisions. 0041 adds private promotion. 0042 covers discovery corrections. 0043–0044 enforce upload limits and proof verification, 0045 adds private discussion history and 0046 supports conditional results. Claim the next free migration number before extending the schema. Check GitHub before claiming work, avoid concurrent edits to the same files and never integrate research data without Founder approval.
 
 - [x] OD0 — Record scope, dependencies and test gates. Original 85 numbered sections retained.
 - [x] OD1 — Added the member Spiral discovery status contract in Spiral, i18n and docs/API.md with one photo per key and no placeholder amounts.

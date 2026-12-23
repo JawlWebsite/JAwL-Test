@@ -1,5 +1,7 @@
 # Working on JAwL with Codex or Claude
 
+**Current ownership (Founder, 2026-12-23).** Claude Code is the sole development and integration owner of dev/reconciliation. Codex, Antigravity and other sessions hold no claims there. The Founder may change this. The claim rules below still apply to any later handover.
+
 ## Start or resume
 1. Read this file, PROGRESS.md, TASKS.md and recent CHANGELOG.md entries. Read docs/SPEC.md and docs/DECISIONS.md before implementation. Preserve the entire original 85-section spec unchanged. Apply the latest explicit founder answers in DECISIONS, including the five invitation modes. Record new approved decisions separately from proposals.
 2. Run `git status -sb`, `git fetch origin`, `git branch -vv` and `git log -5 --oneline --decorate`. Use the development branch named in PROGRESS, tracking its remote. On a clean checkout use `git pull --ff-only`. Preserve uncommitted work. If histories diverge, inspect both sides and reconcile without discarding changes. Never work on or push to main. A main push or manual Pages workflow can deploy.
@@ -20,7 +22,7 @@ Update TASKS status and release or transfer the claim. Update PROGRESS with bran
 
 Run `npm run test:browser` after frontend changes. Install Playwright Chromium or set CHROMIUM_PATH to the local Chromium executable. The suite starts its own localhost Vite server on port 4185 and mocks Auth, Turnstile and API responses.
 
-Check server code with Deno 2 using `deno check --node-modules-dir=none --no-lock supabase/functions/{register,recover,photo,verify-proof}/index.ts` in Bash, then `deno test --node-modules-dir=none --no-lock tests/photo.test.ts`. These tests use synthetic image bytes and no hosted data. Run the combined suite with `sh tests/verify.sh`. When extending the 0050 release, update ops/status.sql, ops/postflight.sql, ops/package.py, SETUP.md and the release runbook together. Always test the populated 0006 upgrade.
+Check server code with Deno 2 using `deno check --node-modules-dir=none --no-lock supabase/functions/{register,recover,photo,verify-proof}/index.ts` in Bash, then `deno test --node-modules-dir=none --no-lock tests/photo.test.ts`. These tests use synthetic image bytes and no hosted data. Run the combined suite with `sh tests/verify.sh`. When extending the release, update ops/status.sql, ops/postflight.sql, ops/package.py, SETUP.md and the release runbook together. Always test the populated 0006 upgrade.
 
 ## Usage limits and interruption recovery
 

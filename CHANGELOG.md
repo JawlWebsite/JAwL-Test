@@ -1,5 +1,11 @@
 # JAwL development history
 
+## 2026-12-23 · Ownership and release amendments
+
+- Recorded Claude Code as sole owner of dev/reconciliation and added RC-A to RC-F for the Founder's upgrade amendments.
+- Reviewed assisted recovery v2 and deferred it from this release. Draft and findings are on wip/claude-recovery-v2-71cb376.
+- Corrected stale version and function references in the smoke plan, backup guide and data model.
+
 ## 2026-12-21 · Walkthrough-recipient · 0051
 
 - Added active-community recipient lookup by username or partial display name with a five-result cap, literal matching and private 20-per-minute and 100-per-UTC-day search counters. Existing transfer and ledger logic is unchanged.

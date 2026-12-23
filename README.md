@@ -8,7 +8,7 @@ Read the [0051 candidate runbook](docs/RELEASE_CANDIDATE.md) before planning an 
 
 ## Start here
 
-- Developers using Codex or Claude should read [AGENTS.md](AGENTS.md), [PROGRESS.md](PROGRESS.md), [TASKS.md](TASKS.md) and [CHANGELOG.md](CHANGELOG.md). Work on the shared development branch. The main branch triggers deployment.
+- Developers should read [AGENTS.md](AGENTS.md), [PROGRESS.md](PROGRESS.md), [TASKS.md](TASKS.md) and [CHANGELOG.md](CHANGELOG.md). Work on the shared development branch. The main branch triggers deployment.
 - The [85-section specification](docs/SPEC.md) and [founder decisions](docs/DECISIONS.md) define scope. Outstanding work and verification are recorded in the roadmap.
 - For an isolated installation follow [SETUP.md](SETUP.md). Copy .env.example to .env.local with public test values only. Use a separate Supabase project and CAPTCHA setup, never live credentials. After `npm ci`, run `npm run dev` for local UI development. Add the exact local origin to your test service settings and redirects. Without configured services the frontend cannot authenticate users or persist real data.
 - No credentials are needed for [local regression tests](docs/TESTING.md). [Hosted checks](SMOKE_TESTS.md) still require an isolated environment. Do not deploy or modify live Supabase without explicit founder approval.
