@@ -5,17 +5,17 @@ Only for an approved rehearsal with invented accounts at 0006. If anyone uses th
 ## Before opening SQL Editor
 
 1. Compare the GitHub commit with REVISION in the extracted release. In PowerShell run `Get-FileHash .\candidate.zip` using your actual ZIP name. Compare the full SHA256 with the trusted release handover. Stop on any mismatch.
-2. Match the Supabase project name and reference in the dashboard address with the intended isolated project. Check the GitHub repository and site address separately. Announce downtime, have testers sign out, close tabs and stop scheduled jobs. Close registration where supported. Disable new signups in Auth. Have the operator retire the old register handler before the change. It can delete accounts on error. Confirm that requests have drained in project logs. If other clients could still write, use a separate verified restored copy with no traffic.
-3. Open Database → Backups. Confirm a recent recoverable backup after writes stopped and record the time. If unavailable, stop. A database backup alone does not preserve uploaded files. Follow [backup verification](BACKUP.md) for an encrypted copy and a separate restore, including Auth login, MFA, profile links and Storage bytes. Keep the previous frontend and function versions. Never restore over the source.
+2. Match the Supabase project name and reference in the dashboard address with the intended isolated project. Check the GitHub repository and site address separately. Announce downtime, have testers sign out, close tabs and stop scheduled jobs. Then close every write path and prove it, following [MAINTENANCE step 1](MAINTENANCE.md#1-close-every-way-to-write). If other clients could still write, use a separate verified restored copy with no traffic.
+3. Save the baseline, export, encrypt and complete a tested local restore as in [MAINTENANCE step 2](MAINTENANCE.md#2-baseline-export-and-restore-test). The Founder accepted this in place of a provider backup for JAwL-Test with synthetic data only. For any other project confirm a recoverable provider backup after writes stopped and follow [backup verification](BACKUP.md), or stop. Keep the previous frontend and function versions. Never restore over the source.
 
 ## One database update
 
 In the verified project's SQL Editor open a new query for each file below. Open the file in Notepad, copy **all** text, paste, clear any selection, then Run. Never run just highlighted lines. Do not use the numbered files.
 
 1. Run `ops/status.sql`. At 5 or 6 follow the preflight instruction. At the candidate version skip the upgrade and check postflight. Stop for any other result.
-2. Run `ops/preflight_0006.sql`. Expect success and last_recorded 5 or 6. Both require the verified founder fix. Run `ops/reconcile.sql` and save the totals privately.
+2. Run `ops/preflight_0006.sql`. Expect success and last_recorded 5 or 6. Both require the verified founder fix. Run `ops/snapshot_0006.sql` and compare it with the baseline. Run `ops/reconcile.sql` and save the totals privately.
 3. Run **UPGRADE_FROM_0006.sql** once. It checks the order and commits the whole database upgrade together. If the editor refuses the size, reports an error or loses connection, stop. Never split it, retry blindly or enter version numbers yourself. Open a fresh connection, check status and give the operator the last recorded number and redacted error.
-4. Run `ops/status.sql`, then `ops/postflight.sql` and `ops/reconcile.sql`. Require the postflight instruction, no errors and unchanged totals. Keep traffic closed on a mismatch.
+4. Run `ops/status.sql`, then `ops/postflight.sql` and `ops/reconcile.sql`. Then run `ops/snapshot_0006.sql` and `ops/additions.sql`. Require the postflight instruction, no errors, unchanged totals and a snapshot identical to the baseline. Keep traffic closed on a mismatch.
 
 ## Settings to verify privately
 
@@ -30,14 +30,15 @@ In the verified project's SQL Editor open a new query for each file below. Open 
 
 ## Functions and site
 
-After explicit approval for the target, open PowerShell in the extracted folder. Replace REF with the verified project reference on each line. Stop at any error.
+Follow the order in [MAINTENANCE step 4](MAINTENANCE.md#4-reopen-in-this-order): register comes last, after the local client test. After explicit approval for the target, open PowerShell in the extracted folder. Replace REF with the verified project reference on each line. Stop at any error.
 
 ```powershell
 npx supabase login
-npx supabase functions deploy register --project-ref REF --no-verify-jwt
 npx supabase functions deploy recover --project-ref REF --no-verify-jwt
 npx supabase functions deploy photo --project-ref REF --no-verify-jwt
 npx supabase functions deploy verify-proof --project-ref REF
+# Only after the Data API is on and the local client test passed
+npx supabase functions deploy register --project-ref REF --no-verify-jwt
 ```
 
 Keep JWT verification enabled for verify-proof. Confirm all four update times in Edge Functions. Verify CAPTCHA, denied requests and photo access per the [runbook](RELEASE_CANDIDATE.md). Only then consider a separately approved site release using the [Pages gate](RELEASE_CANDIDATE.md#pages-release-gate). Do not push to main to publish.

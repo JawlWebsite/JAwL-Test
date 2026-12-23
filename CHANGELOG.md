@@ -1,5 +1,12 @@
 # JAwL development history
 
+## 2026-12-23 · RC-D and RC-A
+
+- Added read-only before and after comparison for the 0006 upgrade and a test with 27 deliberate changes.
+- Added docs/MAINTENANCE.md: write boundary, export with tested restore, and reopening order.
+- Added ops/restore_prepare.sql. A standard CLI restore otherwise opened internal functions to anonymous visitors.
+- Recorded the backup exception for JAwL-Test and the Founder's statement on JAwLive.
+
 ## 2026-12-23 · RC-C
 
 - Limited photo processing per member, trusted address or shared guest bucket, charged after visibility and before the private download.

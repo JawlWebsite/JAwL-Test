@@ -15,13 +15,14 @@ The candidate preserves the original specification and migrations 0001–0006. I
 
 ## 2. Freeze and verify a 0006 source
 
-Pause all writes including existing tabs, direct clients, RPCs, uploads, jobs, Auth signup, registration and recovery. Enforce the pause at the relevant ingress or platform controls. A maintenance banner alone cannot stop existing sessions. Drain in-flight requests. Retire the old register handler before changing SQL. If a reliable freeze is unavailable, stop. Take the final encrypted backup and record the exact recovery point.
+Pause all writes including existing tabs, direct clients, RPCs, uploads, jobs, Auth signup, registration and recovery. Enforce the pause at the relevant ingress or platform controls. A maintenance banner alone cannot stop existing sessions. Drain in-flight requests. Retire the old register handler before changing SQL. The tested boundary for JAwL-Test is in [MAINTENANCE](MAINTENANCE.md). If a reliable freeze is unavailable, stop. Take the final encrypted backup and record the exact recovery point.
 
 Use an owner connection to the verified target. Scripts under ops are read-only. Run with stop-on-error and save redacted output to private change records. An example for a preconfigured, isolated libpq service follows.
 
 ```sh
 psql -X -v ON_ERROR_STOP=1 'service=jawl_rehearsal' -f ops/preflight_0006.sql
 psql -X -v ON_ERROR_STOP=1 'service=jawl_rehearsal' -f ops/reconcile.sql
+psql -X -v ON_ERROR_STOP=1 'service=jawl_rehearsal' -f ops/snapshot_0006.sql
 ```
 
 - Expect versions 1–5 from the files alone or 1–6 for a manually recorded fix as in JAwL-Test. Both require the same verified guard. The preflight checks the enabled founder guard and its function fingerprint, the initial founder, possible partial installations and a conflicting proof bucket. Investigate any mismatch. Never repair by inserting version numbers manually.
@@ -74,17 +75,18 @@ psql -X -v ON_ERROR_STOP=1 'service=jawl_rehearsal' -f UPGRADE_FROM_0006.sql
 | 0051 | Verify private search quotas, bounded active peer results and explicit wallet selection. Run C3a. Update the wallet client before reopening transfers. No Edge changes. |
 | 0052 | Function settings only. Verify the Security Advisor no longer reports function_search_path_mutable for JAwL functions. No row, grant, client or Edge changes. |
 
-After the single commit, run `ops/postflight.sql` and repeat `ops/reconcile.sql` using the same command pattern. Require versions 1–52, intact guards, private bucket policy, a clean ledger and identical pre/post reconciliation output before reopening. Compare protected history and Storage inventory separately. Review the grant inventory from `tests/privileges_snapshot.sql` under an owner connection in the authorized rehearsal. Separate provider-managed objects from JAwL objects. Inspect all differences, default ACLs, RLS, column grants, sequences and actual API responses. Never run fixture or mutation scripts against a hosted database.
+After the single commit, run `ops/postflight.sql` and repeat `ops/reconcile.sql` and `ops/snapshot_0006.sql` using the same command pattern. Then run `ops/additions.sql` once. Require versions 1–52, intact guards, private bucket policy, a clean ledger and identical pre/post reconciliation output before reopening. Compare protected history and Storage inventory separately. Review the grant inventory from `tests/privileges_snapshot.sql` under an owner connection in the authorized rehearsal. Separate provider-managed objects from JAwL objects. Inspect all differences, default ACLs, RLS, column grants, sequences and actual API responses. Never run fixture or mutation scripts against a hosted database.
 
 ## 4. Update Edge Functions before the client
 
-Keep traffic paused. Use the exact package revision for all four functions and shared modules. Verify the installed Supabase CLI supports the flags and check the **isolated** project ref again. Provision secrets through a protected secret manager. Keep SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY in the Edge runtime. Set ALLOWED_ORIGIN to the exact site origin without path or trailing slash and TURNSTILE_SECRET to the matching site secret. If a verified proxy is used, set a private JAWL_PROXY_KEY of at least 32 characters and have that proxy overwrite both trusted headers. Otherwise verify the shared fallback limits. Never trust a browser-supplied IP.
+Keep traffic paused. Deploy in the [reopening order](MAINTENANCE.md#4-reopen-in-this-order), with register last. Use the exact package revision for all four functions and shared modules. Verify the installed Supabase CLI supports the flags and check the **isolated** project ref again. Provision secrets through a protected secret manager. Keep SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY in the Edge runtime. Set ALLOWED_ORIGIN to the exact site origin without path or trailing slash and TURNSTILE_SECRET to the matching site secret. If a verified proxy is used, set a private JAWL_PROXY_KEY of at least 32 characters and have that proxy overwrite both trusted headers. Otherwise verify the shared fallback limits. Never trust a browser-supplied IP.
 
 ```sh
-npx supabase functions deploy register --project-ref "$REHEARSAL_REF" --no-verify-jwt
 npx supabase functions deploy recover  --project-ref "$REHEARSAL_REF" --no-verify-jwt
 npx supabase functions deploy photo    --project-ref "$REHEARSAL_REF" --no-verify-jwt
 npx supabase functions deploy verify-proof --project-ref "$REHEARSAL_REF"
+# Last, after the Data API and client checks
+npx supabase functions deploy register --project-ref "$REHEARSAL_REF" --no-verify-jwt
 ```
 
 Keep JWT verification enabled on verify-proof. Test a valid session and reject anonymous access before reopening submissions. The access table and limits are in [SECURITY](SECURITY.md#edge-function-access). Register, recover and photo serve signed-out users. The gateway setting is specific to them. Registration and recovery validate Turnstile and apply quotas. Photo checks the calling identity and visibility both before and after processing, with privileged lookup isolated from the caller. Verify that the deployed bundles include register/request.js, register/serve.ts, the handlers, the shared community ID and photo renderer. Check origins, OPTIONS, failure behavior, revocation and no-store responses. Keep email and Google disabled until the namespace, provider redirects, mail routing and readiness checks pass. Never enable public signup on the strength of a Studio setting alone.

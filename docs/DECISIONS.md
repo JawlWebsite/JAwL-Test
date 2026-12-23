@@ -84,3 +84,9 @@ The current checkpoint addresses functional walkthrough blockers only. Founder r
 - New free-form interface copy, slogans, promotional statements and environmental claims require explicit Founder approval. Preserve approved bilingual functional labels. The mockup phrases “משפיעים בגדול” and “משפיעים באמת על הסביבה” are excluded.
 - Environmental reward research currently prioritizes direct, measurable energy savings from realistic behavioral substitution. This does not approve any research dataset, coefficient or catalog action.
 - A person who loses a password and all established recovery methods has no entitlement to an additional security bypass. Existing approved recovery rules remain in force; this clarification starts no recovery implementation.
+
+## Release preparation decisions · 2026-12-23
+
+- Assisted recovery v2 is deferred from this release.
+- For JAwL-Test only, an encrypted export plus a tested local restore replaces the provider backup before the 0006 upgrade. The project holds synthetic accounts only. Real community data still requires the complete backup procedure.
+- The Founder states that neither JAwL-Test nor JAwLive holds real data. JAwLive therefore no longer has to stay untouched. This plan includes no work on JAwLive, and hosted changes still need explicit approval for the named target.
