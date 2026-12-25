@@ -7,11 +7,13 @@ Baseline f41ac94, reviewed against SPEC v1.0 §§1–85 and founder decisions. A
 The Founder's six required improvements to the JAwL-Test upgrade plan. Hosted steps each need separate Founder approval. Planned order: B, C, D, A, F.
 
 - [x] RC-A — docs/MAINTENANCE.md closes every write path, defines the export and restore test, and reopens with the Data API first and register last. Rehearsed on a local Supabase stack. Dashboard steps remain hosted checks. Provider backup exception accepted for JAwL-Test only.
-- [x] RC-B — 0052 pins pg_catalog, public, pg_temp on the 27 functions that lacked it, with a behavior test, a general rule in tests/privileges.sh and a postflight check. Hosted advisor check pending the upgrade.
+- [x] RC-B — 0052 pins pg_catalog, public, pg_temp on the 27 functions that lacked it, with a behavior test, a general rule in tests/privileges.sh and a postflight check. The hosted advisor reported no search_path warning after the upgrade.
 - [x] RC-C — Edge Function access table in docs/SECURITY.md and a photo rate limit per member, proxied address or shared guest bucket. A trusted proxy stays required before real members. Hosted U6 pending.
 - [x] RC-D — ops/snapshot_0006.sql must be identical before and after, ops/additions.sql accepts only the reviewed additions. tests/reconciliation.sh proves both, with 27 tampering cases.
 - [x] RC-E — Assisted recovery v2 reviewed and deferred. See A2-assisted.
-- [x] RC-F — Bundle regenerated from 99e559a and verified. UPGRADE_FROM_0006.sql SHA-256 `2eff2b24ec1532d8529d8b9b1d5220daf0eeaa2792bf0e055d1c5584f08ebdb6`. Any later change to supabase/migrations, ops/preflight_0006.sql, ops/postflight.sql or ops/upgrade.py invalidates it. Hosted approval still required.
+- [x] RC-F — Bundle regenerated from 99e559a and verified. UPGRADE_FROM_0006.sql SHA-256 `2eff2b24ec1532d8529d8b9b1d5220daf0eeaa2792bf0e055d1c5584f08ebdb6`. Any later change to supabase/migrations, ops/preflight_0006.sql, ops/postflight.sql or ops/upgrade.py invalidates it. Applied to JAwL-Test on 2026-12-25 with the Founder's approval, see RC-G.
+- [x] RC-G — JAwL-Test upgraded from 0006 to 0052 without a data backup, by the Founder's explicit choice. Existing data and definitions are identical to the baseline and only the reviewed additions exist. The project stays closed.
+- [ ] RC-H — Reopen JAwL-Test following docs/MAINTENANCE.md section 4, then the hosted smoke plan. Needs separate Founder approval.
 
 ## Walkthrough and demo
 

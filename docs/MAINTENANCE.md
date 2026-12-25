@@ -1,6 +1,6 @@
 # Closing, upgrading and reopening JAwL-Test (0006 to the candidate)
 
-For the isolated project with synthetic accounts only. Every hosted step needs the Founder's approval for that target. Rehearsed on 2026-12-23 against a local Supabase stack, not against hosted. Steps marked **hosted check** depend on dashboard behavior that was not tested.
+For the isolated project with synthetic accounts only. Every hosted step needs the Founder's approval for that target. Rehearsed on 2026-12-23 against a local Supabase stack. Sections 1 and 3 were completed on JAwL-Test by 2026-12-25; section 2 was skipped by the Founder's choice and section 4 is still open. Steps marked **hosted check** depend on dashboard behavior that was not tested.
 
 ## 1. Close every way to write
 

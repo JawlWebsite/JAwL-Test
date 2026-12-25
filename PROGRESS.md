@@ -1,6 +1,6 @@
 # JAwL handover
 
-**Release candidate preparation. Claude Code is sole development and integration owner since 2026-12-23.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. No live deployment or hosted database changes. PR review and live approval remain separate.
+**Release candidate preparation. Claude Code is sole development and integration owner since 2026-12-23.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0052 and closed. No live deployment. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
@@ -10,17 +10,23 @@ Read AGENTS.md and check git status before switching. Fetch origin and fast-forw
 
 Starting at `71cb376`. An independent run of `sh tests/verify.sh` passed on PostgreSQL 17.12 (the hosted version), Node 22.24 and Deno 2.9.10: 26 Node, 38 mocked Chromium, 10 demo and 8 Deno tests, plus build, PWA, all SQL suites and an unchanged privilege snapshot. It used `CHROMIUM_PATH` because the pinned Playwright build was not installed; a first run without it stopped at the PWA step. The regenerated 0006 upgrade SQL matched the handover package byte for byte (SHA-256 `b3448003e914bc0ed8fc5c6a3d45808dd03140c02c70fab2b42427e5243a9203`). That digest is reference only and will change with 0052. On a synthetic 0006 fixture the upgrade changed no existing row and no existing column, constraint, trigger, index or policy definition. Hosted facts in the package were not rechecked.
 
-### Maintenance in progress · JAwL-Test is CLOSED · since 2026-12-24 21:00 UTC
+### JAwL-Test upgraded to 0052, still CLOSED · 2026-12-25
 
-The Founder approved maintenance steps 1 and 2 of docs/MAINTENANCE.md, not the upgrade. Done: the deployed register and recover source was read and matches main at f41ac94, both functions were deleted, Auth signups and the Data API are off, logs showed no sign-in or app traffic, and all sessions were revoked. The baseline snapshot was captured afterwards and is held privately. Pending: the encrypted export and tested local restore on the Founder's computer, using ops/backup_0006.ps1. The script passed in PowerShell 7 on Linux against a local stand-in, including wrong project, wrong password and changed data. It has not run on Windows. The structure before the upgrade, without rows, is saved in docs/schema/jawl-test-0006; it is not a backup. The upgrade bundle passed on a local project restored from it. The hosted upgrade still waits for the Founder's explicit approval. **Do not run the upgrade or reopen anything without the Founder's separate approval.** To cancel the maintenance instead, turn the Data API on; registration and recovery stay unavailable until functions are deployed.
+**Do not repeat the upgrade. Do not reopen anything without the Founder's separate approval.** Next is docs/MAINTENANCE.md section 4, in that order, with register last and Auth signups off.
+
+- **Closing (2026-12-24).** With the Founder's approval, register and recover were deleted (their source matched main at f41ac94), Auth signups and the Data API were turned off and all sessions were revoked. The baseline snapshot was captured afterwards and is held privately.
+- **No data backup exists.** The Founder explicitly chose to upgrade without one. docs/schema/jawl-test-0006 holds the old structure only, and ops/backup_0006.ps1 was never run on Windows or against hosted.
+- **Upgrade.** Right before it, the snapshot equalled the baseline and no function was deployed. The bundle was loaded in 24 pieces into a temporary table and run once, in one transaction, after its SHA-256 matched `2eff2b24ec1532d8529d8b9b1d5220daf0eeaa2792bf0e055d1c5584f08ebdb6`. The temporary table and its schema were then deleted.
+- **Checks afterwards.** The snapshot is identical to the baseline in all 39 rows and the total. Postflight, additions and reconcile passed. The security advisor reports no function search_path warning. It lists ten tables with row security and no policy, which only functions may read, and leaked-password protection being off.
+- **Privileges.** Guest and member privileges equal tests/expected_privileges.txt. service_role has less than that file: only truncate on the 14 old tables, no execute on eight internal functions, and none on 16 functions meant for signed-in members. The functions that the Edge Functions call are granted as expected.
+
+Not covered on hosted: Edge Functions, sign-in, Storage uploads, Turnstile and the smoke plan. All need the project reopened.
 
 ### Hosted read-only check · JAwL-Test · 2026-12-23
 
 With the Founder's approval, status, preflight_0006, reconcile and snapshot_0006 ran on JAwL-Test. Nothing was changed. Status and preflight passed at version 6, and no balance differs from the ledger. This is not the baseline, which must be captured after access is closed. The SQL connector shows only the last result of a file with several queries, so use psql to record the full reconcile output.
 
-Hosted differs from the local rehearsal in one way: service_role has only truncate, references, trigger and maintain on the 14 old tables, not select, insert, update or delete. With that difference, all 14 hosted structure digests were reproduced locally. No Edge Function reads tables directly. Under the hosted grants the bundle applied, service_role could execute all six functions the Edge Functions need, and five of six SQL suites passed. The privileges suite reported only those 14 service_role lines. Expect the same 14 differences from tests/expected_privileges.txt on hosted.
-
-Next: the Founder decides on the hosted upgrade in docs/MAINTENANCE.md. The export step needs the Founder's computer with Docker and the database password.
+Hosted differs from the local rehearsal in one way: service_role has only truncate, references, trigger and maintain on the 14 old tables, not select, insert, update or delete. With that difference, all 14 hosted structure digests were reproduced locally. No Edge Function reads tables directly. Under the hosted grants the bundle applied, service_role could execute all six functions the Edge Functions need, and five of six SQL suites passed. The privileges suite reported only those 14 service_role lines. Hosted later showed those 14 differences and 24 function differences, see the upgrade entry above.
 
 ### RC-F frozen bundle · 2026-12-23
 
