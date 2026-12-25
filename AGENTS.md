@@ -2,6 +2,8 @@
 
 **Current ownership (Founder, 2026-12-23).** Claude Code is the sole development and integration owner of dev/reconciliation. Codex, Antigravity and other sessions hold no claims there. The Founder may change this. The claim rules below still apply to any later handover.
 
+**Delegation (Founder, 2026-12-25).** Work autonomously within the Founder delegation rules in docs/DECISIONS.md: build to approved requirements without asking how, ask only for the cases listed there, follow "maximum impact for minimum energy", and report briefly.
+
 ## Start or resume
 1. Read this file, PROGRESS.md, TASKS.md and recent CHANGELOG.md entries. Read docs/SPEC.md and docs/DECISIONS.md before implementation. Preserve the entire original 85-section spec unchanged. Apply the latest explicit founder answers in DECISIONS, including the five invitation modes. Record new approved decisions separately from proposals.
 2. Run `git status -sb`, `git fetch origin`, `git branch -vv` and `git log -5 --oneline --decorate`. Use the development branch named in PROGRESS, tracking its remote. On a clean checkout use `git pull --ff-only`. Preserve uncommitted work. If histories diverge, inspect both sides and reconcile without discarding changes. Never work on or push to main. A main push or manual Pages workflow can deploy.
@@ -10,7 +12,7 @@
 5. Keep each milestone independently testable. Push each verified checkpoint immediately with its handover. For longer tasks preserve intermediate work separately on a unique wip/ branch marked incomplete and unverified. Record the branch and remaining checks in the handover. Never force-push or replace another developer’s changes.
 
 ## Invariants
-- No website deployment without explicit founder approval. Hosted Supabase changes follow the Founder approval rules in docs/DECISIONS.md (2026-12-25): JAwL-Test and JAwLive may change without asking while they hold no real data; anything else listed there needs approval for that operation. Never reset a database, delete existing users, balances or history, overwrite published settings with defaults, or use real data in tests. The original fresh-install decision never authorizes a reset.
+- No website deployment, merge to main, real-user environment change or data deletion without explicit founder approval. Everything else follows the Founder delegation rules in docs/DECISIONS.md (2026-12-25).
 - Preserve migrations 0001–0006 byte for byte. Number migrations sequentially from 0007 onward. Check the latest file and PROGRESS.md before adding one. Check filenames and actual schema as the 0006 file omits the schema_migrations row, which some installations recorded manually. Prefer additive changes, test populated upgrades and fresh installs, document compatibility, backup and recovery. Never rerun bootstrap on an existing project.
 - Enforce access in SQL/RLS and trusted services, with live sessions, community isolation and MFA for founder administration. Keep secrets out of Git, logs, exports and VITE_* variables. Keep photos private by default. Keep measurements, ledger and voting separate. Preserve snapshots and use audited corrections.
 - One founder per community, no self-reward. Active members may propose regardless of balance. Hebrew RTL default and full English LTR. Routine supported changes belong in Founder Studio and must persist without SQL, code or redeployment. Test as founder and ordinary member.

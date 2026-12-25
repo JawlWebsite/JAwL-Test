@@ -91,29 +91,47 @@ The current checkpoint addresses functional walkthrough blockers only. Founder r
 - For JAwL-Test only, an encrypted export plus a tested local restore replaces the provider backup before the 0006 upgrade. The project holds synthetic accounts only. Real community data still requires the complete backup procedure.
 - The Founder states that neither JAwL-Test nor JAwLive holds real data. JAwLive therefore no longer has to stay untouched. This plan includes no work on JAwLive, and hosted changes still need explicit approval for the named target.
 
-## Founder approval rules · 2026-12-25 · approved
+## Founder delegation rules · 2026-12-25 · approved
 
-The Founder's guidelines document ("הנחיות פרויקט JAwL", kept by the Founder in Claude) is the source of these rules. Change it there first, then here. Where this section and an earlier entry differ, this section wins.
+Purpose: let Claude and Claude Code move JAwL development forward on their own, without asking the Founder about each technical step. The delegation covers development and testing only. It does not approve launching to real users.
 
-**May run without asking the Founder** (report afterwards):
-1. Read-only queries on JAwL-Test and JAwLive.
-2. Changes on JAwL-Test and JAwLive (migrations, dashboard settings, Edge Functions) while neither holds real data. This supersedes "hosted changes still need explicit approval for the named target" in the 2026-12-23 entry. It ends for a project as soon as real data enters it.
-3. The JAwL-Test 0006 upgrade without an export from the Founder's computer, once a snapshot of the database schema is committed to the repository first. This supersedes the encrypted export and local restore in the 2026-12-23 entry, for JAwL-Test only.
-4. Code work on dev/reconciliation within AGENTS.md, SPEC and these decisions: TASKS.md items, fixes, tests, security, docs, additive migrations, and pushes to dev/reconciliation.
-5. Opening draft pull requests to main. Merging stays with the Founder.
-6. Writing proposals in docs/proposals. A proposal is not a decision.
+**Source of authority.** The Founder's approved decisions are binding. The Founder's guidelines document and this repository record them. If the two differ, the Founder's latest explicit decision wins and the record that lags is corrected. Technical state (what is implemented and tested) is read from this repository.
+
+**Allowed without asking** (report afterwards):
+1. Building capabilities to approved requirements, and choosing how. When the goal and requirements are approved, do not ask about the implementation.
+2. Technical and architectural decisions that do not contradict the project principles.
+3. Code, security, performance, interface and accessibility fixes.
+4. Writing and running tests.
+5. Creating and running migrations in environments that hold synthetic data only.
+6. Changing settings and Edge Functions on JAwL-Test and JAwLive while neither holds real data. The JAwL-Test 0006 upgrade runs without a data backup once a structure-only export is in the repository.
+7. Installing, updating and replacing software components that involve no spending and no sensitive permission expansion.
+8. Pushing to dev/reconciliation, and opening draft pull requests to main.
+9. Updating documentation, work plans and records of decisions already approved.
+10. Choosing task order by dependencies, risk and efficiency.
 
 **Always needs the Founder's explicit approval:**
-- Merging or pushing to main, and any GitHub Pages deployment.
-- Any change to a Supabase project once it holds real data.
-- Resetting a database, rerunning bootstrap, or deleting users, balances or history, in any environment.
-- Inviting real members, opening registration, or messaging anyone outside the project.
-- Any spending (including Supabase Pro), creating or rotating keys and secrets, and account or permission security.
-- New scientific factors or reward rates, new permissions or roles, any monetary feature, and TASKS items marked as waiting for Founder review.
-- New free-form interface copy, environmental claims, and privacy or consent wording.
-- Changing SPEC.md, recording a new decision here, or changing these rules.
+- Changing the vision, core principles or approved product requirements.
+- A new product decision with material consequences. Under earlier decisions this includes new scientific factors or reward rates, and new free-form interface copy or environmental claims.
+- Spending money or committing to a paid service.
+- Deleting or resetting data or history.
+- Any change in an environment that holds real user data.
+- Inviting real users or opening public registration.
+- Merging or pushing to main, and deploying to GitHub Pages.
+- A material change to the approved visual direction, privacy policy, consents or user permissions.
+- Changing these delegation rules.
+
+Implementing or recording a decision that is already approved needs no new approval. Only a new decision does.
+
+**Principle: maximum impact for minimum energy.** Avoid duplicate work between agents and repeated checks that add nothing. Use the most suitable and economical model for each task. Prefer simple, safe, extensible solutions and reuse existing work. Prioritise what the pilot needs over future capabilities. Resolve technical uncertainty by checking, not by asking. Batch questions for the Founder, and while one task waits for approval, continue with work that does not depend on it.
+
+**Reporting.** Report briefly: completed work, test results, material failures, and decisions that truly need the Founder. Do not ask for approval to continue work that is within these rules. Claude Code remains the sole development and integration owner of dev/reconciliation.
+
+These rules supersede, from 2026-12-25, "hosted changes still need explicit approval for the named target" and the JAwL-Test encrypted export and local restore in the 2026-12-23 entry.
 
 ## Founder product direction · 2026-12-25 · approved
 
-- **Approval in two stages.** Stage one: the Founder approves alone, as implemented. Stage two: a later governance proposal hands approval to the members. A governance vote sets the conditions for that transition. No code change yet.
-- **Transfers.** Transfers between members stay allowed in stage one, within the Founder approval rules above. Transfer rules are developed in parallel, for example a ratio between the JAwL a member created and the amounts they may send and receive. Any such rule is a proposal until the Founder approves it.
+- **Conversion rate.** 1,000 J per JAwL is the starting rate, not a fixed constant. The Global Currency Policy above (versioned rate, pinned at submission, preserved history) stays.
+- **Approval in two stages.** Stage one: the Founder approves alone, as implemented. Stage two: a later governance proposal hands approval to the members, with transition conditions set by a governance vote. This does not remove the Founder-granted trusted-member permissions approved on 2026-12-20.
+- **Transfers.** Allowed in stage one within these rules. Transfer rules, for example a ratio between the JAwL a member created and what they may send and receive, are developed in parallel and stay proposals until the Founder approves them.
+- **Founder Studio.** No-code control is an essential requirement: actions, formulas, coefficients, tabs, content, design and governance policy, as the approved specification defines.
+- **Future ideas** (schools, a member-run DAO, city batteries, a system for organisations) are direction, not development tasks or launch conditions.
