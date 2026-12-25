@@ -21,6 +21,8 @@ Do not close registration by publishing settings in Studio. That creates a new s
 ## 2. Baseline, export and restore test
 
 1. Run `ops/snapshot_0006.sql` and save the full result (39 rows, the last is the total).
+On Windows, `ops/backup_0006.ps1` performs steps 2 to 5 in one run, except signing in on the copy. Put it in one folder with ops/restore_prepare.sql, ops/snapshot_0006.sql and the saved baseline as baseline.txt (`section|item|entries|digest` lines). It needs Docker Desktop and Node.js. The manual steps follow.
+
 2. Export, with Docker running:
 
 ```powershell
