@@ -112,3 +112,8 @@ The Founder's guidelines document ("הנחיות פרויקט JAwL", kept by the
 - New scientific factors or reward rates, new permissions or roles, any monetary feature, and TASKS items marked as waiting for Founder review.
 - New free-form interface copy, environmental claims, and privacy or consent wording.
 - Changing SPEC.md, recording a new decision here, or changing these rules.
+
+## Founder product direction · 2026-12-25 · approved
+
+- **Approval in two stages.** Stage one: the Founder approves alone, as implemented. Stage two: a later governance proposal hands approval to the members. A governance vote sets the conditions for that transition. No code change yet.
+- **Transfers.** Transfers between members stay allowed in stage one, within the Founder approval rules above. Transfer rules are developed in parallel, for example a ratio between the JAwL a member created and the amounts they may send and receive. Any such rule is a proposal until the Founder approves it.
