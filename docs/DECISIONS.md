@@ -90,3 +90,25 @@ The current checkpoint addresses functional walkthrough blockers only. Founder r
 - Assisted recovery v2 is deferred from this release.
 - For JAwL-Test only, an encrypted export plus a tested local restore replaces the provider backup before the 0006 upgrade. The project holds synthetic accounts only. Real community data still requires the complete backup procedure.
 - The Founder states that neither JAwL-Test nor JAwLive holds real data. JAwLive therefore no longer has to stay untouched. This plan includes no work on JAwLive, and hosted changes still need explicit approval for the named target.
+
+## Founder approval rules · 2026-12-25 · approved
+
+The Founder's guidelines document ("הנחיות פרויקט JAwL", kept by the Founder in Claude) is the source of these rules. Change it there first, then here. Where this section and an earlier entry differ, this section wins.
+
+**May run without asking the Founder** (report afterwards):
+1. Read-only queries on JAwL-Test and JAwLive.
+2. Changes on JAwL-Test and JAwLive (migrations, dashboard settings, Edge Functions) while neither holds real data. This supersedes "hosted changes still need explicit approval for the named target" in the 2026-12-23 entry. It ends for a project as soon as real data enters it.
+3. The JAwL-Test 0006 upgrade without an export from the Founder's computer, once a snapshot of the database schema is committed to the repository first. This supersedes the encrypted export and local restore in the 2026-12-23 entry, for JAwL-Test only.
+4. Code work on dev/reconciliation within AGENTS.md, SPEC and these decisions: TASKS.md items, fixes, tests, security, docs, additive migrations, and pushes to dev/reconciliation.
+5. Opening draft pull requests to main. Merging stays with the Founder.
+6. Writing proposals in docs/proposals. A proposal is not a decision.
+
+**Always needs the Founder's explicit approval:**
+- Merging or pushing to main, and any GitHub Pages deployment.
+- Any change to a Supabase project once it holds real data.
+- Resetting a database, rerunning bootstrap, or deleting users, balances or history, in any environment.
+- Inviting real members, opening registration, or messaging anyone outside the project.
+- Any spending (including Supabase Pro), creating or rotating keys and secrets, and account or permission security.
+- New scientific factors or reward rates, new permissions or roles, any monetary feature, and TASKS items marked as waiting for Founder review.
+- New free-form interface copy, environmental claims, and privacy or consent wording.
+- Changing SPEC.md, recording a new decision here, or changing these rules.
