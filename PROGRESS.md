@@ -10,6 +10,10 @@ Read AGENTS.md and check git status before switching. Fetch origin and fast-forw
 
 Starting at `71cb376`. An independent run of `sh tests/verify.sh` passed on PostgreSQL 17.12 (the hosted version), Node 22.24 and Deno 2.9.10: 26 Node, 38 mocked Chromium, 10 demo and 8 Deno tests, plus build, PWA, all SQL suites and an unchanged privilege snapshot. It used `CHROMIUM_PATH` because the pinned Playwright build was not installed; a first run without it stopped at the PWA step. The regenerated 0006 upgrade SQL matched the handover package byte for byte (SHA-256 `b3448003e914bc0ed8fc5c6a3d45808dd03140c02c70fab2b42427e5243a9203`). That digest is reference only and will change with 0052. On a synthetic 0006 fixture the upgrade changed no existing row and no existing column, constraint, trigger, index or policy definition. Hosted facts in the package were not rechecked.
 
+### Maintenance in progress · JAwL-Test is CLOSED · since 2026-12-24 21:00 UTC
+
+The Founder approved maintenance steps 1 and 2 of docs/MAINTENANCE.md, not the upgrade. Done: the deployed register and recover source was read and matches main at f41ac94, both functions were deleted, Auth signups and the Data API are off, logs showed no sign-in or app traffic, and all sessions were revoked. The baseline snapshot was captured afterwards and is held privately. Pending: the encrypted export and tested local restore on the Founder's computer. **Do not run the upgrade or reopen anything without the Founder's separate approval.** To cancel the maintenance instead, turn the Data API on; registration and recovery stay unavailable until functions are deployed.
+
 ### Hosted read-only check · JAwL-Test · 2026-12-23
 
 With the Founder's approval, status, preflight_0006, reconcile and snapshot_0006 ran on JAwL-Test. Nothing was changed. Status and preflight passed at version 6, and no balance differs from the ledger. This is not the baseline, which must be captured after access is closed. The SQL connector shows only the last result of a file with several queries, so use psql to record the full reconcile output.
