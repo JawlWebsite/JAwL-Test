@@ -10,6 +10,16 @@ Read AGENTS.md and check git status before switching. Fetch origin and fast-forw
 
 Starting at `71cb376`. An independent run of `sh tests/verify.sh` passed on PostgreSQL 17.12 (the hosted version), Node 22.24 and Deno 2.9.10: 26 Node, 38 mocked Chromium, 10 demo and 8 Deno tests, plus build, PWA, all SQL suites and an unchanged privilege snapshot. It used `CHROMIUM_PATH` because the pinned Playwright build was not installed; a first run without it stopped at the PWA step. The regenerated 0006 upgrade SQL matched the handover package byte for byte (SHA-256 `b3448003e914bc0ed8fc5c6a3d45808dd03140c02c70fab2b42427e5243a9203`). That digest is reference only and will change with 0052. On a synthetic 0006 fixture the upgrade changed no existing row and no existing column, constraint, trigger, index or policy definition. Hosted facts in the package were not rechecked.
 
+### Edge Functions verified, not yet deployed · 2026-12-25
+
+The Founder approved function settings and deployment of photo, verify-proof and recover, with the Data API and register off. **Nothing is deployed yet:** the Supabase prompt for ALLOWED_ORIGIN timed out. Settings, checks and the next live test are in docs/REOPEN_JAWL_TEST.md.
+
+- The source is unchanged since RC-F and contains no Founder-assisted recovery. recover uses only single-use codes.
+- Every database function it calls exists on hosted at 0052 with matching arguments and execute permissions.
+- The three real entrypoints ran in Deno against a local Supabase stack upgraded with the frozen bundle, with real Auth, Storage and REST. All 42 checks passed, including refusal of everything while REST was stopped. Only the Cloudflare reply was simulated. The hosted gateway JWT check is not covered. Node function tests 15/15 and Deno 10/10 passed.
+- **Defect found (RC-I):** username registration fails at 0052 with real Auth. Auth inserts the account before it stores app metadata, and the 0010 guard needs that metadata at insert. Mocked tests missed it. docs/proposals/0053_registration_guard.sql fixed it in a local trial; it is not a migration yet and is not applied.
+- Supabase says the legacy anon and service_role keys are deprecated in early 2027. All four functions use them, see RC-J.
+
 ### JAwL-Test upgraded to 0052, still CLOSED · 2026-12-25
 
 **Do not repeat the upgrade. Do not reopen anything without the Founder's separate approval.** Next is docs/MAINTENANCE.md section 4, in that order, with register last and Auth signups off.

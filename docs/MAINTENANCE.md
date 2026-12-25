@@ -55,6 +55,8 @@ Any difference is a stop. Keep everything closed.
 
 ## 4. Reopen in this order
 
+Exact values and checks for JAwL-Test are in [REOPEN_JAWL_TEST](REOPEN_JAWL_TEST.md). **Do not deploy register until RC-I in TASKS.md is fixed.**
+
 The client and all four functions use the Data API, so nothing can be tested while it is off. Registration opens when **register** is deployed. It creates accounts with the service key, so the Auth signup switch does not stop it (confirmed in the rehearsal).
 
 1. Set the function secrets. For the local test set ALLOWED_ORIGIN to `http://localhost:5173` and allow localhost in the Turnstile widget. The CAPTCHA check compares the hostname with ALLOWED_ORIGIN.

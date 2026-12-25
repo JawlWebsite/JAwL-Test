@@ -14,6 +14,8 @@ The Founder's six required improvements to the JAwL-Test upgrade plan. Hosted st
 - [x] RC-F — Bundle regenerated from 99e559a and verified. UPGRADE_FROM_0006.sql SHA-256 `2eff2b24ec1532d8529d8b9b1d5220daf0eeaa2792bf0e055d1c5584f08ebdb6`. Any later change to supabase/migrations, ops/preflight_0006.sql, ops/postflight.sql or ops/upgrade.py invalidates it. Applied to JAwL-Test on 2026-12-25 with the Founder's approval, see RC-G.
 - [x] RC-G — JAwL-Test upgraded from 0006 to 0052 without a data backup, by the Founder's explicit choice. Existing data and definitions are identical to the baseline and only the reviewed additions exist. The project stays closed.
 - [ ] RC-H — Reopen JAwL-Test following docs/MAINTENANCE.md section 4, then the hosted smoke plan. Needs separate Founder approval.
+- [ ] RC-I — Registration fails at 0052 because the 0010 guard runs before Auth stores app metadata. Proposed fix in docs/proposals/0053_registration_guard.sql. Turn it into migration 0053 with tests against real Auth, then get separate approval to apply it. Blocks deploying register.
+- [ ] RC-J — Move the client and all four functions from the legacy anon and service_role keys to the new publishable and secret keys before Supabase retires them.
 
 ## Walkthrough and demo
 
