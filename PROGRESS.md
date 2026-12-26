@@ -1,14 +1,32 @@
 # JAwL handover
 
-**Release candidate preparation. Claude Code is sole development and integration owner since 2026-12-23.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0052 and closed. No live deployment. PR review and live approval remain separate.
+**Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0052 and closed. No live deployment. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0052. Next free number is 0053 after checking claims. Follow RC-A to RC-F in TASKS.md. Assisted recovery is deferred. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0052. **0053 is reserved** for the registration fix (RC-I), so the next free number is 0054. Follow the open RC items in TASKS.md. Assisted recovery is deferred. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
 
 ### Ownership and handover verification · 2026-12-23
 
 Starting at `71cb376`. An independent run of `sh tests/verify.sh` passed on PostgreSQL 17.12 (the hosted version), Node 22.24 and Deno 2.9.10: 26 Node, 38 mocked Chromium, 10 demo and 8 Deno tests, plus build, PWA, all SQL suites and an unchanged privilege snapshot. It used `CHROMIUM_PATH` because the pinned Playwright build was not installed; a first run without it stopped at the PWA step. The regenerated 0006 upgrade SQL matched the handover package byte for byte (SHA-256 `b3448003e914bc0ed8fc5c6a3d45808dd03140c02c70fab2b42427e5243a9203`). That digest is reference only and will change with 0052. On a synthetic 0006 fixture the upgrade changed no existing row and no existing column, constraint, trigger, index or policy definition. Hosted facts in the package were not rechecked.
+
+### Work split and current state · 2026-12-26
+
+The Founder had this split passed on through another session. It overrides the sole-owner line in AGENTS.md for the redesign only.
+
+| Owner | Scope |
+|---|---|
+| Claude Code (this branch's integration owner) | `supabase/`, `ops/`, `tests/` for SQL and functions, all migrations including 0053, `src/api.tsx`, hosted JAwL-Test and merges into dev/reconciliation |
+| Second Claude | Visual redesign, starting from `f1241ed` or later: presentation in `src/`, `src/style.css`, `public/`, design documents and screenshots |
+
+For the second Claude:
+
+- Work on your own branch, for example `design/<topic>`, and hand it over for integration. No migrations, no changes to Edge Functions, and no hosted access or deployment.
+- Read CLAUDE.md, AGENTS.md, docs/SPEC.md, docs/DECISIONS.md, this file and TASKS.md first, then claim VR-1 in TASKS.md.
+- Keep existing behavior, texts in both languages, RTL and accessibility. Run `npm test`, `npm run build` and `npm run test:browser`.
+- Recovery screens only after reading `supabase/functions/recover/handler.js` and `src/auth/Forms.tsx` here. The current contract is username, new password, single-use code and CAPTCHA. Founder-assisted recovery is deferred: do not add screens for it or merge its wip branches.
+
+State: JAwL-Test is at 0052 and closed, no Edge Function is deployed, and main is unchanged at `f41ac94`. Waiting on the Founder: the settings in docs/REOPEN_JAWL_TEST.md, then approval of migration 0053 before registration opens.
 
 ### Edge Functions verified, not yet deployed · 2026-12-25
 
