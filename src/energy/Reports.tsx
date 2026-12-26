@@ -42,10 +42,9 @@ async function normalize(file: File) {
 }
 
 export type Sharing = { members: boolean; guests: boolean };
-// Founder decision 2026-12-20: a new catalog report starts shared with members,
-// never with guests. Discoveries stay opt-in (SPEC §32).
+// Founder decisions 2026-12-20 and 2026-12-26: new reports and discoveries start
+// shared with members, never with guests.
 export const reportSharing: Sharing = { members: true, guests: false };
-const privateProof: Sharing = { members: false, guests: false };
 
 type EvidenceProps = Screen &
   (
@@ -81,7 +80,7 @@ export function Evidence({
   const [confirmed, confirmPhoto] = useState<Record<string, boolean>>({});
   const complete = photoChecks.every((k) => confirmed["_" + k]);
   const [description, describe] = useState("");
-  const [own, keep] = useState(privateProof);
+  const [own, keep] = useState(reportSharing);
   const { members, guests } = choice.sharing ?? own;
   const share = choice.share ?? keep;
   const [file, select] = useState<File>();

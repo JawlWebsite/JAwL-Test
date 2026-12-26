@@ -106,11 +106,17 @@ test("a new report preselects members, keeps an opt-out and never preselects gue
   // The earlier private report is untouched.
   assert.deepEqual((await saved())[1], first);
 
-  // Discoveries stay opt-in.
+  // Discoveries follow the same default.
   const discovery = page.locator(".discoveries");
   if (!(await discovery.evaluate((element) => element.open)))
     await discovery.locator(":scope > summary").click();
   await expect(
     discovery.getByLabel("Allow sharing with members"),
+  ).toBeChecked();
+  await expect(
+    discovery.getByLabel("Also allow guest viewing"),
   ).not.toBeChecked();
+  await expect(discovery.locator(".audience")).toHaveText(
+    "Sharing consent · Members only",
+  );
 });

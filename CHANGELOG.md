@@ -2,9 +2,9 @@
 
 ## 2026-12-26 · Walkthrough-sharing (branch, awaiting review)
 
-- A new report from the action catalog starts shared with members. The member can switch this off, and a line above the send button shows the choice.
+- New reports and environmental discoveries start shared with members. The member can switch this off, and a line above the send button shows the choice.
 - An opt-out stays when the estimate is recalculated or the action changes. Guest sharing always starts off.
-- Environmental discoveries still start private. Saved reports are unchanged.
+- Saved reports and discoveries are unchanged.
 
 ## 2026-12-26 · Walkthrough-operations
 

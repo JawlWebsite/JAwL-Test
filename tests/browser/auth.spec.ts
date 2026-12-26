@@ -1641,9 +1641,14 @@ test("Founder enables discovery and a description plus photo suffices without a 
   });
   await expect(send).toBeDisabled();
   await form.getByLabel("Action description").fill("Collected garden waste");
-  await expect(form.getByLabel("Allow sharing with members")).not.toBeChecked();
-  await expect(form.getByLabel("Also allow guest viewing")).toBeDisabled();
-  await form.getByLabel("Allow sharing with members").check();
+  const members = form.getByLabel("Allow sharing with members");
+  const guests = form.getByLabel("Also allow guest viewing");
+  await expect(members).toBeChecked();
+  await expect(guests).not.toBeChecked();
+  await members.uncheck();
+  await expect(guests).toBeDisabled();
+  await members.check();
+  await expect(guests).not.toBeChecked();
   await send.click();
   await expect(form.locator("article")).toContainText(
     "Energy assessment pending",
