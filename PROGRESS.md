@@ -62,6 +62,18 @@ Verification, local and synthetic only: tsc, `npm test` 26/26, build, PWA check,
 
 Next: after JAwL-Test reopens, check one approval notice and one transfer notice there.
 
+### Walkthrough-sharing checkpoint · 2026-12-26
+
+Branch `design/walkthrough-sharing`, base `7f77960`. **Not merged.** Implements the 2026-12-20 sharing decision for catalog reports. No migration, Edge Function, `src/api.tsx` or hosted change: the client always sent both choices explicitly and still does.
+
+- The calculator in src/energy/Designer.tsx holds the choice, because the send form is rebuilt after every estimate and would otherwise silently undo an opt-out. After a successful submission the next report starts from the default. Choosing another action keeps an opt-out and clears guest consent.
+- Sharing is consent only. The photo is still published only when the Founder approves it.
+- Open decision: SPEC §32 (2026-12-18) says discovery sharing is opt-in, and the later decision speaks of "new environmental reports". Discoveries were left opt-in.
+
+Verification, local and synthetic only: tsc, `npm test` 26/26, build, PWA check, mocked Chromium 39/39 and demo 14/14 (new demo/sharing.test.mjs). One existing browser test now opts out explicitly, so it still proves that a private proof offers no publication approval. SQL, privilege and Deno suites were not run because no file they cover changed. Not checked: hosted, Safari, Firefox and real phones.
+
+Next: Founder review, then merge into dev/reconciliation.
+
 ### Edge Functions verified, not yet deployed · 2026-12-25
 
 The Founder approved function settings and deployment of photo, verify-proof and recover, with the Data API and register off. **Nothing is deployed yet:** the Supabase prompt for ALLOWED_ORIGIN timed out. Settings, checks and the next live test are in docs/REOPEN_JAWL_TEST.md.

@@ -1,5 +1,11 @@
 # JAwL development history
 
+## 2026-12-26 · Walkthrough-sharing (branch, awaiting review)
+
+- A new report from the action catalog starts shared with members. The member can switch this off, and a line above the send button shows the choice.
+- An opt-out stays when the estimate is recalculated or the action changes. Guest sharing always starts off.
+- Environmental discoveries still start private. Saved reports are unchanged.
+
 ## 2026-12-26 · Walkthrough-operations
 
 - Account opens on an overview: balance, unread notices, open requests, waiting reports and the latest six photos with their statuses.

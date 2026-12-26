@@ -41,10 +41,18 @@ async function normalize(file: File) {
   }
 }
 
+export type Sharing = { members: boolean; guests: boolean };
+// Founder decision 2026-12-20: a new catalog report starts shared with members,
+// never with guests. Discoveries stay opt-in (SPEC §32).
+export const reportSharing: Sharing = { members: true, guests: false };
+const privateProof: Sharing = { members: false, guests: false };
+
 type EvidenceProps = Screen &
   (
     | {
         discovery: () => void;
+        sharing?: never;
+        share?: never;
         photoChecks?: never;
         action?: never;
         version?: never;
@@ -52,6 +60,9 @@ type EvidenceProps = Screen &
       }
     | {
         discovery?: never;
+        // Held by the calculator, so a new estimate keeps the member's choice.
+        sharing: Sharing;
+        share: (choice: Sharing) => void;
         photoChecks?: PhotoCheck[];
         action: string;
         version: number;
@@ -65,12 +76,14 @@ export function Evidence({
   version,
   inputs,
   photoChecks = [],
+  ...choice
 }: EvidenceProps) {
   const [confirmed, confirmPhoto] = useState<Record<string, boolean>>({});
   const complete = photoChecks.every((k) => confirmed["_" + k]);
   const [description, describe] = useState("");
-  const [members, share] = useState(false),
-    [guests, guest] = useState(false);
+  const [own, keep] = useState(privateProof);
+  const { members, guests } = choice.sharing ?? own;
+  const share = choice.share ?? keep;
   const [file, select] = useState<File>();
   const [request, uploaded] = useState("");
   const [busy, working] = useState(false),
@@ -120,6 +133,7 @@ export function Evidence({
         }),
       );
       message("submitted");
+      choice.share?.(reportSharing);
       refresh();
     } catch (e) {
       const reason = (e as { message?: string })?.message;
@@ -195,10 +209,7 @@ export function Evidence({
         <input
           type="checkbox"
           checked={members}
-          onChange={(e) => {
-            share(e.target.checked);
-            guest(false);
-          }}
+          onChange={(e) => share({ members: e.target.checked, guests: false })}
         />
         {t("shareMembers")}
       </label>
@@ -207,10 +218,16 @@ export function Evidence({
           type="checkbox"
           disabled={!members}
           checked={guests}
-          onChange={(e) => guest(e.target.checked)}
+          onChange={(e) => share({ members, guests: e.target.checked })}
         />
         {t("shareGuests")}
       </label>
+      <p className="audience" aria-live="polite">
+        {t("shareChoice")} ·{" "}
+        <strong>
+          {t(guests ? "guestConsent" : members ? "membersOnly" : "proofOnly")}
+        </strong>
+      </p>
       {missing && <p>{t(missing)}</p>}
       {busy && <p role="status">{t("photoSending")}</p>}
       <button className="primary" disabled={!!missing} onClick={submit}>

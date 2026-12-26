@@ -57,7 +57,7 @@ The editor supports required numeric inputs and six arithmetic operations. The a
 
 ## Reports and proof
 
-After a founder publishes an active action, open the energy calculator, choose the action, enter values and calculate an estimate. Attach a proof photo (JPEG, PNG or WebP up to 12 MB). The browser recompresses it to a JPEG no larger than 5 MiB. Both sharing choices default off. Submission creates a pending review. Use My reports to check decisions, reply to a clarification or withdraw consent.
+After a founder publishes an active action, open the energy calculator, choose the action, enter values and calculate an estimate. Attach a proof photo (JPEG, PNG or WebP up to 12 MB). The browser recompresses it to a JPEG no larger than 5 MiB. Sharing with members starts on and can be switched off before sending. Guest sharing starts off. The line above the send button names who may see the photo once it is approved. Submission creates a pending review. Use My reports to check decisions, reply to a clarification or withdraw consent.
 
 Open Review queue with founder MFA. Use Older reports for earlier pages. Choose View proof and Enlarge proof to inspect details, then Close or press Escape. Inspect the original inputs, assumptions, proof and consent. Add a reason for a correction, rejection or clarification. Approval requests an exact reward quote before confirmation. The database credits a given report once, even on a repeated approval. A founder's own report earns zero. The Spiral requires action approval, separate photo approval and member sharing consent. Guests additionally require explicit guest consent. Review faces and identifying details before approval. Active viewers see the display name and action details. Guests see only the processed photograph. Withdrawal leaves rewards intact. The proof viewer downloads privately on demand. Previously downloaded copies cannot be recalled.
 
@@ -105,7 +105,7 @@ Insufficient funds block the operation. Never edit balances or rewrite approved 
 
 Discovery settings in the Founder area are independent of catalog definitions. Submission is off initially. In an authorized isolated test, choose a daily submission limit per member (UTC), allow discovery submissions and publish. Check the new version number before leaving. A new policy affects future submissions. Keep this off on hosted systems pending photo, moderation and abuse checks.
 
-Under Report, choose Environmental discovery. Describe the activity and attach a photo. No calculator or catalog selection is needed. Member sharing is optional and guest sharing requires it. The choices are permission to review for publication. Submission alone publishes nothing and awards nothing. View evidence and withdraw sharing in the same section. Previously downloaded images cannot be recalled.
+Under Report, choose Environmental discovery. Describe the activity and attach a photo. No calculator or catalog selection is needed. Both sharing choices start off. Member sharing is optional and guest sharing requires it. The choices are permission to review for publication. Submission alone publishes nothing and awards nothing. View evidence and withdraw sharing in the same section. Previously downloaded images cannot be recalled.
 
 ### Discovery photo review
 

@@ -17,7 +17,7 @@ import {
   type Question,
 } from "./Questions";
 import templates from "./templates.json";
-import { Evidence } from "./Reports";
+import { Evidence, reportSharing } from "./Reports";
 import { useEffect, useRef, useState } from "react";
 import { C, must, sb } from "../api";
 import type { Copy, Language, Screen } from "../core/types";
@@ -951,7 +951,11 @@ export function Designer({ t }: Screen) {
             >
               {t("saveDraft")}
             </button>
-            <button className="primary" disabled={!quote || !!origin} onClick={() => run(true)}>
+            <button
+              className="primary"
+              disabled={!quote || !!origin}
+              onClick={() => run(true)}
+            >
               {t("publish")}
             </button>
           </div>
@@ -1000,6 +1004,9 @@ export function Estimates({
   const [values, change] = useState<Answers>({});
   const [quote, show] = useState<Quote | null>(null);
   const [error, fail] = useState("");
+  const [sharing, share] = useState(reportSharing);
+  // Another action keeps an opt-out but asks again about guests.
+  const withoutGuests = () => share((s) => ({ ...s, guests: false }));
   const [busy, working] = useState(false);
   useEffect(() => {
     const load = () =>
@@ -1041,6 +1048,7 @@ export function Estimates({
                 choose("");
                 change({});
                 show(null);
+                withoutGuests();
                 fail("");
               }}
             >
@@ -1063,6 +1071,7 @@ export function Estimates({
             choose(e.target.value);
             change({ ...selected?.definition.defaults });
             show(null);
+            withoutGuests();
             fail("");
           }}
         >
@@ -1152,6 +1161,8 @@ export function Estimates({
                   action={id}
                   version={action.version}
                   inputs={values}
+                  sharing={sharing}
+                  share={share}
                 />
               </>
             )}

@@ -1026,6 +1026,11 @@ test("founder publishes report questions and reviews private responses with a pr
   await expect(required).not.toBeChecked();
   await expect(send).toBeDisabled();
   await required.check();
+  // New reports preselect members. Opting out keeps the proof private below.
+  const members = calculator.getByLabel("Allow sharing with members");
+  await expect(members).toBeChecked();
+  await expect(calculator.getByLabel("Also allow guest viewing")).not.toBeChecked();
+  await members.uncheck();
   await calculator.getByRole("button", { name: "Submit for review" }).click();
   await expect(
     calculator.getByText("Submitted for review", { exact: true }),
