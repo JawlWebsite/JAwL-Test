@@ -668,7 +668,7 @@ test("appearance presets maintain text contrast and publish on mobile", async ({
   await select("Text size", "extraLarge");
   await select("Typeface", "serif");
   await select("Logo", "leaf");
-  for (const scheme of ["light", "dark"]) {
+  for (const scheme of ["dark", "light"]) {
     await select("Color mode", scheme);
     for (const palette of ["forest", "earth", "ocean"]) {
       await select("Palette", palette);
@@ -703,11 +703,11 @@ test("appearance presets maintain text contrast and publish on mobile", async ({
       }
     }
   }
-  await expect(preview).toHaveCSS("color-scheme", "dark");
-  await expect(page.locator("main")).toHaveAttribute("data-scheme", "device");
+  await expect(preview).toHaveCSS("color-scheme", "light");
+  await expect(page.locator("main")).toHaveAttribute("data-scheme", "dark");
   await studio.getByRole("button", { name: "Publish", exact: true }).click();
   const main = page.locator("main");
-  await expect(main).toHaveCSS("color-scheme", "dark");
+  await expect(main).toHaveCSS("color-scheme", "light");
   await expect(main).toHaveCSS("font-family", /Georgia/);
   await expect(main).toHaveCSS("font-size", "22.1px");
   await expect(main.locator("> header h1")).toContainText("🌿");
@@ -720,9 +720,9 @@ test("appearance presets maintain text contrast and publish on mobile", async ({
   await page.locator(".locale").click();
   await expect.poll(fits).toBeTruthy();
   await studio.getByRole("button", { name: "שחזור מיתוג בסיסי" }).click();
-  await expect(preview).toHaveAttribute("data-scheme", "device");
+  await expect(preview).toHaveAttribute("data-scheme", "dark");
   await expect(preview).toHaveCSS("font-size", "17px");
-  await expect(main).toHaveCSS("color-scheme", "dark");
+  await expect(main).toHaveCSS("color-scheme", "light");
 });
 
 test("a template becomes a new action and coefficient edits require a fresh preview", async ({

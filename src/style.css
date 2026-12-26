@@ -25,7 +25,7 @@
 }
 
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
   font:
     17px/1.5 Rubik,
     system-ui,
@@ -957,6 +957,9 @@ dialog .picture img {
   margin-block-end: 0.8rem;
   padding: 1.1rem;
 }
+.split .stage button:not(:hover, .danger, .primary, .recipient-results *) {
+  background: var(--tint-strong);
+}
 .split .stage legend {
   margin-block-end: 0.3rem;
   font-size: 1.15em;
@@ -1379,10 +1382,11 @@ dialog .picture img {
   }
   .shell-member > .preferences {
     grid-area: 1 / 2;
-    max-width: 15rem;
+    max-width: 15.6rem;
   }
   .preferences > select {
-    max-width: 8rem;
+    flex: 1 1 6rem;
+    max-width: 9.7rem;
   }
   .shell-member > .member-status {
     grid-area: 2 / 1 / auto / -1;

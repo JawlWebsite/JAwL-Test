@@ -4,7 +4,7 @@ import type { Appearance } from "../core/types";
 export const options = {
   palette: ["forest", "earth", "ocean"],
   accent: ["matchPalette", "ochre", "plum"],
-  scheme: ["device", "light", "dark"],
+  scheme: ["dark", "light", "device"],
   typeface: ["sans", "serif"],
   textSize: ["standard", "largeText", "extraLarge"],
 } as const;

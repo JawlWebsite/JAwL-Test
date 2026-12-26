@@ -22,6 +22,8 @@ Second pass, the other screens in the style of the Spiral screen. Before and aft
 | Wallet and Votes when closed | A large panel with the leaf arm instead of a thin row |
 | Account photos, Founder queue, Welcome | The same lit panel |
 
+Third pass, colours. The dark green look of the Spiral screen is the default on every screen, and Light stays in the theme selector. Images are in `docs/screenshots/vr-1-dark/`, where `before-` is the earlier light default. Text on solid backgrounds measured at least 4.5:1 on every captured screen.
+
 Please check: the Spiral arrangement, the Rubik typeface, and the cream and green balance in light and dark. Try the Founder's palettes in Studio too.
 
 Limits: the illustrated icons and action photography of the reference images are still not reproduced, since they need artwork you approve. Wallet and Votes still start closed. The review text below describes the previous pass, which this one replaces visually.

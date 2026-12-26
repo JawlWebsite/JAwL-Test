@@ -43,7 +43,7 @@ function App() {
     [reset, setReset] = useState(false);
   const [page, setPage] = useState<Settings["public"]>();
   const lang = language ?? (page?.appearance?.language === "en" ? "en" : "he");
-  const scheme = theme ?? page?.appearance?.scheme ?? "device";
+  const scheme = theme ?? page?.appearance?.scheme ?? options.scheme[0];
   const [initialized, setInitialized] = useState(false);
   const [badLink, setBadLink] = useState(false);
   useEffect(() => {
