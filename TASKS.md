@@ -16,7 +16,7 @@ The Founder's six required improvements to the JAwL-Test upgrade plan. Hosted st
 - [ ] RC-H — Reopen JAwL-Test following docs/MAINTENANCE.md section 4, then the hosted smoke plan. Needs separate Founder approval.
 - [ ] RC-I (Claude Code, reserves 0053) — Registration fails at 0052 because the 0010 guard runs before Auth stores app metadata. Proposed fix in docs/proposals/0053_registration_guard.sql. Turn it into migration 0053 with tests against real Auth, then get separate approval to apply it. Blocks deploying register.
 - [ ] RC-J — Move the client and all four functions from the legacy anon and service_role keys to the new publishable and secret keys before Supabase retires them.
-- [ ] VR-1 — Visual redesign. Assigned to the second Claude, base f1241ed or later, on its own design branch. Scope and limits are in PROGRESS.md. Not started.
+- [ ] VR-1 (second Claude, base b4489d3, branch design/visual-redesign) — Visual redesign. Claimed 2026-12-26, in progress. Presentation in src/, src/style.css, public/, design documents and screenshots only. No migration reserved. Scope and limits are in PROGRESS.md.
 
 ## Walkthrough and demo
 
