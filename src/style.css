@@ -60,19 +60,21 @@
   --ink: light-dark(#1c352b, #e9f5ec);
   --muted: light-dark(#52675c, #a9c2b4);
   --paper: light-dark(#fffefa, #1a2c25);
-  --page: color-mix(
-    in srgb,
-    var(--green) 2%,
-    light-dark(#f8f4e6, #0f1a16)
-  );
+  --page: color-mix(in srgb, var(--green) 2%, light-dark(#f8f4e6, #0f1a16));
   --well: color-mix(in srgb, var(--green) 2%, light-dark(#fbf8ee, #14231d));
   --tint: color-mix(in srgb, var(--green) 11%, var(--paper));
   --tint-strong: color-mix(in srgb, var(--green) 19%, var(--paper));
   --line: color-mix(in srgb, var(--green) 17%, var(--paper));
   --field: color-mix(in srgb, var(--green) 52%, var(--paper));
   --danger: light-dark(#97331f, #ffb8a6);
-  --lift: 0 1px 2px light-dark(#14281f12, #0004),
+  --lift:
+    0 1px 2px light-dark(#14281f12, #0004),
     0 10px 30px -14px light-dark(#14281f38, #0008);
+  --glow: radial-gradient(
+    circle at 50% 50%,
+    light-dark(#eef3cf, #2a4632),
+    var(--tint) 72%
+  );
   --round: 1.4rem;
   --round-small: 0.8rem;
 }
@@ -539,7 +541,7 @@ main > details,
 .tab-panel > details,
 .report-columns > div > details,
 .founder-section > details,
-.personal-photos > details,
+.personal-photos > .stage > details,
 .information > details,
 .studio,
 .spiral,
@@ -557,7 +559,7 @@ main > details > summary,
 .tab-panel > details > summary,
 .report-columns > div > details > summary,
 .founder-section > details > summary,
-.personal-photos > details > summary,
+.personal-photos > .stage > details > summary,
 .information > details > summary {
   padding-block: 1.05rem;
 }
@@ -565,7 +567,7 @@ main > details[open],
 .tab-panel > details[open],
 .report-columns > div > details[open],
 .founder-section > details[open],
-.personal-photos > details[open],
+.personal-photos > .stage > details[open],
 .information > details[open] {
   padding-block-end: 1.1rem;
 }
@@ -583,6 +585,11 @@ article.card {
   border: 1px solid var(--line);
   background: var(--well);
   scroll-margin-block: 1rem;
+}
+/* On a glowing stage, records are plain paper so their text stays crisp. */
+.stage > article.card {
+  border-color: transparent;
+  background: var(--paper);
 }
 article.card > h3:first-child {
   margin-block-start: 0;
@@ -682,11 +689,7 @@ dialog .picture img {
   margin-block: 0.6rem;
   overflow: auto;
   border-radius: 1.1rem;
-  background: radial-gradient(
-    circle at 50% 50%,
-    light-dark(#eef3cf, #2a4632),
-    var(--tint) 72%
-  );
+  background: var(--glow);
 }
 .viewport[data-background="sky"] {
   background: linear-gradient(
@@ -808,6 +811,7 @@ dialog .picture img {
 }
 .welcome {
   justify-self: center;
+  background: var(--glow);
   max-width: 34rem;
   margin-block: 1.5rem;
   padding-block: 2rem;
@@ -837,66 +841,125 @@ dialog .picture img {
 }
 
 /* 8 · Member screens ------------------------------------------------------ */
+/* The Spiral screen's two parts, reused: a side column for the title and
+   figures, and a glowing stage for the content. */
+.stage {
+  min-width: 0;
+  padding: clamp(0.7rem, 1.6vw, 1.1rem);
+  border-radius: 1.1rem;
+  background: var(--glow);
+}
+.stage:empty {
+  display: none;
+}
+.stage > :first-child {
+  margin-block-start: 0;
+}
+.stage.stage > :last-child {
+  margin-block-end: 0;
+}
+.report-workspace,
+.personal-photos {
+  margin-block-end: 0.8rem;
+  padding: 1.3rem clamp(1rem, 2.2vw, 1.6rem);
+  border-radius: var(--round);
+  background: var(--paper);
+  box-shadow: var(--lift);
+}
+.personal-photos > h3 {
+  margin-block-start: 0;
+  font-size: 1.5em;
+}
 .report-intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 1rem;
-  align-items: center;
-  margin-block-end: 1.1rem;
+  position: relative;
 }
 .report-intro h2 {
-  margin: 0;
-  font-size: 1.9em;
+  margin-block-end: 0.4rem;
+  padding-inline-end: 2.6rem;
 }
 .report-intro p {
-  grid-column: 1;
-  max-width: 62ch;
-  margin: 0.35rem 0 0;
+  margin: 0;
   color: var(--muted);
+  font-size: 0.92em;
 }
 .report-mark {
-  grid-area: 1 / 2 / span 2;
-  width: 3.8rem;
+  position: absolute;
+  inset-block-start: -0.2rem;
+  inset-inline-end: 0;
+  width: 2.2rem;
   color: var(--green);
 }
-.report-summary {
-  display: grid;
-  grid-template-columns: 1.35fr 1fr;
-  gap: 0.8rem;
-  margin-block-end: 0.8rem;
-}
 .report-summary > div {
-  display: grid;
-  align-content: center;
-  gap: 0.15rem;
   min-width: 0;
-  padding: 1.05rem clamp(1rem, 2.2vw, 1.6rem);
-  border-radius: var(--round);
-  color: var(--paper);
-  background: var(--green);
-}
-.report-summary > div + div {
-  color: var(--ink);
-  background: var(--tint-strong);
 }
 .report-summary span {
-  font-size: 0.88em;
+  display: block;
 }
 .report-summary strong {
-  font-size: clamp(1.35rem, 3.4vw, 2.2rem);
+  display: block;
+  color: var(--accent);
+  font-size: 1.5em;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
-  line-height: 1.15;
 }
 .report-columns {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 1fr);
-  gap: 0.8rem;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 0 0.8rem;
   align-items: start;
 }
 .report-columns > div {
   min-width: 0;
+}
+.report-columns > div > :last-child {
+  margin-block-end: 0;
+}
+/* A closed tab invites a tap with the same arm the Spiral grows along. */
+.tab-panel > details > summary {
+  font-size: 1.5em;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+.tab-panel summary > .arm {
+  display: none;
+}
+.tab-panel > details:not([open]) {
+  padding-inline: 0;
+}
+.tab-panel > details:not([open]) > summary {
+  display: grid;
+  align-items: end;
+  min-height: 17rem;
+  padding: 1.3rem clamp(1rem, 2.2vw, 1.6rem);
+  overflow: hidden;
+  border-radius: var(--round);
+  background: var(--glow);
+}
+.tab-panel > details:not([open]) > summary::after {
+  inset-block: auto 1.75rem;
+  inset-inline-end: 1.6rem;
+}
+.tab-panel > details:not([open]) > summary > .arm {
+  inset: 0.5rem 0;
+  display: block;
+  width: 100%;
+  height: calc(100% - 1rem);
+}
+.tab-panel > details > summary:focus-visible {
+  outline-offset: -4px;
+}
+.split,
+.split > section {
+  min-width: 0;
+}
+.split .stage {
+  margin-block-end: 0.8rem;
+  padding: 1.1rem;
+}
+.split .stage legend {
+  margin-block-end: 0.3rem;
+  font-size: 1.15em;
 }
 .catalog-estimate > summary {
   font-size: 1.12em;
@@ -950,7 +1013,7 @@ dialog .picture img {
   background: var(--tint);
   box-shadow: inset 0 0 0 1px var(--green);
 }
-.transaction {
+.transaction.transaction {
   margin: 0;
   padding-block: 0.65rem;
   border-block-start: 1px solid var(--line);
@@ -1233,6 +1296,20 @@ dialog .picture img {
   .shell-member > .spiral > .metrics {
     grid-template-columns: 1fr;
   }
+  .report-workspace,
+  .split {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 0 1.6rem;
+    align-items: start;
+  }
+  .split > section {
+    display: contents;
+  }
+  .report-summary {
+    grid-template-columns: 1fr;
+    margin-block-start: 1.4rem;
+  }
   .founder-workspace {
     display: grid;
     grid-template-columns: 12.5rem minmax(0, 1fr);
@@ -1338,24 +1415,7 @@ dialog .picture img {
   }
   .report-columns {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-  .report-workspace {
-    display: flex;
-    flex-direction: column;
-  }
-  .report-summary {
-    order: 1;
-    gap: 0.6rem;
-  }
-  .report-intro h2 {
-    font-size: 1.6em;
-  }
-  .report-intro p {
-    font-size: 0.92em;
-  }
-  .report-mark {
-    width: 3rem;
+    gap: 0.8rem;
   }
   .metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));

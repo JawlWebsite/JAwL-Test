@@ -12,6 +12,16 @@ Branch `design/visual-redesign`. Screenshots are in `docs/screenshots/vr-1/`, wi
 | Founder workspace was one long page with links on top | A side menu on wide screens and a scrolling strip on phones and tablets |
 | Studio preview showed very large icons | The preview matches the real tabs |
 
+Second pass, the other screens in the style of the Spiral screen. Before and after images are in `docs/screenshots/vr-1-screens/`, and `before-` there means after the first pass. They replace the Report, Votes and Founder images in `docs/screenshots/vr-1/`.
+
+| Screen | Change |
+|---|---|
+| Report | Title and figures at the side, forms on the lit panel. On phones the figures come before the forms |
+| Wallet | Balance at the side, transfer and transactions on lit panels |
+| Votes | Proposals on the lit panel, full width |
+| Wallet and Votes when closed | A large panel with the leaf arm instead of a thin row |
+| Account photos, Founder queue, Welcome | The same lit panel |
+
 Please check: the Spiral arrangement, the Rubik typeface, and the cream and green balance in light and dark. Try the Founder's palettes in Studio too.
 
 Limits: the illustrated icons and action photography of the reference images are still not reproduced, since they need artwork you approve. Wallet and Votes still start closed. The review text below describes the previous pass, which this one replaces visually.

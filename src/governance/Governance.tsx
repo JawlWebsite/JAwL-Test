@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { Arm } from "../spiral/Seeds";
 import { useEffect, useState } from "react";
 import type { Screen } from "../core/types";
 import { C, sb, must } from "../api";
@@ -166,7 +167,9 @@ function Editor({ t, run, item }: Screen & { run: Run; item?: Proposal }) {
       ))}
       <div className="row">
         <button onClick={() => save(false)}>{t("saveDraft")}</button>
-        <button className="primary" onClick={() => save(true)}>{t("submitProposal")}</button>
+        <button className="primary" onClick={() => save(true)}>
+          {t("submitProposal")}
+        </button>
       </div>
     </details>
   );
@@ -221,9 +224,7 @@ function Item({
           {["published", "clarify", "rejected"].map((decision) => (
             <button
               key={decision}
-              className={
-                { published: "primary", rejected: "danger" }[decision]
-              }
+              className={{ published: "primary", rejected: "danger" }[decision]}
               onClick={() => {
                 if (confirm(t("sure")))
                   run("review_proposal", { p: r.id, decision, why });
@@ -390,24 +391,31 @@ export default function Governance({ t, admin }: Panel) {
   };
   return (
     <details>
-      <summary>{t("governance")}</summary>
+      <summary>
+        {t("governance")}
+        <Arm count={8} />
+      </summary>
       <fieldset disabled={busy}>
-        <button className="refresh" onClick={load}>{t("refreshNotices")}</button>
+        <button className="refresh" onClick={load}>
+          {t("refreshNotices")}
+        </button>
         {admin && rule && (
           <Policy t={t} rule={rule} run={run} key={rule.version} />
         )}
         <Editor t={t} run={run} />
         {error && <p role="alert">{t("error")}</p>}
-        {items.map((item) => (
-          <Item
-            key={item.id + item.state}
-            t={t}
-            admin={admin}
-            owner={owner}
-            item={item}
-            run={run}
-          />
-        ))}
+        <div className="stage">
+          {items.map((item) => (
+            <Item
+              key={item.id + item.state}
+              t={t}
+              admin={admin}
+              owner={owner}
+              item={item}
+              run={run}
+            />
+          ))}
+        </div>
       </fieldset>
     </details>
   );

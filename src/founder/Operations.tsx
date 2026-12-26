@@ -208,7 +208,7 @@ export function Operations({
     <section className="operations" aria-label={t("operationalQueue")}>
       <h3>{t("operationalQueue")}</h3>
       {failed && <p role="alert">{t("error")}</p>}
-      <div className="operations-grid">
+      <div className="operations-grid stage">
         {all.map((queue) => (
           <section data-queue={queue.key} className={"operations-card" + (queue.items.length ? " operations-active" : " operations-empty")} key={queue.key}>
             <h4>

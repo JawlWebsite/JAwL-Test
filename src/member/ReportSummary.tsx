@@ -18,7 +18,7 @@ export function ReportSummary({ t }: Screen) {
   const balance = wallet?.assets.find((asset) => asset.symbol === "JAwL")?.balance;
   const savings = wallet && Object.values(wallet.savings).reduce((sum, value) => sum + Number(value || 0), 0);
   if (!wallet || balance === undefined) return null;
-  return <div className="report-summary" aria-label={t("wallet")}>
+  return <div className="report-summary metrics" aria-label={t("wallet")}>
     <div><span>{t("wallet")}</span><strong><bdi>{balance}</bdi> JAwL</strong></div>
     {Number.isFinite(savings) && <div><span>{t("finalJoules")}</span><strong><bdi>{new Intl.NumberFormat(t("languageCode") === "he" ? "he-IL" : "en-US", { maximumFractionDigits: 0 }).format(savings!)}</bdi> J</strong></div>}
   </div>;

@@ -110,13 +110,15 @@ export function Home({ t, user }: AccountScreen) {
           {tab === "spiral" && <Spiral t={t} nav={nav} />}
           {visible("report") && (
             <div className="report-workspace" hidden={tab !== "report"}>
-              <header className="report-intro">
-                <svg className="report-mark" aria-hidden="true" viewBox="0 0 64 64" fill="none"><path d="M51 11C28 11 14 22 14 40c0 8 5 13 13 13 18 0 27-19 24-42Z" fill="currentColor" opacity=".2"/><path d="M51 11C28 11 14 22 14 40c0 8 5 13 13 13 18 0 27-19 24-42ZM18 48c8-12 16-19 27-26" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                <h2>{t("reportActivity")}</h2>
-                <p>{t("reportIntro")}</p>
-              </header>
-              {tab === "report" && <ReportSummary t={t} />}
-              <div className="report-columns">
+              <div className="side">
+                <header className="report-intro">
+                  <svg className="report-mark" aria-hidden="true" viewBox="0 0 64 64" fill="none"><path d="M51 11C28 11 14 22 14 40c0 8 5 13 13 13 18 0 27-19 24-42Z" fill="currentColor" opacity=".2"/><path d="M51 11C28 11 14 22 14 40c0 8 5 13 13 13 18 0 27-19 24-42ZM18 48c8-12 16-19 27-26" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                  <h2>{t("reportActivity")}</h2>
+                  <p>{t("reportIntro")}</p>
+                </header>
+                {tab === "report" && <ReportSummary t={t} />}
+              </div>
+              <div className="report-columns stage">
                 <div className="report-primary">
                   <Estimates t={t} primary />
                 </div>
@@ -165,8 +167,10 @@ export function Home({ t, user }: AccountScreen) {
             {m.status === "active" && tab === "account" && (
               <section className="personal-photos" aria-label={t("personalPhotos")}>
                 <h3>{t("personalPhotos")}</h3>
-                <Reports t={t} />
-                <Discoveries t={t} historyOnly />
+                <div className="stage">
+                  <Reports t={t} />
+                  <Discoveries t={t} historyOnly />
+                </div>
               </section>
             )}
             <RecoveryCodes key={user.id} t={t} />

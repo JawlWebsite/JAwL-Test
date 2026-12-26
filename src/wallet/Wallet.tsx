@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Copy, Language, Screen } from "../core/types";
 import { sb, must, C } from "../api";
+import { Arm } from "../spiral/Seeds";
 
 type Asset = {
   id: string;
@@ -56,9 +57,16 @@ function Send({
     showResults([]);
     select(undefined);
     try {
-      const response = await sb.rpc("find_recipient", { c: C, username_query: query });
+      const response = await sb.rpc("find_recipient", {
+        c: C,
+        username_query: query,
+      });
       if (response.error) {
-        message(response.error.message.includes("recipient search limit") ? "recipientSearchLimit" : "error");
+        message(
+          response.error.message.includes("recipient search limit")
+            ? "recipientSearchLimit"
+            : "error",
+        );
         return;
       }
       const result = response.data as Recipient[];
@@ -147,11 +155,18 @@ function Send({
           }}
         />
       </label>
-      <button disabled={query.trim().length < 3 || query.trim().length > 40} onClick={find}>
+      <button
+        disabled={query.trim().length < 3 || query.trim().length > 40}
+        onClick={find}
+      >
         {t("find")}
       </button>
       {results.length > 0 && (
-        <div className="recipient-results" role="group" aria-label={t("recipientResults")}>
+        <div
+          className="recipient-results"
+          role="group"
+          aria-label={t("recipientResults")}
+        >
           {results.map((person) => (
             <button
               type="button"
@@ -167,7 +182,8 @@ function Send({
       {to && (
         <>
           <p>
-            {t("recipientSelected")} · <bdi>{to.display_name}</bdi> · <bdi>@{to.username}</bdi>
+            {t("recipientSelected")} · <bdi>{to.display_name}</bdi> ·{" "}
+            <bdi>@{to.username}</bdi>
           </p>
           <label>
             {t("amount")}
@@ -240,70 +256,81 @@ export function Wallet({ t, sender }: Screen & { sender: string }) {
   }, []);
   return (
     <details>
-      <summary>{t("wallet")}</summary>
+      <summary>
+        {t("wallet")}
+        <Arm count={8} />
+      </summary>
       <button className="refresh" disabled={busy} onClick={() => load()}>
         {t("refreshWallet")}
       </button>
       {error && <p role="alert">{t("error")}</p>}
       {data && (
-        <>
+        <div className="split">
           {data.assets.map((asset) => (
             <section key={asset.id}>
-              <h3 className="balance">
-                {asset.balance} {asset.symbol}
-              </h3>
-              <p>
-                {t("earned")} · {asset.earned} {asset.symbol}
-              </p>
-              {asset.symbol === "JAwL" && asset.eligible && (
+              <div className="side">
+                <h3 className="balance">
+                  {asset.balance} {asset.symbol}
+                </h3>
                 <p>
-                  {t("power")} · {asset.balance}
+                  {t("earned")} · {asset.earned} {asset.symbol}
                 </p>
-              )}
+                {asset.symbol === "JAwL" && asset.eligible && (
+                  <p>
+                    {t("power")} · {asset.balance}
+                  </p>
+                )}
+              </div>
               {asset.transferable && (
-                <Send
-                  t={t}
-                  sender={sender}
-                  asset={asset}
-                  refresh={() => load()}
-                />
+                <div className="stage">
+                  <Send
+                    t={t}
+                    sender={sender}
+                    asset={asset}
+                    refresh={() => load()}
+                  />
+                </div>
               )}
             </section>
           ))}
-          <p>
-            {t("waiting")} · {data.pending} JAwL
-          </p>
-          {Object.entries(data.savings).map(([k, v]) => (
-            <p key={k}>
-              {t(k)} · {v} J
+          <div className="side">
+            <p>
+              {t("waiting")} · {data.pending} JAwL
             </p>
-          ))}
-          <h3>{t("transactions")}</h3>
-          {data.activity.map((x) => (
-            <p key={x.id} className="transaction">
-              #{x.id} · {new Date(x.created_at).toLocaleDateString()} ·{" "}
-              {t(x.type === "correction" ? "rewardCorrected" : x.type)}{" "}
-              <bdi>
-                {x.incoming ? "+" : "−"}
-                {x.amount} {x.symbol}
-              </bdi>
-              {x.counterparty && (
-                <>
-                  {" "}
-                  · <bdi>{x.counterparty[t("languageCode") as Language]}</bdi>
-                </>
-              )}
-            </p>
-          ))}
-          {!!data.activity.length && data.activity.length % 25 === 0 && (
-            <button
-              disabled={busy}
-              onClick={() => load(data.activity.at(-1)?.id)}
-            >
-              {t("more")}
-            </button>
-          )}
-        </>
+            {Object.entries(data.savings).map(([k, v]) => (
+              <p key={k}>
+                {t(k)} · {v} J
+              </p>
+            ))}
+          </div>
+          <div className="stage">
+            <h3>{t("transactions")}</h3>
+            {data.activity.map((x) => (
+              <p key={x.id} className="transaction">
+                #{x.id} · {new Date(x.created_at).toLocaleDateString()} ·{" "}
+                {t(x.type === "correction" ? "rewardCorrected" : x.type)}{" "}
+                <bdi>
+                  {x.incoming ? "+" : "−"}
+                  {x.amount} {x.symbol}
+                </bdi>
+                {x.counterparty && (
+                  <>
+                    {" "}
+                    · <bdi>{x.counterparty[t("languageCode") as Language]}</bdi>
+                  </>
+                )}
+              </p>
+            ))}
+            {!!data.activity.length && data.activity.length % 25 === 0 && (
+              <button
+                disabled={busy}
+                onClick={() => load(data.activity.at(-1)?.id)}
+              >
+                {t("more")}
+              </button>
+            )}
+          </div>
+        </div>
       )}
     </details>
   );

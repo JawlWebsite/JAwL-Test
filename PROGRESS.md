@@ -38,7 +38,9 @@ Branch `design/visual-redesign`, base `b4489d3`. **Not merged.** Presentation on
 - Rubik (Hebrew and Latin, 43 kB, SIL Open Font License, src/fonts) is served by the app itself and applies to the existing sans choice. Serif is unchanged.
 - The recovery screen is the existing form restyled. It was checked against supabase/functions/recover/handler.js: username, new password, single-use code and CAPTCHA. Nothing was added for Founder-assisted recovery.
 
-Verification, local and synthetic only: `npm test` 26/26, `npm run build` (existing chunk-size warning), PWA check, mocked Chromium 38/38 and demo tests 10/10, with no test changed. SQL, privilege and Deno suites were not run because no file they cover changed. No page errors or horizontal overflow in the captured screens. Not checked: hosted, native Windows, Safari, Firefox and real phones.
+- Second pass, at the Founder's request: the other screens follow the Spiral screen. Report and Wallet have their figures in a side column on wide screens. Report forms, wallet transfer and transactions, proposals, Account photos and the Founder queue sit on the Spiral's lit panel, and Welcome uses the same light. Closed Wallet and Votes show the leaf arm. On phones the Report figures now come before the forms instead of after them. Votes stays full width.
+
+Verification of the final code, local and synthetic only: `npm test` 26/26, `npm run build` (existing chunk-size warning), PWA check, mocked Chromium 38/38 and demo tests 10/10, with no test changed. SQL, privilege and Deno suites were not run because no file they cover changed. No page errors or horizontal overflow in the captured screens. Not checked: hosted, native Windows, Safari, Firefox and real phones.
 
 Open: Wallet and Votes still open on a closed section, because opening them directly is a behavior change listed under Walkthrough-operations. Next step: Founder visual review, then integration.
 
