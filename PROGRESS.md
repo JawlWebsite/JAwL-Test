@@ -30,7 +30,7 @@ State: JAwL-Test is at 0052 and closed, no Edge Function is deployed, and main i
 
 ### VR-1 visual redesign checkpoint · 2026-12-26
 
-Branch `design/visual-redesign`, base `b4489d3`. **Not merged.** Presentation only: no migration, Edge Function, SQL, `src/api.tsx`, text, request or hosted change.
+Branch `design/visual-redesign`, base `b4489d3`. **Approved by the Founder and merged into dev/reconciliation on 2026-12-26. Not deployed.** Presentation and the default color mode only: no migration, Edge Function, SQL, `src/api.tsx`, text, request or hosted change.
 
 - src/style.css is one ordered design system instead of three overlapping passes. Every shade derives from the Founder's palette, including the page background.
 - Photos sit along one growing Spiral arm drawn with the leaves of the JAwL mark (src/spiral/Seeds.tsx). Order, size, spacing, zoom, drag and pinch settings still apply. Photo positions therefore differ from before.
@@ -44,7 +44,7 @@ Branch `design/visual-redesign`, base `b4489d3`. **Not merged.** Presentation on
 
 Verification of the final code, local and synthetic only: `npm test` 26/26, `npm run build` (existing chunk-size warning), PWA check, mocked Chromium 38/38 and demo tests 10/10. One browser test was updated for the new default mode (preview dark then light, so it still proves that a preview does not change the live page). One demo run failed on 5-second click timeouts while three other suites ran beside it. Run alone it passed twice. SQL, privilege and Deno suites were not run because no file they cover changed. No page errors or horizontal overflow in the captured screens. Not checked: hosted, native Windows, Safari, Firefox and real phones.
 
-Open: Wallet and Votes still open on a closed section, because opening them directly is a behavior change listed under Walkthrough-operations. Next step: Founder visual review, then integration.
+Open: Wallet and Votes still open on a closed section, because opening them directly is a behavior change listed under Walkthrough-operations. Next step: none for VR-1. Check the published color mode in Studio when JAwL-Test reopens.
 
 ### Edge Functions verified, not yet deployed · 2026-12-25
 

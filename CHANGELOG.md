@@ -2,7 +2,7 @@
 
 ## 2026-12-26 · VR-1
 
-- Visual redesign on design/visual-redesign: one design system, a true spiral arm for photos, three button levels, clearer sections, a Founder side menu, a wide guest layout and a self-hosted Rubik typeface. Fixed oversized icons in the Studio preview. No behavior, text, data or server change. Awaiting Founder review.
+- Visual redesign on design/visual-redesign: one design system, a true spiral arm for photos, three button levels, clearer sections, a Founder side menu, a wide guest layout and a self-hosted Rubik typeface. Fixed oversized icons in the Studio preview. No text, data or server change. Approved by the Founder and merged.
 - At the Founder's request, gave Report, Wallet, Votes, Account photos, the Founder queue and Welcome the look of the Spiral screen: figures at the side where they fit and content on the same softly lit panel.
 - At the Founder's request, the dark green look of the Spiral screen is now the default where neither the visitor nor the published settings choose a mode. Light and Device settings stay available. A mode the Founder already published is kept. Two assertions about the default mode in tests/browser/auth.spec.ts were updated.
 

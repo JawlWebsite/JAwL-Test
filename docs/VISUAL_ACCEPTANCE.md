@@ -1,6 +1,6 @@
 # Visual acceptance
 
-## VR-1 · 2026-12-26 · awaiting Founder review
+## VR-1 · 2026-12-26 · approved by the Founder
 
 Branch `design/visual-redesign`. Screenshots are in `docs/screenshots/vr-1/`, with four matching `before-` images. They show synthetic demo data in local Chromium. The dark bar at the top belongs to the demo, not the app.
 
