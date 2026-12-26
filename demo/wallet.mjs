@@ -159,7 +159,7 @@ export function walletApi({ path, method, person, body, state, json, save }) {
     created_at: new Date().toISOString(),
   };
   transfers.push(row);
-  notify(state, target.id, "transfer", row.id);
+  notify(state, target.id, "transfer", row.id, row.created_at);
   save(state);
   return json(row.id);
 }

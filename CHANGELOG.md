@@ -1,5 +1,12 @@
 # JAwL development history
 
+## 2026-12-26 · Walkthrough-operations (branch, awaiting review)
+
+- Account opens on an overview: balance, unread notices, open requests, waiting reports and the latest six photos with their statuses.
+- Notices name their event and open the exact record. When the record is not certain, they open its section.
+- Wallet opens on the balance and Votes on a new proposal, with a button to the active votes.
+- Submission, photo publication and energy decisions show their own dates. Report filters start collapsed. Mixed numbers and units read correctly in Hebrew.
+
 ## 2026-12-26 · VR-1
 
 - Visual redesign on design/visual-redesign: one design system, a true spiral arm for photos, three button levels, clearer sections, a Founder side menu, a wide guest layout and a self-hosted Rubik typeface. Fixed oversized icons in the Studio preview. No text, data or server change. Approved by the Founder and merged.

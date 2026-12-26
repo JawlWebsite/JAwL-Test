@@ -46,6 +46,22 @@ Verification of the final code, local and synthetic only: `npm test` 26/26, `npm
 
 Open: Wallet and Votes still open on a closed section, because opening them directly is a behavior change listed under Walkthrough-operations. Next step: none for VR-1. Check the published color mode in Studio when JAwL-Test reopens.
 
+### Walkthrough-operations checkpoint · 2026-12-26
+
+Branch `design/walkthrough-operations`, base `5f61b2e`. **Not merged.** Implements the 2026-12-20 decision in docs/DECISIONS.md for the member side. No migration, Edge Function, `src/api.tsx` or hosted change.
+
+- src/member/Overview.tsx is the member overview. Photos load through the existing private Storage policy.
+- src/member/notices.ts finds a notice's record. Notices hold no record ID, but the server writes each one in the same transaction as its event, so both carry the identical time. Only one exact match counts. A clarification or rejection of a proposal, a closed vote and a record re-reviewed later have no matching time and open the section. Links to tabs the Founder hid are not shown. A new migration that writes notices outside the event's transaction would break exact links; a record ID column would remove that limit.
+- src/core/records.ts is the shared "open this record" helper, moved out of founder/Operations.tsx. It now waits for the tab to appear.
+- The leaf-arm panel for closed Wallet and Votes from VR-1 is gone, because neither starts closed anymore.
+- Demo events and their notices now share one time, as on the server.
+
+New functional labels, for Founder review: סקירה, יתרה, התראות שלא נקראו, בקשות פתוחות, דיווחים בהמתנה, הצבעות פעילות, החיסכון באנרגיה אושר, הוגש, קודי שחזור.
+
+Verification, local and synthetic only: tsc, `npm test` 26/26, build, PWA check, mocked Chromium 39/39 (one new) and demo 13/13 (three new in demo/overview.test.mjs). Three existing browser tests were adjusted because Wallet, Votes and the proposal form no longer need opening and the filters do. SQL, privilege and Deno suites were not run because no file they cover changed. Exact notice links were checked against the migrations by reading and in the demo, not against a real database. Not checked: hosted, Safari, Firefox and real phones.
+
+Next: Founder review, then merge into dev/reconciliation. After JAwL-Test reopens, check one approval notice and one transfer notice there.
+
 ### Edge Functions verified, not yet deployed · 2026-12-25
 
 The Founder approved function settings and deployment of photo, verify-proof and recover, with the Data API and register off. **Nothing is deployed yet:** the Supabase prompt for ALLOWED_ORIGIN timed out. Settings, checks and the next live test are in docs/REOPEN_JAWL_TEST.md.

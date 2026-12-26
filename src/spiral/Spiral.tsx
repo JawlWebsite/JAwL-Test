@@ -111,8 +111,15 @@ function Viewer({
     modal.current?.showModal();
   }, []);
   return (
-    <dialog ref={modal} className="photo-dialog" onClose={close} aria-label={t("sharedPhoto")}>
-      <button className="close" onClick={close}>{t("close")}</button>
+    <dialog
+      ref={modal}
+      className="photo-dialog"
+      onClose={close}
+      aria-label={t("sharedPhoto")}
+    >
+      <button className="close" onClick={close}>
+        {t("close")}
+      </button>
       <Picture item={item} large t={t} />
       {item.name && <RequestReview t={t} kind="photo" photo={item.key} />}
       {!item.name && item.assessment && <EnergyStatus item={item} t={t} />}
@@ -160,7 +167,11 @@ function Viewer({
   );
 }
 
-export function Spiral({ t, nav }: Screen & { nav?: Navigation }) {
+export function Spiral({
+  t,
+  nav,
+  open,
+}: Screen & { nav?: Navigation; open?: { key: string } }) {
   const [feed, set] = useState<Feed>();
   const [grid, toggle] = useState(nav?.layout === "grid"),
     [zoom, scale] = useState(nav?.scale ?? 1);
@@ -203,6 +214,16 @@ export function Spiral({ t, nav }: Screen & { nav?: Navigation }) {
     };
   }, []);
   const photos = feed?.photos ?? [];
+  // A notice can ask for one photo. Honor it once, when that photo is loaded.
+  const asked = useRef<string>(undefined);
+  useEffect(() => {
+    asked.current = open?.key;
+  }, [open]);
+  useEffect(() => {
+    if (!asked.current || !photos.some((p) => p.key === asked.current)) return;
+    view(asked.current);
+    asked.current = undefined;
+  }, [feed, open]);
   const item = photos.find((photo) => photo.key === selected);
 
   return (

@@ -466,7 +466,6 @@ test("wallet retains transfer key across a lost receipt", async ({ page }) => {
       : r.fulfill({ json: 21 });
   });
   await page.getByRole("button", { name: "Wallet", exact: true }).click();
-  await page.getByText("My wallet").click();
   await page.getByText("Refresh balance").click();
   await page.getByLabel("Recipient username or name").fill("dan");
   await page.getByText("Find recipient").click();
@@ -639,8 +638,6 @@ test("submit proposal and review frozen voting figures", async ({ page }) => {
     }),
   );
   await page.getByRole("button", { name: "Votes", exact: true }).click();
-  await page.getByText("Governance", { exact: true }).click();
-  await page.getByText("New proposal", { exact: true }).click();
   await page.getByLabel("Title", { exact: true }).fill("Garden");
   await page.getByLabel("Category", { exact: true }).fill("Local");
   await page.getByLabel("Proposal description").fill("Plant trees");
@@ -1386,6 +1383,7 @@ test("personal gallery scopes date, category and consent before paging", async (
   await page.getByRole("button", { name: "Report", exact: true }).click();
   await page.getByText("My reports · 25", { exact: true }).click();
   await page.getByText("Older reports").click();
+  await page.getByText("Filter photos and reports", { exact: true }).click();
   await expect(
     page.getByText("Private proof number 25", { exact: true }),
   ).toBeVisible();
@@ -1451,7 +1449,6 @@ test("Founder publishes only voting policy arguments and validates strict thresh
     return r.fulfill({ json: 3 });
   });
   await page.getByRole("button", { name: "Votes", exact: true }).click();
-  await page.getByText("Governance", { exact: true }).click();
   await page.getByText("Voting policy · v2").click();
   const panel = page
     .locator("details")
@@ -2389,4 +2386,75 @@ test("Founder can switch between guided and advanced editing without losing inpu
     editor.getByRole("button", { name: "חישוב אומדן", exact: true }),
   ).toBeVisible();
   await expect(editor.getByRole("status")).toContainText("5040000 J");
+});
+
+test("a notice links to a record only on an exact match and skips hidden tabs", async ({
+  page,
+}) => {
+  await founder(page);
+  const at = "2026-12-20T10:00:00.123456+00:00";
+  const nearby = "2026-12-20T10:00:00.123457+00:00";
+  await page.route("**/rpc/read_config", (r) =>
+    r.fulfill({
+      json: {
+        public: {
+          navigation: {
+            home: "spiral",
+            layout: "spiral",
+            scale: 1,
+            tabs: ["spiral", "governance", "account", "wallet"].map((id) => ({
+              id,
+              icon: "x",
+              label: { en: id, he: id },
+              visible: id !== "wallet",
+            })),
+          },
+        },
+      },
+    }),
+  );
+  const notice = (id: string, kind: string, created_at: string) => ({
+    id,
+    kind,
+    created_at,
+    read_at: at,
+  });
+  await page.route("**/rest/v1/notifications?*", (r) =>
+    r.fulfill({
+      json: [
+        notice("exact", "voting", at),
+        notice("near", "published", nearby),
+        notice("hidden", "transfer", at),
+        notice("plain", "active", at),
+      ],
+    }),
+  );
+  await page.route("**/rest/v1/proposals?*", (r) =>
+    r.fulfill({
+      json: [
+        {
+          id: "p1",
+          title: "Shade cloth",
+          category: "Garden",
+          state: "published",
+          author: "owner",
+          published_at: at,
+          opened_at: at,
+          voting_policies: { version: 1, model: "linear" },
+        },
+      ],
+    }),
+  );
+  await page.evaluate(() => window.dispatchEvent(new Event("reports-change")));
+  await page.reload();
+  await page.locator(".notices > summary").click();
+  const rows = page.locator(".notice");
+  await expect(rows).toHaveCount(4);
+  await expect(rows.nth(0).getByRole("button")).toHaveText("Shade cloth");
+  // One microsecond apart is a different event, so only the section is offered.
+  await expect(rows.nth(1).getByRole("button")).toHaveText("Governance");
+  await expect(rows.nth(2).getByRole("button")).toHaveCount(0);
+  await expect(rows.nth(3).getByRole("button")).toHaveCount(0);
+  await rows.nth(0).getByRole("button").click();
+  await expect(page.locator("#proposal-p1")).toBeInViewport();
 });

@@ -246,9 +246,13 @@ export function governanceApi({
     }
     row.state = decision;
     row.reason = why ?? row.reason;
+    const at = new Date().toISOString();
+    if (decision === "published") row.published_at = at;
     if (decision === "voting") {
-      for (const member of people) notify(state, member.id, "voting", row.id);
-    } else notify(state, row.author, decision, row.id);
+      row.opened_at = at;
+      for (const member of people)
+        notify(state, member.id, "voting", row.id, at);
+    } else notify(state, row.author, decision, row.id, at);
     return commit(null);
   }
   if (endpoint === "track_decision") {

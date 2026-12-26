@@ -2,6 +2,7 @@ import { AssessmentList } from "./Assessment";
 import { useEffect, useState } from "react";
 import { C, must, sb } from "../api";
 import type { Screen } from "../core/types";
+import { Dates } from "../member/Dates";
 import { ProofViewer } from "./ProofViewer";
 import { Evidence } from "./Reports";
 
@@ -20,8 +21,13 @@ type Original = {
     points: string | null;
     why: string;
     policy: number | null;
+    reviewed_at?: string;
   } | null;
-  discovery_publications?: { approved: boolean; reason: string } | null;
+  discovery_publications?: {
+    approved: boolean;
+    reason: string;
+    decided_at?: string;
+  } | null;
   discovery_withdrawals: { withdrawn_at: string } | null;
 };
 const changed = "discovery-policy";
@@ -160,7 +166,7 @@ export function Discoveries({
           sb
             .from("discoveries")
             .select(
-              "id,photo_key,proof,description,submitted_at,share_members,share_guests,discovery_energy(outcome,joules::text,points::text,why,policy),discovery_publications(approved,reason),discovery_withdrawals(withdrawn_at)",
+              "id,photo_key,proof,description,submitted_at,share_members,share_guests,discovery_energy(outcome,joules::text,points::text,why,policy,reviewed_at),discovery_publications(approved,reason,decided_at),discovery_withdrawals(withdrawn_at)",
             )
             .eq("community_id", C)
             .eq("contributor", owner)
@@ -208,7 +214,7 @@ export function Discoveries({
       )}
       {(error || failed) && <p role="alert">{t("error")}</p>}
       {items.map((row) => (
-        <article key={row.id} className="card">
+        <article key={row.id} data-record={row.id} className="card">
           {row.discovery_energy ? (
             <>
               <strong>
@@ -244,7 +250,26 @@ export function Discoveries({
               · <bdi>{row.discovery_publications.reason}</bdi>
             </p>
           )}
-          <p>{new Date(row.submitted_at).toLocaleString()}</p>
+          <Dates
+            t={t}
+            steps={[
+              ["submittedOn", row.submitted_at],
+              [
+                row.discovery_publications?.approved === false
+                  ? "discoveryDeclined"
+                  : "discoveryShared",
+                row.discovery_publications?.decided_at,
+              ],
+              [
+                row.discovery_energy?.outcome === "approved"
+                  ? "energyApproved"
+                  : row.discovery_energy?.outcome === "rejected"
+                    ? "energyRejected"
+                    : "energyUndetermined",
+                row.discovery_energy?.reviewed_at,
+              ],
+            ]}
+          />
           <p dir="auto">{row.description}</p>
           <button
             aria-expanded={opened === row.id}
@@ -366,7 +391,11 @@ function PhotoDecision({ t, row }: Screen & { row: Original }) {
         >
           {t("publishDiscoveryPhoto")}
         </button>
-        <button className="danger" disabled={!why.trim()} onClick={() => review(false)}>
+        <button
+          className="danger"
+          disabled={!why.trim()}
+          onClick={() => review(false)}
+        >
           {t("declineDiscoveryPhoto")}
         </button>
       </fieldset>

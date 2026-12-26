@@ -7,6 +7,7 @@ import { Questions, type Answers, type Question } from "./Questions";
 import { useEffect, useState } from "react";
 import { C, must, sb } from "../api";
 import type { Screen, Language, Copy } from "../core/types";
+import { Dates } from "../member/Dates";
 
 const bucket = "jawl-proof";
 const refresh = () => window.dispatchEvent(new Event("reports-change"));
@@ -226,6 +227,7 @@ type Report = {
   proof: string;
   description: string;
   submitted_at: string;
+  reviewed_at?: string | null;
   version: number;
   note: string;
   reply: string;
@@ -330,14 +332,28 @@ function Review({
     refresh();
   }
   return (
-    <article id={admin ? "report-" + r.id : undefined} className="card">
+    <article
+      id={admin ? "report-" + r.id : undefined}
+      data-record={r.id}
+      className="card"
+    >
       <strong>
         {d.name[lang]} · {t(r.status)}
       </strong>
       <p>
-        {r.profiles.display_name} · {new Date(r.submitted_at).toLocaleString()}{" "}
-        · v{r.version}
+        {r.profiles.display_name} · v{r.version}
       </p>
+      <Dates
+        t={t}
+        steps={[
+          ["submittedOn", r.submitted_at],
+          ["discoveryShared", r.photo_approved && r.reviewed_at],
+          [
+            r.status === "approved" ? "energyApproved" : r.status,
+            r.status !== "pending" && r.reviewed_at,
+          ],
+        ]}
+      />
       {!!matches && (
         <p role="alert">
           <strong>
@@ -361,7 +377,10 @@ function Review({
       <p>{r.description}</p>
       {d.fields.map((f) => (
         <p key={f.key}>
-          {f.label[lang]} · {r.inputs[f.key]} {f.unit}
+          {f.label[lang]} ·{" "}
+          <bdi dir="ltr">
+            {r.inputs[f.key]} {f.unit}
+          </bdi>
           {f.entryUnit && (
             <small>
               {" "}
@@ -389,12 +408,17 @@ function Review({
           {t(d.rounding === "down" ? "floorPoint" : "nearestPoint")}
         </p>
       </details>
-      <p dir="ltr">
-        {r.estimate.joules} J · {r.estimate.points} JAwL
+      <p>
+        <bdi dir="ltr">
+          {r.estimate.joules} J · {r.estimate.points} JAwL
+        </bdi>
       </p>
       {r.status === "approved" && (
         <strong>
-          {t("approved")} · {r.approved_j} J · {r.points} JAwL
+          {t("approved")} ·{" "}
+          <bdi dir="ltr">
+            {r.approved_j} J · {r.points} JAwL
+          </bdi>
         </strong>
       )}
       {r.note && <p>{r.note}</p>}
@@ -517,7 +541,6 @@ function GalleryFilters({
       }}
     >
       <fieldset>
-        <legend>{t("galleryFilter")}</legend>
         <label>
           {t("reportState")}
           <select
@@ -674,12 +697,13 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
     };
   }, [admin, filters, page, lang]);
   return (
-    <details className={admin ? "report-queue" : undefined}>
+    <details className={admin ? "report-queue" : "my-reports"}>
       <summary>
         {t(admin ? "reviewQueue" : "myReports")} · {total}
       </summary>
       {!admin && (
-        <>
+        <details className="gallery-filters">
+          <summary>{t("galleryFilter")}</summary>
           <GalleryFilters
             t={t}
             apply={(next) => {
@@ -687,7 +711,7 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
               go(0);
             }}
           />
-        </>
+        </details>
       )}
       <div className="row">
         {page > 0 && (
@@ -697,8 +721,10 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
         )}
         {(!admin || total > pageSize) && !loading && !failed && (
           <span role="status">
-            {rows.length ? page * pageSize + 1 : 0}–
-            {page * pageSize + rows.length} / {total}
+            <bdi dir="ltr">
+              {rows.length ? page * pageSize + 1 : 0}–
+              {page * pageSize + rows.length} / {total}
+            </bdi>
           </span>
         )}
         {(page + 1) * pageSize < total && (

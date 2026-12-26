@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { C, must, sb } from "../api";
 import type { Screen } from "../core/types";
+import { openRecord } from "../core/records";
 
 type Work = { id: string; label: string; target?: string; panel?: string };
 type Queue = { key: string; items: Work[]; selector: string; prefix: string };
@@ -16,27 +17,6 @@ const glyphs: Record<string, string> = {
 
 function QueueIcon({ name }: { name: string }) {
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={glyphs[name]} /></svg>;
-}
-
-function openRecord(selector: string, id: string) {
-  const queue = document.querySelector(selector);
-  if (queue instanceof HTMLDetailsElement) queue.open = true;
-  const until = Date.now() + 3000;
-  function focusRecord() {
-    const record = document.getElementById(id);
-    if (!record && Date.now() < until) {
-      setTimeout(focusRecord, 50);
-      return;
-    }
-    if (!record) return;
-    const panel = record.closest("details");
-    if (panel instanceof HTMLDetailsElement) panel.open = true;
-    record.scrollIntoView({ behavior: "smooth", block: "start" });
-    (record.querySelector("button,summary,select") as HTMLElement | null)?.focus({
-      preventScroll: true,
-    });
-  }
-  focusRecord();
 }
 
 export function Operations({

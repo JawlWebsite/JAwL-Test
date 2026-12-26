@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { Arm } from "../spiral/Seeds";
+import { openRecord } from "../core/records";
 import { useEffect, useState } from "react";
 import type { Screen } from "../core/types";
 import { C, sb, must } from "../api";
@@ -148,7 +148,7 @@ function Editor({ t, run, item }: Screen & { run: Run; item?: Proposal }) {
     run("propose", { ...draft, c: C, submit }, () => edit(blank()));
   }
   return (
-    <details>
+    <details open={!item || undefined}>
       <summary>{t(item ? "editProposal" : "newProposal")}</summary>
       {(["title", "category", "description", "rationale"] as const).map((k) => (
         <label key={k}>
@@ -259,14 +259,18 @@ function Item({
       {score && (
         <>
           <p>
-            {t("deadline")} · {new Date(r.deadline).toLocaleString()}
+            {t("deadline")} ·{" "}
+            <bdi dir="ltr">{new Date(r.deadline).toLocaleString()}</bdi>
           </p>
           <p>
             {t("threshold")} <bdi dir="ltr">&gt; {rule.threshold}%</bdi> ·{" "}
             {t("quorum")} <bdi dir="ltr">≥ {rule.quorum}%</bdi>
           </p>
           <p>
-            {t("yourWeight")} · {score.mine} / {score.total}
+            {t("yourWeight")} ·{" "}
+            <bdi dir="ltr">
+              {score.mine} / {score.total}
+            </bdi>
           </p>
           <p>
             {t("forVote")} {score.yes} · {t("againstVote")} {score.no} ·{" "}
@@ -389,34 +393,46 @@ export default function Governance({ t, admin }: Panel) {
       working(false);
     }
   };
+  const voting = items.filter((x) => x.state === "voting");
   return (
-    <details>
-      <summary>
-        {t("governance")}
-        <Arm count={8} />
-      </summary>
+    <section className="governance">
+      <h2>{t("governance")}</h2>
       <fieldset disabled={busy}>
         <button className="refresh" onClick={load}>
           {t("refreshNotices")}
         </button>
+        {!!voting.length && (
+          <button
+            className="refresh"
+            onClick={() =>
+              openRecord(".governance", "proposal-" + voting[0].id)
+            }
+          >
+            {t("activeVotes")} · {voting.length}
+          </button>
+        )}
         {admin && rule && (
           <Policy t={t} rule={rule} run={run} key={rule.version} />
         )}
-        <Editor t={t} run={run} />
         {error && <p role="alert">{t("error")}</p>}
-        <div className="stage">
-          {items.map((item) => (
-            <Item
-              key={item.id + item.state}
-              t={t}
-              admin={admin}
-              owner={owner}
-              item={item}
-              run={run}
-            />
-          ))}
+        <div className="proposals">
+          <Editor t={t} run={run} />
+          <div className="stage">
+            {[...voting, ...items.filter((x) => x.state !== "voting")].map(
+              (item) => (
+                <Item
+                  key={item.id + item.state}
+                  t={t}
+                  admin={admin}
+                  owner={owner}
+                  item={item}
+                  run={run}
+                />
+              ),
+            )}
+          </div>
         </div>
       </fieldset>
-    </details>
+    </section>
   );
 }

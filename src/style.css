@@ -538,7 +538,7 @@ details[open] > :last-child {
 }
 /* A section that stands alone on the page is a card, open or closed. */
 main > details,
-.tab-panel > details,
+.tab-panel > section,
 .report-columns > div > details,
 .founder-section > details,
 .personal-photos > .stage > details,
@@ -556,7 +556,6 @@ main > details,
   box-shadow: var(--lift);
 }
 main > details > summary,
-.tab-panel > details > summary,
 .report-columns > div > details > summary,
 .founder-section > details > summary,
 .personal-photos > .stage > details > summary,
@@ -564,7 +563,6 @@ main > details > summary,
   padding-block: 1.05rem;
 }
 main > details[open],
-.tab-panel > details[open],
 .report-columns > div > details[open],
 .founder-section > details[open],
 .personal-photos > .stage > details[open],
@@ -610,6 +608,23 @@ article.card > p {
   padding-block: 0.6rem;
   border-block-start: 1px solid var(--line);
   color: var(--muted);
+}
+.notice > :first-child {
+  flex: 1 1 14rem;
+}
+.notice strong {
+  font-weight: inherit;
+}
+.notice time {
+  display: block;
+  font-size: 0.85em;
+  font-weight: 450;
+}
+.notice-link {
+  max-width: 22rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .notice[data-unread] {
   color: var(--ink);
@@ -915,39 +930,102 @@ dialog .picture img {
 .report-columns > div > :last-child {
   margin-block-end: 0;
 }
-/* A closed tab invites a tap with the same arm the Spiral grows along. */
-.tab-panel > details > summary {
-  font-size: 1.5em;
-  font-weight: 650;
-  letter-spacing: -0.015em;
+.tab-panel > section {
+  padding-block: 1.3rem 1.1rem;
 }
-.tab-panel summary > .arm {
-  display: none;
-}
-.tab-panel > details:not([open]) {
-  padding-inline: 0;
-}
-.tab-panel > details:not([open]) > summary {
+/* Proposals sit on the stage. Writing one stays beside them where there is room. */
+.proposals {
   display: grid;
-  align-items: end;
-  min-height: 17rem;
-  padding: 1.3rem clamp(1rem, 2.2vw, 1.6rem);
-  overflow: hidden;
-  border-radius: var(--round);
-  background: var(--glow);
+  gap: 0.8rem;
+  align-items: start;
 }
-.tab-panel > details:not([open]) > summary::after {
-  inset-block: auto 1.75rem;
-  inset-inline-end: 1.6rem;
+.proposals > * {
+  min-width: 0;
 }
-.tab-panel > details:not([open]) > summary > .arm {
-  inset: 0.5rem 0;
-  display: block;
+.proposals > details {
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+  padding-inline: 1.1rem;
+}
+.overview > .stage > h3 {
+  margin-block-end: 0.8rem;
+}
+.overview .metrics > button {
+  margin: 0;
+  padding: 0.7rem 0.95rem;
+  border-radius: 1rem;
+  font-size: 0.88em;
+  color: inherit;
+  font-weight: inherit;
+  text-align: start;
+}
+/* Titles and categories are short. The two texts below them are not. */
+.governance label:nth-of-type(-n + 2) > textarea {
+  min-height: 46px;
+}
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 7.5rem), 1fr));
+  gap: 0.7rem;
+  margin: 0 0 0.8rem;
+  padding: 0;
+  list-style: none;
+}
+.thumbs button {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
   width: 100%;
-  height: calc(100% - 1rem);
+  height: 100%;
+  margin: 0;
+  padding: 0.5rem 0.5rem 0.8rem;
+  border-radius: 1.1rem;
+  color: var(--ink);
+  background: var(--paper);
+  font-size: 0.88em;
+  font-weight: 450;
+  line-height: 1.35;
+  text-align: start;
 }
-.tab-panel > details > summary:focus-visible {
-  outline-offset: -4px;
+.thumbs :is(img, .thumb-empty) {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin-block-end: 0.35rem;
+  border-radius: 0.8rem;
+  object-fit: cover;
+  background: var(--tint);
+}
+.thumbs strong {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--green);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.thumbs button > :is(strong, span, time) {
+  margin-inline: 0.3rem;
+}
+.thumbs time {
+  color: var(--muted);
+}
+.dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.4rem;
+  margin-block: 0.5rem;
+}
+.dates dt {
+  color: var(--muted);
+  font-size: 0.82em;
+}
+.dates dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.gallery-filters {
+  border: 0;
 }
 .split,
 .split > section {
@@ -1033,6 +1111,11 @@ dialog .picture img {
 }
 [dir="rtl"] .support-bar {
   background-position: right;
+}
+[data-record],
+.overview,
+.tab-panel > section {
+  scroll-margin-block: 1rem;
 }
 .recoveryCodes {
   padding-block: 1rem;
@@ -1300,6 +1383,7 @@ dialog .picture img {
     grid-template-columns: 1fr;
   }
   .report-workspace,
+  .overview,
   .split {
     display: grid;
     grid-template-columns: 15rem minmax(0, 1fr);
@@ -1308,6 +1392,12 @@ dialog .picture img {
   }
   .split > section {
     display: contents;
+  }
+  .overview .metrics {
+    grid-template-columns: 1fr;
+  }
+  .proposals:not(:has(> .stage:empty)) {
+    grid-template-columns: 21rem minmax(0, 1fr);
   }
   .report-summary {
     grid-template-columns: 1fr;

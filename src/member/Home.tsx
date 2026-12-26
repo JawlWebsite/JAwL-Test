@@ -10,6 +10,9 @@ import { Discoveries } from "../energy/Discovery";
 import { Reports } from "../energy/Reports";
 import { Estimates } from "../energy/Designer";
 import { ReportSummary } from "./ReportSummary";
+import { Overview } from "./Overview";
+import type { Place } from "./notices";
+import { openRecord } from "../core/records";
 import { useEffect, useState } from "react";
 import { Welcome } from "./Welcome";
 import { Finish } from "../auth/Forms";
@@ -18,6 +21,8 @@ import { sb, C, here, must } from "../api";
 import type { AccountScreen, Membership } from "../core/types";
 export function Home({ t, user }: AccountScreen) {
   const [selected, selectTab] = useState<ModuleId | "founder">();
+  const [photo, openPhoto] = useState<{ key: string }>();
+  const [counts, count] = useState<{ unread: number; requests: number }>();
   const [settings, setSettings] = useState<Settings>({});
   const [m, setM] = useState<Membership | null | undefined>(undefined),
     [msg, setMsg] = useState(""),
@@ -66,7 +71,24 @@ export function Home({ t, user }: AccountScreen) {
           : nav.home;
   const visible = (id: ModuleId) =>
     nav.tabs.some((x) => x.id === id && x.visible);
-  const out = <button className="signout" onClick={() => sb.auth.signOut()}>{t("out")}</button>;
+  function follow({ tab: target, list, record, photo }: Place) {
+    const allowed =
+      !target ||
+      (target === "founder"
+        ? m?.role === "founder" && aal === "aal2"
+        : visible(target));
+    if (!allowed) return;
+    return () => {
+      if (target) selectTab(target);
+      openPhoto(photo ? { key: photo } : undefined);
+      if (list) openRecord(list, record);
+    };
+  }
+  const out = (
+    <button className="signout" onClick={() => sb.auth.signOut()}>
+      {t("out")}
+    </button>
+  );
   if (m === null)
     return (
       <>
@@ -84,7 +106,9 @@ export function Home({ t, user }: AccountScreen) {
     );
   return (
     <>
-      <h2 className="member-status" data-status={m?.status}>{m && t(m.status)}</h2>
+      <h2 className="member-status" data-status={m?.status}>
+        {m && t(m.status)}
+      </h2>
       {m?.status === "active" && (
         <>
           <Tabs
@@ -92,6 +116,7 @@ export function Home({ t, user }: AccountScreen) {
             lang={language}
             current={tab}
             choose={(id) => {
+              openPhoto(undefined);
               selectTab(id);
             }}
           />
@@ -107,12 +132,30 @@ export function Home({ t, user }: AccountScreen) {
           {m.role === "founder" && aal === "aal2" && tab === "founder" && (
             <Founder t={t} />
           )}
-          {tab === "spiral" && <Spiral t={t} nav={nav} />}
+          {tab === "spiral" && <Spiral t={t} nav={nav} open={photo} />}
           {visible("report") && (
             <div className="report-workspace" hidden={tab !== "report"}>
               <div className="side">
                 <header className="report-intro">
-                  <svg className="report-mark" aria-hidden="true" viewBox="0 0 64 64" fill="none"><path d="M51 11C28 11 14 22 14 40c0 8 5 13 13 13 18 0 27-19 24-42Z" fill="currentColor" opacity=".2"/><path d="M51 11C28 11 14 22 14 40c0 8 5 13 13 13 18 0 27-19 24-42ZM18 48c8-12 16-19 27-26" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                  <svg
+                    className="report-mark"
+                    aria-hidden="true"
+                    viewBox="0 0 64 64"
+                    fill="none"
+                  >
+                    <path
+                      d="M51 11C28 11 14 22 14 40c0 8 5 13 13 13 18 0 27-19 24-42Z"
+                      fill="currentColor"
+                      opacity=".2"
+                    />
+                    <path
+                      d="M51 11C28 11 14 22 14 40c0 8 5 13 13 13 18 0 27-19 24-42ZM18 48c8-12 16-19 27-26"
+                      stroke="currentColor"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
                   <h2>{t("reportActivity")}</h2>
                   <p>{t("reportIntro")}</p>
                 </header>
@@ -146,15 +189,33 @@ export function Home({ t, user }: AccountScreen) {
           )}
         </>
       )}
+      {m?.status === "active" &&
+        tab === "account" &&
+        (m.role !== "founder" || aal === "aal2") && (
+          <Overview
+            t={t}
+            unread={counts?.unread}
+            requests={counts?.requests}
+            can={visible}
+            go={selectTab}
+          >
+            <Reports t={t} />
+            <Discoveries t={t} historyOnly />
+          </Overview>
+        )}
       {m && (
         <Safety
           t={t}
           active={m.status === "active"}
           admin={m.role === "founder" && aal === "aal2"}
+          follow={follow}
+          counted={(unread, requests) => count({ unread, requests })}
         />
       )}
       {m?.status === "active" && settings.members?.announcement && (
-        <p className="card announcement">{settings.members.announcement[language]}</p>
+        <p className="card announcement">
+          {settings.members.announcement[language]}
+        </p>
       )}
       {m?.status === "pending" && (
         <button onClick={() => load().catch(fail)}>{t("refresh")}</button>
@@ -164,15 +225,6 @@ export function Home({ t, user }: AccountScreen) {
         (m.status !== "active" || tab === "account") &&
         (m.role !== "founder" || aal === "aal2") && (
           <>
-            {m.status === "active" && tab === "account" && (
-              <section className="personal-photos" aria-label={t("personalPhotos")}>
-                <h3>{t("personalPhotos")}</h3>
-                <div className="stage">
-                  <Reports t={t} />
-                  <Discoveries t={t} historyOnly />
-                </div>
-              </section>
-            )}
             <RecoveryCodes key={user.id} t={t} />
             {settings.methods?.google && (
               <button

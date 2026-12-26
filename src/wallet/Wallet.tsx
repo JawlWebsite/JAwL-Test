@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Copy, Language, Screen } from "../core/types";
 import { sb, must, C } from "../api";
-import { Arm } from "../spiral/Seeds";
 
 type Asset = {
   id: string;
@@ -255,11 +254,8 @@ export function Wallet({ t, sender }: Screen & { sender: string }) {
     return () => window.removeEventListener("reports-change", refresh);
   }, []);
   return (
-    <details>
-      <summary>
-        {t("wallet")}
-        <Arm count={8} />
-      </summary>
+    <section className="wallet">
+      <h2>{t("wallet")}</h2>
       <button className="refresh" disabled={busy} onClick={() => load()}>
         {t("refreshWallet")}
       </button>
@@ -270,10 +266,15 @@ export function Wallet({ t, sender }: Screen & { sender: string }) {
             <section key={asset.id}>
               <div className="side">
                 <h3 className="balance">
-                  {asset.balance} {asset.symbol}
+                  <bdi dir="ltr">
+                    {asset.balance} {asset.symbol}
+                  </bdi>
                 </h3>
                 <p>
-                  {t("earned")} · {asset.earned} {asset.symbol}
+                  {t("earned")} ·{" "}
+                  <bdi dir="ltr">
+                    {asset.earned} {asset.symbol}
+                  </bdi>
                 </p>
                 {asset.symbol === "JAwL" && asset.eligible && (
                   <p>
@@ -295,21 +296,26 @@ export function Wallet({ t, sender }: Screen & { sender: string }) {
           ))}
           <div className="side">
             <p>
-              {t("waiting")} · {data.pending} JAwL
+              {t("waiting")} · <bdi dir="ltr">{data.pending} JAwL</bdi>
             </p>
             {Object.entries(data.savings).map(([k, v]) => (
               <p key={k}>
-                {t(k)} · {v} J
+                {t(k)} · <bdi dir="ltr">{v} J</bdi>
               </p>
             ))}
           </div>
           <div className="stage">
             <h3>{t("transactions")}</h3>
             {data.activity.map((x) => (
-              <p key={x.id} className="transaction">
-                #{x.id} · {new Date(x.created_at).toLocaleDateString()} ·{" "}
+              <p
+                key={x.id}
+                className="transaction"
+                data-record={"transaction-" + x.id}
+              >
+                <bdi dir="ltr">#{x.id}</bdi> ·{" "}
+                <bdi>{new Date(x.created_at).toLocaleDateString()}</bdi> ·{" "}
                 {t(x.type === "correction" ? "rewardCorrected" : x.type)}{" "}
-                <bdi>
+                <bdi dir="ltr">
                   {x.incoming ? "+" : "−"}
                   {x.amount} {x.symbol}
                 </bdi>
@@ -332,6 +338,6 @@ export function Wallet({ t, sender }: Screen & { sender: string }) {
           </div>
         </div>
       )}
-    </details>
+    </section>
   );
 }

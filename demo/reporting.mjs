@@ -272,7 +272,7 @@ export function reportApi({
         points,
         photo_approved: body.allow_photo === true && row.share_members,
       });
-    notify(state, row.contributor, row.status, row.id);
+    notify(state, row.contributor, row.status, row.id, row.reviewed_at);
     save(state);
     return json(points);
   }
