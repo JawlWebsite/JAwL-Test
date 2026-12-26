@@ -90,3 +90,53 @@ The current checkpoint addresses functional walkthrough blockers only. Founder r
 - Assisted recovery v2 is deferred from this release.
 - For JAwL-Test only, an encrypted export plus a tested local restore replaces the provider backup before the 0006 upgrade. The project holds synthetic accounts only. Real community data still requires the complete backup procedure.
 - The Founder states that neither JAwL-Test nor JAwLive holds real data. JAwLive therefore no longer has to stay untouched. This plan includes no work on JAwLive, and hosted changes still need explicit approval for the named target.
+
+## Founder delegation rules · 2026-12-25 · approved
+
+Purpose: let Claude and Claude Code move JAwL development forward on their own, without asking the Founder about each technical step. The delegation covers development and testing only. It does not approve launching to real users.
+
+**Source of authority.** The Founder's approved decisions are binding. The Founder's guidelines document and this repository record them. If the two differ, the Founder's latest explicit decision wins and the record that lags is corrected. Technical state (what is implemented and tested) is read from this repository.
+
+**Allowed without asking** (report afterwards), except where the current limits below say otherwise:
+1. Building capabilities to approved requirements, and choosing how. When the goal and requirements are approved, do not ask about the implementation.
+2. Technical and architectural decisions that do not contradict the project principles.
+3. Code, security, performance, interface and accessibility fixes.
+4. Writing and running tests.
+5. Creating and running migrations in environments that hold synthetic data only.
+6. Changing settings and Edge Functions on JAwL-Test and JAwLive while neither holds real data. The JAwL-Test 0006 upgrade runs without a data backup once a structure-only export is in the repository.
+7. Installing, updating and replacing software components that involve no spending and no sensitive permission expansion.
+8. Pushing to dev/reconciliation, and opening draft pull requests to main.
+9. Updating documentation, work plans and records of decisions already approved.
+10. Choosing task order by dependencies, risk and efficiency.
+
+**Current limits (Founder, 2026-12-26).** These override the list above until the Founder lifts them:
+- Leave JAwLive alone.
+- On JAwL-Test keep the Data API and registration off. Turning either on, and any other step of reopening, needs the Founder's explicit approval. Deploying photo, verify-proof and recover after the Founder enters the settings is already approved.
+- Applying migration 0053 to a hosted project needs the Founder's explicit approval.
+
+**Always needs the Founder's explicit approval:**
+- Changing the vision, core principles or approved product requirements.
+- A new product decision with material consequences. Under earlier decisions this includes new scientific factors or reward rates, and new free-form interface copy or environmental claims.
+- Spending money or committing to a paid service.
+- Deleting or resetting data or history.
+- Any change in an environment that holds real user data.
+- Inviting real users or opening public registration.
+- Merging or pushing to main, and deploying to GitHub Pages.
+- A material change to the approved visual direction, privacy policy, consents or user permissions.
+- Changing these delegation rules.
+
+Implementing or recording a decision that is already approved needs no new approval. Only a new decision does.
+
+**Principle: maximum impact for minimum energy.** Avoid duplicate work between agents and repeated checks that add nothing. Use the most suitable and economical model for each task. Prefer simple, safe, extensible solutions and reuse existing work. Prioritise what the pilot needs over future capabilities. Resolve technical uncertainty by checking, not by asking. Batch questions for the Founder, and while one task waits for approval, continue with work that does not depend on it.
+
+**Reporting.** Report briefly: completed work, test results, material failures, and decisions that truly need the Founder. Do not ask for approval to continue work that is within these rules. The Founder owns the project and all final decisions; AI agents only assist. The current work split is in AGENTS.md.
+
+These rules supersede, from 2026-12-25, "hosted changes still need explicit approval for the named target" and the JAwL-Test encrypted export and local restore in the 2026-12-23 entry.
+
+## Founder product direction · 2026-12-25 · approved
+
+- **Conversion rate.** 1,000 J per JAwL is the starting rate, not a fixed constant. The Global Currency Policy above (versioned rate, pinned at submission, preserved history) stays.
+- **Approval in two stages.** Stage one: the Founder approves alone, as implemented. Stage two: a later governance proposal hands approval to the members, with transition conditions set by a governance vote. This does not remove the Founder-granted trusted-member permissions approved on 2026-12-20.
+- **Transfers.** Allowed in stage one within these rules. Transfer rules, for example a ratio between the JAwL a member created and what they may send and receive, are developed in parallel and stay proposals until the Founder approves them.
+- **Founder Studio.** No-code control is an essential requirement: actions, formulas, coefficients, tabs, content, design and governance policy, as the approved specification defines.
+- **Future ideas** (schools, a member-run DAO, city batteries, a system for organisations) are direction, not development tasks or launch conditions.
