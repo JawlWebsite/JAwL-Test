@@ -1,6 +1,6 @@
 # JAwL development history
 
-## 2026-12-26 · Walkthrough-operations (branch, awaiting review)
+## 2026-12-26 · Walkthrough-operations
 
 - Account opens on an overview: balance, unread notices, open requests, waiting reports and the latest six photos with their statuses.
 - Notices name their event and open the exact record. When the record is not certain, they open its section.
