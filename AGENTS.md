@@ -1,8 +1,10 @@
 # Working on JAwL with Codex or Claude
 
-**Current ownership (Founder, 2026-12-23).** Claude Code is the sole development and integration owner of dev/reconciliation. Codex, Antigravity and other sessions hold no claims there. The Founder may change this. The claim rules below still apply to any later handover.
+**Ownership (Founder, 2026-12-26).** The Founder owns the project and every final decision. AI agents only assist, nothing beyond that.
 
-**Delegation (Founder, 2026-12-25).** Work autonomously within the Founder delegation rules in docs/DECISIONS.md: build to approved requirements without asking how, ask only for the cases listed there, follow "maximum impact for minimum energy", and report briefly.
+**Current work split.** The maintenance session (Claude Code) handles the database, migrations, Edge Functions and integration into dev/reconciliation. The VR-1 session handles the visual redesign on its own design/ branch and hands it over for integration. Codex, Antigravity and other sessions hold no claims. The Founder may change this. The claim rules below still apply to any later handover.
+
+**Delegation (Founder, 2026-12-25).** Work autonomously within the Founder delegation rules in docs/DECISIONS.md: build to approved requirements without asking how, ask for the cases and current limits listed there, follow "maximum impact for minimum energy", and report briefly.
 
 ## Start or resume
 1. Read this file, PROGRESS.md, TASKS.md and recent CHANGELOG.md entries. Read docs/SPEC.md and docs/DECISIONS.md before implementation. Preserve the entire original 85-section spec unchanged. Apply the latest explicit founder answers in DECISIONS, including the five invitation modes. Record new approved decisions separately from proposals.
@@ -12,7 +14,7 @@
 5. Keep each milestone independently testable. Push each verified checkpoint immediately with its handover. For longer tasks preserve intermediate work separately on a unique wip/ branch marked incomplete and unverified. Record the branch and remaining checks in the handover. Never force-push or replace another developer’s changes.
 
 ## Invariants
-- No website deployment, merge to main, real-user environment change or data deletion without explicit founder approval. Everything else follows the Founder delegation rules in docs/DECISIONS.md (2026-12-25).
+- No website deployment, merge to main, real-user environment change or data deletion without explicit founder approval. Never reset a database, delete existing users, balances or history, overwrite published settings with defaults, or use real data in tests. The original fresh-install decision never authorizes a reset. Everything else follows the Founder delegation rules and current limits in docs/DECISIONS.md.
 - Preserve migrations 0001–0006 byte for byte. Number migrations sequentially from 0007 onward. Check the latest file and PROGRESS.md before adding one. Check filenames and actual schema as the 0006 file omits the schema_migrations row, which some installations recorded manually. Prefer additive changes, test populated upgrades and fresh installs, document compatibility, backup and recovery. Never rerun bootstrap on an existing project.
 - Enforce access in SQL/RLS and trusted services, with live sessions, community isolation and MFA for founder administration. Keep secrets out of Git, logs, exports and VITE_* variables. Keep photos private by default. Keep measurements, ledger and voting separate. Preserve snapshots and use audited corrections.
 - One founder per community, no self-reward. Active members may propose regardless of balance. Hebrew RTL default and full English LTR. Routine supported changes belong in Founder Studio and must persist without SQL, code or redeployment. Test as founder and ordinary member.

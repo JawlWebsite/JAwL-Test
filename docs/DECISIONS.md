@@ -97,7 +97,7 @@ Purpose: let Claude and Claude Code move JAwL development forward on their own, 
 
 **Source of authority.** The Founder's approved decisions are binding. The Founder's guidelines document and this repository record them. If the two differ, the Founder's latest explicit decision wins and the record that lags is corrected. Technical state (what is implemented and tested) is read from this repository.
 
-**Allowed without asking** (report afterwards):
+**Allowed without asking** (report afterwards), except where the current limits below say otherwise:
 1. Building capabilities to approved requirements, and choosing how. When the goal and requirements are approved, do not ask about the implementation.
 2. Technical and architectural decisions that do not contradict the project principles.
 3. Code, security, performance, interface and accessibility fixes.
@@ -108,6 +108,11 @@ Purpose: let Claude and Claude Code move JAwL development forward on their own, 
 8. Pushing to dev/reconciliation, and opening draft pull requests to main.
 9. Updating documentation, work plans and records of decisions already approved.
 10. Choosing task order by dependencies, risk and efficiency.
+
+**Current limits (Founder, 2026-12-26).** These override the list above until the Founder lifts them:
+- Leave JAwLive alone.
+- On JAwL-Test keep the Data API and registration off. Turning either on, and any other step of reopening, needs the Founder's explicit approval. Deploying photo, verify-proof and recover after the Founder enters the settings is already approved.
+- Applying migration 0053 to a hosted project needs the Founder's explicit approval.
 
 **Always needs the Founder's explicit approval:**
 - Changing the vision, core principles or approved product requirements.
@@ -124,7 +129,7 @@ Implementing or recording a decision that is already approved needs no new appro
 
 **Principle: maximum impact for minimum energy.** Avoid duplicate work between agents and repeated checks that add nothing. Use the most suitable and economical model for each task. Prefer simple, safe, extensible solutions and reuse existing work. Prioritise what the pilot needs over future capabilities. Resolve technical uncertainty by checking, not by asking. Batch questions for the Founder, and while one task waits for approval, continue with work that does not depend on it.
 
-**Reporting.** Report briefly: completed work, test results, material failures, and decisions that truly need the Founder. Do not ask for approval to continue work that is within these rules. Claude Code remains the sole development and integration owner of dev/reconciliation.
+**Reporting.** Report briefly: completed work, test results, material failures, and decisions that truly need the Founder. Do not ask for approval to continue work that is within these rules. The Founder owns the project and all final decisions; AI agents only assist. The current work split is in AGENTS.md.
 
 These rules supersede, from 2026-12-25, "hosted changes still need explicit approval for the named target" and the JAwL-Test encrypted export and local restore in the 2026-12-23 entry.
 
