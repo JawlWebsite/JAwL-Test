@@ -525,11 +525,11 @@ export function Studio({ t, versions, ready }: Props) {
         )}
         {brokenLink && <p role="alert">{t("missingPage")}</p>}
         {stale && <p role="alert">{t("staleEditor")}</p>}
-        <div className="row">
+        <div className="row publish-row">
           <button disabled={stale || brokenLink} onClick={() => save(true)}>
             {t("saveDraft")}
           </button>
-          <button disabled={stale || brokenLink} onClick={() => save(false)}>
+          <button className="primary" disabled={stale || brokenLink} onClick={() => save(false)}>
             {restore ? t("history") + " " + restore.version : t("publish")}
           </button>
         </div>

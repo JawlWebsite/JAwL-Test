@@ -209,6 +209,7 @@ export function CatalogRewards({
           )}
           <button
             type="button"
+            className="primary"
             disabled={!quote || !dirty}
             onClick={() => run(true)}
           >

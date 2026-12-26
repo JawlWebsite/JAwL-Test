@@ -154,8 +154,8 @@ export function Auth({ t }: Screen) {
   const byMail =
     view === "register" && methods.email && (isMail || !methods.username);
   return (
-    <>
-      <nav>
+    <section className="auth">
+      <nav className="segments">
         {["login", ...(open ? ["register"] : []), "recover"].map((v) => (
           <button
             key={v}
@@ -194,7 +194,7 @@ export function Auth({ t }: Screen) {
       )}
       {view === "recover" && field("code")}
       <Captcha key={n} on={setToken} />
-      <button disabled={!token} onClick={() => submit()}>
+      <button className="primary" disabled={!token} onClick={() => submit()}>
         {t("send")}
       </button>
       {view === "recover" && methods.email && (
@@ -215,7 +215,7 @@ export function Auth({ t }: Screen) {
         </button>
       )}
       <p role="status">{msg}</p>
-    </>
+    </section>
   );
 }
 
@@ -238,7 +238,7 @@ export function Finish({ t, done, user }: ActionScreen & AccountScreen) {
   if (!cfg) return <p role="status">{msg}</p>;
   const internal = user.email?.endsWith("@users.jawl.invalid");
   return (
-    <>
+    <section className="auth">
       {(internal
         ? ["display", "invite"]
         : ["username", "display", "invite"]
@@ -247,6 +247,7 @@ export function Finish({ t, done, user }: ActionScreen & AccountScreen) {
       ))}
       <Consent t={t} f={f} setF={setF} cfg={cfg ?? {}} />
       <button
+        className="primary"
         disabled={!f.rules}
         onClick={() =>
           must(
@@ -267,7 +268,7 @@ export function Finish({ t, done, user }: ActionScreen & AccountScreen) {
         {t("finish")}
       </button>
       <p>{msg}</p>
-    </>
+    </section>
   );
 }
 
@@ -290,7 +291,7 @@ export function Reset({ t, done }: ActionScreen) {
     }
   };
   return (
-    <>
+    <section className="auth">
       {!changed && (
         <input
           type="password"
@@ -299,10 +300,10 @@ export function Reset({ t, done }: ActionScreen) {
           onChange={(e) => setP(e.target.value)}
         />
       )}
-      <button disabled={!changed && p.length < 10} onClick={submit}>
+      <button className="primary" disabled={!changed && p.length < 10} onClick={submit}>
         {t(changed ? "retryLogout" : "send")}
       </button>
       <p>{msg}</p>
-    </>
+    </section>
   );
 }

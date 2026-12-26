@@ -166,7 +166,7 @@ export function Corrections({ t }: Screen) {
                 ) : (
                   amount && <p>{t("invalidAmount")}</p>
                 )}
-                <button disabled={!debit || !reason.trim()} onClick={correct}>
+                <button className="danger" disabled={!debit || !reason.trim()} onClick={correct}>
                   {t("confirmCorrection")}
                 </button>
               </>

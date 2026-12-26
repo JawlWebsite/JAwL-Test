@@ -76,7 +76,10 @@ function App() {
   }, [scheme]);
   const t = tr(lang);
   return (
-    <main {...presentation({ ...page?.appearance, scheme })}>
+    <main
+      className={session && !reset ? "shell-member" : "shell-guest"}
+      {...presentation({ ...page?.appearance, scheme })}
+    >
       <div className="preferences">
         <button
           className="locale"

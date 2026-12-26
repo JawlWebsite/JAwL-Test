@@ -1,6 +1,7 @@
 import type { ActionScreen } from "../core/types";
 import { useState } from "react";
 import { sb, C, must } from "../api";
+import { Mark } from "../spiral/Seeds";
 
 export function Welcome({
   t,
@@ -21,23 +22,13 @@ export function Welcome({
   }
   return (
     <section className="welcome">
-      <svg viewBox="-100 -100 200 200" aria-hidden="true" width="180">
-        {Array.from({ length: 36 }, (_, i) => (
-          <ellipse
-            key={i}
-            transform={`rotate(${i * 26}) translate(${9 + i * 2.25}) rotate(40)`}
-            rx={2 + i * 0.24}
-            ry={1 + i * 0.14}
-            fill={`hsl(${165 - i * 1.8} 48% ${34 + i * 0.5}%)`}
-          />
-        ))}
-      </svg>
+      <Mark count={36} />
       <h2>{heading || t("welcome")}</h2>
       <strong>{t("subtitle")}</strong>
       <p>
         {t("active")}. {t("intro")}
       </p>
-      <button disabled={busy} onClick={enter}>
+      <button className="primary" disabled={busy} onClick={enter}>
         {t("enter")}
       </button>
       {failed && <p role="alert">{t("error")}</p>}

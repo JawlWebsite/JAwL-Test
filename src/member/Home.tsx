@@ -66,7 +66,7 @@ export function Home({ t, user }: AccountScreen) {
           : nav.home;
   const visible = (id: ModuleId) =>
     nav.tabs.some((x) => x.id === id && x.visible);
-  const out = <button onClick={() => sb.auth.signOut()}>{t("out")}</button>;
+  const out = <button className="signout" onClick={() => sb.auth.signOut()}>{t("out")}</button>;
   if (m === null)
     return (
       <>
@@ -84,7 +84,7 @@ export function Home({ t, user }: AccountScreen) {
     );
   return (
     <>
-      <h2>{m && t(m.status)}</h2>
+      <h2 className="member-status" data-status={m?.status}>{m && t(m.status)}</h2>
       {m?.status === "active" && (
         <>
           <Tabs
@@ -128,12 +128,12 @@ export function Home({ t, user }: AccountScreen) {
             </div>
           )}
           {visible("wallet") && (
-            <div hidden={tab !== "wallet"}>
+            <div className="tab-panel" hidden={tab !== "wallet"}>
               <Wallet sender={user.id} t={t} />
             </div>
           )}
           {visible("governance") && (
-            <div hidden={tab !== "governance"}>
+            <div className="tab-panel" hidden={tab !== "governance"}>
               <Suspense fallback={null}>
                 <Governance
                   t={t}
@@ -152,7 +152,7 @@ export function Home({ t, user }: AccountScreen) {
         />
       )}
       {m?.status === "active" && settings.members?.announcement && (
-        <p className="card">{settings.members.announcement[language]}</p>
+        <p className="card announcement">{settings.members.announcement[language]}</p>
       )}
       {m?.status === "pending" && (
         <button onClick={() => load().catch(fail)}>{t("refresh")}</button>
@@ -163,7 +163,7 @@ export function Home({ t, user }: AccountScreen) {
         (m.role !== "founder" || aal === "aal2") && (
           <>
             {m.status === "active" && tab === "account" && (
-              <section aria-label={t("personalPhotos")}>
+              <section className="personal-photos" aria-label={t("personalPhotos")}>
                 <h3>{t("personalPhotos")}</h3>
                 <Reports t={t} />
                 <Discoveries t={t} historyOnly />

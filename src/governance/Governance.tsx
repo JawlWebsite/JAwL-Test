@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { useEffect, useState } from "react";
 import type { Screen } from "../core/types";
 import { C, sb, must } from "../api";
@@ -102,6 +103,7 @@ function Policy({ t, rule, run }: Screen & { rule: Rule; run: Run }) {
         <p role="alert">{t("policyBounds")}</p>
       )}
       <button
+        className="primary"
         disabled={!valid}
         onClick={() => {
           if (valid && confirm(t("confirmPublish")))
@@ -164,7 +166,7 @@ function Editor({ t, run, item }: Screen & { run: Run; item?: Proposal }) {
       ))}
       <div className="row">
         <button onClick={() => save(false)}>{t("saveDraft")}</button>
-        <button onClick={() => save(true)}>{t("submitProposal")}</button>
+        <button className="primary" onClick={() => save(true)}>{t("submitProposal")}</button>
       </div>
     </details>
   );
@@ -219,6 +221,9 @@ function Item({
           {["published", "clarify", "rejected"].map((decision) => (
             <button
               key={decision}
+              className={
+                { published: "primary", rejected: "danger" }[decision]
+              }
               onClick={() => {
                 if (confirm(t("sure")))
                   run("review_proposal", { p: r.id, decision, why });
@@ -234,6 +239,7 @@ function Item({
           <p>{t("publishedWaiting")}</p>
           {admin && (
             <button
+              className="primary"
               onClick={() => {
                 if (confirm(t("freezeVote")))
                   run("review_proposal", {
@@ -265,6 +271,11 @@ function Item({
             {t("forVote")} {score.yes} · {t("againstVote")} {score.no} ·{" "}
             {t("support")} {score.support}%
           </p>
+          <div
+            className="support-bar"
+            aria-hidden="true"
+            style={{ "--support": score.support + "%" } as CSSProperties}
+          />
           <p>
             {t("participants")} {score.participants} · {t("participation")}{" "}
             {score.participation}%
@@ -381,7 +392,7 @@ export default function Governance({ t, admin }: Panel) {
     <details>
       <summary>{t("governance")}</summary>
       <fieldset disabled={busy}>
-        <button onClick={load}>{t("refreshNotices")}</button>
+        <button className="refresh" onClick={load}>{t("refreshNotices")}</button>
         {admin && rule && (
           <Policy t={t} rule={rule} run={run} key={rule.version} />
         )}

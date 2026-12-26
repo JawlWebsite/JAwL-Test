@@ -64,7 +64,7 @@ export function RecoveryCodes({ t }: Screen) {
       <button disabled={busy} onClick={() => update(true)}>
         {t("codes")}
       </button>
-      <button disabled={busy} onClick={() => update(false)}>
+      <button className="danger" disabled={busy} onClick={() => update(false)}>
         {t("revokeCodes")}
       </button>
       {!!codes.length && (

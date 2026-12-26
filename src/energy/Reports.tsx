@@ -212,7 +212,7 @@ export function Evidence({
       </label>
       {missing && <p>{t(missing)}</p>}
       {busy && <p role="status">{t("photoSending")}</p>}
-      <button disabled={!!missing} onClick={submit}>
+      <button className="primary" disabled={!!missing} onClick={submit}>
         {t("report")}
       </button>
       {msg && <p role="alert">{t(msg)}</p>}
@@ -412,6 +412,7 @@ function Review({
         )}
         {!admin && r.share_members && (
           <button
+            className="danger"
             onClick={() =>
               act(async () => {
                 await must(sb.rpc("withdraw_photo", { report_id: r.id }));
@@ -455,6 +456,7 @@ function Review({
             {["approved", "clarify", "rejected"].map((k) => (
               <button
                 key={k}
+                className={{ approved: "primary", rejected: "danger" }[k]}
                 disabled={!reason.trim() && (k !== "approved" || !!correction)}
                 onClick={() => act(() => decide(k))}
               >
@@ -472,6 +474,7 @@ function Review({
               onChange={(e) => note(e.target.value)}
             />
             <button
+              className="primary"
               onClick={() =>
                 act(async () => {
                   await must(

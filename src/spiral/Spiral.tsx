@@ -1,4 +1,5 @@
 import { PhotoLayout } from "./PhotoLayout";
+import { Mark } from "./Seeds";
 import type { Navigation } from "../core/types";
 import { RequestReview } from "../member/Safety";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
@@ -110,8 +111,8 @@ function Viewer({
     modal.current?.showModal();
   }, []);
   return (
-    <dialog ref={modal} onClose={close} aria-label={t("sharedPhoto")}>
-      <button onClick={close}>{t("close")}</button>
+    <dialog ref={modal} className="photo-dialog" onClose={close} aria-label={t("sharedPhoto")}>
+      <button className="close" onClick={close}>{t("close")}</button>
       <Picture item={item} large t={t} />
       {item.name && <RequestReview t={t} kind="photo" photo={item.key} />}
       {!item.name && item.assessment && <EnergyStatus item={item} t={t} />}
@@ -230,7 +231,7 @@ export function Spiral({ t, nav }: Screen & { nav?: Navigation }) {
         </div>
       )}
       {!!photos.length && (
-        <div className="row">
+        <div className="row spiral-tools">
           <button onClick={() => toggle(!grid)}>
             {t(grid ? "spiral" : "grid")}
           </button>
@@ -269,17 +270,7 @@ export function Spiral({ t, nav }: Screen & { nav?: Navigation }) {
       {!photos.length ? (
         <div className="viewport" data-background={nav?.background}>
           <div className="sprout">
-            <svg viewBox="-110 -110 220 220" width="160" aria-hidden="true">
-              {Array.from({ length: 64 }, (_, i) => (
-                <ellipse
-                  key={i}
-                  transform={`rotate(${i * 21}) translate(${5 + i * 1.45}) rotate(55)`}
-                  rx={2 + i * 0.17}
-                  ry={1 + i * 0.08}
-                  fill={`hsl(${165 - i * 1.25} 44% ${30 + i * 0.48}%)`}
-                />
-              ))}
-            </svg>
+            <Mark count={40} />
             <p>{t(error ? "unavailable" : "firstPhoto")}</p>
           </div>
         </div>

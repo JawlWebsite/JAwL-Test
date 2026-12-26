@@ -28,6 +28,20 @@ For the second Claude:
 
 State: JAwL-Test is at 0052 and closed, no Edge Function is deployed, and main is unchanged at `f41ac94`. Waiting on the Founder: the settings in docs/REOPEN_JAWL_TEST.md, then approval of migration 0053 before registration opens.
 
+### VR-1 visual redesign checkpoint · 2026-12-26
+
+Branch `design/visual-redesign`, base `b4489d3`. **Not merged.** Presentation only: no migration, Edge Function, SQL, `src/api.tsx`, text, request or hosted change.
+
+- src/style.css is one ordered design system instead of three overlapping passes. Every shade derives from the Founder's palette, including the page background.
+- Photos sit along one growing Spiral arm drawn with the leaves of the JAwL mark (src/spiral/Seeds.tsx). Order, size, spacing, zoom, drag and pinch settings still apply. Photo positions therefore differ from before.
+- Buttons have three levels: main, ordinary and destructive. Closed sections are cards with an arrow. Guests on wide screens see the Spiral beside sign-in, and the Founder has a side menu.
+- Rubik (Hebrew and Latin, 43 kB, SIL Open Font License, src/fonts) is served by the app itself and applies to the existing sans choice. Serif is unchanged.
+- The recovery screen is the existing form restyled. It was checked against supabase/functions/recover/handler.js: username, new password, single-use code and CAPTCHA. Nothing was added for Founder-assisted recovery.
+
+Verification, local and synthetic only: `npm test` 26/26, `npm run build` (existing chunk-size warning), PWA check, mocked Chromium 38/38 and demo tests 10/10, with no test changed. SQL, privilege and Deno suites were not run because no file they cover changed. No page errors or horizontal overflow in the captured screens. Not checked: hosted, native Windows, Safari, Firefox and real phones.
+
+Open: Wallet and Votes still open on a closed section, because opening them directly is a behavior change listed under Walkthrough-operations. Next step: Founder visual review, then integration.
+
 ### Edge Functions verified, not yet deployed · 2026-12-25
 
 The Founder approved function settings and deployment of photo, verify-proof and recover, with the Data API and register off. **Nothing is deployed yet:** the Supabase prompt for ALLOWED_ORIGIN timed out. Settings, checks and the next live test are in docs/REOPEN_JAWL_TEST.md.

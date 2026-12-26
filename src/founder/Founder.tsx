@@ -86,7 +86,7 @@ export function Mfa({
             value={code}
             onChange={(e) => setCode(e.target.value)}
           />
-          <button onClick={verify}>{t("send")}</button>
+          <button className="primary" onClick={verify}>{t("send")}</button>
         </>
       )}
       <p>{msg}</p>
@@ -226,7 +226,11 @@ export function Founder({ t }: Screen) {
         )}
         <div className="founder-member-grid">
           {members.map((m) => (
-            <div key={m.profile_id} id={"member-" + m.profile_id}>
+            <div
+              key={m.profile_id}
+              id={"member-" + m.profile_id}
+              data-status={m.status}
+            >
               {m.profiles?.display_name} ({m.profiles?.username})
               {m.applied_at && (
                 <p>
@@ -303,6 +307,7 @@ export function Founder({ t }: Screen) {
           <option value="false">{t("no")}</option>
         </select>
         <button
+          className="primary"
           onClick={async () => {
             try {
               setOut(
@@ -333,6 +338,7 @@ export function Founder({ t }: Screen) {
               {i.requires_approval != null &&
                 t(i.requires_approval ? "yes" : "no")}
               <button
+                className="danger"
                 onClick={() =>
                   act(sb.rpc("revoke_invite", { c: C, invite_id: i.id }))
                 }

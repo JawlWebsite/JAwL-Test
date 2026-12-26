@@ -50,7 +50,7 @@ export function ProofViewer({
   }, [path]);
   return (
     <dialog ref={modal} aria-label={t("viewProof")} onClose={close}>
-      <button onClick={() => modal.current?.close()}>{t("close")}</button>
+      <button className="close" onClick={() => modal.current?.close()}>{t("close")}</button>
       {failed ? (
         <p role="alert">{t("unavailable")}</p>
       ) : src ? (

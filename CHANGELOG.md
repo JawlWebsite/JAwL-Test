@@ -1,5 +1,9 @@
 # JAwL development history
 
+## 2026-12-26 · VR-1
+
+- Visual redesign on design/visual-redesign: one design system, a true spiral arm for photos, three button levels, clearer sections, a Founder side menu, a wide guest layout and a self-hosted Rubik typeface. Fixed oversized icons in the Studio preview. No behavior, text, data or server change. Awaiting Founder review.
+
 ## 2026-12-23 · RC-D and RC-A
 
 - Added read-only before and after comparison for the 0006 upgrade and a test with 27 deliberate changes.

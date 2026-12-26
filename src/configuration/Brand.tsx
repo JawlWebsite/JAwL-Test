@@ -5,6 +5,7 @@ import {
   type Settings,
 } from "../core/types";
 import { tr } from "../i18n";
+import { Mark } from "../spiral/Seeds";
 
 type PageProps = {
   content?: Settings["public"];
@@ -102,7 +103,7 @@ export function Brand({
   preview,
 }: PageProps & { full: boolean }) {
   const t = tr(lang);
-  const logo = { spiral: "◎", leaf: "🌿", sun: "☀" }[
+  const logo = { spiral: <Mark count={34} />, leaf: "🌿", sun: "☀" }[
     content?.appearance?.logo ?? "spiral"
   ];
   return (

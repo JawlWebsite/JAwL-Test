@@ -367,7 +367,7 @@ function QuoteResult({ t, quote }: Screen & { quote: Quote }) {
     result.current?.scrollIntoView({ block: "nearest" });
   }, [quote]);
   return (
-    <div ref={result} className="card" role="status">
+    <div ref={result} className="card quote" role="status">
       <strong>{t("quoteResult")}</strong>
       <div className="quote-values">
         <bdi dir="ltr">{quote.joules} J</bdi>
@@ -951,7 +951,7 @@ export function Designer({ t }: Screen) {
             >
               {t("saveDraft")}
             </button>
-            <button disabled={!quote || !!origin} onClick={() => run(true)}>
+            <button className="primary" disabled={!quote || !!origin} onClick={() => run(true)}>
               {t("publish")}
             </button>
           </div>
@@ -1113,6 +1113,7 @@ export function Estimates({
               }}
             />
             <button
+              className="primary"
               disabled={missingAnswer(action.definition.questions, values)}
               onClick={async () => {
                 working(true);

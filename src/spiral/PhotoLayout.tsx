@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import type { Navigation } from "../core/types";
+import { Arm, onArm } from "./Seeds";
 
 type Options = {
   nav?: Navigation;
@@ -142,12 +143,16 @@ export function PhotoLayout({
                 gap,
                 gridTemplateColumns: `repeat(auto-fit,minmax(${diameter + 35}px,1fr))`,
               }
-            : { width: size * zoom, minWidth: "100%", aspectRatio: "1" }
+            : {
+                // Fit the whole arm on a wide screen instead of stretching it.
+                width: `calc(max(${size}px, min(100%, 62vh)) * ${zoom})`,
+                aspectRatio: "1",
+              }
         }
       >
+        {!grid && <Arm count={count} />}
         {Array.from({ length: count }, (_, i) => {
-          const angle = i * 2.39996323;
-          const radius = 42 * Math.sqrt(i / Math.max(1, count - 1));
+          const { angle, radius } = onArm(i, count);
           return render(
             i,
             grid

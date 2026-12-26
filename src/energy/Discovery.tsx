@@ -267,6 +267,7 @@ export function Discoveries({
                 {t(row.share_guests ? "guestConsent" : "membersOnly")}
               </p>
               <button
+                className="danger"
                 onClick={async () => {
                   if (!confirm(t("withdraw"))) return;
                   try {
@@ -359,12 +360,13 @@ function PhotoDecision({ t, row }: Screen & { row: Original }) {
           />
         </label>
         <button
+          className="primary"
           disabled={!inspected || !why.trim()}
           onClick={() => review(true)}
         >
           {t("publishDiscoveryPhoto")}
         </button>
-        <button disabled={!why.trim()} onClick={() => review(false)}>
+        <button className="danger" disabled={!why.trim()} onClick={() => review(false)}>
           {t("declineDiscoveryPhoto")}
         </button>
       </fieldset>

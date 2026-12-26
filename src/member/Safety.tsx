@@ -49,7 +49,11 @@ export function RequestReview({
         maxLength={1000}
         onChange={(e) => edit(e.target.value)}
       />
-      <button disabled={!text.trim()} onClick={send}>
+      <button
+        className={kind === "deletion" ? "danger" : "primary"}
+        disabled={!text.trim()}
+        onClick={send}
+      >
         {t("send")}
       </button>
       <p role="status">{msg && t(msg)}</p>
@@ -133,7 +137,7 @@ export function Safety({
         </summary>
         <button onClick={load}>{t("refreshNotices")}</button>
         {notices.map((n) => (
-          <p key={n.id}>
+          <p key={n.id} className="notice" data-unread={!n.read_at || undefined}>
             {new Date(n.created_at).toLocaleString()} · {t(n.kind)}
             {!n.read_at && (
               <button
@@ -173,7 +177,7 @@ export function Safety({
                       <button onClick={() => inspect(r)}>
                         {t("viewProof")}
                       </button>
-                      <button onClick={() => resolve(r, true)}>
+                      <button className="danger" onClick={() => resolve(r, true)}>
                         {t("hidePhoto")}
                       </button>
                     </>

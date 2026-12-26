@@ -178,7 +178,7 @@ function Send({
               onChange={(e) => change(e.target.value)}
             />
           </label>
-          <button disabled={!amount} onClick={send}>
+          <button className="primary" disabled={!amount} onClick={send}>
             {t("confirmTransfer")}
           </button>
         </>
@@ -241,7 +241,7 @@ export function Wallet({ t, sender }: Screen & { sender: string }) {
   return (
     <details>
       <summary>{t("wallet")}</summary>
-      <button disabled={busy} onClick={() => load()}>
+      <button className="refresh" disabled={busy} onClick={() => load()}>
         {t("refreshWallet")}
       </button>
       {error && <p role="alert">{t("error")}</p>}
@@ -249,7 +249,7 @@ export function Wallet({ t, sender }: Screen & { sender: string }) {
         <>
           {data.assets.map((asset) => (
             <section key={asset.id}>
-              <h3>
+              <h3 className="balance">
                 {asset.balance} {asset.symbol}
               </h3>
               <p>
@@ -280,7 +280,7 @@ export function Wallet({ t, sender }: Screen & { sender: string }) {
           ))}
           <h3>{t("transactions")}</h3>
           {data.activity.map((x) => (
-            <p key={x.id}>
+            <p key={x.id} className="transaction">
               #{x.id} · {new Date(x.created_at).toLocaleDateString()} ·{" "}
               {t(x.type === "correction" ? "rewardCorrected" : x.type)}{" "}
               <bdi>
