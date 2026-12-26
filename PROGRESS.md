@@ -1,6 +1,6 @@
 # JAwL handover
 
-**Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0052 and closed. No live deployment. PR review and live approval remain separate.
+**Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0052 and closed; photo, recover and verify-proof are deployed there. The website is not deployed. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
@@ -26,7 +26,7 @@ For the second Claude:
 - Keep existing behavior, texts in both languages, RTL and accessibility. Run `npm test`, `npm run build` and `npm run test:browser`.
 - Recovery screens only after reading `supabase/functions/recover/handler.js` and `src/auth/Forms.tsx` here. The current contract is username, new password, single-use code and CAPTCHA. Founder-assisted recovery is deferred: do not add screens for it or merge its wip branches.
 
-State: JAwL-Test is at 0052 and closed, no Edge Function is deployed, and main is unchanged at `f41ac94`. Waiting on the Founder: the settings in docs/REOPEN_JAWL_TEST.md, then approval of migration 0053 before registration opens.
+State: JAwL-Test is at 0052 and closed, with photo, recover and verify-proof deployed and register not deployed. main is unchanged at `f41ac94`. Waiting on the Founder: approval of the controlled test in docs/REOPEN_JAWL_TEST.md, then of migration 0053 before registration opens.
 
 ### VR-1 visual redesign checkpoint · 2026-12-26
 
@@ -62,9 +62,20 @@ Verification, local and synthetic only: tsc, `npm test` 26/26, build, PWA check,
 
 Next: after JAwL-Test reopens, check one approval notice and one transfer notice there.
 
-### Edge Functions verified, not yet deployed · 2026-12-25
+### Edge Functions deployed on JAwL-Test, still CLOSED · 2026-12-26
 
-The Founder approved function settings and deployment of photo, verify-proof and recover, with the Data API and register off. **Nothing is deployed yet:** the Supabase prompt for ALLOWED_ORIGIN timed out. Settings, checks and the next live test are in docs/REOPEN_JAWL_TEST.md.
+After the Founder confirmed both function secrets, localhost in Turnstile, CAPTCHA on, and signups and the Data API off, photo, recover and verify-proof were deployed from `7f77960`, version 1 each. register is not deployed.
+
+- JWT check: off for photo and recover, on for verify-proof. The source read back from Supabase equals the repository in every file.
+- Before: all 21 row fingerprints equalled the baseline and the API log showed no exposed schema. After: version 52, 3 accounts, no sessions, and unchanged fingerprints for audit, settings, profiles, recovery codes and rate limits.
+- On `7f77960`: 26 app, 39 browser, 13 demo and 10 Deno tests, build and type checks passed.
+- **Not checked yet:** live replies, the two secret values, the gateway JWT check and a real Turnstile challenge. This environment cannot reach the project's address, and secrets, CAPTCHA and signup state cannot be read from it. They rest on the Founder's word until the checks in docs/REOPEN_JAWL_TEST.md are run.
+
+Next: those replies with the Data API off, then the controlled test, which needs separate approval.
+
+### Edge Functions verified before deployment · 2026-12-25
+
+The Founder approved function settings and deployment of photo, verify-proof and recover, with the Data API and register off. They were deployed on 2026-12-26, see above. Settings, checks and the next live test are in docs/REOPEN_JAWL_TEST.md.
 
 - The source is unchanged since RC-F and contains no Founder-assisted recovery. recover uses only single-use codes.
 - Every database function it calls exists on hosted at 0052 with matching arguments and execute permissions.

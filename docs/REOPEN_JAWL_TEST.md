@@ -15,7 +15,7 @@ Order and rollback are in [MAINTENANCE section 4](MAINTENANCE.md#4-reopen-in-thi
 
 Do not add `SUPABASE_URL`, `SUPABASE_ANON_KEY` or `SUPABASE_SERVICE_ROLE_KEY`; Supabase supplies them. Leave `JAWL_PROXY_KEY` unset. All of this is within the current plan.
 
-## Deployment
+## Deployment (done 2026-12-26)
 
 photo and recover: JWT check off, because signed-out people use them. verify-proof: JWT check **on**. register is not deployed.
 
