@@ -1,6 +1,6 @@
 # JAwL development history
 
-## 2026-12-27 · Knowledge · 0056 (branch, awaiting review)
+## 2026-12-27 · Knowledge · 0056
 
 - The Community tab has a second part, the knowledge library: articles, guides, links and workshops, with search and categories.
 - Workshops have seats, registration, a waiting list, an optional JAwL balance that is not charged, and meeting details shown only to participants.

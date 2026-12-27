@@ -4,7 +4,7 @@
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0055 and the next free number is 0056. JAwL-Test is at 0054. Follow the open RC items in TASKS.md. Assisted recovery is deferred. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0056 and the next free number is 0057. JAwL-Test is at 0054. Follow the open RC items in TASKS.md. Assisted recovery is deferred. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
 
 ### Ownership and handover verification · 2026-12-23
 
@@ -41,13 +41,13 @@ Next: the Founder turns the Data API on and registers one synthetic member. Keep
 
 ### Knowledge library checkpoint · 2026-12-27
 
-Branch `design/knowledge`, base `086b5e2`. **Not merged, not applied anywhere hosted.** Migration 0056 is additive, see docs/MIGRATIONS.md. Client in src/community: Community.tsx holds the parts, Library.tsx is new, Rules.tsx draws both settings forms from rule_areas, shared.tsx holds what parts share. The next part needs a rule_areas row, a component and its server functions. Member cards in Founder.tsx now label the display name and username.
+Branch `design/knowledge`, base `086b5e2`. **Approved by the Founder and merged into dev/reconciliation on 2026-12-27. Not applied anywhere hosted.** Migration 0056 is additive, see docs/MIGRATIONS.md. Client in src/community: Community.tsx holds the parts, Library.tsx is new, Rules.tsx draws both settings forms from rule_areas, shared.tsx holds what parts share. The next part needs a rule_areas row, a component and its server functions. Member cards in Founder.tsx now label the display name and username.
 
 Verification, local and synthetic only: all SQL suites on PostgreSQL 16 including the populated 0006 upgrade, dump and restore, and tests/knowledge.sql; 11 reviewed additions to the privilege baseline; concurrent registrations for one seat, never overbooked; tsc, `npm test` 26/26, build, PWA check, mocked Chromium 40/40 and demo 22/22 (three new in demo/library.test.mjs). No overflow at 320, 390 and 1280 px. Not run: real Supabase Auth and API, Deno (no function changed), Safari, Firefox and real phones.
 
 Limits: no uploaded files or pictures, no content reports, no reminder before a workshop, and no member check at the door. A suspended member's seat is not freed automatically.
 
-Next: Founder review, then merge. 0055 and 0056 on JAwL-Test and publishing a website each need separate approval, in that order.
+Next: 0055 and 0056 on JAwL-Test and publishing a website each need separate approval, in that order.
 
 ### Forum checkpoint · 2026-12-27
 
