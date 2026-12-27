@@ -1,6 +1,6 @@
 # JAwL development history
 
-## 2026-12-27 · Catalog-templates (branch, awaiting review)
+## 2026-12-27 · Catalog-templates
 
 - The Action designer offers the six approved first actions with names, numbers, conditions, photo instructions, sources and a 20,000 cap. The Founder reviews and publishes each one. Members see nothing before that.
 - Every report on them requires confirming the condition, for example that the trip replaced a petrol or diesel car.
