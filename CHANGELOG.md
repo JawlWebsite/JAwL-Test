@@ -1,5 +1,10 @@
 # JAwL development history
 
+## 2026-12-27 · Menus swapped (branch, awaiting review)
+
+- On wide screens the app's menu is at the side and stays in view while the page scrolls. The Founder's sections menu is above the workspace and stays in view too.
+- On tablets the app's menu stays at the top. The phone menu is unchanged. A screen chosen from the menu opens at its top.
+
 ## 2026-12-27 · Name written jAwL
 
 - The site writes the name as jAwL everywhere, as the Founder asked. The spelling is defined once in src/core/name.ts. The currency symbol saved in the database stays "JAwL", because rewards and balances are found by it. Texts the Founder wrote are not changed.

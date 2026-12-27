@@ -416,7 +416,7 @@ main > * {
   justify-self: center;
 }
 /* With room to spare, centre on the page and not between its neighbours. */
-@media (min-width: 62rem) {
+@media (min-width: 75rem) {
   .shell-member > .member-status {
     grid-area: 1 / 1 / auto / -1;
   }
@@ -424,12 +424,9 @@ main > * {
 .shell-member > .preferences {
   grid-area: 1 / 3;
 }
-.shell-member > .tabs {
-  grid-area: 2 / 1 / auto / 3;
-}
-.shell-member > .founder-tab {
-  grid-area: 2 / 3;
-  justify-self: end;
+/* A side column on wide screens, see 11. Below that its parts join the page. */
+.app-menu {
+  display: contents;
 }
 .member-status {
   display: flex;
@@ -482,7 +479,7 @@ main > * {
   flex-wrap: wrap;
   gap: 0.25rem;
 }
-.shell-member > .tabs {
+.app-menu > .tabs {
   justify-self: start;
   margin-block: 1rem 1.4rem;
   padding: 0.35rem;
@@ -1474,9 +1471,40 @@ dialog .picture img {
   .shell-guest:has(> .spiral) > .brand {
     grid-row: 1;
   }
+  /* The app's menu stays beside every screen while the page scrolls. */
+  .shell-member {
+    grid-template-columns: 12.5rem minmax(auto, 1fr) auto;
+    width: min(100% - 2.5rem, 84rem);
+  }
+  .shell-member > * {
+    grid-column: 2 / -1;
+  }
+  .shell-member > .app-menu {
+    display: grid;
+    /* Beside all rows of the page. Unused rows have no height. */
+    grid-area: 2 / 1 / span 40;
+    align-self: start;
+    gap: 0.8rem;
+    position: sticky;
+    top: 1rem;
+    margin-block-start: 1rem;
+  }
+  .app-menu > .tabs {
+    flex-direction: column;
+    justify-self: stretch;
+    margin: 0;
+    padding: 0.5rem;
+    border-radius: var(--round);
+  }
+  .app-menu > .tabs button {
+    justify-content: start;
+  }
+  .shell-member > .app-menu ~ * {
+    margin-block-start: 1rem;
+  }
   .shell-member > .spiral:not(:fullscreen) {
     display: grid;
-    grid-template-columns: 15rem minmax(0, 1fr);
+    grid-template-columns: 13rem minmax(0, 1fr);
     grid-template-rows: repeat(3, auto) 1fr;
     gap: 0 1.6rem;
     align-items: start;
@@ -1495,7 +1523,7 @@ dialog .picture img {
   .overview,
   .split {
     display: grid;
-    grid-template-columns: 15rem minmax(0, 1fr);
+    grid-template-columns: 13rem minmax(0, 1fr);
     gap: 0 1.6rem;
     align-items: start;
   }
@@ -1512,36 +1540,29 @@ dialog .picture img {
     grid-template-columns: 1fr;
     margin-block-start: 1.4rem;
   }
-  .founder-workspace {
-    display: grid;
-    grid-template-columns: 12.5rem minmax(0, 1fr);
-    grid-template-rows: auto repeat(5, auto);
-    gap: 0 1.8rem;
-    align-items: start;
-  }
-  .founder-workspace > h2 {
-    grid-column: 1 / -1;
-  }
-  .founder-workspace > .founder-section {
-    grid-column: 2;
-  }
   .founder-jump {
     position: sticky;
+    z-index: 5;
     top: 1rem;
-    grid-area: 2 / 1 / span 5;
-    flex-direction: column;
-    padding: 0.5rem;
-    border-radius: var(--round);
+    flex-wrap: wrap;
+    width: fit-content;
+    margin-block-end: 1.4rem;
+    padding: 0.35rem;
+    border-radius: 1.75rem;
     background: var(--paper);
     box-shadow: var(--lift);
+  }
+  /* Jumps stop below the sections menu. */
+  html:has(.founder-jump) {
+    scroll-padding-block-start: 5rem;
   }
 }
 @media (max-width: 60rem) {
   /* The app tabs need the whole row, so the Founder's button moves below. */
-  .shell-member > .tabs {
+  .app-menu > .tabs {
     grid-area: 2 / 1 / auto / -1;
   }
-  .shell-member > .founder-tab {
+  .app-menu > .founder-tab {
     grid-area: 3 / 1 / auto / -1;
     justify-self: start;
     margin-block-end: 1rem;
@@ -1554,6 +1575,19 @@ dialog .picture img {
   .founder-jump a {
     flex: none;
     background: var(--tint);
+  }
+}
+@media (min-width: 48.01rem) and (max-width: 60rem) {
+  .app-menu > .tabs {
+    position: sticky;
+    z-index: 5;
+    top: 0.5rem;
+  }
+}
+/* Between a phone and a wide screen the menu above may take two rows. */
+@media (min-width: 48.01rem) and (max-width: 75rem) {
+  html:has(.app-menu) {
+    scroll-padding-block-start: 8.5rem;
   }
 }
 @media (max-width: 48rem) {
@@ -1592,7 +1626,7 @@ dialog .picture img {
     margin-block: 0.6rem 0.8rem;
   }
   /* Only the app's own tabs dock. Tabs inside the Studio preview stay in place. */
-  .shell-member > .tabs {
+  .app-menu > .tabs {
     position: fixed;
     z-index: 10;
     inset-inline: 0.6rem;
@@ -1606,7 +1640,7 @@ dialog .picture img {
       0 0 0 1px var(--line),
       0 10px 34px -8px #0b1f1666;
   }
-  .shell-member > .tabs button {
+  .app-menu > .tabs button {
     flex: 1 1 0;
     flex-direction: column;
     gap: 0.2rem;

@@ -101,6 +101,11 @@ export function Home({ t, user }: AccountScreen) {
     visit(area, target);
     openRecord(".forum", target.id && "topic-" + target.id);
   };
+  // The menu stays in view on long pages, so a new screen starts at its top.
+  const enter = (id: ModuleId | "founder") => {
+    selectTab(id);
+    window.scrollTo(0, 0);
+  };
   const openCodes = follow({
     tab: "account",
     list: ".recoveryCodes",
@@ -145,26 +150,28 @@ export function Home({ t, user }: AccountScreen) {
       )}
       {m?.status === "active" && (
         <>
-          <Tabs
-            nav={nav}
-            lang={language}
-            current={tab}
-            choose={(id) => {
-              openPhoto(undefined);
-              selectTab(id);
-              if (id === "community")
-                show((now) => now ?? { area: "forum", at: { forum: {} } });
-            }}
-          />
-          {m.role === "founder" && aal === "aal2" && (
-            <button
-              className="founder-tab"
-              aria-current={tab === "founder" ? "page" : undefined}
-              onClick={() => selectTab("founder")}
-            >
-              {t("founderWorkspace")}
-            </button>
-          )}
+          <div className="app-menu">
+            <Tabs
+              nav={nav}
+              lang={language}
+              current={tab}
+              choose={(id) => {
+                openPhoto(undefined);
+                enter(id);
+                if (id === "community")
+                  show((now) => now ?? { area: "forum", at: { forum: {} } });
+              }}
+            />
+            {m.role === "founder" && aal === "aal2" && (
+              <button
+                className="founder-tab"
+                aria-current={tab === "founder" ? "page" : undefined}
+                onClick={() => enter("founder")}
+              >
+                {t("founderWorkspace")}
+              </button>
+            )}
+          </div>
           {m.role === "founder" && aal === "aal2" && tab === "founder" && (
             <Founder t={t} />
           )}

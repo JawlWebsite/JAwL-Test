@@ -647,7 +647,7 @@ test("founder previews and publishes bilingual tabs and gallery, then restores W
   await founder(page);
   await gallery(page);
   const studio = page.locator(".studio");
-  const nav = page.locator("main > nav.tabs");
+  const nav = page.locator(".app-menu > nav.tabs");
   const edit = studio.getByText("Navigation and Spiral", { exact: true });
   await edit.click();
   const group = (name: string) =>
@@ -704,6 +704,30 @@ test("founder previews and publishes bilingual tabs and gallery, then restores W
   await expect(nav.locator("button")).toHaveCount(6);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(nav.getByRole("button", { name: "Wallet" })).toBeVisible();
+});
+
+test("the app menu stays beside the page and the Founder's sections stay above", async ({
+  page,
+}) => {
+  await founder(page);
+  const menu = page.locator(".app-menu > nav.tabs");
+  const sections = page.locator(".founder-jump");
+  for (const width of [1280, 1000]) {
+    await page.setViewportSize({ width, height: 700 });
+    await sections.getByRole("link").last().click();
+    await expect(page.locator("#founder-energy")).toBeInViewport();
+    await expect(menu).toBeInViewport({ ratio: 1 });
+    await expect(sections).toBeInViewport({ ratio: 1 });
+    const side = (await menu.boundingBox())!;
+    const top = (await sections.boundingBox())!;
+    const heading = (await page.locator("#founder-energy").boundingBox())!;
+    // English reads from the left, so the menu is on that side.
+    expect(side.x + side.width).toBeLessThan(top.x);
+    expect(top.y + top.height).toBeLessThanOrEqual(heading.y);
+  }
+  // A screen opened from far down the page starts at its top.
+  await menu.getByRole("button", { name: "Account" }).click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });
 
 test("guest gallery supports grid and anonymous photo dialog", async ({
