@@ -45,4 +45,4 @@ Steps 5 to 8 change data, so the snapshot will no longer match afterwards. That 
 
 ## Registration
 
-Migrations 0053 and 0054 were applied on 2026-12-27, which removes the known defect. register was deployed the same day with the JWT check off. Registration has not been tested on JAwL-Test. Keep "Allow new users to sign up" off: register creates accounts through the Auth admin API, and the setting blocks direct sign-up only.
+Migrations 0053 and 0054 were applied on 2026-12-27, which removes the known defect. register was deployed the same day with the JWT check off. The Founder's registration test passed later that day. Keep "Allow new users to sign up" off: register creates accounts through the Auth admin API, and the setting blocks direct sign-up only.
