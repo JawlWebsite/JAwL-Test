@@ -78,6 +78,11 @@ The Founder may publish a global number of physical joules per JAwL Energy after
 
 The current checkpoint addresses functional walkthrough blockers only. Founder review precedes implementation of the dashboard, recipient search, trusted permissions and sharing-default changes.
 
+## Minimal coding for later changes · 2026-12-27 · Founder decision
+
+- This is a basic project rule. What the Founder can change belongs in Founder Studio. What only code can change is built so that a later change needs as little coding as possible.
+- In practice: one data definition for each option, limit, default and list, shared components and checks that read it, and extension of existing mechanisms. Security checks, history and tests are not reduced for this.
+
 ## Community tab · 2026-12-27 · Founder decision
 
 - One new Community tab will hold a forum, a knowledge library and a reuse store ("מאגר הזבל"), built in that order. The forum replaces "Do not implement comments" in SPEC §28 for forum discussions only. Likes, photo comments and private messages stay excluded.
@@ -85,6 +90,7 @@ The current checkpoint addresses functional walkthrough blockers only. Founder r
 - Forum default: every active member may start topics and reply, without prior approval, within a daily limit.
 - The reuse store holds objects only, without money. The treasury in SPEC §59 stays inactive.
 - A workshop may require a JAwL balance. Nothing is charged.
+- Knowledge library, approved 2026-12-27: articles, guides and links by topic, suggested by members and published by the Founder. Workshops have a date, seats, registration, an optional JAwL balance and a waiting list that fills a freed seat in order. Meeting details are shown only to registered members, the host and the Founder. An item can open a forum discussion.
 - Discussions and items can lead to proposals. The Founder carries out a passed decision and the change is linked to it. A vote never changes settings by itself.
 - The second Claude session builds the forum including migration 0055, with local testing only. Applying it to a hosted project needs separate approval.
 
