@@ -4,7 +4,7 @@
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0054 and the next free number is 0055. JAwL-Test is at 0054 too. Follow the open RC items in TASKS.md. Assisted recovery is deferred. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0055 and the next free number is 0056. JAwL-Test is at 0054. Follow the open RC items in TASKS.md. Assisted recovery is deferred. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
 
 ### Ownership and handover verification · 2026-12-23
 
@@ -41,13 +41,13 @@ Next, with separate approval: deploy register, open signups and test one registr
 
 ### Forum checkpoint · 2026-12-27
 
-Branch `design/forum`, base `0599441`. **Not merged, not applied anywhere hosted.** Migration 0055 is additive, see docs/MIGRATIONS.md. Client in src/community, with links in Home, Governance, notices and Navigation. Saved five-tab layouts show the Community tab before the last tab.
+Branch `design/forum`, base `0599441`. **Approved by the Founder and merged into dev/reconciliation on 2026-12-27. Not applied anywhere hosted.** Migration 0055 is additive, see docs/MIGRATIONS.md. Client in src/community, with links in Home, Governance, notices and Navigation. Saved five-tab layouts show the Community tab before the last tab.
 
 Verification, local and synthetic only: all SQL suites on PostgreSQL 16 including the populated 0006 upgrade, dump and restore, and tests/forum.sql; 13 reviewed additions to the privilege baseline; tsc, `npm test` 26/26, build, PWA check, mocked Chromium 40/40 and demo 19/19 (three new in demo/forum.test.mjs). One existing browser test now expects six tabs instead of five, an intended change. Not run: real Supabase Auth and API, Deno (no function changed), Safari, Firefox and real phones.
 
 Limits: no search, photos, likes or private messages. Opening another proposal from a discussion replaces unsent text in the new-proposal form.
 
-Next: Founder review, then merge. Applying 0055 to JAwL-Test and publishing a website each need separate approval, in that order.
+Next: applying 0055 to JAwL-Test and publishing a website each need separate approval, in that order.
 
 ### RC-I, RC-K, RC-L and RC-M built · 2026-12-27
 

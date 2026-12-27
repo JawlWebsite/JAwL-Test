@@ -1,6 +1,6 @@
 # JAwL development history
 
-## 2026-12-27 · Forum · 0055 (branch, awaiting review)
+## 2026-12-27 · Forum · 0055
 
 - A Community tab with a forum: topics by category, replies, editing, removal and content reports.
 - The Founder changes the forum rules without code, restores earlier versions, approves, hides and closes posts.
