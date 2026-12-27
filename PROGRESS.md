@@ -4,7 +4,7 @@
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0057. 0058 is reserved by Author note, so the next free number is 0059. JAwL-Test is at 0056. Follow the open RC items in TASKS.md. Assisted recovery is deferred. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0058 and the next free number is 0059. JAwL-Test is at 0056. Follow the open RC items in TASKS.md. Assisted recovery is deferred. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
 
 ### Ownership and handover verification · 2026-12-23
 
@@ -43,7 +43,7 @@ With the Founder's approval, only these two files ran, in order, through the SQL
 - Every existing public, private, Storage and Auth table has the same fingerprint as just before. The only new rows are the two in rule_areas and the two version records.
 - **Not tested on hosted:** any forum or library action. No backup exists. main and the published website are unchanged.
 
-The Founder's local test copy may now be updated to a commit whose schema ends at 0056. Once 0057 is merged, apply it to JAwL-Test before updating that copy again.
+**Do not update the Founder's local test copy now.** The branch contains 0057 and 0058, and JAwL-Test is at 0056. Apply both there with separate approval first.
 
 ### 0053 and 0054 applied to JAwL-Test · 2026-12-27
 
@@ -55,6 +55,16 @@ With the Founder's approval, only these two files ran, in order, through the SQL
 - **Not tested on hosted:** registration and a Founder transfer.
 
 Next: the Founder turns the Data API on and registers one synthetic member. Keep "Allow new users to sign up" off, because register creates accounts through the Auth admin API.
+
+### Author note checkpoint · 2026-12-27
+
+Branch `design/author-note`, on top of `design/reuse` `c6203b1`. **Merged into dev/reconciliation on 2026-12-27 after Reuse. Not applied anywhere hosted.** Migration 0058 is additive, see docs/MIGRATIONS.md. Client: src/community/Notes.tsx, used by Forum.tsx and Library.tsx.
+
+Verification, local and synthetic only: six SQL suites on PostgreSQL 17 with tests/notes.sql; 3 reviewed additions to the privilege baseline; a local Supabase stack taken from 0054 to 0058 with unchanged older tables, postflight, and notes sent and read through real Auth and the API; tsc, `npm test` 26/26, build, PWA check, mocked Chromium 41/41 and demo 27/27. One demo test timed out on page load in a run that shared the machine with two other suites, and passed alone. No overflow at 320, 390 and 1280 px. Not run: Deno (no function changed), Safari, Firefox and real phones.
+
+Limits: no change or deletion of a sent note, no private answer, no notes on replies or reuse objects.
+
+Next: 0057 and 0058 on JAwL-Test need separate approval, in that order.
 
 ### Reuse store checkpoint · 2026-12-27
 

@@ -1,4 +1,4 @@
-# Data model at migration 0057
+# Data model at migration 0058
 
 | Domain | Records and invariants |
 |---|---|
@@ -33,3 +33,5 @@ A discovery reward uses the original discovery ID and frozen discovery_rewards v
 0056 adds rule_areas, one row per community area with its settings and defaults as data. community_rules, the server check and both screens read it. library_items holds pages and workshops, workshop_signups one row per member and workshop, and topic_records links a record of any area to one discussion. Meeting details are returned only to registered members, the host and the MFA Founder.
 
 0057 adds store_objects and store_requests. An object is offered, available, out, kept, declined, removed or retired. Each request is its own row and is never reused, so the rows are the history. At most one request per object is out or kept. The due date counts from the handover. The photo uses the private jawl-proof bucket, the same server check and proof_claims, so one picture cannot both enter the store and earn points. There is no price or payment.
+
+0058 adds author_notes. Each row is one note from the Founder to the author of a forum topic or library item, named by area and record. Rows are never changed. The text is readable only by its recipient while an active member and by the Founder with MFA. audit_log records that a note was sent, not its text.

@@ -99,6 +99,10 @@ A workshop can have a number of seats and a required JAwL balance. Nothing is ch
 
 **Knowledge library settings** decide who suggests content and workshops, approval, the waiting list, the daily limit, categories and content types, with versions and restoration as in the forum.
 
+## Note to the author
+
+Open a forum topic or a library item that someone else wrote. Under **Note to the author** write up to 1,000 characters. While the content waits, **Approve and send note** does both at once. **Send note** sends only the note, at any time. Only you and the author see it, and the author gets a notice. A sent note cannot be changed or deleted, and the author cannot answer it privately. Use the forum for a conversation.
+
 ## Reuse store
 
 The third part of the **Community** tab holds objects only, never money. A member offers an object with a photo. After you receive it, press **Confirm receipt** and active members see it. Members request to borrow it for a number of days or to keep it. The days count from the moment you press **Approve and hand over**.
