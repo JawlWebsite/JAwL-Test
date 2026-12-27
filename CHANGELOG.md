@@ -1,6 +1,6 @@
 # JAwL development history
 
-## 2026-12-26 · Walkthrough-sharing (branch, awaiting review)
+## 2026-12-26 · Walkthrough-sharing
 
 - New reports and environmental discoveries start shared with members. The member can switch this off, and a line above the send button shows the choice.
 - An opt-out stays when the estimate is recalculated or the action changes. Guest sharing always starts off.

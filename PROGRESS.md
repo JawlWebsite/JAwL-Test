@@ -64,14 +64,14 @@ Next: after JAwL-Test reopens, check one approval notice and one transfer notice
 
 ### Walkthrough-sharing checkpoint · 2026-12-26
 
-Branch `design/walkthrough-sharing`, base `7f77960`. **Not merged.** Implements the 2026-12-20 sharing decision for catalog reports and, by the Founder's decision of 2026-12-26 in docs/DECISIONS.md, for discoveries. No migration, Edge Function, `src/api.tsx` or hosted change: the client always sent both choices explicitly and still does.
+Branch `design/walkthrough-sharing`, base `7f77960`. **Approved by the Founder and merged into dev/reconciliation on 2026-12-27. Not deployed.** Implements the 2026-12-20 sharing decision for catalog reports and, by the Founder's decision of 2026-12-26 in docs/DECISIONS.md, for discoveries. No migration, Edge Function, `src/api.tsx` or hosted change: the client always sent both choices explicitly and still does.
 
 - The calculator in src/energy/Designer.tsx holds the choice, because the send form is rebuilt after every estimate and would otherwise silently undo an opt-out. After a successful submission the next report starts from the default. Choosing another action keeps an opt-out and clears guest consent.
 - Sharing is consent only. The photo is still published only when the Founder approves it.
 
 Verification, local and synthetic only: tsc, `npm test` 26/26, build, PWA check, mocked Chromium 39/39 and demo 14/14 (new demo/sharing.test.mjs). Two existing browser tests follow the new default. One of them opts out explicitly, so it still proves that a private proof offers no publication approval. SQL, privilege and Deno suites were not run because no file they cover changed. Not checked: hosted, Safari, Firefox and real phones.
 
-Next: Founder review, then merge into dev/reconciliation.
+Next: none for this task. Walkthrough-trust is the remaining walkthrough item and needs the Founder's answer on issuance timing first.
 
 ### Edge Functions verified, not yet deployed · 2026-12-25
 
