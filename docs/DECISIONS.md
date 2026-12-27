@@ -88,6 +88,7 @@ The current checkpoint addresses functional walkthrough blockers only. Founder r
 - One new Community tab will hold a forum, a knowledge library and a reuse store ("מאגר הזבל"), built in that order. The forum replaces "Do not implement comments" in SPEC §28 for forum discussions only. Likes, photo comments and private messages stay excluded.
 - The Founder changes the rules of each part without code, with versions and restoration. Existing discussions and approved loans keep their terms.
 - Forum default: every active member may start topics and reply, without prior approval, within a daily limit.
+- Reuse store, approved 2026-12-27: a member offers an object with a photo, the Founder confirms receipt, and members ask to borrow it until a date or to keep it. Approval may be automatic. The Founder confirms returns, late objects are marked for the Founder and the borrower, and a line forms while an object is out. Members see whether an object is available. Only the Founder sees who holds it. Photos are shown to active members only.
 - The reuse store holds objects only, without money. The treasury in SPEC §59 stays inactive.
 - A workshop may require a JAwL balance. Nothing is charged.
 - Knowledge library, approved 2026-12-27: articles, guides and links by topic, suggested by members and published by the Founder. Workshops have a date, seats, registration, an optional JAwL balance and a waiting list that fills a freed seat in order. Meeting details are shown only to registered members, the host and the Founder. An item can open a forum discussion.
