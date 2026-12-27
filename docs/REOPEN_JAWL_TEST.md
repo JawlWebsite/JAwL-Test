@@ -17,7 +17,7 @@ Do not add `SUPABASE_URL`, `SUPABASE_ANON_KEY` or `SUPABASE_SERVICE_ROLE_KEY`; S
 
 ## Deployment (done 2026-12-26)
 
-photo and recover: JWT check off, because signed-out people use them. verify-proof: JWT check **on**. register is not deployed.
+photo and recover: JWT check off, because signed-out people use them. verify-proof: JWT check **on**. register was added on 2026-12-27, JWT check off.
 
 ## Checks with the Data API still off
 
@@ -27,7 +27,7 @@ photo and recover: JWT check off, because signed-out people use them. verify-pro
 | POST a random key to photo | 404 |
 | POST verify-proof without a session | 401 from the gateway |
 | POST recover with incomplete input | 400 `invalid_input` |
-| Any request to register | 404, not deployed |
+| POST register with incomplete input | 400 `invalid_input` |
 
 ## Controlled test (passed 2026-12-27, results in PROGRESS.md)
 
@@ -43,6 +43,6 @@ photo and recover: JWT check off, because signed-out people use them. verify-pro
 
 Steps 5 to 8 change data, so the snapshot will no longer match afterwards. That is expected.
 
-## Registration stays blocked
+## Registration
 
-Migrations 0053 and 0054 were applied on 2026-12-27, which removes the known defect. Registration has not been tested on JAwL-Test. Deploying register and turning signups on need separate Founder approval.
+Migrations 0053 and 0054 were applied on 2026-12-27, which removes the known defect. register was deployed the same day with the JWT check off. Registration has not been tested on JAwL-Test. Keep "Allow new users to sign up" off: register creates accounts through the Auth admin API, and the setting blocks direct sign-up only.

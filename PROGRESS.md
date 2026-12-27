@@ -26,7 +26,7 @@ For the second Claude:
 - Keep existing behavior, texts in both languages, RTL and accessibility. Run `npm test`, `npm run build` and `npm run test:browser`.
 - Recovery screens only after reading `supabase/functions/recover/handler.js` and `src/auth/Forms.tsx` here. The current contract is username, new password, single-use code and CAPTCHA. Founder-assisted recovery is deferred: do not add screens for it or merge its wip branches.
 
-State: JAwL-Test is at 0054 with registration closed, and photo, recover and verify-proof deployed and register not deployed. main is unchanged at `f41ac94`. The controlled test passed on 2026-12-27, see below. Waiting on the Founder: approval to deploy register and test registration.
+State: JAwL-Test is at 0054 with registration closed, and all four Edge Functions deployed. main is unchanged at `f41ac94`. The controlled test passed on 2026-12-27, see below. Waiting on the Founder: one registration test with the Data API on.
 
 ### 0053 and 0054 applied to JAwL-Test · 2026-12-27
 
@@ -34,10 +34,10 @@ With the Founder's approval, only these two files ran, in order, through the SQL
 
 - ops/postflight.sql passed at version 54. All other functions, triggers and grants are unchanged.
 - Fingerprints of every public, private and Storage table match those taken just before, except schema_migrations. Three Auth tables changed because an open browser tab of test_member renewed its session at 07:59:53 UTC, confirmed in the Auth log.
-- The Data API is off: its log reports no exposed schema. register is not deployed. No backup exists. main and the published website are unchanged.
+- The Data API is off: its log reports no exposed schema. With separate approval register was deployed later the same day, version 1, JWT check off, source read back equal to the repository. No backup exists. main and the published website are unchanged.
 - **Not tested on hosted:** registration and a Founder transfer.
 
-Next, with separate approval: deploy register, open signups and test one registration.
+Next: the Founder turns the Data API on and registers one synthetic member. Keep "Allow new users to sign up" off, because register creates accounts through the Auth admin API.
 
 ### Forum checkpoint · 2026-12-27
 
