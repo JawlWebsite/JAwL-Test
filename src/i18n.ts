@@ -308,7 +308,7 @@ const rows = {
   transfer: ["העברה", "Transfer"],
   reward: ["תגמול", "Reward"],
   more: ["הצגת עוד", "Show more"],
-  sendPoints: ["העברת נקודות", "Transfer points"],
+  sendJawl: ["העברת הג׳אול", "Transfer JAwL"],
   recipient: ["שם המשתמש או השם של הנמען", "Recipient username or name"],
   recipientResults: ["נמענים מתאימים", "Matching recipients"],
   recipientSelected: ["נמען שנבחר", "Selected recipient"],

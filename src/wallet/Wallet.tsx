@@ -140,7 +140,9 @@ function Send({
   return (
     <fieldset disabled={busy}>
       <legend>
-        {t("sendPoints")} · {asset.symbol}
+        {asset.symbol === "JAwL"
+          ? t("sendJawl")
+          : t("transfer") + " " + asset.symbol}
       </legend>
       <label>
         {t("recipient")}
