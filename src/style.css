@@ -385,10 +385,10 @@ main > * {
   flex: none;
   line-height: 1;
 }
-.brand .mark {
+.brand .wordmark {
   display: block;
-  width: 1.25em;
-  height: 1.25em;
+  width: auto;
+  height: 2.1em;
 }
 .brand p,
 .information p,
@@ -409,6 +409,13 @@ main > * {
 }
 .shell-member > .member-status {
   grid-area: 1 / 2;
+  justify-self: center;
+}
+/* With room to spare, centre on the page and not between its neighbours. */
+@media (min-width: 62rem) {
+  .shell-member > .member-status {
+    grid-area: 1 / 1 / auto / -1;
+  }
 }
 .shell-member > .preferences {
   grid-area: 1 / 3;
@@ -423,7 +430,6 @@ main > * {
 .member-status {
   display: flex;
   gap: 0.35em;
-  justify-self: start;
   min-width: 0;
   max-width: 100%;
   margin: 0;
@@ -824,6 +830,12 @@ dialog .picture img {
 }
 .auth input:not([type="checkbox"]) {
   margin-block: 0.4rem;
+}
+.show-password {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: fit-content;
 }
 .auth .primary {
   width: 100%;

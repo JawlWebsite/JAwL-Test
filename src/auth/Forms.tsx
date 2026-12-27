@@ -1,4 +1,5 @@
 import { Instructions } from "../configuration/Brand";
+import { usePasswordDisplay } from "./Password";
 import { useEffect, useState } from "react";
 import { sb, C, email, must, here, errorKey, Captcha } from "../api";
 import type {
@@ -65,6 +66,7 @@ export function Auth({ t }: Screen) {
       .then((d) => setCfg(d ?? {}))
       .catch(() => setMsg(t("error")));
   }, []);
+  const secret = usePasswordDisplay({ t });
   const mode = cfg?.registration_mode ?? "approval",
     methods = { username: true, email: false, google: false, ...cfg?.methods };
   const open = cfg && mode !== "closed" && (methods.username || methods.email);
@@ -135,6 +137,7 @@ export function Auth({ t }: Screen) {
           }),
         );
         setView("login");
+        secret.hide();
         setF({ username: id });
         setMsg(t(result?.result === "pending" ? "pending" : "done"));
       }
@@ -162,6 +165,7 @@ export function Auth({ t }: Screen) {
             disabled={v === view}
             onClick={() => {
               setView(v);
+              secret.hide();
               setF({});
               setMsg("");
             }}
@@ -183,8 +187,9 @@ export function Auth({ t }: Screen) {
         value={id}
         onChange={(e) => setF({ ...f, username: e.target.value })}
       />
-      {field("password", "password")}
-      {view === "register" && field("confirm", "password")}
+      {field("password", secret.type)}
+      {view === "register" && field("confirm", secret.type)}
+      {secret.toggle}
       {view === "register" && !byMail && (
         <>
           {field("display")}
@@ -276,6 +281,7 @@ export function Reset({ t, done }: ActionScreen) {
   const [p, setP] = useState(""),
     [msg, setMsg] = useState("");
   const [changed, setChanged] = useState(false);
+  const secret = usePasswordDisplay({ t });
   const submit = async () => {
     try {
       if (!changed) {
@@ -293,12 +299,15 @@ export function Reset({ t, done }: ActionScreen) {
   return (
     <section className="auth">
       {!changed && (
-        <input
-          type="password"
-          aria-label={t("password")}
-          placeholder={t("password")}
-          onChange={(e) => setP(e.target.value)}
-        />
+        <>
+          <input
+            type={secret.type}
+            aria-label={t("password")}
+            placeholder={t("password")}
+            onChange={(e) => setP(e.target.value)}
+          />
+          {secret.toggle}
+        </>
       )}
       <button className="primary" disabled={!changed && p.length < 10} onClick={submit}>
         {t(changed ? "retryLogout" : "send")}

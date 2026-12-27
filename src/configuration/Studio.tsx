@@ -241,7 +241,7 @@ export function Studio({ t, versions, ready }: Props) {
                 })
               }
             >
-              <option value="spiral">◎</option>
+              <option value="spiral">JAwL</option>
               <option value="leaf">🌿</option>
               <option value="sun">☀</option>
             </select>

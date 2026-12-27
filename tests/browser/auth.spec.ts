@@ -27,6 +27,33 @@ test("expired link is removed and explained in both directions", async ({
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
 });
 
+test("one switch shows every typed password and resets between forms", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByText("English").click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(
+    "JAwL",
+  );
+  const show = page.getByLabel("Show password");
+  const password = page.getByPlaceholder("Password (");
+  await password.fill("example-password");
+  await expect(password).toHaveAttribute("type", "password");
+  await show.check();
+  await expect(password).toHaveAttribute("type", "text");
+  await expect(password).toHaveValue("example-password");
+  await page.getByRole("button", { name: "Register" }).click();
+  const confirm = page.getByPlaceholder("Confirm password");
+  await expect(show).not.toBeChecked();
+  await expect(password).toHaveAttribute("type", "password");
+  await expect(confirm).toHaveAttribute("type", "password");
+  await show.check();
+  await expect(password).toHaveAttribute("type", "text");
+  await expect(confirm).toHaveAttribute("type", "text");
+  await show.uncheck();
+  await expect(confirm).toHaveAttribute("type", "password");
+});
+
 test("application shows policy, checks passwords and sends accepted version", async ({
   page,
 }) => {

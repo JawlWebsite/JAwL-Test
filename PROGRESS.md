@@ -28,6 +28,14 @@ For the second Claude:
 
 State: JAwL-Test is at 0054 with registration closed, and all four Edge Functions deployed. main is unchanged at `f41ac94`. The controlled test passed on 2026-12-27, see below. Waiting on the Founder: one registration test with the Data API on.
 
+### Registration passed on JAwL-Test · 2026-12-27
+
+The Founder registered test_register and test_register2 from the local site, approved both and signed in as test_register2, whose display name appears in the header and in Account. register answered 200, and both applications recorded username registration with settings version 10. The Founder signed in with the code before approving.
+
+test_register never signed in: every attempt was refused as wrong credentials. Nothing in the client or function explains it. A mistyped password is likely but not proven. It led to RC-N. Hosted now has 5 accounts and 19 audit rows, and an empty ledger. The Data API was on during the test.
+
+**JAwL-Test is at 0054 while this branch has 0055 and 0056.** The current client shows the Community tab, which needs them. Do not update the Founder's local test copy until they are applied there with separate approval.
+
 ### 0053 and 0054 applied to JAwL-Test · 2026-12-27
 
 With the Founder's approval, only these two files ran, in order, through the SQL connector. Each installed function body matches the repository file.

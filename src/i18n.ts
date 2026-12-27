@@ -1000,6 +1000,7 @@ const rows = {
   recover: ["שחזור סיסמה", "Recover password"],
   username: ["שם משתמש", "Username"],
   password: ["סיסמה (10 תווים לפחות)", "Password (10+ characters)"],
+  showPassword: ["הצגת הסיסמה", "Show password"],
   display: ["שם תצוגה", "Display name"],
   invite: ["קוד הזמנה", "Invitation code"],
   rules: [

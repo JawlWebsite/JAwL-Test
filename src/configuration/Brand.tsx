@@ -5,7 +5,7 @@ import {
   type Settings,
 } from "../core/types";
 import { tr } from "../i18n";
-import { Mark } from "../spiral/Seeds";
+import { Wordmark } from "./Wordmark";
 
 type PageProps = {
   content?: Settings["public"];
@@ -103,13 +103,17 @@ export function Brand({
   preview,
 }: PageProps & { full: boolean }) {
   const t = tr(lang);
-  const logo = { spiral: <Mark count={34} />, leaf: "🌿", sun: "☀" }[
+  const title = content?.title || "JAwL";
+  // "spiral" is the stored name of the default logo, now the JAwL wordmark.
+  // A community with another title shows that title instead.
+  const symbol = { spiral: undefined, leaf: "🌿", sun: "☀" }[
     content?.appearance?.logo ?? "spiral"
   ];
   return (
     <header className="brand">
       <h1>
-        <span aria-hidden="true">{logo}</span> {content?.title || "JAwL"}
+        {symbol && <span aria-hidden="true">{symbol}</span>}
+        {!symbol && title === "JAwL" ? <Wordmark /> : title}
       </h1>
       {full && (
         <>

@@ -1,5 +1,10 @@
 # JAwL development history
 
+## 2026-12-27 · RC-N, RC-O
+
+- "Show password" in sign-in, registration, recovery and password reset.
+- The member's name is centered in the header. An interim JAwL wordmark in connected letters replaces the spiral beside the name.
+
 ## 2026-12-27 · Knowledge · 0056
 
 - The Community tab has a second part, the knowledge library: articles, guides, links and workshops, with search and categories.

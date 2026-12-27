@@ -36,7 +36,7 @@ function fields(data: Settings, t: Translate) {
     add(t(k), t(page.appearance?.[k] ?? options[k][0]));
   add(
     t("logo"),
-    { spiral: "◎", leaf: "🌿", sun: "☀" }[page.appearance?.logo ?? "spiral"],
+    { spiral: "JAwL", leaf: "🌿", sun: "☀" }[page.appearance?.logo ?? "spiral"],
   );
   add(
     t("defaultLanguage"),
