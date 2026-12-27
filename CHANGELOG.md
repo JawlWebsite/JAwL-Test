@@ -1,6 +1,6 @@
 # JAwL development history
 
-## 2026-12-27 · Menus swapped (branch, awaiting review)
+## 2026-12-27 · Menus swapped
 
 - On wide screens the app's menu is at the side and stays in view while the page scrolls. The Founder's sections menu is above the workspace and stays in view too.
 - On tablets the app's menu stays at the top. The phone menu is unchanged. A screen chosen from the menu opens at its top.
