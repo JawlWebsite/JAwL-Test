@@ -68,7 +68,7 @@ Next: publishing a website needs separate approval.
 
 ### Forum checkpoint · 2026-12-27
 
-Branch `design/forum`, base `0599441`. **Approved by the Founder and merged into dev/reconciliation on 2026-12-27. Not applied anywhere hosted.** Migration 0055 is additive, see docs/MIGRATIONS.md. Client in src/community, with links in Home, Governance, notices and Navigation. Saved five-tab layouts show the Community tab before the last tab.
+Branch `design/forum`, base `0599441`. **Approved by the Founder and merged into dev/reconciliation on 2026-12-27. Applied to JAwL-Test the same day.** Migration 0055 is additive, see docs/MIGRATIONS.md. Client in src/community, with links in Home, Governance, notices and Navigation. Saved five-tab layouts show the Community tab before the last tab.
 
 Verification, local and synthetic only: all SQL suites on PostgreSQL 16 including the populated 0006 upgrade, dump and restore, and tests/forum.sql; 13 reviewed additions to the privilege baseline; tsc, `npm test` 26/26, build, PWA check, mocked Chromium 40/40 and demo 19/19 (three new in demo/forum.test.mjs). One existing browser test now expects six tabs instead of five, an intended change. Not run: real Supabase Auth and API, Deno (no function changed), Safari, Firefox and real phones.
 
