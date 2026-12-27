@@ -19,7 +19,8 @@ The Founder's six required improvements to the JAwL-Test upgrade plan. Hosted st
 - [x] RC-K — The Founder sees only the authenticator code after the password, and 0054 requires the second factor for the Founder's own transfers. Applied to JAwL-Test on 2026-12-27.
 - [x] RC-L — Display name in the header, display name and username in Account.
 - [x] RC-M — Dashboard opens once, the Founder menu matches its section heading, and five settings forms refuse unchanged values. This check is in the client only. The server still accepts an identical version with the correct expected version.
-- [ ] RC-N — Let people show the password while typing it, in registration and sign-in. Requested by the Founder on 2026-12-27 as a note for later. Suggested: the same control in password recovery. Presentation only, not started.
+- [ ] RC-N (**claimed 2026-12-27**, maintenance session) — Let people show the password while typing it, in registration, sign-in and recovery. Requested by the Founder.
+- [ ] RC-O (**claimed 2026-12-27**, maintenance session) — Founder requests after the registration test: center the member name in the header, and replace the spiral and text beside it with a JAwL wordmark in connected letters with a dot above and below. Interim drawing until the Founder supplies the final logo. Touches Brand.tsx, the header rules in style.css and Forms.tsx only.
 - [x] VR-1 (second Claude, base b4489d3) — Visual redesign with the dark green look as default. Approved by the Founder and merged into dev/reconciliation on 2026-12-26. Claim released. Not deployed. No migration used. See PROGRESS.md and docs/VISUAL_ACCEPTANCE.md.
 
 ## Walkthrough and demo
