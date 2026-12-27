@@ -1,6 +1,6 @@
 # JAwL development history
 
-## 2026-12-27 · Logo (branch, awaiting review)
+## 2026-12-27 · Logo
 
 - The Founder's gold coin replaces the interim wordmark in the header, the browser tab and the app icons. The leaf and the sun stay available in Studio.
 - All logo files are drawn by `ops/logo.mjs`.
