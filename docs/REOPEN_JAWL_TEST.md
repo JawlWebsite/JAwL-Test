@@ -29,7 +29,7 @@ photo and recover: JWT check off, because signed-out people use them. verify-pro
 | POST recover with incomplete input | 400 `invalid_input` |
 | Any request to register | 404, not deployed |
 
-## Controlled test (separate approval, needs the Data API on)
+## Controlled test (passed 2026-12-27, results in PROGRESS.md)
 
 1. Run the snapshot. It must still match the baseline.
 2. In a checkout of dev/reconciliation, create `.env.local` with `VITE_SUPABASE_URL=https://cfbbsgarvxuzknrlpyyv.supabase.co`, the **legacy anon** key as `VITE_SUPABASE_ANON_KEY` and the Turnstile **Site** key as `VITE_TURNSTILE_SITE_KEY`. Use the legacy key because photo passes the caller's bearer value to the database API, which expects a JWT. The new publishable key is not a JWT and is untested here.

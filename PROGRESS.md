@@ -1,6 +1,6 @@
 # JAwL handover
 
-**Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0052 and closed; photo, recover and verify-proof are deployed there. The website is not deployed. PR review and live approval remain separate.
+**Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0052, with the Data API on since the 2026-12-27 controlled test and registration closed; photo, recover and verify-proof are deployed there. The website is not deployed. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
@@ -26,7 +26,7 @@ For the second Claude:
 - Keep existing behavior, texts in both languages, RTL and accessibility. Run `npm test`, `npm run build` and `npm run test:browser`.
 - Recovery screens only after reading `supabase/functions/recover/handler.js` and `src/auth/Forms.tsx` here. The current contract is username, new password, single-use code and CAPTCHA. Founder-assisted recovery is deferred: do not add screens for it or merge its wip branches.
 
-State: JAwL-Test is at 0052 and closed, with photo, recover and verify-proof deployed and register not deployed. main is unchanged at `f41ac94`. Waiting on the Founder: approval of the controlled test in docs/REOPEN_JAWL_TEST.md, then of migration 0053 before registration opens.
+State: JAwL-Test is at 0052 with registration closed, and photo, recover and verify-proof deployed and register not deployed. main is unchanged at `f41ac94`. The controlled test passed on 2026-12-27, see below. Waiting on the Founder: approval of migration 0053 before registration opens.
 
 ### VR-1 visual redesign checkpoint · 2026-12-26
 
@@ -81,7 +81,29 @@ Verification, local and synthetic only: tsc, `npm test` 26/26, build, PWA check,
 
 Next: after JAwL-Test reopens the Founder publishes the wanted actions there.
 
-### Edge Functions deployed on JAwL-Test, still CLOSED · 2026-12-26
+### Controlled live test on JAwL-Test passed · 2026-12-27
+
+The Founder approved this test and ran it on Windows in Chrome, from a fresh clone of dev/reconciliation at `http://localhost:5173` with the legacy anon key. Results were checked in the database and logs. **The Data API has been on since 05:57 UTC and discovery submissions are on.** Signups are still off, register is not deployed, and JAwLive, main and the published site were not touched.
+
+| Check | Result |
+|---|---|
+| Guest | Public totals only |
+| Founder sign-in | Password, Turnstile and TOTP passed. Members, 14 audit rows and 10 settings versions load, version 10 published |
+| Member sign-in | test_member, beside the Founder session |
+| Photo | Upload, verify-proof 200, one private discovery, one fingerprint. Nobody else could see it before approval |
+| Publication | Approved with a reason. Members see it through photo, guests do not. No points issued |
+| Withdrawal | Photo gone from the Spiral and its path is no longer released. The record is kept |
+| Recovery | One code used, 200. Old password refused, new one works, a second try with the used code refused with 400 |
+
+Data changed by the test: two identical discovery policies (daily limit 1, from a double click), one discovery with its photo, publication and withdrawal, one notification, three audit rows, one used recovery code and a new test_member password. Settings versions, profiles and the original 14 audit rows still match the baseline. The full snapshot no longer matches, as expected.
+
+This also confirmed TURNSTILE_SECRET and ALLOWED_ORIGIN. That Auth itself enforces CAPTCHA was not tested with a request without a token.
+
+Not covered: registration (RC-I), catalog reports and rewards, wallet transfers, votes, email, other browsers, phones and the published origin.
+
+Findings, none applied: RC-K to RC-M in TASKS.md. Next: the Founder decides on those, on turning the Data API off between tests, and on building migration 0053.
+
+### Edge Functions deployed on JAwL-Test · 2026-12-26
 
 After the Founder confirmed both function secrets, localhost in Turnstile, CAPTCHA on, and signups and the Data API off, photo, recover and verify-proof were deployed from `7f77960`, version 1 each. register is not deployed.
 
