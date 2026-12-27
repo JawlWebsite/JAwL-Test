@@ -80,9 +80,10 @@ After the Founder confirmed both function secrets, localhost in Turnstile, CAPTC
 - JWT check: off for photo and recover, on for verify-proof. The source read back from Supabase equals the repository in every file.
 - Before: all 21 row fingerprints equalled the baseline and the API log showed no exposed schema. After: version 52, 3 accounts, no sessions, and unchanged fingerprints for audit, settings, profiles, recovery codes and rate limits.
 - On `7f77960`: 26 app, 39 browser, 13 demo and 10 Deno tests, build and type checks passed.
-- **Not checked yet:** live replies, the two secret values, the gateway JWT check and a real Turnstile challenge. This environment cannot reach the project's address, and secrets, CAPTCHA and signup state cannot be read from it. They rest on the Founder's word until the checks in docs/REOPEN_JAWL_TEST.md are run.
+- **Live replies, run by the Founder with the Data API off (reported 2026-12-27):** empty POST requests gave photo 404, recover 400 `invalid_input`, verify-proof 401 without a session and register 404. photo and recover returned the allowed origin `http://localhost:5173`, so ALLOWED_ORIGIN is correct.
+- **Not checked yet:** TURNSTILE_SECRET with a real challenge, a signed-in call to verify-proof, and OPTIONS requests. CAPTCHA and signup state cannot be read from the development environment and rest on the Founder's word.
 
-Next: those replies with the Data API off, then the controlled test, which needs separate approval.
+Next: the controlled test in docs/REOPEN_JAWL_TEST.md, which needs separate approval because it turns the Data API on.
 
 ### Edge Functions verified before deployment · 2026-12-25
 
