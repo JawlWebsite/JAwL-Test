@@ -71,7 +71,7 @@ Branch `design/walkthrough-sharing`, base `7f77960`. **Approved by the Founder a
 
 Verification, local and synthetic only: tsc, `npm test` 26/26, build, PWA check, mocked Chromium 39/39 and demo 14/14 (new demo/sharing.test.mjs). Two existing browser tests follow the new default. One of them opts out explicitly, so it still proves that a private proof offers no publication approval. SQL, privilege and Deno suites were not run because no file they cover changed. Not checked: hosted, Safari, Firefox and real phones.
 
-Next: none for this task. Walkthrough-trust is the remaining walkthrough item. The Founder settled its issuance timing on 2026-12-27 (docs/DECISIONS.md). It needs a migration, which belongs to the integration owner.
+Next: none for this task. Walkthrough-trust is the remaining walkthrough item. The Founder settled its issuance timing on 2026-12-27 (docs/DECISIONS.md). It needs a migration, which belongs to the integration owner. The first catalog list is approved but not created, see Catalog-draft in TASKS.md.
 
 ### Edge Functions deployed on JAwL-Test, still CLOSED · 2026-12-26
 
