@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { C, must, sb } from "../api";
 import type { Copy, Language, Screen } from "../core/types";
 import { RuleList, RulesEditor, type BaseRules } from "./Rules";
-import { useRun, When, type PartProps, type Run } from "./shared";
+import { useRun, When, type Area, type PartProps, type Run } from "./shared";
 
 type Rules = BaseRules & { review: "none" | "topics" | "all" };
 
@@ -25,8 +25,8 @@ type Post = {
 type Listed = Post & { replies: number; active_at: string };
 type Linked = { id: string; title: string; state: string };
 type Topic = Post & { posts: Post[]; proposals: Linked[] };
-/** The library item this topic is about, when the reader may see it. */
-type Source = { area: "knowledge"; id: string; title: string };
+/** The record this topic is about, when the reader may see it. */
+type Source = { area: Exclude<Area, "forum">; id: string; title: string };
 type Report = { id: string; details: string; seen: string; reporter: string };
 type Waiting = Post & { heading: string; reports: Report[] };
 type Overview = {

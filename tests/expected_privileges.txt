@@ -2,6 +2,7 @@ F|answer_assessment(a uuid, body text)|authenticated
 F|apply_ledger()|service_role
 F|ask_review(c uuid, category text, photo uuid, explanation text)|authenticated
 F|cancel_config(c uuid, job uuid)|authenticated
+F|cancel_request(p uuid)|authenticated
 F|check_config()|service_role
 F|close_vote(p uuid)|authenticated
 F|complete_registration(c uuid, uname text, dname text, invite text, accepted boolean, accepted_version integer, reason text)|authenticated
@@ -9,6 +10,8 @@ F|correct_reward(report_id uuid, expected_points numeric, corrected_points numer
 F|create_invite(c uuid, n integer, expires timestamp with time zone, needs_approval boolean)|authenticated,service_role
 F|decide_energy(event_id uuid, decision text, why text, sources uuid[], calculation jsonb, boundary text, energy numeric, expected integer, expected_points numeric)|authenticated
 F|decide_item(p uuid, decision text, why text)|authenticated
+F|decide_object(p uuid, decision text, why text)|authenticated
+F|decide_request(p uuid, decision text, why text)|authenticated
 F|discovery_quote(event_id uuid, energy numeric, expected integer)|authenticated
 F|discuss_record(c uuid, kind text, record_id uuid, post_id uuid, heading text, category jsonb, content text)|authenticated
 F|edit_post(p uuid, heading text, label jsonb, content text)|authenticated
@@ -56,6 +59,8 @@ F|read_forum(c uuid, label jsonb, before_at timestamp with time zone, before_id 
 F|read_item(p uuid)|authenticated
 F|read_library(c uuid, label jsonb, words text, before_at timestamp with time zone, before_id uuid)|authenticated
 F|read_notice(n uuid)|authenticated
+F|read_object(p uuid)|authenticated
+F|read_store(c uuid, label jsonb, words text, closed boolean, before_at timestamp with time zone, before_id uuid)|authenticated
 F|read_topic(p uuid, after_at timestamp with time zone, after_id uuid)|authenticated
 F|record_proof(p text, oid uuid, rev text, fingerprint text)|service_role
 F|register_username(c uuid, auth_id uuid, uname text, dname text, invite text, accepted boolean, accepted_version integer, reason text)|service_role
@@ -64,6 +69,7 @@ F|remove_post(p uuid)|authenticated
 F|reply_report(report_id uuid, answer text)|authenticated
 F|report_matches(c uuid, ids uuid[])|authenticated
 F|report_post(p uuid, explanation text)|authenticated
+F|request_object(p uuid, request_id uuid, want text, for_days integer, explain text)|authenticated
 F|resolve_request(request_id uuid, hide boolean, why text)|authenticated
 F|review_discovery_photo(event_id uuid, approve boolean, why text)|authenticated
 F|review_proposal(p uuid, decision text, why text)|authenticated
@@ -79,6 +85,7 @@ F|save_action(c uuid, a uuid, expected_version integer, d jsonb, inputs jsonb, p
 F|save_catalog_reward(c uuid, expected integer, terms jsonb, joules numeric, confirmed numeric)|authenticated
 F|save_config_draft(c uuid, new_data jsonb, expected_version integer)|authenticated
 F|save_item(c uuid, item_id uuid, expected integer, entry jsonb)|authenticated
+F|save_object(c uuid, object_id uuid, expected integer, entry jsonb)|authenticated
 F|schedule_config(c uuid, expected integer, due_at timestamp with time zone)|authenticated
 F|set_assessment_policy(c uuid, expected integer, estimates boolean, questions boolean, notices boolean, daily_limit integer)|authenticated
 F|set_discovery_policy(c uuid, expected integer, enabled boolean, daily_limit integer)|authenticated
@@ -88,6 +95,9 @@ F|set_rules(c uuid, kind text, expected integer, rules jsonb, decided uuid)|auth
 F|set_upload_limit(c uuid, expected integer, daily integer)|authenticated
 F|set_voting_policy(c uuid, expected integer, model text, days integer, quorum numeric, threshold numeric, changes boolean)|authenticated
 F|spiral(c uuid, after_key uuid)|anon,authenticated
+F|store_events(c uuid)|authenticated
+F|store_photo(path text)|authenticated
+F|store_queue(c uuid)|authenticated
 F|submit_assessment(c uuid, photo uuid, request_id uuid, kind text, joules numeric, evidence jsonb)|authenticated
 F|submit_discovery(c uuid, request_id uuid, description text, share_members boolean, share_guests boolean, details jsonb)|authenticated
 F|submit_post(c uuid, post_id uuid, parent uuid, heading text, category jsonb, content text, about uuid)|authenticated
@@ -102,6 +112,7 @@ F|visible_photo(k uuid)|anon,authenticated
 F|vote(p uuid, choice boolean)|authenticated
 F|withdraw_discovery(event_id uuid)|authenticated
 F|withdraw_item(p uuid)|authenticated
+F|withdraw_object(p uuid)|authenticated
 F|withdraw_photo(report_id uuid)|authenticated
 T|action_versions|authenticated|select
 T|assessment_answers|authenticated|select

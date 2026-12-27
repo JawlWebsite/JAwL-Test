@@ -1056,6 +1056,9 @@ dialog .picture img {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
+.item > .photo {
+  max-width: 26rem;
+}
 .thumbs {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 7.5rem), 1fr));
@@ -1080,7 +1083,7 @@ dialog .picture img {
   line-height: 1.35;
   text-align: start;
 }
-.thumbs :is(img, .thumb-empty) {
+:is(.thumbs, .photo) :is(img, .thumb-empty) {
   display: grid;
   place-items: center;
   width: 100%;

@@ -16,7 +16,7 @@ set role authenticated;
 
 -- The rules come from one definition.
 set request.jwt.claims=:three;
-select ok((select count(*)=2 and bool_and(jsonb_typeof(f->'label')='object') from rule_areas,jsonb_array_elements(fields) f where f->>'key'='enabled'),'members read the definitions');
+select ok((select count(*)=(select count(*) from rule_areas) and bool_and(jsonb_typeof(f->'label')='object') from rule_areas,jsonb_array_elements(fields) f where f->>'key'='enabled'),'members read the definitions');
 select fails('update rule_areas set defaults=''{}''');
 select ok(read_library(:c)->'can'='{"host":true,"suggest":true}' and read_library(:c)->'pages'='[]','approved defaults');
 

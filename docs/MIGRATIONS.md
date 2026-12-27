@@ -1,6 +1,6 @@
 # Safe incremental updates
 
-Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0056 order, gates and checks. The ops SQL files only read the selected database.
+Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0057 order, gates and checks. The ops SQL files only read the selected database.
 
 These are instructions for isolated rehearsal. Live Supabase, secrets, functions and site changes require explicit founder approval. Never reset an existing installation or remove accounts to make an upgrade pass.
 
@@ -87,5 +87,7 @@ JAwL-Test received 0053 and 0054 on 2026-12-27. Any other installation at 0052 m
 0055 adds the member forum: community_rules, forum_posts, forum_reports and forum_links with their functions, and lets saved navigation hold an optional sixth tab. It changes no existing row. An installation at 0054 runs only 0055 and then ops/postflight.sql. Apply it before publishing a website that contains the Community tab: at 0054 the forum shows an error and Studio cannot save the navigation. An older website keeps working at 0055 until a six-tab layout is published. There is no down migration. To stop using the forum, close it in its settings.
 
 0056 adds the knowledge library: rule_areas, library_items, workshop_signups and topic_records with their functions. valid_rules and current_rules now read the definitions in rule_areas, and saved forum rules are checked against them before the migration commits. It changes no existing row. An installation at 0055 runs only 0056 and then ops/postflight.sql. Apply it before publishing a website that contains the Knowledge library, because the forum settings on that website read rule_areas too.
+
+0057 adds the reuse store: one row in rule_areas, store_objects, store_requests, their functions and a read policy on the private photo bucket. discuss_record and topic_source now find the record of any area through area_record. It changes no existing row. An installation at 0056 runs only 0057 and then ops/postflight.sql. Apply it before publishing a website that contains the reuse store.
 
 To add a setting later, update the fields and defaults of its area in a new migration, then use it in the function that acts on it. The Founder's form, the members' list and the server check follow by themselves. Give a new field "optional", or add it to saved versions, because a saved version must stay valid.

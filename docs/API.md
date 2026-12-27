@@ -52,3 +52,7 @@ All calls need an active membership. The Founder also needs MFA. read_forum retu
 ## Knowledge library · 0056
 
 All calls need an active membership. The Founder also needs MFA. read_library returns the rules, what the caller may do, up to 21 pages and, on the first page, up to 100 workshops. The extra page means there are more. Continue with the last row's `at` and `id`. save_item takes the expected revision, 0 for a new item. join_workshop returns `registered`, `waiting` or `cancelled`. discuss_record opens one forum topic for a record. rule_areas is readable by signed-in users.
+
+## Reuse store · 0057
+
+All calls need an active membership. The Founder also needs MFA. Upload the photo and call verify-proof with the new object's ID, then save_object with the same ID and expected 0. read_store returns the rules, what the caller may do, up to 21 objects and, on the first page, the caller's own. request_object takes a new request ID, `borrow` with days or `keep`, and returns `waiting`, `out` or `kept`. Only the Founder receives `history`, `holder` and store_queue.

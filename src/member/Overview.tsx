@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { C, must, sb } from "../api";
 import type { Copy, Language, ModuleId, Screen } from "../core/types";
 import { openRecord } from "../core/records";
+import { Thumb } from "../core/photo";
 
 type Entry = {
   id: string;
@@ -12,39 +13,6 @@ type Entry = {
   /** Text keys. Publication and energy are separate decisions. */
   states: string[];
 };
-
-function Thumb({ path, name }: { path: string; name: string }) {
-  const [src, set] = useState("");
-  const [failed, fail] = useState(false);
-  useEffect(() => {
-    const controller = new AbortController();
-    let url = "";
-    // The private Storage policy decides again on every load.
-    must(
-      sb.storage
-        .from("jawl-proof")
-        .download(path, {}, { cache: "no-store", signal: controller.signal }),
-    )
-      .then((blob) => {
-        if (controller.signal.aborted) return;
-        if (blob.size > 5242880 || blob.type !== "image/jpeg") throw Error();
-        url = URL.createObjectURL(blob);
-        set(url);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) fail(true);
-      });
-    return () => {
-      controller.abort();
-      if (url) URL.revokeObjectURL(url);
-    };
-  }, [path]);
-  return src && !failed ? (
-    <img src={src} alt={name} onError={() => fail(true)} />
-  ) : (
-    <span className="thumb-empty">{failed ? "–" : "…"}</span>
-  );
-}
 
 export function Overview({
   t,

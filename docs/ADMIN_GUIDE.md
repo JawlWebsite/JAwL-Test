@@ -99,6 +99,14 @@ A workshop can have a number of seats and a required JAwL balance. Nothing is ch
 
 **Knowledge library settings** decide who suggests content and workshops, approval, the waiting list, the daily limit, categories and content types, with versions and restoration as in the forum.
 
+## Reuse store
+
+The third part of the **Community** tab holds objects only, never money. A member offers an object with a photo. After you receive it, press **Confirm receipt** and active members see it. Members request to borrow it for a number of days or to keep it. The days count from the moment you press **Approve and hand over**.
+
+At the top you see offers, requests and loans, with late loans marked. Only you see who holds an object. The borrower sees their own late mark. Press **Confirm return** when it is back. **Lost or broken** closes the loan and takes the object out of the store. Every request stays in the object's history.
+
+In **Reuse store settings** you can turn off your approval. A request is then approved at once, and after each return the object passes to the first in line. You can also set who offers and requests, borrowing or keeping, the line, the longest loan, limits, categories and conditions. A member who is suspended keeps an open loan until you close it.
+
 ## Dashboard and reports
 
 The founder dashboard refreshes counts on request. It displays membership queues, pending reviews, proposals, safety requests, transfers, issued JAwL and branch status. Monthly totals use UTC and separate action versions and accounting boundaries. CSV contains monthly energy rows with stable action identifiers. JSON also contains summary counts and branch metadata. Neither file is a backup. Audit history is available in pages of 20 entries. Protect exports as community records.

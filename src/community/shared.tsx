@@ -1,8 +1,8 @@
 import { useState } from "react";
-import type { Screen } from "../core/types";
+import type { Copy, Language, Screen } from "../core/types";
 
 /** The parts of the Community tab, in order. Each has rules in rule_areas. */
-export const areas = ["forum", "knowledge"] as const;
+export const areas = ["forum", "knowledge", "reuse"] as const;
 export type Area = (typeof areas)[number];
 /** A record of another screen that a new discussion is about. */
 export type About = {
@@ -74,4 +74,95 @@ export function useRun(
     }
   };
   return { busy, working, message, failed, fail, done, run };
+}
+
+const same = (a?: Copy, b?: Copy) => a?.he === b?.he && a?.en === b?.en;
+/** A choice from the Founder's list. An item keeps a name removed since. */
+export function Names({
+  t,
+  label,
+  names,
+  value,
+  change,
+}: Screen & {
+  label: string;
+  names: Copy[];
+  value: Copy;
+  change: (value: Copy) => void;
+}) {
+  const lang = t("languageCode") as Language;
+  const choices = names.some((x) => same(x, value)) ? names : [value, ...names];
+  return (
+    <label>
+      {t(label)}
+      <select
+        value={choices.findIndex((x) => same(x, value))}
+        onChange={(e) => change(choices[Number(e.target.value)])}
+      >
+        {choices.map((x, i) => (
+          <option key={i} value={i}>
+            {x[lang]}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+/** Search words and one of the Founder's categories. */
+export function Finder({
+  t,
+  categories,
+  filter,
+  choose,
+  search,
+}: Screen & {
+  categories: Copy[];
+  filter?: Copy;
+  choose: (value?: Copy) => void;
+  search: (words: string) => void;
+}) {
+  const lang = t("languageCode") as Language;
+  const [typed, type] = useState("");
+  return (
+    <form
+      className="row"
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        search(typed.trim());
+      }}
+    >
+      <label>
+        {t("librarySearch")}
+        <input
+          type="search"
+          dir="auto"
+          maxLength={100}
+          value={typed}
+          onChange={(e) => {
+            type(e.target.value);
+            if (!e.target.value) search("");
+          }}
+        />
+      </label>
+      <label>
+        {t("category")}
+        <select
+          value={filter ? JSON.stringify(filter) : ""}
+          onChange={(e) =>
+            choose(e.target.value ? JSON.parse(e.target.value) : undefined)
+          }
+        >
+          <option value="">{t("allCategories")}</option>
+          {categories.map((x) => (
+            <option key={JSON.stringify(x)} value={JSON.stringify(x)}>
+              {x[lang]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button>{t("librarySearch")}</button>
+    </form>
+  );
 }

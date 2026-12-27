@@ -54,6 +54,12 @@ const library = {
   section: "knowledge",
   part: { area: "knowledge" as const },
 };
+const store = {
+  tab: "community" as const,
+  list: ".store",
+  section: "reuse",
+  part: { area: "reuse" as const },
+};
 const safety = { list: ".safety", section: "safety" };
 const review = {
   tab: "founder" as const,
@@ -94,6 +100,13 @@ const sections: Record<string, Place> = {
   workshopSeat: library,
   workshopChanged: library,
   workshopCancelled: library,
+  storeOffer: store,
+  storeRequest: store,
+  storeOut: store,
+  storeDecision: store,
+  storeApproved: store,
+  storeDeclined: store,
+  storeClosed: store,
   codesRotated: codes,
   codesRevoked: codes,
   codeRedeemed: codes,
@@ -240,6 +253,16 @@ export async function loadRecords(
         at: row.at,
         part: { area: "knowledge", id: row.item },
         record: "item-" + row.item,
+        name: row.title,
+      })),
+    ),
+    must(sb.rpc("store_events", { c: C })).then((rows) =>
+      list(rows as any[]).map((row): Entry => ({
+        ...store,
+        kinds: [row.kind],
+        at: row.at,
+        part: { area: "reuse", id: row.object },
+        record: "object-" + row.object,
         name: row.title,
       })),
     ),

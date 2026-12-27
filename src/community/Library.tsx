@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { C, must, sb } from "../api";
 import type { Copy, Language, Screen } from "../core/types";
 import { RuleList, RulesEditor, type BaseRules } from "./Rules";
-import { useRun, When, type PartProps, type Run } from "./shared";
+import { Finder, Names, useRun, When, type PartProps, type Run } from "./shared";
 
 type Rules = BaseRules & { review: boolean; waitlist: boolean; types: Copy[] };
 type Item = {
@@ -57,7 +57,6 @@ const problems: Record<string, string> = {
   "workshop started": "workshopStarted",
   unavailable: "libraryUnavailable",
 };
-const same = (a?: Copy, b?: Copy) => a?.he === b?.he && a?.en === b?.en;
 /** A stored time as the reader's local value for a date field. */
 const local = (at?: string) => {
   if (!at) return "";
@@ -68,38 +67,6 @@ const local = (at?: string) => {
 };
 const instant = (value: string) =>
   value ? new Date(value).toISOString() : null;
-
-/** A choice from the Founder's list. An item keeps a name removed since. */
-function Names({
-  t,
-  label,
-  names,
-  value,
-  change,
-}: Screen & {
-  label: string;
-  names: Copy[];
-  value: Copy;
-  change: (value: Copy) => void;
-}) {
-  const lang = t("languageCode") as Language;
-  const choices = names.some((x) => same(x, value)) ? names : [value, ...names];
-  return (
-    <label>
-      {t(label)}
-      <select
-        value={choices.findIndex((x) => same(x, value))}
-        onChange={(e) => change(choices[Number(e.target.value)])}
-      >
-        {choices.map((x, i) => (
-          <option key={i} value={i}>
-            {x[lang]}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
 
 function Editor({
   t,
@@ -622,7 +589,6 @@ export default function Library({ t, admin, target, visit, propose }: PartProps)
   const [queue, wait] = useState<Item[]>([]);
   const [item, read] = useState<Item>();
   const [filter, choose] = useState<Copy>();
-  const [typed, type] = useState("");
   const [words, search] = useState("");
   const [more, extend] = useState(false);
   const turn = useRef(0);
@@ -796,52 +762,13 @@ export default function Library({ t, admin, target, visit, propose }: PartProps)
                 <p>{t("libraryCannot")}</p>
               )}
               <div className="stage">
-                <form
-                  className="row"
-                  role="search"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    search(typed.trim());
-                  }}
-                >
-                  <label>
-                    {t("librarySearch")}
-                    <input
-                      type="search"
-                      dir="auto"
-                      maxLength={100}
-                      value={typed}
-                      onChange={(e) => {
-                        type(e.target.value);
-                        if (!e.target.value) search("");
-                      }}
-                    />
-                  </label>
-                  <label>
-                    {t("category")}
-                    <select
-                      value={filter ? JSON.stringify(filter) : ""}
-                      onChange={(e) =>
-                        choose(
-                          e.target.value
-                            ? JSON.parse(e.target.value)
-                            : undefined,
-                        )
-                      }
-                    >
-                      <option value="">{t("allCategories")}</option>
-                      {rules.categories.map((x) => (
-                        <option
-                          key={JSON.stringify(x)}
-                          value={JSON.stringify(x)}
-                        >
-                          {x[lang]}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <button>{t("librarySearch")}</button>
-                </form>
+                <Finder
+                  t={t}
+                  categories={rules.categories}
+                  filter={filter}
+                  choose={choose}
+                  search={search}
+                />
                 <h3>{t("workshops")}</h3>
                 {ahead.length ? (
                   <List t={t} items={ahead} open={open} />

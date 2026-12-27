@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import Forum from "./Forum";
 import Library from "./Library";
+import Store from "./Store";
 import {
   areas,
   type Area,
@@ -11,6 +12,7 @@ import {
 const parts: Record<Area, ComponentType<PartProps>> = {
   forum: Forum,
   knowledge: Library,
+  reuse: Store,
 };
 /** The part shown now, and where each opened part stands. */
 export type Place = { area: Area; at: Partial<Record<Area, Target>> };

@@ -1,16 +1,20 @@
 import { readFileSync } from "node:fs";
 
 // The demo reads the same definitions the database gets, so there is no second copy.
-const [forum, forumStart, knowledge, knowledgeStart] = [
-  ...readFileSync(
-    new URL("../supabase/migrations/0056_knowledge.sql", import.meta.url),
-    "utf8",
-  ).matchAll(/\$json\$(.*?)\$json\$/gs),
-].map((x) => JSON.parse(x[1]));
-export const ruleAreas = {
-  forum: { fields: forum, defaults: forumStart },
-  knowledge: { fields: knowledge, defaults: knowledgeStart },
-};
+const blocks = ["0056_knowledge", "0057_reuse"].flatMap((name) =>
+  [
+    ...readFileSync(
+      new URL("../supabase/migrations/" + name + ".sql", import.meta.url),
+      "utf8",
+    ).matchAll(/\$json\$(.*?)\$json\$/gs),
+  ].map((x) => JSON.parse(x[1])),
+);
+export const ruleAreas = Object.fromEntries(
+  ["forum", "knowledge", "reuse"].map((area, i) => [
+    area,
+    { fields: blocks[2 * i], defaults: blocks[2 * i + 1] },
+  ]),
+);
 
 const copy = (x, max) =>
   ["he", "en"].every(
