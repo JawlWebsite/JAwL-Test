@@ -78,6 +78,10 @@ The Founder may publish a global number of physical joules per JAwL Energy after
 
 The current checkpoint addresses functional walkthrough blockers only. Founder review precedes implementation of the dashboard, recipient search, trusted permissions and sharing-default changes.
 
+## Issuance timing for trusted members · 2026-12-27 · Founder decision
+
+- When a member holds only the automatic issuance permission, points are issued at once when the Founder manually approves the member's catalog report. There is no separate issuance step. This settles the open timing question in the 2026-12-20 walkthrough decisions. All other conditions there are unchanged.
+
 ## Sharing default for discoveries · 2026-12-26 · Founder decision
 
 - Environmental discoveries follow the same default as catalog reports: member sharing starts on with a visible opt-out, and guest sharing starts off. This replaces "Sharing is opt-in" in the 2026-12-18 extension of SPEC §32 for the member choice only. Saved choices, Founder publication approval and separate guest consent are unchanged.
