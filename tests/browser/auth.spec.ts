@@ -423,6 +423,7 @@ test("bilingual content reaches guests with working internal links and plain tex
   };
   await pair("Introduction", "פעולה ירוקה", "Green action");
   await pair("Welcome heading", "ברוכים הבאים לגינה", "Welcome to the garden");
+  await pair("Community rules", "כבדו את הגינה", "Respect the garden");
   const add = async (kind: string) => {
     await studio.getByRole("button", { name: "Add content block" }).click();
     await studio
@@ -499,6 +500,10 @@ test("bilingual content reaches guests with working internal links and plain tex
     await expect(guest.locator(".instructions")).toHaveText("Use your account");
     await guest.getByRole("button", { name: "Register", exact: true }).click();
     await expect(guest.locator(".instructions")).toHaveText("Join our garden");
+    await guest.getByText(/^Community rules and privacy policy/).click();
+    await expect(
+      guest.getByText("Respect the garden", { exact: true }),
+    ).toBeVisible();
     await expect(guest.locator("footer")).toContainText("Our community garden");
   } finally {
     await guest.close();

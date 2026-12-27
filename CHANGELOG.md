@@ -1,8 +1,9 @@
 # JAwL development history
 
-## 2026-12-27 · Name written jAwL (branch, awaiting review)
+## 2026-12-27 · Name written jAwL
 
 - The site writes the name as jAwL everywhere, as the Founder asked. The spelling is defined once in src/core/name.ts. The currency symbol saved in the database stays "JAwL", because rewards and balances are found by it. Texts the Founder wrote are not changed.
+- The default community rules shown at registration are now only "כבדו את הקהילה" ("Respect the community"). Text saved in Studio replaces them.
 
 ## 2026-12-27 · Wallet heading
 

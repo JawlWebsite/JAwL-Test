@@ -997,10 +997,7 @@ const rows = {
   ],
   reason: ["סיבת הצטרפות (לא חובה)", "Reason for joining (optional)"],
   terms: ["כללי הקהילה ומדיניות הפרטיות", "Community rules and privacy policy"],
-  defaultRules: [
-    "כבדו את חברי הקהילה. השתמשו בחשבון אחד ומסרו מידע מדויק.",
-    "Respect community members. Use one account and provide accurate information.",
-  ],
+  defaultRules: ["כבדו את הקהילה", "Respect the community"],
   defaultPrivacy: [
     "פרטי הבקשה נשמרים לצורך ניהול החברות וזמינים למייסד. אין לכלול פרטים רגישים בסיבת ההצטרפות.",
     "Application details are stored for membership management and visible to the founder. Keep sensitive information out of your joining reason.",
