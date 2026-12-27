@@ -1,10 +1,10 @@
 # JAwL handover
 
-**Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0052, with the Data API on since the 2026-12-27 controlled test and registration closed; photo, recover and verify-proof are deployed there. The website is not deployed. PR review and live approval remain separate.
+**Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0056 with all four Edge Functions deployed; see the current state below. The website is not deployed. PR review and live approval remain separate.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0056 and the next free number is 0057. JAwL-Test is at 0054. Follow the open RC items in TASKS.md. Assisted recovery is deferred. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0057. 0058 is reserved by Author note, so the next free number is 0059. JAwL-Test is at 0056. Follow the open RC items in TASKS.md. Assisted recovery is deferred. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
 
 ### Ownership and handover verification · 2026-12-23
 
@@ -26,7 +26,7 @@ For the second Claude:
 - Keep existing behavior, texts in both languages, RTL and accessibility. Run `npm test`, `npm run build` and `npm run test:browser`.
 - Recovery screens only after reading `supabase/functions/recover/handler.js` and `src/auth/Forms.tsx` here. The current contract is username, new password, single-use code and CAPTCHA. Founder-assisted recovery is deferred: do not add screens for it or merge its wip branches.
 
-State: JAwL-Test is at 0054 with registration closed, and all four Edge Functions deployed. main is unchanged at `f41ac94`. The controlled test passed on 2026-12-27, see below. Waiting on the Founder: one registration test with the Data API on.
+State: JAwL-Test is at 0056, and all four Edge Functions are deployed. main is unchanged at `f41ac94`. The controlled test passed on 2026-12-27, see below. Waiting on the Founder: a look at the Community tab, header and password switch from the local site.
 
 ### Registration passed on JAwL-Test · 2026-12-27
 
@@ -34,7 +34,16 @@ The Founder registered test_register and test_register2 from the local site, app
 
 test_register never signed in: every attempt was refused as wrong credentials. Nothing in the client or function explains it. A mistyped password is likely but not proven. It led to RC-N. Hosted now has 5 accounts and 19 audit rows, and an empty ledger. The Data API was on during the test.
 
-**JAwL-Test is at 0054 while this branch has 0055 and 0056.** The current client shows the Community tab, which needs them. Do not update the Founder's local test copy until they are applied there with separate approval.
+### 0055 and 0056 applied to JAwL-Test · 2026-12-27
+
+With the Founder's approval, only these two files ran, in order, through the SQL connector.
+
+- Before: on a local Supabase stack at 0054 both applied, every older table kept its fingerprint, and forum, library, workshop, registration and transfer calls passed through real Auth and the API. Password-only Founder calls and direct reads of the private tables were refused. All six SQL suites passed.
+- After: functions with their grants, columns, constraints, indexes, triggers, policies and table privileges on hosted equal that local stack. ops/postflight.sql passed at version 56.
+- Every existing public, private, Storage and Auth table has the same fingerprint as just before. The only new rows are the two in rule_areas and the two version records.
+- **Not tested on hosted:** any forum or library action. No backup exists. main and the published website are unchanged.
+
+The Founder's local test copy may now be updated to a commit whose schema ends at 0056. Once 0057 is merged, apply it to JAwL-Test before updating that copy again.
 
 ### 0053 and 0054 applied to JAwL-Test · 2026-12-27
 
@@ -61,17 +70,17 @@ Next: 0057 on JAwL-Test and publishing a website each need separate approval, in
 
 ### Knowledge library checkpoint · 2026-12-27
 
-Branch `design/knowledge`, base `086b5e2`. **Approved by the Founder and merged into dev/reconciliation on 2026-12-27. Not applied anywhere hosted.** Migration 0056 is additive, see docs/MIGRATIONS.md. Client in src/community: Community.tsx holds the parts, Library.tsx is new, Rules.tsx draws both settings forms from rule_areas, shared.tsx holds what parts share. The next part needs a rule_areas row, a component and its server functions. Member cards in Founder.tsx now label the display name and username.
+Branch `design/knowledge`, base `086b5e2`. **Approved by the Founder and merged into dev/reconciliation on 2026-12-27. Applied to JAwL-Test the same day.** Migration 0056 is additive, see docs/MIGRATIONS.md. Client in src/community: Community.tsx holds the parts, Library.tsx is new, Rules.tsx draws both settings forms from rule_areas, shared.tsx holds what parts share. The next part needs a rule_areas row, a component and its server functions. Member cards in Founder.tsx now label the display name and username.
 
 Verification, local and synthetic only: all SQL suites on PostgreSQL 16 including the populated 0006 upgrade, dump and restore, and tests/knowledge.sql; 11 reviewed additions to the privilege baseline; concurrent registrations for one seat, never overbooked; tsc, `npm test` 26/26, build, PWA check, mocked Chromium 40/40 and demo 22/22 (three new in demo/library.test.mjs). No overflow at 320, 390 and 1280 px. Not run: real Supabase Auth and API, Deno (no function changed), Safari, Firefox and real phones.
 
 Limits: no uploaded files or pictures, no content reports, no reminder before a workshop, and no member check at the door. A suspended member's seat is not freed automatically.
 
-Next: 0055 and 0056 on JAwL-Test and publishing a website each need separate approval, in that order.
+Next: publishing a website needs separate approval.
 
 ### Forum checkpoint · 2026-12-27
 
-Branch `design/forum`, base `0599441`. **Approved by the Founder and merged into dev/reconciliation on 2026-12-27. Not applied anywhere hosted.** Migration 0055 is additive, see docs/MIGRATIONS.md. Client in src/community, with links in Home, Governance, notices and Navigation. Saved five-tab layouts show the Community tab before the last tab.
+Branch `design/forum`, base `0599441`. **Approved by the Founder and merged into dev/reconciliation on 2026-12-27. Applied to JAwL-Test the same day.** Migration 0055 is additive, see docs/MIGRATIONS.md. Client in src/community, with links in Home, Governance, notices and Navigation. Saved five-tab layouts show the Community tab before the last tab.
 
 Verification, local and synthetic only: all SQL suites on PostgreSQL 16 including the populated 0006 upgrade, dump and restore, and tests/forum.sql; 13 reviewed additions to the privilege baseline; tsc, `npm test` 26/26, build, PWA check, mocked Chromium 40/40 and demo 19/19 (three new in demo/forum.test.mjs). One existing browser test now expects six tabs instead of five, an intended change. Not run: real Supabase Auth and API, Deno (no function changed), Safari, Firefox and real phones.
 
