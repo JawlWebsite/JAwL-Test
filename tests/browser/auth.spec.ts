@@ -71,7 +71,7 @@ test("application shows policy, checks passwords and sends accepted version", as
   await page.getByPlaceholder("Display name").fill("Dana");
   await page.locator("summary").click();
   await expect(page.locator("details")).toContainText("v3");
-  await page.getByRole("checkbox").check();
+  await page.getByRole("checkbox", { name: "I accept" }).check();
   const request = page.waitForRequest("**/functions/v1/register");
   await page.getByRole("button", { name: "Submit" }).click();
   expect((await request).postDataJSON()).toMatchObject({
@@ -322,7 +322,7 @@ test("founder saves, resumes and publishes a branded draft", async ({
   await expect(page.locator(".preview h1")).toContainText("Garden");
   await page.locator(".studio").getByText("Save draft").click();
   await expect(page.getByText("Draft · v1", { exact: true })).toBeVisible();
-  await expect(page.locator("main > header h1")).toContainText("JAwL");
+  await expect(page.locator("main > header h1")).toHaveAccessibleName("JAwL");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByLabel("Application name")).toHaveValue("Garden");
   await page.getByRole("button", { name: "Publish", exact: true }).click();
@@ -1238,7 +1238,7 @@ test("consent follows reading order and unavailable login methods stay hidden", 
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");
   await page.getByRole("button", { name: "הרשמה", exact: true }).click();
-  const checkbox = page.getByRole("checkbox");
+  const checkbox = page.getByRole("checkbox", { name: /אני מסכים|I accept/ });
   const atStart = () =>
     checkbox.evaluate((input) => {
       const label = input.closest("label")!;
@@ -2500,7 +2500,7 @@ test("Studio schedules only the previewed saved draft and cancels in Hebrew", as
   await page.locator(".locale").click();
   await page.getByLabel("Application name").fill("Unsaved");
   await expect(schedule).toHaveCount(0);
-  await expect(page.locator("main > header h1")).toContainText("JAwL");
+  await expect(page.locator("main > header h1")).toHaveAccessibleName("JAwL");
 });
 
 test("Founder can switch between guided and advanced editing without losing inputs", async ({
