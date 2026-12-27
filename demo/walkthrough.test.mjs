@@ -142,7 +142,7 @@ for (const role of ["noa", "yael"]) {
       await pane.getByLabel("Hours of use · h", { exact: true }).fill("1");
       await pane.getByRole("button", { name: "Calculate estimate" }).click();
       await expect(
-        pane.getByText("36000 J · 36 JAwL", { exact: true }),
+        pane.getByText("36000 J · 36 jAwL", { exact: true }),
       ).toBeVisible();
       await page.locator(".locale").click();
       await expect(
@@ -159,7 +159,7 @@ test("Founder previews the saved multi-variable action in the actual editor", as
     .selectOption(laundry.action_id);
   await editor.getByRole("button", { name: "Calculate estimate" }).click();
   await expect(editor.getByRole("status")).toContainText(
-    "10080000 J · 10080 JAwL",
+    "10080000 J · 10080 jAwL",
   );
 });
 test("member enters valid quantities for the same saved action", async (t) => {
@@ -178,7 +178,7 @@ test("member enters valid quantities for the same saved action", async (t) => {
   await page.getByLabel("Power · kWh", { exact: true }).fill("1.4");
   await page.getByRole("button", { name: "Calculate estimate" }).click();
   await expect(
-    page.getByText("10080000 J · 10080 JAwL", { exact: true }),
+    page.getByText("10080000 J · 10080 jAwL", { exact: true }),
   ).toBeVisible();
 });
 test("selected guided step stays legible with keyboard focus in both themes", async (t) => {

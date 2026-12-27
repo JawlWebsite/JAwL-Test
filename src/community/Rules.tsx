@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { C, must, sb } from "../api";
 import type { Copy, Language, Screen } from "../core/types";
 import type { Area } from "./shared";
+import { NAME, namedCopy } from "../core/name";
 
 type Who = "members" | "threshold" | "founder";
 /** One setting, exactly as rule_areas describes it. A new one needs no code here. */
@@ -40,7 +41,10 @@ function useFields(area: Area) {
   useEffect(() => {
     let current = true;
     must(sb.from("rule_areas").select("fields").eq("area", area).single())
-      .then((row) => current && set(row.fields))
+      .then((row) => current &&
+          set(
+            row.fields.map((x: Field) => ({ ...x, label: namedCopy(x.label) })),
+          ))
       .catch(() => current && fail(true));
     return () => {
       current = false;
@@ -92,7 +96,7 @@ export function RuleList({
       return field.options.find((x) => x.value === value)?.label[lang];
     if (field.type === "who")
       return value === "threshold"
-        ? `${t("whoBalance")} ${rules.minimum} JAwL`
+        ? `${t("whoBalance")} ${rules.minimum} ${NAME}`
         : t("who-" + value);
     return value;
   }

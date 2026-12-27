@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { C, must, sb } from "../api";
 import type { Screen } from "../core/types";
+import { NAME } from "../core/name";
 
 type Rate = { version: number; rate: number; created_at: string };
 export function CurrencyPolicy({ t }: Screen) {
@@ -62,7 +63,7 @@ export function CurrencyPolicy({ t }: Screen) {
           <p>
             {t("currentRate")}{" "}
             <bdi dir="ltr">
-              v{current.version} · 1 JAwL ={" "}
+              v{current.version} · 1 {NAME} ={" "}
               {current.rate.toLocaleString("en-US")} J
             </bdi>
           </p>
@@ -80,7 +81,7 @@ export function CurrencyPolicy({ t }: Screen) {
                     current.rate +
                     " → " +
                     draft +
-                    " J / JAwL",
+                    " J / " + NAME,
                 )
               )
                 void load(true);
@@ -103,7 +104,7 @@ export function CurrencyPolicy({ t }: Screen) {
                 <>
                   {t("conversionPreview")}{" "}
                   <bdi dir="ltr">
-                    1,000,000 J ≈ {Number((1e6 / rate).toPrecision(10))} JAwL
+                    1,000,000 J ≈ {Number((1e6 / rate).toPrecision(10))} {NAME}
                   </bdi>
                 </>
               ) : (
@@ -120,7 +121,7 @@ export function CurrencyPolicy({ t }: Screen) {
               {rows.map((r) => (
                 <li key={r.version}>
                   <bdi dir="ltr">
-                    v{r.version} · {r.rate} J / JAwL ·{" "}
+                    v{r.version} · {r.rate} J / {NAME} ·{" "}
                     {new Date(r.created_at).toISOString()}
                   </bdi>
                 </li>

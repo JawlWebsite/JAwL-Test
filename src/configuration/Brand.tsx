@@ -5,6 +5,7 @@ import {
   type Settings,
 } from "../core/types";
 import { tr } from "../i18n";
+import { NAME, appTitle } from "../core/name";
 
 type PageProps = {
   content?: Settings["public"];
@@ -102,8 +103,8 @@ export function Brand({
   preview,
 }: PageProps & { full: boolean }) {
   const t = tr(lang);
-  const title = content?.title || "JAwL";
-  // "spiral" is the stored name of the default logo, now the JAwL coin
+  const title = appTitle(content?.title);
+  // "spiral" is the stored name of the default logo, now the coin
   // drawn by ops/logo.mjs.
   // A community with another title shows that title instead.
   const symbol = { spiral: undefined, leaf: "🌿", sun: "☀" }[
@@ -113,13 +114,13 @@ export function Brand({
     <header className="brand">
       <h1>
         {symbol && <span aria-hidden="true">{symbol}</span>}
-        {!symbol && title === "JAwL" ? (
+        {!symbol && title === NAME ? (
           <img
             className="coin"
             src={
               import.meta.env.BASE_URL + (full ? "jawl.svg" : "jawl-small.svg")
             }
-            alt="JAwL"
+            alt={NAME}
           />
         ) : (
           title

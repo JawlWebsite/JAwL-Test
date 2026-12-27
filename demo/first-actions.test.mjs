@@ -91,7 +91,7 @@ test("the Founder publishes a first action from Studio and only then members see
   await expect(editor.getByLabel("Action · en")).toHaveValue(name);
   await editor.getByRole("button", { name: "Calculate estimate" }).click();
   await expect(editor.getByRole("status")).toContainText(
-    "10000000 J · 10000 JAwL",
+    "10000000 J · 10000 jAwL",
   );
   await editor.getByRole("button", { name: "Publish", exact: true }).click();
   await expect(
@@ -108,6 +108,6 @@ test("the Founder publishes a first action from Studio and only then members see
     .check();
   await estimate.click();
   await expect(
-    catalog.getByText("8000000 J · 8000 JAwL", { exact: true }),
+    catalog.getByText("8000000 J · 8000 jAwL", { exact: true }),
   ).toBeVisible();
 });

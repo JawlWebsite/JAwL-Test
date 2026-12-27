@@ -1,6 +1,7 @@
 import { C, must, sb } from "../api";
 import type { Area } from "../community/shared";
 import type { Copy, Language, ModuleId } from "../core/types";
+import { named } from "../core/name";
 
 export type Notice = {
   id: string;
@@ -286,7 +287,7 @@ export async function loadRecords(
         at: row.created_at,
         record: "transaction-" + row.id,
         name: [
-          row.amount + " " + row.symbol,
+          row.amount + " " + named(row.symbol),
           (row.counterparty as Copy | undefined)?.[lang],
         ]
           .filter(Boolean)

@@ -5,6 +5,7 @@ import { RequestReview } from "../member/Safety";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { Copy, Language, Screen } from "../core/types";
 import { C, must, sb } from "../api";
+import { NAME } from "../core/name";
 
 const Assessment = lazy(() => import("../energy/Assessment"));
 type Photo = {
@@ -93,7 +94,7 @@ function EnergyStatus({ item, t }: Screen & { item: Photo }) {
     <p>
       {t("approved")} ·{" "}
       <bdi dir="ltr">
-        {item.joules} J · {item.points} JAwL
+        {item.joules} J · {item.points} {NAME}
       </bdi>
     </p>
   );

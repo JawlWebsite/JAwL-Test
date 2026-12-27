@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { C, must, sb } from "../api";
 import type { Screen } from "../core/types";
+import { NAME } from "../core/name";
 
 const keys = ["rate", "cap", "dailyCap", "weeklyCap"] as const;
 type Terms = Record<(typeof keys)[number], number> & {
@@ -87,7 +88,7 @@ export function CatalogRewards({
       save &&
       (!quote ||
         !confirm(
-          t("confirmPolicy") + " · " + sample + " J → " + quote + " JAwL",
+          t("confirmPolicy") + " · " + sample + " J → " + quote + " " + NAME,
         ))
     )
       return;
@@ -204,7 +205,7 @@ export function CatalogRewards({
           </button>
           {quote !== undefined && (
             <p role="status" dir="ltr">
-              {sample} J → {quote} JAwL
+              {sample} J → {quote} {NAME}
             </p>
           )}
           <button

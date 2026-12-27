@@ -129,7 +129,7 @@ test("the Founder changes the rules without code, cites a decision and moderates
   const publish = settings.getByRole("button", { name: "Publish" });
   await expect(publish).toBeDisabled();
   await settings.getByLabel("Who can start a topic").selectOption("threshold");
-  await settings.getByLabel(/Required JAwL balance/).fill("20");
+  await settings.getByLabel(/Required jAwL balance/).fill("20");
   await settings.getByLabel("Approval before posting").selectOption("all");
   await settings
     .getByLabel(/Carries out a community decision/)

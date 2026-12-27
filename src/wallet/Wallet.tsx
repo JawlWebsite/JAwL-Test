@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Copy, Language, Screen } from "../core/types";
 import { sb, must, C } from "../api";
+import { NAME, SAVED_NAME, named } from "../core/name";
 
 type Asset = {
   id: string;
@@ -103,7 +104,7 @@ function Send({
             "\n" +
             amount +
             " " +
-            asset.symbol +
+            named(asset.symbol) +
             " → @" +
             to.username,
         )
@@ -140,7 +141,7 @@ function Send({
   return (
     <fieldset disabled={busy}>
       <legend>
-        {asset.symbol === "JAwL"
+        {asset.symbol === SAVED_NAME
           ? t("sendJawl")
           : t("transfer") + " " + asset.symbol}
       </legend>
@@ -269,16 +270,16 @@ export function Wallet({ t, sender }: Screen & { sender: string }) {
               <div className="side">
                 <h3 className="balance">
                   <bdi dir="ltr">
-                    {asset.balance} {asset.symbol}
+                    {asset.balance} {named(asset.symbol)}
                   </bdi>
                 </h3>
                 <p>
                   {t("earned")} ·{" "}
                   <bdi dir="ltr">
-                    {asset.earned} {asset.symbol}
+                    {asset.earned} {named(asset.symbol)}
                   </bdi>
                 </p>
-                {asset.symbol === "JAwL" && asset.eligible && (
+                {asset.symbol === SAVED_NAME && asset.eligible && (
                   <p>
                     {t("power")} · {asset.balance}
                   </p>
@@ -298,7 +299,7 @@ export function Wallet({ t, sender }: Screen & { sender: string }) {
           ))}
           <div className="side">
             <p>
-              {t("waiting")} · <bdi dir="ltr">{data.pending} JAwL</bdi>
+              {t("waiting")} · <bdi dir="ltr">{data.pending} {NAME}</bdi>
             </p>
             {Object.entries(data.savings).map(([k, v]) => (
               <p key={k}>
@@ -319,7 +320,7 @@ export function Wallet({ t, sender }: Screen & { sender: string }) {
                 {t(x.type === "correction" ? "rewardCorrected" : x.type)}{" "}
                 <bdi dir="ltr">
                   {x.incoming ? "+" : "−"}
-                  {x.amount} {x.symbol}
+                  {x.amount} {named(x.symbol)}
                 </bdi>
                 {x.counterparty && (
                   <>

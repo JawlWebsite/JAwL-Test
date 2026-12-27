@@ -33,7 +33,7 @@ test("one switch shows every typed password and resets between forms", async ({
   await page.goto("/");
   await page.getByText("English").click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(
-    "JAwL",
+    "jAwL",
   );
   const show = page.getByLabel("Show password");
   const password = page.getByPlaceholder("Password (");
@@ -322,7 +322,7 @@ test("founder saves, resumes and publishes a branded draft", async ({
   await expect(page.locator(".preview h1")).toContainText("Garden");
   await page.locator(".studio").getByText("Save draft").click();
   await expect(page.getByText("Draft · v1", { exact: true })).toBeVisible();
-  await expect(page.locator("main > header h1")).toHaveAccessibleName("JAwL");
+  await expect(page.locator("main > header h1")).toHaveAccessibleName("jAwL");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByLabel("Application name")).toHaveValue("Garden");
   await page.getByRole("button", { name: "Publish", exact: true }).click();
@@ -449,7 +449,7 @@ test("bilingual content reaches guests with working internal links and plain tex
   await studio
     .getByText("Information and instructions", { exact: true })
     .click();
-  await pair("How JAwL works", "תעדו פעולה", "Document an action");
+  await pair("How jAwL works", "תעדו פעולה", "Document an action");
   await pair("Login instructions", "היכנסו לחשבון", "Use your account");
   await pair("Registration instructions", "הצטרפו", "Join our garden");
   await pair("Footer", "הגינה שלנו", "Our community garden");
@@ -908,7 +908,7 @@ test("a template becomes a new action and coefficient edits require a fresh prev
   const publish = editor.getByRole("button", { name: "Publish", exact: true });
   await calculate.click();
   await expect(editor.getByRole("status")).toContainText(
-    "5040000 J · 5040 JAwL",
+    "5040000 J · 5040 jAwL",
   );
   await publish.click();
   await expect(
@@ -917,12 +917,12 @@ test("a template becomes a new action and coefficient edits require a fresh prev
   await editor
     .getByRole("spinbutton", { name: "Constant", exact: true })
     .fill("4000000");
-  await expect(editor.getByLabel("Joules per JAwL")).toHaveCount(0);
+  await expect(editor.getByLabel("Joules per jAwL")).toHaveCount(0);
   await editor.getByLabel("Reward rounding").selectOption("down");
   await expect(publish).toBeDisabled();
   await calculate.click();
   await expect(editor.getByRole("status")).toContainText(
-    "4000000 J · 4000 JAwL",
+    "4000000 J · 4000 jAwL",
   );
   await publish.click();
   await expect.poll(() => versions.length).toBe(2);
@@ -1055,8 +1055,8 @@ test("founder publishes report questions and reviews private responses with a pr
   await editor.getByLabel("Entry unit name · he").fill("זוג");
   await editor.getByLabel("Formula units per entry unit").fill("2");
   await editor.getByLabel("Report default").fill("2");
-  await editor.getByLabel("Daily JAwL limit").fill("6000");
-  await editor.getByLabel("Weekly JAwL limit").fill("12000");
+  await editor.getByLabel("Daily jAwL limit").fill("6000");
+  await editor.getByLabel("Weekly jAwL limit").fill("12000");
   await editor.getByLabel("Additional references").fill("Lab protocol 2025");
   await editor.getByRole("button", { name: "Add coefficient" }).click();
   await editor.getByLabel("Coefficient name · en").fill("Dryer saving");
@@ -1184,11 +1184,11 @@ test("founder publishes report questions and reviews private responses with a pr
   );
   await expect(queue.locator(".sources")).toContainText("Fixture table 3");
   await expect(queue.getByText(/Reward rounding/)).toContainText(
-    "Nearest 0.001 JAwL",
+    "Nearest 0.001 jAwL",
   );
   await expect(queue.locator(".questions")).toContainText("Private answer");
   await expect(queue.locator(".rewardLimits")).toContainText(
-    "Weekly JAwL limit · 12000",
+    "Weekly jAwL limit · 12000",
   );
   const jpeg = await page.evaluate(
     () =>
@@ -1352,13 +1352,13 @@ test("Founder confirms an exact one-time debit and retains the receipt", async (
   await region.getByText("Load reward history").click();
   await region.getByText("Reduce reward", { exact: true }).click();
   const submit = region.getByText("Review correction");
-  const value = region.getByLabel("Final corrected JAwL");
+  const value = region.getByLabel("Final corrected jAwL");
   await value.fill("12000.001");
   await expect(submit).toBeDisabled();
   await value.fill("11000.125");
   await expect(submit).toBeDisabled();
   await region.getByLabel("Reason for correction").fill("Duplicate portion");
-  await expect(region).toContainText("999.875 JAwL");
+  await expect(region).toContainText("999.875 jAwL");
   await submit.click();
   await expect(region.getByRole("status")).toContainText("#9007199254740994");
   await expect(region.getByText("Reduce reward", { exact: true })).toHaveCount(
@@ -1671,7 +1671,7 @@ test("Spiral discovery separates pending energy from zero and updates the same p
   await expect(entry).toHaveCount(1);
   await entry.click();
   await expect(modal).toContainText("Energy assessment pending");
-  await expect(modal).not.toContainText("JAwL");
+  await expect(modal).not.toContainText("jAwL");
   await page.keyboard.press("Escape");
   await page.locator(".locale").click();
   await entry.click();
@@ -1681,7 +1681,7 @@ test("Spiral discovery separates pending energy from zero and updates the same p
   for (const [next, label] of [
     ["rejected", "Energy assessment rejected"],
     ["undetermined", "Energy savings could not be established"],
-    ["approved", "2100 J · 0 JAwL"],
+    ["approved", "2100 J · 0 jAwL"],
   ]) {
     state = next;
     const refreshed = page.waitForResponse("**/rpc/spiral");
@@ -1692,7 +1692,7 @@ test("Spiral discovery separates pending energy from zero and updates the same p
     await expect(entry).toHaveCount(1);
     await entry.click();
     await expect(modal).toContainText(label);
-    if (next !== "approved") await expect(modal).not.toContainText("JAwL");
+    if (next !== "approved") await expect(modal).not.toContainText("jAwL");
     await page.keyboard.press("Escape");
   }
 });
@@ -2116,9 +2116,9 @@ test("Founder combines estimates, revises the calculation and confirms exact cre
   const review = page.locator(".energyReview");
   await review.locator(":scope > summary").click();
   await review.getByText("Discovery reward policy · v0").click();
-  await review.getByLabel("JAwL cap per action").fill("5");
-  await review.getByLabel("Daily JAwL limit").fill("10");
-  await review.getByLabel("Weekly JAwL limit").fill("30");
+  await review.getByLabel("jAwL cap per action").fill("5");
+  await review.getByLabel("Daily jAwL limit").fill("10");
+  await review.getByLabel("Weekly jAwL limit").fill("30");
   await review.getByText("Publish reward policy").click();
   await expect(review).toContainText("Discovery reward policy · v1");
   await review.getByText("View proof").click();
@@ -2154,7 +2154,7 @@ test("Founder combines estimates, revises the calculation and confirms exact cre
   page.on("dialog", (d) => dialogs.push(d.message()));
   await review.getByText("Review and confirm decision").click();
   await expect(review.locator("article")).toHaveCount(0);
-  expect(dialogs.join(" ")).toContain("2750 J · 2.750 JAwL");
+  expect(dialogs.join(" ")).toContain("2750 J · 2.750 jAwL");
   expect(decision).toEqual({
     decision: "approved",
     energy: "2750",
@@ -2169,7 +2169,7 @@ test("Founder combines estimates, revises the calculation and confirms exact cre
   await page.getByRole("button", { name: "Report", exact: true }).click();
   await page.locator(".discoveries > summary").click();
   await expect(page.locator(".discoveries article")).toContainText(
-    "2750 J · 2.750 JAwL",
+    "2750 J · 2.750 jAwL",
   );
 });
 
@@ -2309,7 +2309,7 @@ test("Founder adds a conditional result, changes the threshold and previews agai
   await expect(publish).toBeDisabled();
   await expect(editor.locator(".formulaSummary")).toContainText("≥ 2 then");
   await preview.click();
-  await expect(editor.getByRole("status")).toContainText("0 J · 0 JAwL");
+  await expect(editor.getByRole("status")).toContainText("0 J · 0 jAwL");
   await operator.selectOption("if_gt");
   await expect(publish).toBeDisabled();
   await expect(editor.locator(".formulaSummary")).toContainText("> 2 then");
@@ -2384,14 +2384,14 @@ test("Catalog policies preview and save independently before explicit action bin
     .getByRole("combobox", { name: "New action from template" })
     .selectOption("quantityCoeff");
   await policy.locator("summary").click();
-  await policy.getByLabel("JAwL cap per action").fill("2");
-  await policy.getByLabel("Daily JAwL limit").fill("3");
-  await policy.getByLabel("Weekly JAwL limit").fill("1");
+  await policy.getByLabel("jAwL cap per action").fill("2");
+  await policy.getByLabel("Daily jAwL limit").fill("3");
+  await policy.getByLabel("Weekly jAwL limit").fill("1");
   await policy.getByLabel("Reward rounding").selectOption("down");
   const preview = policy.getByText("Preview policy reward"),
     save = policy.getByText("Save new policy version");
   await expect(preview).toBeDisabled();
-  await policy.getByLabel("Weekly JAwL limit").fill("7");
+  await policy.getByLabel("Weekly jAwL limit").fill("7");
   await preview.click();
   await expect(save).toBeEnabled();
   await policy.getByLabel("Sample savings in joules").fill("1234.9");
@@ -2409,7 +2409,7 @@ test("Catalog policies preview and save independently before explicit action bin
   await expect(actionTerms.getByLabel("Reward rounding")).toBeDisabled();
   await policy.locator("summary").click();
   await editor.getByText("Calculate estimate", { exact: true }).click();
-  await expect(editor.getByRole("status")).toContainText("5040000 J · 2 JAwL");
+  await expect(editor.getByRole("status")).toContainText("5040000 J · 2 jAwL");
   await editor.getByText(/Use individual action terms/).click();
   await expect(
     editor.getByRole("button", { name: "Publish", exact: true }),
@@ -2438,14 +2438,14 @@ test("Currency Policy previews, confirms and reloads global versions in both lan
   const box = page.locator(".currencyPolicy");
   await box.getByText("Currency Policy", { exact: true }).click();
   await expect(box.getByText(/Current rate/)).toContainText("1,000 J");
-  const field = box.getByLabel("Joules per JAwL"),
+  const field = box.getByLabel("Joules per jAwL"),
     save = box.getByText("Publish new rate");
   for (const value of ["0", "-1", "0.0001", "1000000000001", "1000"]) {
     await field.fill(value);
     await expect(save).toBeDisabled();
   }
   await field.fill("1000000");
-  await expect(box.getByRole("status")).toContainText("≈ 1 JAwL");
+  await expect(box.getByRole("status")).toContainText("≈ 1 jAwL");
   page.removeAllListeners("dialog");
   page.once("dialog", (d) => d.dismiss());
   await save.click();
@@ -2453,7 +2453,7 @@ test("Currency Policy previews, confirms and reloads global versions in both lan
   page.once("dialog", (d) => d.accept());
   await save.click();
   await expect(box.getByText(/Current rate/)).toContainText(
-    "v2 · 1 JAwL = 1,000,000 J",
+    "v2 · 1 jAwL = 1,000,000 J",
   );
   await page.locator(".locale").click();
   await expect(box.locator("summary").first()).toHaveText("מדיניות המטבע");
@@ -2500,7 +2500,7 @@ test("Studio schedules only the previewed saved draft and cancels in Hebrew", as
   await page.locator(".locale").click();
   await page.getByLabel("Application name").fill("Unsaved");
   await expect(schedule).toHaveCount(0);
-  await expect(page.locator("main > header h1")).toHaveAccessibleName("JAwL");
+  await expect(page.locator("main > header h1")).toHaveAccessibleName("jAwL");
 });
 
 test("Founder can switch between guided and advanced editing without losing inputs", async ({
@@ -2526,7 +2526,7 @@ test("Founder can switch between guided and advanced editing without losing inpu
   await editor.getByRole("button", { name: "Next step" }).click();
   await editor.getByRole("button", { name: "Calculate estimate" }).click();
   await expect(editor.getByRole("status")).toContainText(
-    "5040000 J · 5040 JAwL",
+    "5040000 J · 5040 jAwL",
   );
   await page.locator(".locale").click();
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");

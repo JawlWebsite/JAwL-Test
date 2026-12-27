@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { C, must, sb } from "../api";
 import type { Screen } from "../core/types";
+import { NAME, SAVED_NAME } from "../core/name";
 
 export function ReportSummary({ t }: Screen) {
   const [wallet, setWallet] = useState<{ assets: { symbol: string; balance: string }[]; savings: Record<string, string> }>();
@@ -15,11 +16,11 @@ export function ReportSummary({ t }: Screen) {
     window.addEventListener("reports-change", load);
     return () => { active = false; window.removeEventListener("reports-change", load); };
   }, []);
-  const balance = wallet?.assets.find((asset) => asset.symbol === "JAwL")?.balance;
+  const balance = wallet?.assets.find((asset) => asset.symbol === SAVED_NAME)?.balance;
   const savings = wallet && Object.values(wallet.savings).reduce((sum, value) => sum + Number(value || 0), 0);
   if (!wallet || balance === undefined) return null;
   return <div className="report-summary metrics" aria-label={t("wallet")}>
-    <div><span>{t("wallet")}</span><strong><bdi>{balance}</bdi> JAwL</strong></div>
+    <div><span>{t("wallet")}</span><strong><bdi>{balance}</bdi> {NAME}</strong></div>
     {Number.isFinite(savings) && <div><span>{t("finalJoules")}</span><strong><bdi>{new Intl.NumberFormat(t("languageCode") === "he" ? "he-IL" : "en-US", { maximumFractionDigits: 0 }).format(savings!)}</bdi> J</strong></div>}
   </div>;
 }

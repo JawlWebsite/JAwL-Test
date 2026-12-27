@@ -14,6 +14,7 @@ import type { Settings, Language } from "./core/types";
 import { sb, C, must } from "./api";
 import type { Session } from "@supabase/supabase-js";
 import { tr } from "./i18n";
+import { appTitle } from "./core/name";
 function usePreference<T extends string>(name: string, allowed: readonly T[]) {
   const key = "jawl:" + C + ":" + name;
   const [value, set] = useState<T | undefined>(() => {
@@ -50,7 +51,7 @@ function App() {
     must(sb.rpc("read_config", { c: C }))
       .then((config) => {
         setPage(config?.public);
-        document.title = config?.public?.title || "JAwL";
+        document.title = appTitle(config?.public?.title);
       })
       .catch(() => setPage(undefined));
     const { data } = sb.auth.onAuthStateChange((e, s) => {

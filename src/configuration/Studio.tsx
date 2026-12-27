@@ -23,6 +23,7 @@ import type {
 } from "../core/types";
 import { sb, C, must } from "../api";
 import { Brand, Information, Instructions } from "./Brand";
+import { NAME, appTitle } from "../core/name";
 
 const languages: Language[] = ["he", "en"];
 const empty = (): Copy => ({ he: "", en: "" });
@@ -206,8 +207,8 @@ export function Studio({ t, versions, ready }: Props) {
             {t("appTitle")}
             <input
               maxLength={100}
-              value={page.title ?? ""}
-              placeholder="JAwL"
+              value={page.title ? appTitle(page.title) : ""}
+              placeholder={NAME}
               onChange={(e) => update({ title: e.target.value })}
             />
           </label>
@@ -241,7 +242,7 @@ export function Studio({ t, versions, ready }: Props) {
                 })
               }
             >
-              <option value="spiral">JAwL</option>
+              <option value="spiral">{NAME}</option>
               <option value="leaf">🌿</option>
               <option value="sun">☀</option>
             </select>
@@ -263,7 +264,7 @@ export function Studio({ t, versions, ready }: Props) {
               <option value="en">English</option>
             </select>
           </label>
-          <button onClick={() => update({ appearance: {}, title: "JAwL" })}>
+          <button onClick={() => update({ appearance: {}, title: NAME })}>
             {t("defaults")}
           </button>
         </details>

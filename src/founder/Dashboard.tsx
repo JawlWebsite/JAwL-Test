@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { C, must, sb } from "../api";
 import type { Screen } from "../core/types";
+import { NAME } from "../core/name";
 
 const columns = [
   "period",
@@ -108,7 +109,7 @@ export function Dashboard({ t }: Screen) {
               </summary>
               <p>
                 {row.action_id} v{row.version} · {row.actions}{" "}
-                {t("approvedActions")} · {row.issued} JAwL
+                {t("approvedActions")} · {row.issued} {NAME}
               </p>
             </details>
           ))}

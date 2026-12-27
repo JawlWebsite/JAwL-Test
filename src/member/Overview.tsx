@@ -3,6 +3,7 @@ import { C, must, sb } from "../api";
 import type { Copy, Language, ModuleId, Screen } from "../core/types";
 import { openRecord } from "../core/records";
 import { Thumb } from "../core/photo";
+import { NAME, SAVED_NAME } from "../core/name";
 
 type Entry = {
   id: string;
@@ -76,7 +77,7 @@ export function Overview({
         if (current !== revision) return;
         hold(
           wallet?.assets?.find(
-            (asset: { symbol: string }) => asset.symbol === "JAwL",
+            (asset: { symbol: string }) => asset.symbol === SAVED_NAME,
           )?.balance,
         );
         count((pending?.length ?? 0) + (undecided?.length ?? 0));
@@ -142,7 +143,7 @@ export function Overview({
   const figures: [string, ReactNode, (() => void) | undefined][] = [
     [
       "balance",
-      balance === undefined ? undefined : <bdi>{balance} JAwL</bdi>,
+      balance === undefined ? undefined : <bdi>{balance} {NAME}</bdi>,
       can("wallet") ? () => go("wallet") : undefined,
     ],
     ["unread", unread, () => openRecord(".notices")],

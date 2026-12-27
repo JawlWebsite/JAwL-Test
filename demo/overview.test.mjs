@@ -143,7 +143,7 @@ test("the account opens on balance, waiting work and photos with their statuses"
   const page = await account(t, "en");
   const overview = page.getByRole("region", { name: "Overview" });
   await expect(overview.getByRole("button", { name: /Balance/ })).toHaveText(
-    "119 JAwL Balance",
+    "119 jAwL Balance",
   );
   await expect(
     overview.getByRole("button", { name: /Reports waiting/ }),
@@ -176,7 +176,7 @@ test("each notice names its event and opens the exact record", async (t) => {
   const steps = [
     ["Photo publication approved", "Air-dried tools", discovery],
     ["Voting", "Shade for the workshop", "proposal-" + proposal],
-    ["Transfer", "2 JAwL", "transaction-demo-transfer-"],
+    ["Transfer", "2 jAwL", "transaction-demo-transfer-"],
     ["Approved", starterAction.definition.name.en, report],
   ];
   for (const [kind, name, id] of steps) {

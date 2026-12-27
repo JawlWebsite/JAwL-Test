@@ -6,6 +6,7 @@ import type { Screen } from "../core/types";
 import { Dates } from "../member/Dates";
 import { ProofViewer } from "./ProofViewer";
 import { Evidence } from "./Reports";
+import { NAME } from "../core/name";
 
 type Policy = { version: number; enabled: boolean; daily_limit: number };
 type Original = {
@@ -227,7 +228,7 @@ export function Discoveries({
                     {t("approved")} ·{" "}
                     <bdi>
                       {row.discovery_energy.joules} J ·{" "}
-                      {row.discovery_energy.points} JAwL · v
+                      {row.discovery_energy.points} {NAME} · v
                       {row.discovery_energy.policy}
                     </bdi>
                   </>
