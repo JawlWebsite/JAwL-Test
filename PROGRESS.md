@@ -4,7 +4,7 @@
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0059 and the next free number is 0060. JAwL-Test is at 0058. Follow the open RC items in TASKS.md. Assisted recovery v1 and v2 are replaced by 0059. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0059 and the next free number is 0060. JAwL-Test is at 0059. Follow the open RC items in TASKS.md. Assisted recovery v1 and v2 are replaced by 0059. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
 
 ### Ownership and handover verification · 2026-12-23
 
@@ -26,11 +26,11 @@ For the second Claude:
 - Keep existing behavior, texts in both languages, RTL and accessibility. Run `npm test`, `npm run build` and `npm run test:browser`.
 - Recovery screens only after reading `supabase/functions/recover/handler.js` and `src/auth/Forms.tsx` here. The current contract is username, new password, single-use code and CAPTCHA. Assisted recovery is the 0059 flow in src/auth/Assisted.tsx: do not add other screens for it or merge its wip branches.
 
-State: JAwL-Test is at 0058, and all four Edge Functions are deployed. main is unchanged at `f41ac94`. The controlled test passed on 2026-12-27, see below. Waiting on the Founder: a look at the Community tab, header and password switch from the local site.
+State: JAwL-Test is at 0059, and all four Edge Functions are deployed. main is unchanged at `f41ac94`. The controlled test passed on 2026-12-27, see below. Waiting on the Founder: a look at the Community tab, header and password switch from the local site.
 
 ### Recovery help checkpoint · 2026-12-27
 
-Migration 0059, the recover function and client (src/auth/Assisted.tsx, src/founder/Recovery.tsx, src/member/CodesReminder.tsx). **Not applied or deployed anywhere hosted.** JAwL-Test needs, in order and with separate approval: 0059, postflight, the recover function, then the website update.
+Migration 0059, the recover function and client (src/auth/Assisted.tsx, src/founder/Recovery.tsx, src/member/CodesReminder.tsx). **Applied to JAwL-Test on 2026-12-27 with the Founder's approval:** only 0059 ran, then recover was deployed as version 2, JWT check off as before. Structure, function bodies and grants equal the tested local stack, ops/postflight.sql passed at 59 and every existing table kept its fingerprint. No backup exists. **Not tested on hosted:** the reminder and a recovery through the Founder. The Founder's local copy may be updated to this schema.
 
 Verification, local and synthetic only: six SQL suites with tests/assisted.sql, 5 reviewed privilege additions, `npm test` 30/30, build, PWA check, mocked Chromium 44/44, demo 27/27, no overflow at 320 and 390 px, and 33 checks on a local Supabase stack from 0058 to 0059 through real Auth and the real function, including six approvals and six finishes at once.
 
