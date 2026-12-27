@@ -60,3 +60,9 @@ All calls need an active membership. The Founder also needs MFA. Upload the phot
 ## Author notes · 0058
 
 send_note takes a new note ID, `forum` or `knowledge`, the topic or item, the text and optionally approve, which approves and sends in one transaction. It needs Founder MFA and refuses the Founder's own content. A repeated ID with the same text is saved once. read_notes returns the notes to the author and the Founder, and an empty list to anyone else. note_events returns the caller's own notes with the time of each notice.
+
+## Assisted recovery · 0059
+
+The recover function takes `step`. Without it the call uses a recovery code as before. `request` takes a username and a 64-digit hex key made in the browser and returns an 8-character request code, the same way for an unknown username. `finish` takes the key and a new password. It answers `recovery_waiting` for every request that is not approved, unknown or expired. Each step needs CAPTCHA.
+
+read_recovery and approve_recovery take the request code and need Founder MFA. Approval needs a text saying how the member was identified. has_recovery_codes returns whether the caller has an unused code. start_recovery and finish_recovery are for the service role only.

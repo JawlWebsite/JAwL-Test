@@ -5,6 +5,7 @@ import { Participation } from "../energy/Assessment";
 import { Corrections } from "./Corrections";
 import { Dashboard } from "./Dashboard";
 import { Operations } from "./Operations";
+import { Recovery } from "./Recovery";
 import { Reports } from "../energy/Reports";
 import { DiscoveryPolicy, DiscoveryQueue } from "../energy/Discovery";
 import { Designer } from "../energy/Designer";
@@ -297,6 +298,7 @@ export function Founder({ t }: Screen) {
             </div>
           ))}
         </div>
+        <Recovery t={t} />
         <h4>{t("invites")}</h4>
         <label>
           {t("uses")}

@@ -117,6 +117,12 @@ The current checkpoint addresses functional walkthrough blockers only. Founder r
 
 ## Release preparation decisions · 2026-12-23
 
-- Assisted recovery v2 is deferred from this release.
+- Assisted recovery v2 is deferred from this release. Superseded on 2026-12-27, see below.
 - For JAwL-Test only, an encrypted export plus a tested local restore replaces the provider backup before the 0006 upgrade. The project holds synthetic accounts only. Real community data still requires the complete backup procedure.
 - The Founder states that neither JAwL-Test nor JAwLive holds real data. JAwLive therefore no longer has to stay untouched. This plan includes no work on JAwLive, and hosted changes still need explicit approval for the named target.
+
+## Recovery help · 2026-12-27
+
+- The Founder approved building and testing a reminder to create recovery codes, and recovery with a one-time code through the Founder if it stays simple. This replaces the clarification that a person who loses every recovery method has no further way back. Proof of ownership is that the Founder identifies the member personally.
+- To keep §26, the code travels from the member to the Founder and opens nothing. The key stays in the member's browser. The rejected v1 and deferred v2 drafts are not used.
+- Remaining risk: a Founder who is deceived, or who starts a request themselves and approves it, can open a member's login. The approval is logged and the member gets a notice, but the notice does not prevent it.

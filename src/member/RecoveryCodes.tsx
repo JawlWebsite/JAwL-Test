@@ -57,6 +57,7 @@ export function RecoveryCodes({ t }: Screen) {
       );
     } finally {
       working(false);
+      window.dispatchEvent(new Event("codes-change"));
     }
   }
   return (

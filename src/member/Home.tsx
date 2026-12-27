@@ -1,4 +1,5 @@
 import { RecoveryCodes } from "./RecoveryCodes";
+import { CodesReminder } from "./CodesReminder";
 import { Tabs, defaultNavigation, withCommunity } from "../configuration/Navigation";
 import type { ModuleId, Language, Settings } from "../core/types";
 import { lazy, Suspense } from "react";
@@ -100,6 +101,11 @@ export function Home({ t, user }: AccountScreen) {
     visit(area, target);
     openRecord(".forum", target.id && "topic-" + target.id);
   };
+  const openCodes = follow({
+    tab: "account",
+    list: ".recoveryCodes",
+    section: "recoveryCodes",
+  });
   const out = (
     <button className="signout" onClick={() => sb.auth.signOut()}>
       {t("out")}
@@ -134,6 +140,9 @@ export function Home({ t, user }: AccountScreen) {
         {name && <bdi>{name.display_name}</bdi>}
         {m && <span>{t(m.status)}</span>}
       </h2>
+      {m?.status === "active" && openCodes && (
+        <CodesReminder key={user.id} t={t} open={openCodes} />
+      )}
       {m?.status === "active" && (
         <>
           <Tabs

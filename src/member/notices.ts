@@ -111,6 +111,8 @@ const sections: Record<string, Place> = {
   codesRotated: codes,
   codesRevoked: codes,
   codeRedeemed: codes,
+  recoveryApproved: codes,
+  recoveryUsed: codes,
 };
 
 /** The caller's own records, with the time of each event that sends a notice. */

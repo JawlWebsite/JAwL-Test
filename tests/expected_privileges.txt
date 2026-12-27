@@ -1,5 +1,6 @@
 F|answer_assessment(a uuid, body text)|authenticated
 F|apply_ledger()|service_role
+F|approve_recovery(c uuid, request_code text, why text)|authenticated
 F|ask_review(c uuid, category text, photo uuid, explanation text)|authenticated
 F|cancel_config(c uuid, job uuid)|authenticated
 F|cancel_request(p uuid)|authenticated
@@ -17,6 +18,7 @@ F|discuss_record(c uuid, kind text, record_id uuid, post_id uuid, heading text, 
 F|edit_post(p uuid, heading text, label jsonb, content text)|authenticated
 F|estimate_action(c uuid, a uuid, v integer, inputs jsonb)|authenticated
 F|find_recipient(c uuid, username_query text)|authenticated
+F|finish_recovery(key text)|service_role
 F|forbid_change()|service_role
 F|forum_events(c uuid)|authenticated
 F|forum_queue(c uuid)|authenticated
@@ -27,6 +29,7 @@ F|guard_config()|service_role
 F|guard_founder()|service_role
 F|guard_precision()|service_role
 F|h(t text)|service_role
+F|has_recovery_codes()|authenticated
 F|incomplete_registrations(c uuid)|authenticated
 F|is_active(c uuid)|authenticated,service_role
 F|is_founder(c uuid)|authenticated,service_role
@@ -62,6 +65,7 @@ F|read_library(c uuid, label jsonb, words text, before_at timestamp with time zo
 F|read_notes(kind text, record_id uuid)|authenticated
 F|read_notice(n uuid)|authenticated
 F|read_object(p uuid)|authenticated
+F|read_recovery(c uuid, request_code text)|authenticated
 F|read_store(c uuid, label jsonb, words text, closed boolean, before_at timestamp with time zone, before_id uuid)|authenticated
 F|read_topic(p uuid, after_at timestamp with time zone, after_id uuid)|authenticated
 F|record_proof(p text, oid uuid, rev text, fingerprint text)|service_role
@@ -98,6 +102,7 @@ F|set_rules(c uuid, kind text, expected integer, rules jsonb, decided uuid)|auth
 F|set_upload_limit(c uuid, expected integer, daily integer)|authenticated
 F|set_voting_policy(c uuid, expected integer, model text, days integer, quorum numeric, threshold numeric, changes boolean)|authenticated
 F|spiral(c uuid, after_key uuid)|anon,authenticated
+F|start_recovery(uname text, key text)|service_role
 F|store_events(c uuid)|authenticated
 F|store_photo(path text)|authenticated
 F|store_queue(c uuid)|authenticated

@@ -87,3 +87,5 @@ Exactly six additions in tests/expected_privileges.txt after the four-entry isol
 0057 adds authenticated EXECUTE on 11 functions. decide_object, decide_request and store_queue require Founder MFA. store_photo answers only whether the caller may see the object of a photo path, for the new Storage read policy. The others check live active membership, and authorship where a record changes. store_objects and store_requests have RLS and no client grants. No anonymous or service grants.
 
 0058 adds authenticated EXECUTE on 3 functions. send_note requires Founder MFA. read_notes and note_events return rows only to the note's recipient, and read_notes also to the Founder with MFA. author_notes has RLS and no client grants. No anonymous or service grants.
+
+0059 adds authenticated EXECUTE on read_recovery, approve_recovery (both Founder MFA) and has_recovery_codes (the caller only), and service_role EXECUTE on start_recovery and finish_recovery. recovery_requests has RLS and no client grants. No anonymous grants.

@@ -2610,3 +2610,110 @@ test("a notice links to a record only on an exact match and skips hidden tabs", 
   await rows.nth(0).getByRole("button").click();
   await expect(page.locator("#proposal-p1")).toBeInViewport();
 });
+
+test("a member without codes asks the Founder and finishes in the same browser", async ({
+  page,
+}) => {
+  const sent: any[] = [];
+  let approved = false;
+  await page.route("**/functions/v1/recover", (r) => {
+    const body = r.request().postDataJSON();
+    sent.push(body);
+    if (body.step === "request")
+      return r.fulfill({ json: { result: "ABCD2345" } });
+    return approved
+      ? r.fulfill({ json: { result: "password_changed" } })
+      : r.fulfill({ status: 400, json: { result: "recovery_waiting" } });
+  });
+  await page.goto("/");
+  await page.getByText("English").click();
+  await page.getByRole("button", { name: "Recover password" }).click();
+  await page.getByRole("button", { name: "I have no recovery code" }).click();
+  await page.getByPlaceholder("Username").fill("Dana");
+  await page.getByRole("button", { name: "Get a request code" }).click();
+  await expect(page.getByText("ABCD-2345")).toBeVisible();
+  expect(sent[0].key).toMatch(/^[a-f0-9]{64}$/);
+  // Closing the page keeps the request, and the key is never shown.
+  await page.reload();
+  await expect(page.getByText("ABCD-2345")).toBeVisible();
+  await expect(page.locator("body")).not.toContainText(sent[0].key);
+  await page.getByPlaceholder("Password (").fill("new-example-password");
+  const save = page.getByRole("button", { name: "Save new password" });
+  await save.click();
+  await expect(page.getByRole("status")).toContainText("not approved yet");
+  approved = true;
+  await save.click();
+  await expect(page.getByPlaceholder("Username")).toHaveValue("dana");
+  expect(sent[2]).toMatchObject({ step: "finish", key: sent[0].key });
+  expect(
+    await page.evaluate(() => Object.keys(localStorage).join()),
+  ).not.toContain("recovery");
+  expect(
+    await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+  ).toBeTruthy();
+});
+
+test("the reminder leads to the codes and ends once they exist", async ({
+  page,
+}) => {
+  await founder(page);
+  let has = false;
+  await page.route("**/rpc/has_recovery_codes", (r) =>
+    r.fulfill({ json: has }),
+  );
+  await page.route("**/rpc/new_recovery_codes", (r) => {
+    has = true;
+    return r.fulfill({ json: ["synthetic-recovery-fixture"] });
+  });
+  const reminder = page.locator(".codes-reminder");
+  await page.reload();
+  await expect(reminder).toBeVisible();
+  await reminder.getByRole("button", { name: "Later" }).click();
+  await expect(reminder).toHaveCount(0);
+  await page.reload();
+  await reminder.getByRole("button", { name: "Go to recovery codes" }).click();
+  await page.getByRole("button", { name: /Create recovery codes/ }).click();
+  await expect(page.getByText("synthetic-recovery-fixture")).toBeVisible();
+  await expect(reminder).toHaveCount(0);
+});
+
+test("the Founder checks a typed code and must say how the member was identified", async ({
+  page,
+}) => {
+  await founder(page);
+  let approved = false;
+  await page.route("**/rpc/read_recovery", (r) =>
+    r.fulfill({
+      json:
+        r.request().postDataJSON().request_code === "ABCD-2345"
+          ? {
+              username: "dana",
+              display_name: "Dana Cohen",
+              created_at: "2026-12-27T10:00:00Z",
+              approved,
+            }
+          : null,
+    }),
+  );
+  await page.route("**/rpc/approve_recovery", (r) => {
+    expect(r.request().postDataJSON()).toMatchObject({
+      request_code: "ABCD-2345",
+      why: "Phone call",
+    });
+    approved = true;
+    return r.fulfill({ json: null });
+  });
+  const box = page.locator(".founder-recovery");
+  await box.getByLabel("Request code").fill("WRONG");
+  await box.getByRole("button", { name: "Check request" }).click();
+  await expect(box.getByRole("status")).toContainText("no active request");
+  await box.getByLabel("Request code").fill("ABCD-2345");
+  await box.getByRole("button", { name: "Check request" }).click();
+  await expect(box).toContainText("Dana Cohen");
+  const approve = box.getByRole("button", { name: "Approve a new password" });
+  await expect(approve).toBeDisabled();
+  await box.getByLabel("How did you identify").fill("Phone call");
+  await approve.click();
+  await expect(box.getByRole("status")).toContainText("two hours");
+  await expect(approve).toHaveCount(0);
+});

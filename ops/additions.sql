@@ -5,7 +5,7 @@ do $$
 declare unexpected text; relation text; found boolean;
 begin
  if (select array_agg(version order by version) from public.schema_migrations where version>6)
-   is distinct from array(select generate_series(7,58)) then raise exception 'Expected new versions 7 through 58'; end if;
+   is distinct from array(select generate_series(7,59)) then raise exception 'Expected new versions 7 through 59'; end if;
  with expected(name) as (select unnest(array[
    'assets','audit_log','balances','branches','communities','community_roles','config_versions','invites',
    'ledger','memberships','profiles','rate_hits','recovery_codes','schema_migrations',
@@ -16,7 +16,7 @@ begin
    'proposals','provider_readiness','rate_slots','recipient_search_windows','reports','safety_requests',
    'upload_limits','upload_usage','verified_energy','vote_weights','voting_policies',
    'community_rules','forum_links','forum_posts','forum_reports',
-   'author_notes','library_items','rule_areas','store_objects','store_requests','topic_records','workshop_signups'
+   'author_notes','library_items','recovery_requests','rule_areas','store_objects','store_requests','topic_records','workshop_signups'
   ])), actual(name) as (select relname::text from pg_class
    where relnamespace='public'::regnamespace and relkind in ('r','p','v','m','f'))
  select string_agg(coalesce(e.name||' missing',a.name||' unexpected'),', ') into unexpected
@@ -37,7 +37,7 @@ begin
   'public.proposals','public.provider_readiness','public.rate_slots','public.recipient_search_windows',
   'public.reports','public.safety_requests','public.upload_limits','public.upload_usage',
   'public.vote_weights','public.community_rules','public.forum_links','public.forum_posts',
-  'public.forum_reports','public.author_notes','public.library_items','public.store_objects','public.store_requests','public.topic_records','public.workshop_signups','jawl_proof_private.checked','jawl_proof_private.used'
+  'public.forum_reports','public.author_notes','public.library_items','public.recovery_requests','public.store_objects','public.store_requests','public.topic_records','public.workshop_signups','jawl_proof_private.checked','jawl_proof_private.used'
  ] loop
   execute format('select exists(select from %s)',relation::regclass) into found;
   if found then raise exception 'Unexpected rows in %',relation; end if;

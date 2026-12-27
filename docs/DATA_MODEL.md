@@ -1,4 +1,4 @@
-# Data model at migration 0058
+# Data model at migration 0059
 
 | Domain | Records and invariants |
 |---|---|
@@ -35,3 +35,5 @@ A discovery reward uses the original discovery ID and frozen discovery_rewards v
 0057 adds store_objects and store_requests. An object is offered, available, out, kept, declined, removed or retired. Each request is its own row and is never reused, so the rows are the history. At most one request per object is out or kept. The due date counts from the handover. The photo uses the private jawl-proof bucket, the same server check and proof_claims, so one picture cannot both enter the store and earn points. There is no price or payment.
 
 0058 adds author_notes. Each row is one note from the Founder to the author of a forum topic or library item, named by area and record. Rows are never changed. The text is readable only by its recipient while an active member and by the Founder with MFA. audit_log records that a note was sent, not its text.
+
+0059 adds recovery_requests: profile, login, request code, hash of the browser's key and the times of creation, expiry, approval and use. A request lasts 24 hours, and two hours after approval. Expired requests that were never approved are removed at the member's next request. Approval and use are in audit_log without the code or key.

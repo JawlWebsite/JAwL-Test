@@ -1,5 +1,6 @@
 import { Instructions } from "../configuration/Brand";
 import { usePasswordDisplay } from "./Password";
+import { Assisted, savedRequest } from "./Assisted";
 import { useEffect, useState } from "react";
 import { sb, C, email, must, here, errorKey, Captcha } from "../api";
 import type {
@@ -55,7 +56,7 @@ function Consent({
 }
 
 export function Auth({ t }: Screen) {
-  const [view, setView] = useState("login"),
+  const [view, setView] = useState(() => (savedRequest() ? "assist" : "login")),
     [f, setF] = useState<Fields>({}),
     [token, setToken] = useState(""),
     [n, setN] = useState(0),
@@ -176,25 +177,36 @@ export function Auth({ t }: Screen) {
       </nav>
       {mode === "closed" && <p>{t("closedNow")}</p>}
       <h2>{t(view)}</h2>
-      <Instructions
-        content={cfg?.public}
-        lang={t("languageCode") as Language}
-        view={view}
-      />
-      <input
-        aria-label={identifierLabel}
-        placeholder={identifierLabel}
-        value={id}
-        onChange={(e) => setF({ ...f, username: e.target.value })}
-      />
-      {field("password", secret.type)}
-      {view === "register" && field("confirm", secret.type)}
-      {secret.toggle}
-      {view === "register" && !byMail && (
+      {view === "assist" ? (
+        <Assisted
+          t={t}
+          done={(username) => {
+            setView("login");
+            setF({ username });
+            setMsg(t("done"));
+          }}
+        />
+      ) : (
         <>
-          {field("display")}
-          {mode.startsWith("invite") && field("invite")}
-          <Consent t={t} f={f} setF={setF} cfg={cfg ?? {}} />
+          <Instructions
+            content={cfg?.public}
+            lang={t("languageCode") as Language}
+            view={view}
+          />
+          <input
+            aria-label={identifierLabel}
+            placeholder={identifierLabel}
+            value={id}
+            onChange={(e) => setF({ ...f, username: e.target.value })}
+          />
+          {field("password", secret.type)}
+          {view === "register" && field("confirm", secret.type)}
+          {secret.toggle}
+          {view === "register" && !byMail && (
+            <>
+              {field("display")}
+              {mode.startsWith("invite") && field("invite")}
+              <Consent t={t} f={f} setF={setF} cfg={cfg ?? {}} />
         </>
       )}
       {view === "recover" && field("code")}
@@ -205,6 +217,18 @@ export function Auth({ t }: Screen) {
       {view === "recover" && methods.email && (
         <button disabled={!token || !isMail} onClick={() => submit("forgot")}>
           {t("forgot")}
+        </button>
+      )}
+      {view === "recover" && (
+        <button
+          onClick={() => {
+            setView("assist");
+            secret.hide();
+            setF({});
+            setMsg("");
+          }}
+        >
+          {t("assist")}
         </button>
       )}
       {methods.google && (
@@ -220,6 +244,8 @@ export function Auth({ t }: Screen) {
         </button>
       )}
       <p role="status">{msg}</p>
+        </>
+      )}
     </section>
   );
 }

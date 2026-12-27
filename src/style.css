@@ -1634,3 +1634,10 @@ dialog .picture img {
     grid-column: 1 / -1;
   }
 }
+.request-code {
+  font-size: 1.6rem;
+  letter-spacing: 0.08em;
+}
+.codes-reminder {
+  margin-block: 1rem;
+}

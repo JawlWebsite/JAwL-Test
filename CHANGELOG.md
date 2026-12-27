@@ -1,5 +1,11 @@
 # JAwL development history
 
+## 2026-12-27 · Password recovery help · 0059
+
+- Members without an unused recovery code see a reminder after each page load until they create codes. It can be postponed.
+- A member without codes can ask the Founder for help: the member's browser keeps the key, the Founder identifies the member by a request code and approves, and the member chooses a new password.
+- When Auth's reply to a password change is lost, recovery now says that the result is uncertain instead of saying that the password was not changed.
+
 ## 2026-12-27 · Logo
 
 - The Founder's gold coin replaces the interim wordmark in the header, the browser tab and the app icons. The leaf and the sun stay available in Studio.

@@ -92,6 +92,14 @@ const rows = {
   codesRotated: ["נוצרו קודי שחזור חדשים", "New recovery codes were generated"],
   codesRevoked: ["קודי השחזור בוטלו", "Recovery codes were revoked"],
   codeRedeemed: ["נעשה שימוש בקוד שחזור", "A recovery code was used"],
+  recoveryApproved: [
+    "המייסד אישר בקשה לבחירת סיסמה חדשה. אם לא ביקשתם זאת, פנו אליו מיד.",
+    "The Founder approved a request to set a new password. If you did not ask for it, contact them at once.",
+  ],
+  recoveryUsed: [
+    "בקשת השחזור נוצלה וקודי השחזור הישנים בוטלו. צרו קודים חדשים.",
+    "The recovery request was used and your old recovery codes were revoked. Create new ones.",
+  ],
   loginReplaced: ["זהות הכניסה הוחלפה", "The sign-in identity was replaced"],
   refreshNotices: ["רענון", "Refresh"],
   markRead: ["סימון כנקרא", "Mark read"],
@@ -1066,6 +1074,52 @@ const rows = {
     "הסיסמה לא שונתה, השתמשו בקוד אחר",
     "Password not changed, use another code",
   ],
+  recovery_waiting: [
+    "הבקשה עדיין לא אושרה, או שפג תוקפה. בדקו עם המייסד.",
+    "The request is not approved yet, or it has expired. Check with the Founder.",
+  ],
+  recovery_restart: [
+    "הסיסמה לא שונתה. שלחו בקשה חדשה.",
+    "Your password was not changed. Send a new request.",
+  ],
+  assist: ["אין לי קוד שחזור", "I have no recovery code"],
+  assistIntro: [
+    "אפשר לבקש עזרה מהמייסד. תקבלו קוד בקשה, תמסרו אותו למייסד, ואחרי שיזהה אתכם ויאשר תבחרו סיסמה חדשה.",
+    "You can ask the Founder for help. You get a request code to give to the Founder. After they identify you and approve, you choose a new password.",
+  ],
+  assistSend: ["קבלת קוד בקשה", "Get a request code"],
+  assistCode: ["מסרו למייסד את הקוד הזה:", "Give this code to the Founder:"],
+  assistNext: [
+    "הקוד תקף ל־24 שעות. אחרי האישור יש שעתיים לבחור כאן סיסמה חדשה, באותו מכשיר ובאותו דפדפן.",
+    "The code is valid for 24 hours. After approval you have two hours to choose a new password here, on the same device and browser.",
+  ],
+  assistFinish: ["שמירת הסיסמה החדשה", "Save new password"],
+  assistAgain: ["התחלה מחדש", "Start over"],
+  assistTitle: ["עזרה בשחזור סיסמה", "Help with password recovery"],
+  assistFounder: [
+    "הקלידו את הקוד שהחבר מסר לכם. ודאו בשיחה או בפגישה שזה באמת הוא. שם משתמש או קוד בלבד אינם הוכחה.",
+    "Type the code the member gave you. Make sure in a call or in person that it is really them. A username or a code alone is not proof.",
+  ],
+  assistCodeField: ["קוד בקשה", "Request code"],
+  assistCheck: ["בדיקת הבקשה", "Check request"],
+  assistNone: [
+    "אין בקשה פעילה עם הקוד הזה.",
+    "There is no active request with this code.",
+  ],
+  assistSent: ["נשלחה", "Sent"],
+  assistWhy: ["איך זיהיתם את החבר?", "How did you identify the member?"],
+  assistApprove: ["אישור בחירת סיסמה חדשה", "Approve a new password"],
+  assistApproved: [
+    "הבקשה אושרה. לחבר יש שעתיים לבחור סיסמה חדשה במכשיר שלו.",
+    "Approved. The member has two hours to choose a new password on their device.",
+  ],
+  noCodes: ["עדיין אין לכם קודי שחזור", "You have no recovery codes yet"],
+  noCodesWhy: [
+    "בלי קודים לא תוכלו לאפס לבד סיסמה שנשכחה. היצירה לוקחת רגע.",
+    "Without codes you cannot reset a forgotten password yourself. It takes a moment to create them.",
+  ],
+  noCodesOpen: ["מעבר לקודי השחזור", "Go to recovery codes"],
+  noCodesLater: ["אחר כך", "Later"],
   invalid_credentials: [
     "שם משתמש/דוא״ל או סיסמה שגויים",
     "Wrong username/email or password",

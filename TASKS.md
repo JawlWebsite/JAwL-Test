@@ -83,7 +83,7 @@ The Founder's six required improvements to the JAwL-Test upgrade plan. Hosted st
 - [x] A2 — Local recovery and abuse controls (§§20, 25–26, 36, 75). Owner reassignment tested in review.sql. See A5 for hosted rehearsal.
 - [ ] A3-live — Inspect actual Supabase grants, provider withdrawal and default privileges during isolated setup.
 - [x] A2-review19 — Reviewed Claude’s recovery draft and added permanent interruption procedures in AGENTS.md.
-- [ ] A2-assisted — Reviewed and deferred by the Founder on 2026-12-23. Not in this release. v2 resolves the §26 Founder-visible token but has four reproduced defects. See docs/proposals/recovery-review-v2.md and wip/claude-recovery-v2-71cb376. v1 stays rejected (docs/proposals/recovery-review-19.md, WIP 9e02a95). No reservation.
+- [x] A2-assisted — Replaced on 2026-12-27 by a simpler design, migration 0059, branch feature/assisted-recovery. Verified locally, not hosted. Earlier record: Reviewed and deferred by the Founder on 2026-12-23. Not in this release. v2 resolves the §26 Founder-visible token but has four reproduced defects. See docs/proposals/recovery-review-v2.md and wip/claude-recovery-v2-71cb376. v1 stays rejected (docs/proposals/recovery-review-19.md, WIP 9e02a95). No reservation.
 - [ ] A2-live — Verify Turnstile, trusted proxy routing, backup factor and owner recovery on isolated Supabase alongside A5. Review residual post-CAPTCHA lockout and fallback quotas.
 - [x] A3 — Migration 0009 enforces typed configuration, optimistic concurrency, version-linked audits and provider readiness on publication and rollback. Founder switches reflect setup.
 - [x] A4 — Added populated migration, rollback and encrypted local restore checks plus docs/MIGRATIONS.md and backup guidance.
@@ -122,7 +122,7 @@ The Founder's six required improvements to the JAwL-Test upgrade plan. Hosted st
 
 ## Priority · Open Environmental Action Discovery and Community Energy Assessment
 
-**Handover** Claude Code is sole owner since 2026-12-23. No other claims are open. Verified schema through 0058. Next free migration 0059 after checking remote claims. See PROGRESS.md for verification and exact next steps. WIP 53fe1b4 is superseded.
+**Handover** Claude Code is sole owner since 2026-12-23. No other claims are open. Verified schema through 0059. Next free migration 0060 after checking remote claims. See PROGRESS.md for verification and exact next steps. WIP 53fe1b4 is superseded.
 
 Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C1-extension and C1-audit custom actions, alongside B2, D1/D2 and F1. 0036 is complete. Codex integrated discovery foundations in **0037**. 0038 adds separate publication. 0039 adds community assessments. 0040 adds independent energy decisions. 0041 adds private promotion. 0042 covers discovery corrections. 0043–0044 enforce upload limits and proof verification, 0045 adds private discussion history and 0046 supports conditional results. Claim the next free migration number before extending the schema. Check GitHub before claiming work, avoid concurrent edits to the same files and never integrate research data without Founder approval.
 
