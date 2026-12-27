@@ -123,6 +123,10 @@ Check the original activity and proof for duplicates, including earlier catalog 
 
 Rejection or insufficient evidence leaves energy unknown. Photo review remains separate. An approved private measurement counts in totals without making its image visible.
 
+### Publish a ready-made first action
+
+In the Action designer open **New action from template** and choose one under **Catalog actions**. Read the names, condition, photo instructions, coefficient and source. Choose **Calculate estimate**, then **Publish**. Repeat for each action you want. Choosing a template twice creates two separate actions. Daily and weekly limits are empty, so set them if needed.
+
 ### Turn an approved calculation into a catalog action
 
 1. In Designer start a new action, choose a template or reuse an action. Choose **Create draft from approved calculation** and link the reviewed example. Only unused approvals appear.

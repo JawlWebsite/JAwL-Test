@@ -416,6 +416,8 @@ const rows = {
   myReports: ["הדיווחים שלי", "My reports"],
   startTemplate: ["פעולה חדשה מתבנית", "New action from template"],
   templateChoice: ["בחירת תבנית חישוב", "Choose a calculation template"],
+  firstActions: ["פעולות לקטלוג", "Catalog actions"],
+  calculationTemplates: ["תבניות חישוב", "Calculation templates"],
   templateConfirm: [
     "לפתוח פעולה חדשה במקום העריכות שלא נשמרו? הגרסאות השמורות יישארו ללא שינוי.",
     "Start a new action and replace unsaved edits? Saved versions will stay unchanged.",

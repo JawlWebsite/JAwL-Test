@@ -73,6 +73,14 @@ Verification, local and synthetic only: tsc, `npm test` 26/26, build, PWA check,
 
 Next: none for this task. Walkthrough-trust is the remaining walkthrough item. The Founder settled its issuance timing on 2026-12-27 (docs/DECISIONS.md). It needs a migration, which belongs to the integration owner. The first catalog list is approved but not created, see Catalog-draft in TASKS.md.
 
+### Catalog-templates checkpoint · 2026-12-27
+
+Branch `design/action-templates`, base `49fddb6`. **Not merged.** src/energy/catalog.json holds the six approved actions, separate from the calculation templates in templates.json, whose SQL tests are unchanged. Client only: no migration, Edge Function, `src/api.tsx` or hosted change.
+
+Verification, local and synthetic only: tsc, `npm test` 26/26, build, PWA check, mocked Chromium 39/39 and demo 16/16 (two new in demo/first-actions.test.mjs). All six definitions were also previewed, published and quoted as a member on a temporary local PostgreSQL 16 with migrations 0001 to 0052, including refusal of a missing confirmation and an excessive quantity. That check is not in tests/, which belongs to the integration owner. Recommended addition: load catalog.json in tests/templates.sql. The full SQL suite was not run.
+
+Next: Founder review of the texts, then merge. After JAwL-Test reopens the Founder publishes the wanted actions there.
+
 ### Edge Functions deployed on JAwL-Test, still CLOSED · 2026-12-26
 
 After the Founder confirmed both function secrets, localhost in Turnstile, CAPTCHA on, and signups and the Data API off, photo, recover and verify-proof were deployed from `7f77960`, version 1 each. register is not deployed.

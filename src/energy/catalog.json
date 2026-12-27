@@ -1,0 +1,398 @@
+{
+  "dryerElement": {
+    "name": {
+      "he": "ייבוש באוויר · מייבש רגיל",
+      "en": "Air drying · conventional dryer"
+    },
+    "boundary": "electricity",
+    "cap": 20000,
+    "fields": [
+      {
+        "key": "x1",
+        "label": {
+          "he": "מחזורי ייבוש שנחסכו",
+          "en": "Dryer cycles avoided"
+        },
+        "unit": "count",
+        "min": 1,
+        "max": 2,
+        "integer": true
+      }
+    ],
+    "coefficients": [
+      {
+        "key": "@1",
+        "label": {
+          "he": "צריכת מייבש רגיל למחזור",
+          "en": "Conventional dryer energy per cycle"
+        },
+        "value": 9720000,
+        "unit": "J/count",
+        "source": "European Commission, 2.7 kWh"
+      }
+    ],
+    "formula": ["*", "x1", "@1"],
+    "references": "https://energy-efficient-products.ec.europa.eu/product-list/tumble-dryers_en\n2.7 kWh per cycle for dryers with a heating element, 2020.",
+    "assumptions": "ממוצע אירופי לשנת 2020 · European average for 2020",
+    "photoChecks": ["photoActivity", "photoQuantity"],
+    "questions": [
+      {
+        "key": "q1",
+        "kind": "checkbox",
+        "required": true,
+        "label": {
+          "he": "הכביסה הזאת הייתה נכנסת למייבש רגיל, בלי משאבת חום",
+          "en": "This laundry would have gone in a dryer without a heat pump"
+        }
+      }
+    ],
+    "guide": {
+      "position": 1,
+      "icon": "☀",
+      "category": {
+        "he": "כביסה",
+        "en": "Laundry"
+      },
+      "instructions": {
+        "he": "דווחו רק על כביסה שהייתה נכנסת למייבש. מי שתמיד מייבש באוויר לא חסך מחזור.",
+        "en": "Report only laundry that would have gone in the dryer. If you always air dry, no cycle was saved."
+      },
+      "evidence": {
+        "he": "צלמו את הכביסה תלויה. בדיווח הראשון צלמו גם את המייבש.",
+        "en": "Show the laundry hanging. In your first report also show the dryer."
+      }
+    },
+    "sample": {
+      "x1": 1,
+      "q1": true
+    }
+  },
+  "dryerHeatPump": {
+    "name": {
+      "he": "ייבוש באוויר · משאבת חום",
+      "en": "Air drying · heat pump dryer"
+    },
+    "boundary": "electricity",
+    "cap": 20000,
+    "fields": [
+      {
+        "key": "x1",
+        "label": {
+          "he": "מחזורי ייבוש שנחסכו",
+          "en": "Dryer cycles avoided"
+        },
+        "unit": "count",
+        "min": 1,
+        "max": 2,
+        "integer": true
+      }
+    ],
+    "coefficients": [
+      {
+        "key": "@1",
+        "label": {
+          "he": "צריכת מייבש עם משאבת חום למחזור",
+          "en": "Heat pump dryer energy per cycle"
+        },
+        "value": 3600000,
+        "unit": "J/count",
+        "source": "European Commission, 1.0 kWh"
+      }
+    ],
+    "formula": ["*", "x1", "@1"],
+    "references": "https://energy-efficient-products.ec.europa.eu/product-list/tumble-dryers_en\n1.0 kWh per cycle for heat pump dryers, 2020.",
+    "assumptions": "ממוצע אירופי לשנת 2020 · European average for 2020",
+    "photoChecks": ["photoActivity", "photoQuantity"],
+    "questions": [
+      {
+        "key": "q1",
+        "kind": "checkbox",
+        "required": true,
+        "label": {
+          "he": "הכביסה הזאת הייתה נכנסת למייבש עם משאבת חום",
+          "en": "This laundry would have gone in a heat pump dryer"
+        }
+      }
+    ],
+    "guide": {
+      "position": 2,
+      "icon": "☀",
+      "category": {
+        "he": "כביסה",
+        "en": "Laundry"
+      },
+      "instructions": {
+        "he": "דווחו רק על כביסה שהייתה נכנסת למייבש. מי שתמיד מייבש באוויר לא חסך מחזור.",
+        "en": "Report only laundry that would have gone in the dryer. If you always air dry, no cycle was saved."
+      },
+      "evidence": {
+        "he": "צלמו את הכביסה תלויה. בדיווח הראשון צלמו גם את המייבש.",
+        "en": "Show the laundry hanging. In your first report also show the dryer."
+      }
+    },
+    "sample": {
+      "x1": 1,
+      "q1": true
+    }
+  },
+  "coldWash": {
+    "name": {
+      "he": "כביסה ב-20° במקום 40°",
+      "en": "Washing at 20° instead of 40°"
+    },
+    "boundary": "electricity",
+    "cap": 20000,
+    "fields": [
+      {
+        "key": "x1",
+        "label": {
+          "he": "מכונות כביסה ב-20°",
+          "en": "Washes at 20°"
+        },
+        "unit": "count",
+        "min": 1,
+        "max": 2,
+        "integer": true
+      }
+    ],
+    "coefficients": [
+      {
+        "key": "@1",
+        "label": {
+          "he": "הפרש בין 40° ל-20° למחזור",
+          "en": "Difference between 40° and 20° per cycle"
+        },
+        "value": 1800000,
+        "unit": "J/count",
+        "source": "NEA, Table 2.1"
+      }
+    ],
+    "formula": ["*", "x1", "@1"],
+    "references": "https://www.nea.org.uk/wp-content/uploads/2025/05/Appliance-monitoring-full-report-v2-2.pdf\nTable 2.1, from manufacturers' manuals: 1.12 kWh at 40° and 0.58 kWh at 20°. The value used is 0.5 kWh.",
+    "assumptions": "מכונה מלאה, ממוצע של ארבע מכונות · Full load, average of four machines",
+    "photoChecks": ["photoActivity", "photoReading"],
+    "questions": [
+      {
+        "key": "q1",
+        "kind": "checkbox",
+        "required": true,
+        "label": {
+          "he": "בלי זה הייתי מכבס/ת בתוכנית כותנה רגילה ב-40°, לא בתוכנית Eco 40-60",
+          "en": "Otherwise I would have used a regular 40° cotton cycle, not Eco 40-60"
+        }
+      }
+    ],
+    "guide": {
+      "position": 3,
+      "icon": "💧",
+      "category": {
+        "he": "כביסה",
+        "en": "Laundry"
+      },
+      "instructions": {
+        "he": "דווחו על מכונה מלאה בתוכנית כותנה ב-20°, שהחליפה תוכנית כותנה רגילה ב-40°.",
+        "en": "Report a full cotton wash at 20° that replaced a regular cotton wash at 40°."
+      },
+      "evidence": {
+        "he": "צלמו את צג המכונה עם הטמפרטורה.",
+        "en": "Show the machine display with the temperature."
+      }
+    },
+    "sample": {
+      "x1": 1,
+      "q1": true
+    }
+  },
+  "walkTrip": {
+    "name": {
+      "he": "הליכה במקום רכב",
+      "en": "Walking instead of driving"
+    },
+    "boundary": "transport",
+    "cap": 20000,
+    "fields": [
+      {
+        "key": "x1",
+        "label": {
+          "he": "מרחק נסיעה ברכב שהוחלף",
+          "en": "Car distance replaced"
+        },
+        "unit": "km",
+        "min": 0.1,
+        "max": 10,
+        "integer": false
+      }
+    ],
+    "coefficients": [
+      {
+        "key": "@1",
+        "label": {
+          "he": "אנרגיית הרכב לק\"מ",
+          "en": "Car energy per km"
+        },
+        "value": 2000000,
+        "unit": "J/km",
+        "source": "Energies 2026, Table 2"
+      }
+    ],
+    "formula": ["*", "x1", "@1"],
+    "references": "https://www.mdpi.com/1996-1073/19/21/5112\nTable 2, average per km: petrol 2.4, diesel 2.1, hybrid 1.0, electric 0.6 million J. The value used is 2.0.",
+    "assumptions": "אנרגיית הדלק של רכב בנזין או דיזל, נתונים אירופיים · Fuel energy of a petrol or diesel car, European data",
+    "photoChecks": ["photoReading"],
+    "questions": [
+      {
+        "key": "q1",
+        "kind": "checkbox",
+        "required": true,
+        "label": {
+          "he": "הייתי נוהג/ת בנסיעה הזאת ברכב בנזין או דיזל, לא היברידי או חשמלי",
+          "en": "I would have driven this trip in a petrol or diesel car, not a hybrid or electric one"
+        }
+      }
+    ],
+    "guide": {
+      "position": 4,
+      "icon": "🌱",
+      "category": {
+        "he": "תחבורה",
+        "en": "Transport"
+      },
+      "instructions": {
+        "he": "דווחו רק על נסיעה שהייתם נוהגים בה ברכב בנזין או דיזל. מי שהיה מצטרף לנסיעה של אחרים לא חסך.",
+        "en": "Report only a trip you would have driven in a petrol or diesel car. Joining someone else's trip saves nothing."
+      },
+      "evidence": {
+        "he": "צלמו מסך מסלול עם המרחק, בלי כתובת הבית.",
+        "en": "Show a route screen with the distance, without your home address."
+      }
+    },
+    "sample": {
+      "x1": 2.5,
+      "q1": true
+    }
+  },
+  "cycleTrip": {
+    "name": {
+      "he": "אופניים במקום רכב",
+      "en": "Cycling instead of driving"
+    },
+    "boundary": "transport",
+    "cap": 20000,
+    "fields": [
+      {
+        "key": "x1",
+        "label": {
+          "he": "מרחק נסיעה ברכב שהוחלף",
+          "en": "Car distance replaced"
+        },
+        "unit": "km",
+        "min": 0.1,
+        "max": 10,
+        "integer": false
+      }
+    ],
+    "coefficients": [
+      {
+        "key": "@1",
+        "label": {
+          "he": "אנרגיית הרכב לק\"מ",
+          "en": "Car energy per km"
+        },
+        "value": 2000000,
+        "unit": "J/km",
+        "source": "Energies 2026, Table 2"
+      }
+    ],
+    "formula": ["*", "x1", "@1"],
+    "references": "https://www.mdpi.com/1996-1073/19/21/5112\nTable 2, average per km: petrol 2.4, diesel 2.1, hybrid 1.0, electric 0.6 million J. The value used is 2.0.",
+    "assumptions": "אנרגיית הדלק של רכב בנזין או דיזל, נתונים אירופיים · Fuel energy of a petrol or diesel car, European data",
+    "photoChecks": ["photoReading"],
+    "questions": [
+      {
+        "key": "q1",
+        "kind": "checkbox",
+        "required": true,
+        "label": {
+          "he": "הייתי נוהג/ת בנסיעה הזאת ברכב בנזין או דיזל, לא היברידי או חשמלי",
+          "en": "I would have driven this trip in a petrol or diesel car, not a hybrid or electric one"
+        }
+      }
+    ],
+    "guide": {
+      "position": 5,
+      "icon": "🚲",
+      "category": {
+        "he": "תחבורה",
+        "en": "Transport"
+      },
+      "instructions": {
+        "he": "דווחו רק על נסיעה שהייתם נוהגים בה ברכב בנזין או דיזל. אופניים חשמליים וקורקינט אינם כלולים.",
+        "en": "Report only a trip you would have driven in a petrol or diesel car. E-bikes and scooters are not included."
+      },
+      "evidence": {
+        "he": "צלמו מסך מסלול עם המרחק, בלי כתובת הבית.",
+        "en": "Show a route screen with the distance, without your home address."
+      }
+    },
+    "sample": {
+      "x1": 5,
+      "q1": true
+    }
+  },
+  "measuredPower": {
+    "name": {
+      "he": "חיסכון חשמל לפי מונה",
+      "en": "Electricity saved by meter"
+    },
+    "boundary": "electricity",
+    "cap": 20000,
+    "fields": [
+      {
+        "key": "x1",
+        "label": {
+          "he": "חשמל שנחסך",
+          "en": "Electricity saved"
+        },
+        "unit": "kWh",
+        "min": 0.01,
+        "max": 5,
+        "integer": false
+      }
+    ],
+    "formula": ["*", "x1", 3600000],
+    "references": "1 kWh = 3,600,000 J",
+    "assumptions": "המרת יחידות מדויקת · Exact unit conversion",
+    "photoChecks": ["photoReading"],
+    "questions": [
+      {
+        "key": "q1",
+        "kind": "checkbox",
+        "required": true,
+        "label": {
+          "he": "מדדתי לפני ואחרי באותם תנאים ולאותו משך זמן",
+          "en": "I measured before and after under the same conditions and for the same length of time"
+        }
+      }
+    ],
+    "guide": {
+      "position": 6,
+      "icon": "⚡",
+      "category": {
+        "he": "חשמל",
+        "en": "Electricity"
+      },
+      "instructions": {
+        "he": "השוו שתי קריאות מונה, לפני ואחרי, באותם תנאים ולאותו משך זמן. אל תדווחו שוב על חיסכון שכבר דווח בפעולה אחרת.",
+        "en": "Compare two meter readings, before and after, under the same conditions and for the same length of time. Do not report savings already reported in another action."
+      },
+      "evidence": {
+        "he": "צלמו את קריאת המונה עם היחידה.",
+        "en": "Show the meter reading with its unit."
+      }
+    },
+    "sample": {
+      "x1": 1.4,
+      "q1": true
+    }
+  }
+}

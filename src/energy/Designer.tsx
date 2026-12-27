@@ -16,6 +16,7 @@ import {
   type Answers,
   type Question,
 } from "./Questions";
+import firstActions from "./catalog.json";
 import templates from "./templates.json";
 import { Evidence, reportSharing } from "./Reports";
 import { useEffect, useRef, useState } from "react";
@@ -89,9 +90,14 @@ const newAction = (): Action => ({
   },
 });
 
-function fromTemplate(key: keyof typeof templates): Action {
+type Template = Partial<Omit<Definition, "formula">> & {
+  formula: unknown;
+  sample: Answers;
+};
+const starters = { ...templates, ...firstActions } as Record<string, Template>;
+function fromTemplate(key: string): Action {
   const base = newAction();
-  const { sample, formula, ...definition } = templates[key];
+  const { sample, formula, ...definition } = structuredClone(starters[key]);
   return {
     ...base,
     sample: { ...sample },
@@ -583,7 +589,7 @@ export function Designer({ t }: Screen) {
               disabled={!!origin}
               value=""
               onChange={(e) => {
-                const key = e.target.value as keyof typeof templates;
+                const key = e.target.value;
                 if (!key || !confirm(t("templateConfirm"))) return;
                 edit(fromTemplate(key));
                 show(null);
@@ -593,11 +599,20 @@ export function Designer({ t }: Screen) {
               <option value="" disabled>
                 {t("templateChoice")}
               </option>
-              {Object.keys(templates).map((k) => (
-                <option key={k} value={k}>
-                  {t(k)}
-                </option>
-              ))}
+              <optgroup label={t("firstActions")}>
+                {Object.entries(firstActions).map(([k, { name }]) => (
+                  <option key={k} value={k}>
+                    {name[lang]}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label={t("calculationTemplates")}>
+                {Object.keys(templates).map((k) => (
+                  <option key={k} value={k}>
+                    {t(k)}
+                  </option>
+                ))}
+              </optgroup>
             </select>
           </label>
           {!action.version && (
