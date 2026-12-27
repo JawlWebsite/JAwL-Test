@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { C, must, sb } from "../api";
 import type { Copy, Language, Screen } from "../core/types";
+import { Notes } from "./Notes";
 import { RuleList, RulesEditor, type BaseRules } from "./Rules";
 import { useRun, When, type Area, type PartProps, type Run } from "./shared";
 
@@ -295,6 +296,16 @@ function Entry({
           </>
         )}
       </div>
+      {topic && post.state !== "removed" && (admin ? !post.mine : post.mine) && (
+        <Notes
+          t={t}
+          area="forum"
+          record={post.id}
+          admin={admin}
+          pending={post.state === "pending"}
+          run={run}
+        />
+      )}
       {!post.mine && !admin && post.state === "visible" && (
         <details>
           <summary>{t("forumFlag")}</summary>

@@ -47,6 +47,16 @@ With the Founder's approval, only these two files ran, in order, through the SQL
 
 Next: the Founder turns the Data API on and registers one synthetic member. Keep "Allow new users to sign up" off, because register creates accounts through the Auth admin API.
 
+### Author note checkpoint · 2026-12-27
+
+Branch `design/author-note`, on top of `design/reuse` `c6203b1`. **Not merged, not applied anywhere hosted.** Migration 0058 is additive, see docs/MIGRATIONS.md. Client: src/community/Notes.tsx, used by Forum.tsx and Library.tsx.
+
+Verification, local and synthetic only: six SQL suites on PostgreSQL 17 with tests/notes.sql; 3 reviewed additions to the privilege baseline; a local Supabase stack taken from 0054 to 0058 with unchanged older tables, postflight, and notes sent and read through real Auth and the API; tsc, `npm test` 26/26, build, PWA check, mocked Chromium 41/41 and demo 27/27. One demo test timed out on page load in a run that shared the machine with two other suites, and passed alone. No overflow at 320, 390 and 1280 px. Not run: Deno (no function changed), Safari, Firefox and real phones.
+
+Limits: no change or deletion of a sent note, no private answer, no notes on replies or reuse objects.
+
+Next: after Reuse is approved and merged, rebase if needed, merge this branch and release the claim in TASKS.md. 0057 and 0058 on JAwL-Test need separate approval, in that order.
+
 ### Reuse store checkpoint · 2026-12-27
 
 Branch `design/reuse`, base `6a92349`. **Not merged, not applied anywhere hosted.** Migration 0057 is additive, see docs/MIGRATIONS.md. Client: src/community/Store.tsx, with shared search and choices in shared.tsx. The photo upload and the private thumbnail moved unchanged from Reports.tsx and Overview.tsx to src/core/photo.tsx. No Edge Function changed.

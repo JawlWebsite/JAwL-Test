@@ -56,3 +56,7 @@ All calls need an active membership. The Founder also needs MFA. read_library re
 ## Reuse store · 0057
 
 All calls need an active membership. The Founder also needs MFA. Upload the photo and call verify-proof with the new object's ID, then save_object with the same ID and expected 0. read_store returns the rules, what the caller may do, up to 21 objects and, on the first page, the caller's own. request_object takes a new request ID, `borrow` with days or `keep`, and returns `waiting`, `out` or `kept`. Only the Founder receives `history`, `holder` and store_queue.
+
+## Author notes · 0058
+
+send_note takes a new note ID, `forum` or `knowledge`, the topic or item, the text and optionally approve, which approves and sends in one transaction. It needs Founder MFA and refuses the Founder's own content. A repeated ID with the same text is saved once. read_notes returns the notes to the author and the Founder, and an empty list to anyone else. note_events returns the caller's own notes with the time of each notice.

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { C, must, sb } from "../api";
 import type { Copy, Language, Screen } from "../core/types";
+import { Notes } from "./Notes";
 import { RuleList, RulesEditor, type BaseRules } from "./Rules";
 import { Finder, Names, useRun, When, type PartProps, type Run } from "./shared";
 
@@ -579,6 +580,16 @@ function Details({
           </button>
         )}
       </div>
+      {(admin ? !item.mine : item.mine) && (
+        <Notes
+          t={t}
+          area="knowledge"
+          record={item.id}
+          admin={admin}
+          pending={item.state === "pending"}
+          run={run}
+        />
+      )}
     </article>
   );
 }

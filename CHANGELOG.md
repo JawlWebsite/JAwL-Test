@@ -1,5 +1,9 @@
 # JAwL development history
 
+## 2026-12-27 · Author note · 0058 (branch, awaiting review)
+
+- The Founder can leave a note for the author of a forum topic or library item, together with the approval or later. Only the two of them see it, and the author gets a notice.
+
 ## 2026-12-27 · Reuse · 0057 (branch, awaiting review)
 
 - The Community tab has a third part, the reuse store ("מאגר הזבל"): objects with a photo, receipt, borrowing or keeping, a line, returns, late marks and history.

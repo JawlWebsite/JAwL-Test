@@ -82,7 +82,7 @@ test("a suggestion is approved, found by search and discussed in the forum", asy
     .locator(".forumQueue")
     .getByRole("button", { name: /zip/ })
     .click();
-  await library.getByRole("button", { name: "Approve" }).click();
+  await library.getByRole("button", { name: "Approve", exact: true }).click();
   await expect(library.locator(".item")).not.toContainText(
     "Waiting for approval",
   );
@@ -110,6 +110,80 @@ test("a suggestion is approved, found by search and discussed in the forum", asy
   await notice("Update on your knowledge library item", /zip/);
   await expect(library.locator(".item h3")).toHaveText("Fixing a <b>zip</b>");
   await expect(library.getByRole("button", { name: "Edit" })).toHaveCount(0);
+});
+
+test("a note with the approval reaches only the author", async (t) => {
+  const { page, as, library, notice } = await visit(t);
+  await as("amir");
+  await library.getByText("Suggest content", { exact: true }).click();
+  const form = library.locator("form").first();
+  await form.getByLabel("Title").fill("Drying herbs");
+  await form.getByLabel("Text").fill("Hang them in the shade");
+  await form.getByRole("button", { name: "Send suggestion" }).click();
+  await expect(library.locator(".item h3")).toHaveText("Drying herbs");
+  await expect(library.locator(".notes")).toHaveCount(0);
+
+  await as("noa");
+  await library
+    .locator(".forumQueue")
+    .getByRole("button", { name: /herbs/ })
+    .click();
+  const notes = library.locator(".notes");
+  await expect(notes.getByRole("button", { name: "Send note", exact: true })).toBeDisabled();
+  await notes.getByLabel("Note", { exact: true }).fill("Add a <b>picture</b>");
+  await notes.getByRole("button", { name: "Approve and send note" }).click();
+  await expect(notes.locator(".body")).toHaveText("Add a <b>picture</b>");
+  await expect(library.locator(".item")).not.toContainText(
+    "Waiting for approval",
+  );
+  await expect(notes.getByLabel("Note", { exact: true })).toHaveValue("");
+  await expect(
+    notes.getByRole("button", { name: "Approve and send note" }),
+  ).toHaveCount(0);
+  await notes.getByLabel("Note", { exact: true }).fill("And a source");
+  await notes.getByRole("button", { name: "Send note", exact: true }).click();
+  await expect(notes.locator(".body")).toHaveCount(2);
+
+  await as("yael");
+  await library.getByRole("button", { name: /herbs/ }).click();
+  await expect(library.locator(".item h3")).toHaveText("Drying herbs");
+  await expect(library).not.toContainText("picture");
+
+  await as("amir");
+  await page.locator(".notices > summary").click();
+  await page
+    .locator(".notice", { hasText: "The Founder left a note on your content" })
+    .getByRole("button", { name: /herbs/ })
+    .first()
+    .click();
+  await expect(notes).toContainText("Visible only to the author and the Founder");
+  await expect(notes.locator(".body")).toHaveCount(2);
+  await expect(notes.locator("textarea")).toHaveCount(0);
+});
+
+test("the Founder leaves a note on a forum topic", async (t) => {
+  const { page, as } = await visit(t);
+  const forum = page.locator(".forum");
+  const topic = async (id) => {
+    await as(id);
+    await page.locator("button[data-part=forum]").click();
+    await forum.getByRole("button", { name: /Quiet hours/ }).click();
+  };
+  await as("yael");
+  await page.locator("button[data-part=forum]").click();
+  await forum.getByText("New topic", { exact: true }).click();
+  await forum.getByLabel("Title").fill("Quiet hours");
+  await forum.getByLabel("Text", { exact: true }).fill("From ten?");
+  await forum.getByRole("button", { name: "Post topic" }).click();
+  await topic("noa");
+  await forum.getByLabel("Note", { exact: true }).fill("Try a proposal");
+  await forum.getByRole("button", { name: "Send note", exact: true }).click();
+  await expect(forum.locator(".notes .body")).toHaveText("Try a proposal");
+  await topic("amir");
+  await expect(forum.locator(".thread")).toContainText("From ten?");
+  await expect(forum.locator(".notes")).toHaveCount(0);
+  await topic("yael");
+  await expect(forum.locator(".notes .body")).toHaveText("Try a proposal");
 });
 
 test("a full workshop has a waiting list and private meeting details", async (t) => {

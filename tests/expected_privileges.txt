@@ -43,6 +43,7 @@ F|moderate_post(p uuid, decision text, why text)|authenticated
 F|my_wallet(c uuid, before_id bigint)|authenticated
 F|need_founder(c uuid)|authenticated,service_role
 F|new_recovery_codes()|authenticated,service_role
+F|note_events(c uuid)|authenticated
 F|photo_path(k uuid)|service_role
 F|preview_action(c uuid, d jsonb, inputs jsonb)|authenticated
 F|preview_catalog_reward(c uuid, terms jsonb, joules numeric)|authenticated
@@ -58,6 +59,7 @@ F|read_config(c uuid)|anon,authenticated,service_role
 F|read_forum(c uuid, label jsonb, before_at timestamp with time zone, before_id uuid)|authenticated
 F|read_item(p uuid)|authenticated
 F|read_library(c uuid, label jsonb, words text, before_at timestamp with time zone, before_id uuid)|authenticated
+F|read_notes(kind text, record_id uuid)|authenticated
 F|read_notice(n uuid)|authenticated
 F|read_object(p uuid)|authenticated
 F|read_store(c uuid, label jsonb, words text, closed boolean, before_at timestamp with time zone, before_id uuid)|authenticated
@@ -87,6 +89,7 @@ F|save_config_draft(c uuid, new_data jsonb, expected_version integer)|authentica
 F|save_item(c uuid, item_id uuid, expected integer, entry jsonb)|authenticated
 F|save_object(c uuid, object_id uuid, expected integer, entry jsonb)|authenticated
 F|schedule_config(c uuid, expected integer, due_at timestamp with time zone)|authenticated
+F|send_note(note_id uuid, kind text, record_id uuid, content text, approve boolean)|authenticated
 F|set_assessment_policy(c uuid, expected integer, estimates boolean, questions boolean, notices boolean, daily_limit integer)|authenticated
 F|set_discovery_policy(c uuid, expected integer, enabled boolean, daily_limit integer)|authenticated
 F|set_discovery_rewards(c uuid, expected integer, rate numeric, cap numeric, rounding text, daily numeric, weekly numeric)|authenticated
