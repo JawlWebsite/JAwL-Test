@@ -5,7 +5,7 @@ do $$
 declare unexpected text; relation text; found boolean;
 begin
  if (select array_agg(version order by version) from public.schema_migrations where version>6)
-   is distinct from array(select generate_series(7,52)) then raise exception 'Expected new versions 7 through 52'; end if;
+   is distinct from array(select generate_series(7,54)) then raise exception 'Expected new versions 7 through 54'; end if;
  with expected(name) as (select unnest(array[
    'assets','audit_log','balances','branches','communities','community_roles','config_versions','invites',
    'ledger','memberships','profiles','rate_hits','recovery_codes','schema_migrations',
@@ -67,7 +67,7 @@ begin
   when 'constraint' then exists(select from pg_constraint k where k.conrelid=('public.'||x.relation)::regclass and k.conname=x.name and k.convalidated)
   else exists(select from pg_trigger t where t.tgrelid=('public.'||x.relation)::regclass and t.tgname=x.name and t.tgenabled='O') end;
  if unexpected is not null then raise exception 'Expected additions missing: %',unexpected; end if;
- if not exists(select from pg_trigger where tgrelid='auth.users'::regclass and tgname='jawl_internal_login' and tgenabled='O')
+ if not exists(select from pg_trigger where tgrelid='auth.users'::regclass and tgname='jawl_internal_login' and tgenabled='O' and tgdeferrable and tginitdeferred)
  then raise exception 'Auth username guard missing'; end if;
  if (select array_agg(id::text) from storage.buckets) is distinct from array['jawl-proof'] or exists(select from storage.objects)
  then raise exception 'Unexpected Storage bucket or object'; end if;

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useEdited } from "../core/edited";
 import { C, must, sb } from "../api";
 import type { Screen } from "../core/types";
 
@@ -79,6 +80,7 @@ function useRule() {
 
 export function Participation({ t }: Screen) {
   const { rule, error } = useRule();
+  const { edited, reset, onChange } = useEdited(rule?.version);
   const [busy, working] = useState(false);
   const [failed, fail] = useState(false);
   return (
@@ -90,6 +92,7 @@ export function Participation({ t }: Screen) {
       {rule && (
         <form
           key={rule.version}
+          onChange={onChange}
           onSubmit={async (e) => {
             e.preventDefault();
             if (busy || !confirm(t("confirmPublish"))) return;
@@ -107,6 +110,7 @@ export function Participation({ t }: Screen) {
                   daily_limit: Number(data.get("limit")),
                 }),
               );
+              reset();
               window.dispatchEvent(new Event(changes));
             } catch {
               fail(true);
@@ -133,7 +137,7 @@ export function Participation({ t }: Screen) {
                 defaultValue={rule.daily_limit}
               />
             </label>
-            <button>{t("saveParticipation")}</button>
+            <button disabled={!edited}>{t("saveParticipation")}</button>
           </fieldset>
         </form>
       )}

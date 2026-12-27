@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useEdited } from "../core/edited";
 import { C, must, sb } from "../api";
 import type { Screen } from "../core/types";
 
@@ -7,6 +8,7 @@ export function UploadPolicy({ t }: Screen) {
   const [limit, set] = useState<Limit>();
   const [busy, working] = useState(false);
   const [error, fail] = useState(false);
+  const { edited, reset, onChange } = useEdited(limit?.version);
   async function update(daily?: number) {
     if (busy) return;
     working(true);
@@ -17,6 +19,7 @@ export function UploadPolicy({ t }: Screen) {
           sb.rpc("set_upload_limit", { c: C, expected: limit.version, daily }),
         );
         set({ version, daily });
+        reset();
       } else {
         const rows = await must(
           sb
@@ -48,6 +51,7 @@ export function UploadPolicy({ t }: Screen) {
       {limit && (
         <form
           key={limit.version}
+          onChange={onChange}
           onSubmit={(e) => {
             e.preventDefault();
             if (confirm(t("confirmPublish")))
@@ -66,7 +70,7 @@ export function UploadPolicy({ t }: Screen) {
                 defaultValue={limit.daily}
               />
             </label>
-            <button>{t("saveUpload")}</button>
+            <button disabled={!edited}>{t("saveUpload")}</button>
           </fieldset>
         </form>
       )}

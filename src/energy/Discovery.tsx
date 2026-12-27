@@ -1,4 +1,5 @@
 import { AssessmentList } from "./Assessment";
+import { useEdited } from "../core/edited";
 import { useEffect, useState } from "react";
 import { C, must, sb } from "../api";
 import type { Screen } from "../core/types";
@@ -70,6 +71,7 @@ export function DiscoveryPolicy({ t }: Screen) {
   const { rule, failed } = usePolicy();
   const [busy, working] = useState(false);
   const [error, fail] = useState(false);
+  const { edited, reset, onChange } = useEdited(rule?.version);
   return (
     <details className="discoveryPolicy">
       <summary>
@@ -79,6 +81,7 @@ export function DiscoveryPolicy({ t }: Screen) {
       {rule && (
         <form
           key={rule.version}
+          onChange={onChange}
           onSubmit={async (e) => {
             e.preventDefault();
             if (busy || !confirm(t("confirmPublish"))) return;
@@ -94,6 +97,7 @@ export function DiscoveryPolicy({ t }: Screen) {
                   daily_limit: Number(fields.get("limit")),
                 }),
               );
+              reset();
               window.dispatchEvent(new Event(changed));
             } catch {
               fail(true);
@@ -123,7 +127,7 @@ export function DiscoveryPolicy({ t }: Screen) {
                 defaultValue={rule.daily_limit}
               />
             </label>
-            <button>{t("publishDiscovery")}</button>
+            <button disabled={!edited}>{t("publishDiscovery")}</button>
           </fieldset>
         </form>
       )}

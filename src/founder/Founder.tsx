@@ -72,8 +72,13 @@ export function Mfa({
           <p dir="ltr">{qr.totp.secret}</p>
         </>
       )}
-      {(!additional || qr) && (
-        <>
+      {(qr || (!additional && verified.length > 0)) && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void verify();
+          }}
+        >
           <label htmlFor={additional ? "backup-totp" : "founder-totp"}>
             {t("authenticatorCode")}
           </label>
@@ -83,13 +88,15 @@ export function Mfa({
             autoComplete="one-time-code"
             dir="ltr"
             placeholder={t("code")}
+            autoFocus={!additional}
+            required
             value={code}
             onChange={(e) => setCode(e.target.value)}
           />
-          <button className="primary" onClick={verify}>{t("send")}</button>
-        </>
+          <button className="primary">{t("send")}</button>
+        </form>
       )}
-      <p>{msg}</p>
+      <p role="status">{msg}</p>
     </section>
   );
 }
@@ -166,7 +173,7 @@ export function Founder({ t }: Screen) {
     ["founder-overview", "founderOverview"],
     ["founder-review", "founderReview"],
     ["founder-members", "members"],
-    ["founder-content", "studio"],
+    ["founder-content", "founderContent"],
     ["founder-energy", "founderEnergy"],
   ] as const;
   return (
@@ -185,10 +192,7 @@ export function Founder({ t }: Screen) {
           t={t}
           pendingMembers={members.filter((m) => m.status === "pending")}
         />
-        <details className="founder-analytics">
-          <summary>{t("dashboard")}</summary>
-          <Dashboard t={t} />
-        </details>
+        <Dashboard t={t} />
         <Mfa
           key={factorKey}
           t={t}

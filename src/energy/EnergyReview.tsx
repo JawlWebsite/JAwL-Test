@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from "react";
+import { useEdited } from "../core/edited";
 import { C, must, sb } from "../api";
 import type { Screen } from "../core/types";
 import { ProofViewer } from "./ProofViewer";
@@ -277,6 +278,7 @@ function Decide({
 
 export function EnergyReview({ t }: Screen) {
   const [rule, set] = useState<Terms>();
+  const { edited, reset, onChange } = useEdited(rule?.version ?? 0);
   const [rows, list] = useState<Item[]>([]);
   const [busy, working] = useState(false);
   const [failed, fail] = useState(false);
@@ -363,6 +365,7 @@ export function EnergyReview({ t }: Screen) {
         <p>{t("discoveryWindows")}</p>
         <form
           key={rule?.version ?? 0}
+          onChange={onChange}
           onSubmit={async (e) => {
             e.preventDefault();
             if (busy || !confirm(t("confirmPublish"))) return;
@@ -377,6 +380,7 @@ export function EnergyReview({ t }: Screen) {
                   ...Object.fromEntries(data),
                 }),
               );
+              reset();
               reload((v) => v + 1);
             } catch {
               fail(true);
@@ -410,7 +414,7 @@ export function EnergyReview({ t }: Screen) {
                 <option value="down">{t("floorPoint")}</option>
               </select>
             </label>
-            <button>{t("saveTerms")}</button>
+            <button disabled={!edited}>{t("saveTerms")}</button>
           </fieldset>
         </form>
       </details>

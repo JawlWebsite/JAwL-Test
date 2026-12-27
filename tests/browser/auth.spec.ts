@@ -72,6 +72,7 @@ test("active member sees welcome only until acknowledgement", async ({
     );
   });
   let welcomed = false;
+  let name = "דנה כהן";
   await page.route("**/rpc/read_config", (r) =>
     r.fulfill({
       json: {
@@ -88,6 +89,7 @@ test("active member sees welcome only until acknowledgement", async ({
         status: "active",
         role: "member",
         welcomed_at: welcomed ? "2026-01-01" : null,
+        profiles: { username: "dana", display_name: name },
       },
     }),
   );
@@ -107,6 +109,108 @@ test("active member sees welcome only until acknowledgement", async ({
     page.getByRole("heading", { name: "Active member" }),
   ).toBeVisible();
   await expect(page.locator(".welcome")).toHaveCount(0);
+  await expect(page.locator(".member-status bdi")).toHaveText("דנה כהן");
+  await page.getByRole("button", { name: "Account" }).click();
+  const identity = page.locator(".identity bdi");
+  await expect(identity).toHaveText(["דנה כהן", "@dana"]);
+  // The longest allowed name must not widen a narrow phone.
+  name = "שם".repeat(30);
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.reload();
+  await expect(page.locator(".member-status bdi")).toHaveText(name);
+  await expect(page.locator(".member-status span")).toBeInViewport({ ratio: 1 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBeTruthy();
+});
+
+test("Founder sees nothing but the code until it is accepted", async ({
+  page,
+}) => {
+  const token = (aal: string) =>
+    ["e30", Buffer.from(JSON.stringify({ aal })).toString("base64url"), "e30"].join(
+      ".",
+    );
+  const user = {
+    id: "owner",
+    factors: [{ id: "totp", factor_type: "totp", status: "verified" }],
+  };
+  await page.addInitScript(
+    ([access_token, user]) => {
+      if (localStorage.getItem("sb-127-auth-token")) return;
+      localStorage.setItem(
+        "sb-127-auth-token",
+        JSON.stringify({
+          access_token,
+          refresh_token: "fixture",
+          expires_at: Math.floor(Date.now() / 1000) + 3600,
+          user,
+        }),
+      );
+    },
+    [token("aal1"), user] as const,
+  );
+  const asked: string[] = [];
+  await page.route("**/rest/v1/**", (route) => {
+    const url = new URL(route.request().url());
+    const resource = url.pathname.split("/").pop()!;
+    asked.push(resource);
+    if (resource === "read_config") return route.fulfill({ json: {} });
+    if (resource === "me") return route.fulfill({ json: "owner" });
+    if (resource === "memberships" && url.searchParams.has("profile_id"))
+      return route.fulfill({
+        json: {
+          status: "active",
+          role: "founder",
+          welcomed_at: null,
+          profiles: { username: "founder_test", display_name: "Noa" },
+        },
+      });
+    return route.fulfill({ json: [] });
+  });
+  await page.route("**/auth/v1/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith("/user")) return route.fulfill({ json: user });
+    if (path.endsWith("/challenge"))
+      return route.fulfill({ json: { id: "challenge", type: "totp" } });
+    if (path.endsWith("/verify")) {
+      if (route.request().postDataJSON().code !== "123456")
+        return route.fulfill({ status: 422, json: { message: "invalid" } });
+      return route.fulfill({
+        json: {
+          access_token: token("aal2"),
+          refresh_token: "fixture",
+          token_type: "bearer",
+          expires_in: 3600,
+          user,
+        },
+      });
+    }
+    return route.fulfill({ json: {} });
+  });
+  await page.goto("/");
+  await page.getByText("English").click();
+  const code = page.getByLabel("Authenticator app code");
+  await expect(code).toBeFocused();
+  await expect(page.locator(".welcome, .tabs, .member-status")).toHaveCount(0);
+  await expect(page.getByText("Noa")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Log out" })).toBeVisible();
+  // Only the sign-in state has been read; no content was requested.
+  expect([...new Set(asked)].sort()).toEqual([
+    "me",
+    "memberships",
+    "read_config",
+  ]);
+  await code.fill("000000");
+  await code.press("Enter");
+  await expect(page.getByRole("status").first()).not.toBeEmpty();
+  await expect(page.locator(".welcome")).toHaveCount(0);
+  await code.fill("123456");
+  await page.getByRole("button", { name: "Submit" }).click();
+  await expect(page.locator(".welcome")).toBeVisible();
+  await expect(code).toHaveCount(0);
 });
 
 async function founder(page: Page) {
@@ -1620,11 +1724,19 @@ test("Founder enables discovery and a description plus photo suffices without a 
   });
   const settings = page.locator(".discoveryPolicy");
   await settings.locator("summary").click();
+  const publish = settings.getByText("Publish discovery settings");
   await expect(settings.getByRole("checkbox")).not.toBeChecked();
+  await expect(publish).toBeDisabled();
   await settings.getByRole("checkbox").check();
   await settings.getByRole("spinbutton").fill("2");
-  await settings.getByText("Publish discovery settings").click();
+  await publish.click();
   await expect(settings.locator("summary")).toContainText("v1");
+  // The same values cannot be published twice; changing back disables it again.
+  await expect(publish).toBeDisabled();
+  await settings.getByRole("spinbutton").fill("3");
+  await expect(publish).toBeEnabled();
+  await settings.getByRole("spinbutton").fill("2");
+  await expect(publish).toBeDisabled();
   await page.getByRole("button", { name: "Report", exact: true }).click();
   const form = page.locator(".discoveries");
   await form.locator("summary").click();
@@ -2118,10 +2230,13 @@ test("Founder changes the shared photo quota with the current version", async ({
   await page.getByText("Photo upload limit").click();
   const daily = page.getByLabel("Photos per account per day");
   await expect(daily).toHaveValue("17");
+  const save = page.getByRole("button", { name: "Save upload limit" });
+  await expect(save).toBeDisabled();
   await daily.fill("7");
-  await page.getByRole("button", { name: "Save upload limit" }).click();
+  await save.click();
   await expect(page.getByText(/Photo upload limit.*v4/)).toBeVisible();
   await expect(daily).toHaveValue("7");
+  await expect(save).toBeDisabled();
 });
 
 test("Founder adds a conditional result, changes the threshold and previews again", async ({

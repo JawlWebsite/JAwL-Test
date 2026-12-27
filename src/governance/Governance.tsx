@@ -55,6 +55,10 @@ function Policy({ t, rule, run }: Screen & { rule: Rule; run: Run }) {
     quorum <= 100 &&
     threshold >= 0 &&
     threshold < 100;
+  // Publishing the same rules again would only add an identical version.
+  const unchanged = (
+    ["model", "days", "quorum", "threshold", "changes"] as const
+  ).every((k) => draft[k] === rule[k]);
   return (
     <details>
       <summary>
@@ -105,9 +109,9 @@ function Policy({ t, rule, run }: Screen & { rule: Rule; run: Run }) {
       )}
       <button
         className="primary"
-        disabled={!valid}
+        disabled={!valid || unchanged}
         onClick={() => {
-          if (valid && confirm(t("confirmPublish")))
+          if (valid && !unchanged && confirm(t("confirmPublish")))
             run("set_voting_policy", {
               c: C,
               expected: version,

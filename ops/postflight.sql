@@ -3,7 +3,7 @@ begin transaction isolation level repeatable read read only;
 do $$
 begin
  if (select array_agg(version order by version) from public.schema_migrations)
-   is distinct from array(select generate_series(1,52)) then raise exception 'Expected 0001 through 0052'; end if;
+   is distinct from array(select generate_series(1,54)) then raise exception 'Expected 0001 through 0054'; end if;
  if exists(select from unnest(array[
     'public.forbid_change()','public.guard_founder()','public.guard_precision()','public.guard_config()',
     'public.check_config()','public.h(text)','public.need_founder(uuid)','public.apply_ledger()','public.me()',
@@ -23,7 +23,7 @@ begin
    and t.tgenabled='O' and p.oid='public.guard_founder()'::regprocedure
    and md5(replace(p.prosrc,chr(13),''))='935d8ae4cc67df502514130cbef781cc')
    or not exists(select 1 from pg_trigger where tgrelid='auth.users'::regclass
-     and tgname='jawl_internal_login' and tgenabled='O' and tgfoid='public.guard_internal_login()'::regprocedure)
+     and tgname='jawl_internal_login' and tgenabled='O' and tgdeferrable and tginitdeferred and tgfoid='public.guard_internal_login()'::regprocedure)
    then raise exception 'Founder or Auth guard missing'; end if;
  if exists(select from public.communities c where not exists(
     select from public.currency_rates v where v.community_id=c.id and v.version=1 and v.rate=1000))

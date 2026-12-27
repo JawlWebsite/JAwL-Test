@@ -4,7 +4,7 @@
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0052. **0053 is reserved** for the registration fix (RC-I), so the next free number is 0054. Follow the open RC items in TASKS.md. Assisted recovery is deferred. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0054 and the next free number is 0055. JAwL-Test is still at 0052. Follow the open RC items in TASKS.md. Assisted recovery is deferred. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
 
 ### Ownership and handover verification · 2026-12-23
 
@@ -26,7 +26,18 @@ For the second Claude:
 - Keep existing behavior, texts in both languages, RTL and accessibility. Run `npm test`, `npm run build` and `npm run test:browser`.
 - Recovery screens only after reading `supabase/functions/recover/handler.js` and `src/auth/Forms.tsx` here. The current contract is username, new password, single-use code and CAPTCHA. Founder-assisted recovery is deferred: do not add screens for it or merge its wip branches.
 
-State: JAwL-Test is at 0052 with registration closed, and photo, recover and verify-proof deployed and register not deployed. main is unchanged at `f41ac94`. The controlled test passed on 2026-12-27, see below. Waiting on the Founder: approval of migration 0053 before registration opens.
+State: JAwL-Test is at 0052 with registration closed, and photo, recover and verify-proof deployed and register not deployed. main is unchanged at `f41ac94`. The controlled test passed on 2026-12-27, see below. Waiting on the Founder: approval to apply 0053 and 0054, then to deploy register.
+
+### RC-I, RC-K, RC-L and RC-M built, not on hosted · 2026-12-27
+
+The Founder approved building and local testing. JAwL-Test, main and the published website were not changed.
+
+- **Real Auth:** a local Supabase stack was upgraded with the frozen 0052 bundle. There registration failed as on hosted. After 0053 and 0054 it worked, with the real register function and only the Cloudflare reply simulated. Reserved names were refused through admin creation, public sign-up and email change. Existing rows were unchanged and postflight passed.
+- **Second factor:** with a real TOTP code the Founder's transfer was refused before the code and accepted after it. A member's transfer works with the password alone.
+- **Suites:** all SQL suites including the populated 0006 upgrade, an unchanged privilege snapshot, 26 app, 40 browser, 14 demo and 10 Deno tests, build and PWA. One demo test timed out once while other suites ran beside it, then passed alone and in two full runs.
+- UPGRADE_FROM_0006.sql generated now covers 0054, so its digest differs from the one applied to JAwL-Test. Do not run it there. See docs/MIGRATIONS.md.
+
+Next, each with separate approval: apply 0053 and 0054 to JAwL-Test, deploy register, then a registration test.
 
 ### VR-1 visual redesign checkpoint · 2026-12-26
 
@@ -101,7 +112,7 @@ This also confirmed TURNSTILE_SECRET and ALLOWED_ORIGIN. That Auth itself enforc
 
 Not covered: registration (RC-I), catalog reports and rewards, wallet transfers, votes, email, other browsers, phones and the published origin.
 
-Findings, none applied: RC-K to RC-M in TASKS.md. Next: the Founder decides on those, on turning the Data API off between tests, and on building migration 0053.
+Findings: RC-I and RC-K to RC-M, built the same day, see above.
 
 ### Edge Functions deployed on JAwL-Test · 2026-12-26
 

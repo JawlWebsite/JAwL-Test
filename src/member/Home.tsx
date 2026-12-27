@@ -28,6 +28,7 @@ export function Home({ t, user }: AccountScreen) {
     [msg, setMsg] = useState(""),
     [aal, setAal] = useState("");
   const fail = () => setMsg(t("error"));
+  const [name, setName] = useState<{ username: string; display_name: string }>();
   const load = async () => {
     const id = await must(sb.rpc("me"));
     if (!id) {
@@ -36,20 +37,22 @@ export function Home({ t, user }: AccountScreen) {
       return;
     }
     setSettings((await must(sb.rpc("read_config", { c: C }))) ?? {});
-    setM(
-      await must(
-        sb
-          .from("memberships")
-          .select("status,role,welcomed_at")
-          .eq("community_id", C)
-          .eq("profile_id", id)
-          .single(),
-      ),
-    );
-    setAal(
-      (await must(sb.auth.mfa.getAuthenticatorAssuranceLevel())).currentLevel ??
-        "",
-    );
+    const member = (await must(
+      sb
+        .from("memberships")
+        .select("status,role,welcomed_at,profiles(username,display_name)")
+        .eq("community_id", C)
+        .eq("profile_id", id)
+        .single(),
+    )) as Membership & { profiles?: typeof name };
+    // Set together, so a Founder never sees the page before the code. An unknown
+    // level counts as the password alone, which matters only to the Founder.
+    const level = await sb.auth.mfa
+      .getAuthenticatorAssuranceLevel()
+      .catch(() => undefined);
+    setAal(level?.data?.currentLevel ?? "");
+    setName(member?.profiles ?? undefined);
+    setM(member);
   };
   useEffect(() => {
     load().catch(fail);
@@ -96,6 +99,14 @@ export function Home({ t, user }: AccountScreen) {
         {out}
       </>
     );
+  if (m?.role === "founder" && aal !== "aal2")
+    return (
+      <div className="founder-gate">
+        <Mfa t={t} done={() => load().catch(fail)} />
+        <p role="status">{msg}</p>
+        {out}
+      </div>
+    );
   if (m?.status === "active" && !m.welcomed_at)
     return (
       <Welcome
@@ -107,7 +118,8 @@ export function Home({ t, user }: AccountScreen) {
   return (
     <>
       <h2 className="member-status" data-status={m?.status}>
-        {m && t(m.status)}
+        {name && <bdi>{name.display_name}</bdi>}
+        {m && <span>{t(m.status)}</span>}
       </h2>
       {m?.status === "active" && (
         <>
@@ -194,6 +206,7 @@ export function Home({ t, user }: AccountScreen) {
         (m.role !== "founder" || aal === "aal2") && (
           <Overview
             t={t}
+            name={name}
             unread={counts?.unread}
             requests={counts?.requests}
             can={visible}
@@ -220,7 +233,6 @@ export function Home({ t, user }: AccountScreen) {
       {m?.status === "pending" && (
         <button onClick={() => load().catch(fail)}>{t("refresh")}</button>
       )}
-      {m?.role === "founder" && aal !== "aal2" && <Mfa t={t} done={load} />}
       {m &&
         (m.status !== "active" || tab === "account") &&
         (m.role !== "founder" || aal === "aal2") && (

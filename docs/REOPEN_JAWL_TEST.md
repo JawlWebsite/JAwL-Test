@@ -45,4 +45,4 @@ Steps 5 to 8 change data, so the snapshot will no longer match afterwards. That 
 
 ## Registration stays blocked
 
-Registration does not work at 0052, see RC-I in TASKS.md. Do not deploy register before that is fixed.
+Registration does not work at 0052. Migration 0053 fixes it and is tested locally but not applied to JAwL-Test. After separate approval, apply 0053 and 0054 as described in docs/MIGRATIONS.md, and only then ask for approval to deploy register.

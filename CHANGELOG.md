@@ -5,6 +5,14 @@
 - The Action designer offers the six approved first actions with names, numbers, conditions, photo instructions, sources and a 20,000 cap. The Founder reviews and publishes each one. Members see nothing before that.
 - Every report on them requires confirming the condition, for example that the trip replaced a petrol or diesel car.
 
+## 2026-12-27 · RC-I, RC-K, RC-L, RC-M · 0053, 0054
+
+- Username registration works with real Auth. The reserved-name guard now checks the finished account at commit (0053).
+- After the password, the Founder sees only the authenticator code until it is accepted. The server also refuses the Founder's transfers without it (0054).
+- The header shows the member's display name, and Account shows the display name and username.
+- "Dashboard and reports" opens once. The Founder menu and its section share one name, "Content and settings".
+- Discovery, upload, participation, discovery reward and voting settings cannot be published again with unchanged values.
+
 ## 2026-12-26 · Walkthrough-sharing
 
 - New reports and environmental discoveries start shared with members. The member can switch this off, and a line above the send button shows the choice.

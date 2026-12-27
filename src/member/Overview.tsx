@@ -48,12 +48,14 @@ function Thumb({ path, name }: { path: string; name: string }) {
 
 export function Overview({
   t,
+  name,
   unread,
   requests,
   go,
   can,
   children,
 }: Screen & {
+  name?: { username: string; display_name: string };
   unread?: number;
   requests?: number;
   go: (tab: ModuleId) => void;
@@ -183,6 +185,12 @@ export function Overview({
     <section className="personal-photos overview" aria-label={t("overview")}>
       <div className="side">
         <h2>{t("overview")}</h2>
+        {name && (
+          <p className="identity">
+            <bdi>{name.display_name}</bdi>
+            <bdi dir="ltr">@{name.username}</bdi>
+          </p>
+        )}
         <div className="metrics">
           {figures.map(
             ([label, value, open]) =>

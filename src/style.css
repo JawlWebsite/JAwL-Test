@@ -421,16 +421,44 @@ main > * {
   justify-self: end;
 }
 .member-status {
+  display: flex;
+  gap: 0.35em;
   justify-self: start;
-  min-width: max-content;
+  min-width: 0;
+  max-width: 100%;
   margin: 0;
   padding: 0.2rem 0.75rem;
+  white-space: nowrap;
   border-radius: 99px;
   color: var(--green);
   background: var(--tint);
   font-size: 0.82em;
   font-weight: 550;
   letter-spacing: 0;
+}
+.member-status > bdi {
+  flex: 0 1 auto;
+  max-width: 14rem;
+  overflow: hidden;
+  color: var(--ink);
+  text-overflow: ellipsis;
+}
+.member-status > bdi + span::before {
+  content: "· ";
+}
+.identity {
+  display: grid;
+  justify-items: start;
+  overflow-wrap: anywhere;
+}
+.identity > bdi:first-child {
+  font-weight: 600;
+}
+/* The Founder enters the code before anything else is shown. */
+.founder-gate {
+  grid-column: 1 / -1;
+  width: min(100%, 26rem);
+  margin: 12vh auto 2rem;
 }
 .member-status:empty {
   display: none;
