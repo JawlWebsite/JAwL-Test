@@ -20,7 +20,8 @@ The Founder's six required improvements to the JAwL-Test upgrade plan. Hosted st
 - [x] RC-L — Display name in the header, display name and username in Account.
 - [x] RC-M — Dashboard opens once, the Founder menu matches its section heading, and five settings forms refuse unchanged values. This check is in the client only. The server still accepts an identical version with the correct expected version.
 - [x] RC-N — One switch shows the typed password in sign-in, registration, recovery and password reset. It starts hidden and turns off when the form changes.
-- [x] RC-O — Member name centered in the header, and a JAwL wordmark in connected letters with a dot above and below in place of the spiral and text. Interim drawing in src/configuration/Wordmark.tsx until the Founder supplies the final logo. App icons are unchanged. Stored settings keep the name "spiral" for this default logo.
+- [ ] Logo (second Claude, base 5b1527e, branch design/logo) — Delivered and verified locally: the Founder's gold coin, version B, as the default logo, browser tab icon and app icons. No migration. Waiting for Founder review, then merge.
+- [x] RC-O — Member name centered in the header, and a JAwL wordmark in connected letters with a dot above and below in place of the spiral and text. The interim drawing is replaced by the Logo delivery. Stored settings keep the name "spiral" for this default logo.
 - [ ] RC-P — On a 320 px phone the six bottom tabs break the words Spiral and Votes in Hebrew. Seen after the Community tab was added.
 - [x] VR-1 (second Claude, base b4489d3) — Visual redesign with the dark green look as default. Approved by the Founder and merged into dev/reconciliation on 2026-12-26. Claim released. Not deployed. No migration used. See PROGRESS.md and docs/VISUAL_ACCEPTANCE.md.
 

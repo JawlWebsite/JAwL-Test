@@ -385,10 +385,14 @@ main > * {
   flex: none;
   line-height: 1;
 }
-.brand .wordmark {
+.brand .coin {
   display: block;
-  width: auto;
-  height: 2.1em;
+  width: 4rem;
+  height: 4rem;
+}
+.shell-guest .coin {
+  width: 7.5rem;
+  height: 7.5rem;
 }
 .brand p,
 .information p,

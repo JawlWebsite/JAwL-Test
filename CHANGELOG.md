@@ -1,5 +1,10 @@
 # JAwL development history
 
+## 2026-12-27 · Logo (branch, awaiting review)
+
+- The Founder's gold coin replaces the interim wordmark in the header, the browser tab and the app icons. The leaf and the sun stay available in Studio.
+- All logo files are drawn by `ops/logo.mjs`.
+
 ## 2026-12-27 · Author note · 0058
 
 - The Founder can leave a note for the author of a forum topic or library item, together with the approval or later. Only the two of them see it, and the author gets a notice.
