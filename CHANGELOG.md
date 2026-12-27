@@ -8,6 +8,10 @@
 
 - The transfer form in the wallet is headed "העברת הג׳אול" ("Transfer JAwL" in English), as the Founder asked, without a dot and symbol after it.
 
+## 2026-12-27 · Password confirmation in recovery
+
+- Both recovery screens ask for the new password twice. A mismatch is reported before the recovery code or the Founder's approval is spent.
+
 ## 2026-12-27 · Password recovery help · 0059
 
 - Members without an unused recovery code see a reminder after each page load until they create codes. It can be postponed.

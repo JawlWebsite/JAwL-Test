@@ -88,7 +88,10 @@ export function Auth({ t }: Screen) {
         setMsg(t("invalid_input"));
         return;
       }
-      if (kind === "register" && f.password !== f.confirm) {
+      if (
+        ["register", "recover"].includes(kind) &&
+        f.password !== f.confirm
+      ) {
         setMsg(t("mismatch"));
         return;
       }
@@ -200,7 +203,8 @@ export function Auth({ t }: Screen) {
             onChange={(e) => setF({ ...f, username: e.target.value })}
           />
           {field("password", secret.type)}
-          {view === "register" && field("confirm", secret.type)}
+          {["register", "recover"].includes(view) &&
+            field("confirm", secret.type)}
           {secret.toggle}
           {view === "register" && !byMail && (
             <>
