@@ -33,6 +33,7 @@ export function Assisted({
   const [request, set] = useState(savedRequest);
   const [username, name] = useState("");
   const [password, type] = useState("");
+  const [again, repeat] = useState("");
   const [token, setToken] = useState("");
   const [turn, next] = useState(0);
   const [busy, work] = useState(false);
@@ -42,10 +43,13 @@ export function Assisted({
     keep(value);
     set(value);
     type("");
+    repeat("");
     secret.hide();
   };
   const submit = async () => {
     if (busy) return;
+    // Checked before sending, because sending spends the approval.
+    if (request && password !== again) return say("mismatch");
     work(true);
     say("");
     try {
@@ -98,6 +102,14 @@ export function Assisted({
             autoComplete="new-password"
             value={password}
             onChange={(e) => type(e.target.value)}
+          />
+          <input
+            type={secret.type}
+            aria-label={t("confirm")}
+            placeholder={t("confirm")}
+            autoComplete="new-password"
+            value={again}
+            onChange={(e) => repeat(e.target.value)}
           />
           {secret.toggle}
         </>

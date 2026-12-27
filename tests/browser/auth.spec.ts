@@ -2639,6 +2639,12 @@ test("a member without codes asks the Founder and finishes in the same browser",
   await expect(page.locator("body")).not.toContainText(sent[0].key);
   await page.getByPlaceholder("Password (").fill("new-example-password");
   const save = page.getByRole("button", { name: "Save new password" });
+  const confirm = page.getByPlaceholder("Confirm password");
+  await confirm.fill("new-example-passwrod");
+  await save.click();
+  await expect(page.getByRole("status")).toContainText("do not match");
+  expect(sent).toHaveLength(1);
+  await confirm.fill("new-example-password");
   await save.click();
   await expect(page.getByRole("status")).toContainText("not approved yet");
   approved = true;
@@ -2716,4 +2722,29 @@ test("the Founder checks a typed code and must say how the member was identified
   await approve.click();
   await expect(box.getByRole("status")).toContainText("two hours");
   await expect(approve).toHaveCount(0);
+});
+
+test("a recovery code is not sent until both passwords match", async ({
+  page,
+}) => {
+  const sent: any[] = [];
+  await page.route("**/functions/v1/recover", (r) => {
+    sent.push(r.request().postDataJSON());
+    return r.fulfill({ json: { result: "password_changed" } });
+  });
+  await page.goto("/");
+  await page.getByText("English").click();
+  await page.getByRole("button", { name: "Recover password" }).click();
+  await page.getByPlaceholder("Username").fill("dana");
+  await page.getByPlaceholder("Password (").fill("new-example-password");
+  await page.getByPlaceholder("Code", { exact: true }).fill("fixture-code");
+  const submit = page.getByRole("button", { name: "Submit" });
+  await submit.click();
+  await expect(page.getByRole("status")).toContainText("do not match");
+  expect(sent).toHaveLength(0);
+  await page.getByPlaceholder("Confirm password").fill("new-example-password");
+  await submit.click();
+  await expect(page.getByRole("status")).toContainText("Done");
+  expect(sent).toHaveLength(1);
+  expect(sent[0]).toMatchObject({ code: "fixture-code", username: "dana" });
 });
