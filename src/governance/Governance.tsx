@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { openRecord } from "../core/records";
 import { useEffect, useState } from "react";
 import type { Screen } from "../core/types";
+import type { ForumTarget, ProposalSeed } from "../community/Forum";
 import { C, sb, must } from "../api";
 
 type Rule = {
@@ -37,7 +38,12 @@ type Tally = {
   participants: number;
   choice: boolean | null;
 };
-type Panel = Screen & { admin: boolean };
+type Panel = Screen & {
+  admin: boolean;
+  /** Absent when the community tab is hidden. */
+  discuss?: (target: ForumTarget) => void;
+};
+type Change = { area: string; version: number; decision: string };
 type Run = (
   op: string,
   input: Record<string, unknown>,
@@ -129,14 +135,20 @@ function Policy({ t, rule, run }: Screen & { rule: Rule; run: Run }) {
   );
 }
 
-function Editor({ t, run, item }: Screen & { run: Run; item?: Proposal }) {
+function Editor({
+  t,
+  run,
+  item,
+  seed,
+}: Screen & { run: Run; item?: Proposal; seed?: ProposalSeed }) {
   const blank = () => ({
     proposal_id: crypto.randomUUID() as string,
-    title: "",
-    category: "",
-    description: "",
+    title: seed?.title ?? "",
+    category: seed?.category ?? "",
+    description: seed?.description ?? "",
     rationale: "",
   });
+  const [source, link] = useState(seed?.source);
   const [draft, edit] = useState(() =>
     item
       ? {
@@ -149,11 +161,25 @@ function Editor({ t, run, item }: Screen & { run: Run; item?: Proposal }) {
       : blank(),
   );
   function save(submit: boolean) {
-    run("propose", { ...draft, c: C, submit }, () => edit(blank()));
+    run(
+      source ? "propose_from_topic" : "propose",
+      { ...draft, c: C, submit, ...(source && { source }) },
+      () => {
+        link(undefined);
+        edit({
+          proposal_id: crypto.randomUUID(),
+          title: "",
+          category: "",
+          description: "",
+          rationale: "",
+        });
+      },
+    );
   }
   return (
-    <details open={!item || undefined}>
+    <details id={item ? undefined : "new-proposal"} open={!item || undefined}>
       <summary>{t(item ? "editProposal" : "newProposal")}</summary>
+      {source && <p>{t("fromTopic")}</p>}
       {(["title", "category", "description", "rationale"] as const).map((k) => (
         <label key={k}>
           {t(k === "description" ? "proposalBody" : k)}
@@ -185,7 +211,16 @@ function Item({
   admin,
   run,
   owner,
-}: Panel & { item: Proposal; run: Run; owner: string }) {
+  discuss,
+  topic,
+  changes,
+}: Panel & {
+  item: Proposal;
+  run: Run;
+  owner: string;
+  topic?: string;
+  changes: Change[];
+}) {
   const rule = r.voting_policies;
   const [score, set] = useState<Tally>();
   const [failed, fail] = useState(false);
@@ -326,6 +361,26 @@ function Item({
           {t(r.implementation)} · {r.implementation_note}
         </p>
       )}
+      {changes.map((x) => (
+        <p key={x.area + x.version}>
+          {t("ruleUpdated")} · {t(x.area)} · v{x.version}
+        </p>
+      ))}
+      {discuss &&
+        (topic || ["published", "voting", "closed"].includes(r.state)) && (
+          <button
+            type="button"
+            onClick={() =>
+              discuss(
+                topic
+                  ? { topic }
+                  : { about: { id: r.id, title: r.title, category: r.category } },
+              )
+            }
+          >
+            {t(topic ? "openDiscussion" : "startDiscussion")}
+          </button>
+        )}
       {admin && r.passed && (
         <select
           aria-label={t("implementation")}
@@ -349,7 +404,14 @@ function Item({
   );
 }
 
-export default function Governance({ t, admin }: Panel) {
+export default function Governance({
+  t,
+  admin,
+  seed,
+  discuss,
+}: Panel & { seed?: ProposalSeed }) {
+  const [topics, link] = useState<Record<string, string>>();
+  const [changes, note] = useState<Change[]>([]);
   const [items, list] = useState<Proposal[]>([]);
   const [owner, identify] = useState("");
   const [rule, policy] = useState<Rule>();
@@ -380,9 +442,24 @@ export default function Governance({ t, admin }: Panel) {
     } catch {
       fail(true);
     }
+    // Links are an addition. Proposals and votes work without them.
+    const [linked, applied] = await Promise.allSettled([
+      must(sb.rpc("proposal_topics", { c: C })),
+      must(
+        sb
+          .from("community_rules")
+          .select("area,version,decision")
+          .eq("community_id", C)
+          .not("decision", "is", null),
+      ),
+    ]);
+    link(linked.status === "fulfilled" ? (linked.value ?? undefined) : undefined);
+    note(applied.status === "fulfilled" ? (applied.value ?? []) : []);
   }
   useEffect(() => {
     load();
+    window.addEventListener("forum-change", load);
+    return () => window.removeEventListener("forum-change", load);
   }, [admin]);
   const run: Run = async (op, input, done) => {
     working(true);
@@ -391,6 +468,7 @@ export default function Governance({ t, admin }: Panel) {
       done?.();
       await load();
       window.dispatchEvent(new Event("reports-change"));
+      window.dispatchEvent(new Event("proposals-change"));
     } catch {
       fail(true);
     } finally {
@@ -420,7 +498,12 @@ export default function Governance({ t, admin }: Panel) {
         )}
         {error && <p role="alert">{t("error")}</p>}
         <div className="proposals">
-          <Editor t={t} run={run} />
+          <Editor
+            key={seed && JSON.stringify(seed)}
+            t={t}
+            run={run}
+            seed={seed}
+          />
           <div className="stage">
             {[...voting, ...items.filter((x) => x.state !== "voting")].map(
               (item) => (
@@ -431,6 +514,9 @@ export default function Governance({ t, admin }: Panel) {
                   owner={owner}
                   item={item}
                   run={run}
+                  discuss={topics && discuss}
+                  topic={topics?.[item.id]}
+                  changes={changes.filter((x) => x.decision === item.id)}
                 />
               ),
             )}

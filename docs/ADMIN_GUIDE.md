@@ -81,6 +81,16 @@ The first policy uses linear JAwL weight, seven days, 20% quorum and strictly mo
 
 A voter may change their choice if the frozen policy permits. Use Refresh to get new totals. Any active member can finalize after the server deadline. An approved proposal enters implementation review. Record progress and explain infeasible decisions. Results never execute code or transfer points.
 
+## Forum
+
+Members discuss in the **Community** tab. Guests see nothing. Display names are shown to active members.
+
+Open **Forum settings** there to decide whether the forum is open, who starts topics and who replies, a required JAwL balance (nothing is charged), prior approval, daily limits, categories and guidance text. Publishing creates a version. **Restore version** loads an earlier one for editing, and you publish it again. Changes apply from then on. Existing discussions stay.
+
+Reports and posts that wait for approval appear under **Needs attention**. Hiding, declining, closing and restoring need a reason, which the author sees. Actions are audited without the text. A member can remove their own post. You can still read it.
+
+**Turn into a proposal** opens a proposal linked to the discussion. It follows the usual review. When a vote changes a forum rule, choose the decision while publishing the settings, and the proposal shows the update. A vote never changes settings by itself.
+
 ## Dashboard and reports
 
 The founder dashboard refreshes counts on request. It displays membership queues, pending reviews, proposals, safety requests, transfers, issued JAwL and branch status. Monthly totals use UTC and separate action versions and accounting boundaries. CSV contains monthly energy rows with stable action identifiers. JSON also contains summary counts and branch metadata. Neither file is a backup. Audit history is available in pages of 20 entries. Protect exports as community records.

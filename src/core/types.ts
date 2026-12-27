@@ -55,7 +55,7 @@ export type Block =
   | { type: "faqEntry"; text: Copy; answer: Copy }
   | { type: "internalLink" | "pageButton"; text: Copy; target: InfoPage };
 export type ModuleId =
-  "spiral" | "report" | "wallet" | "governance" | "account";
+  "spiral" | "report" | "wallet" | "governance" | "community" | "account";
 export type Tab = { id: ModuleId; icon: string; label: Copy; visible: boolean };
 export type Navigation = {
   tabs: Tab[];

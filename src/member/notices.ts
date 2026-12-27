@@ -13,6 +13,7 @@ export type Place = {
   list?: string;
   record?: string;
   photo?: string;
+  topic?: string;
   name?: string;
   /** Text key of the section, shown when there is no record name. */
   section: string;
@@ -38,6 +39,11 @@ const votes = {
   tab: "governance" as const,
   list: ".governance",
   section: "governance",
+};
+const forum = {
+  tab: "community" as const,
+  list: ".forum",
+  section: "forum",
 };
 const safety = { list: ".safety", section: "safety" };
 const review = {
@@ -69,6 +75,11 @@ const sections: Record<string, Place> = {
   newConcern: safety,
   reviewed: safety,
   assessmentAnswered: { tab: "spiral", section: "spiral" },
+  forumReply: forum,
+  forumDecision: forum,
+  forumReviewed: forum,
+  forumPending: forum,
+  forumReport: forum,
   codesRotated: codes,
   codesRevoked: codes,
   codeRedeemed: codes,
@@ -197,6 +208,16 @@ export async function loadRecords(
             : []),
         ];
       }),
+    ),
+    must(sb.rpc("forum_events", { c: C })).then((rows) =>
+      list(rows as any[]).map((row): Entry => ({
+        ...forum,
+        kinds: [row.kind],
+        at: row.at,
+        topic: row.topic,
+        record: "topic-" + row.topic,
+        name: row.title,
+      })),
     ),
     must(sb.rpc("my_wallet", { c: C, before_id: null })).then((value) =>
       list(value?.activity as any[]).map((row): Entry => ({

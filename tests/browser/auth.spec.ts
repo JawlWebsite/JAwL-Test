@@ -669,7 +669,7 @@ test("founder previews and publishes bilingual tabs and gallery, then restores W
   await edit.click();
   await group("Wallet").getByRole("checkbox").check();
   await publish.click();
-  await expect(nav.locator("button")).toHaveCount(5);
+  await expect(nav.locator("button")).toHaveCount(6);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(nav.getByRole("button", { name: "Wallet" })).toBeVisible();
 });

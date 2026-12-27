@@ -44,3 +44,7 @@ To bind a version, include rewardPolicy as its integer version and copy all five
 0049 adds authenticated publish_currency(c, expected, new_rate, confirmed) returning the new version. Founder MFA, current version, changed valid rate and true confirmation are mandatory. Read currency_rates with Founder MFA ordered by descending version. New estimates include currencyRate and currencyVersion. Submission pins the server version under a community lock. The legacy rate fields in action definitions, catalog terms and set_discovery_rewards remain required for payload compatibility only. Keep bound policy fields identical. They cannot override conversion. Use server quotes for all rewards.
 
 0050 adds Founder MFA schedule_config(c, expected, due_at) returning the job UUID for the latest saved draft and cancel_config(c, job) for the matching pending job. Send an absolute UTC timestamp. Read config_schedule with Founder MFA. The owner timer calls publish_due_configs() once per minute. No client role can invoke the worker. Scheduled changes use the same settings validator as immediate publication.
+
+## Forum · 0055
+
+All calls need an active membership. The Founder also needs MFA. read_forum returns the rules, what the caller may do and up to 21 topics. read_topic returns up to 51 replies. In both, the extra row means there are more. submit_post repeats safely with the same post_id. Results are `visible` or `pending`. community_rules is readable by active members. The other forum tables are not readable directly.

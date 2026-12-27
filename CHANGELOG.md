@@ -1,5 +1,12 @@
 # JAwL development history
 
+## 2026-12-27 · Forum · 0055 (branch, awaiting review)
+
+- A Community tab with a forum: topics by category, replies, editing, removal and content reports.
+- The Founder changes the forum rules without code, restores earlier versions, approves, hides and closes posts.
+- A discussion can become a linked proposal, and a published proposal can open a discussion. A rule change can cite the decision it carries out.
+- Notices about replies and decisions open the discussion.
+
 ## 2026-12-27 · Catalog-templates
 
 - The Action designer offers the six approved first actions with names, numbers, conditions, photo instructions, sources and a 20,000 cap. The Founder reviews and publishes each one. Members see nothing before that.

@@ -78,6 +78,16 @@ The Founder may publish a global number of physical joules per JAwL Energy after
 
 The current checkpoint addresses functional walkthrough blockers only. Founder review precedes implementation of the dashboard, recipient search, trusted permissions and sharing-default changes.
 
+## Community tab · 2026-12-27 · Founder decision
+
+- One new Community tab will hold a forum, a knowledge library and a reuse store ("מאגר הזבל"), built in that order. The forum replaces "Do not implement comments" in SPEC §28 for forum discussions only. Likes, photo comments and private messages stay excluded.
+- The Founder changes the rules of each part without code, with versions and restoration. Existing discussions and approved loans keep their terms.
+- Forum default: every active member may start topics and reply, without prior approval, within a daily limit.
+- The reuse store holds objects only, without money. The treasury in SPEC §59 stays inactive.
+- A workshop may require a JAwL balance. Nothing is charged.
+- Discussions and items can lead to proposals. The Founder carries out a passed decision and the change is linked to it. A vote never changes settings by itself.
+- The second Claude session builds the forum including migration 0055, with local testing only. Applying it to a hosted project needs separate approval.
+
 ## First catalog actions · 2026-12-27 · Founder decision
 
 - The first catalog list has six actions: air drying instead of a conventional dryer, air drying instead of a heat pump dryer, a cold wash, walking instead of driving, cycling instead of driving, and measured electricity saved. The cap is 20,000 JAwL per report for each. Details are in docs/proposals/action-catalog-draft.md.

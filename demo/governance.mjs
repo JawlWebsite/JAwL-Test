@@ -95,6 +95,7 @@ export function governanceApi({
   path,
   method,
   person,
+  query,
   body,
   state,
   json,
@@ -141,6 +142,7 @@ export function governanceApi({
         .filter(
           (p) => founder || p.author === person.id || active.includes(p.state),
         )
+        .filter((p) => !query?.has("passed") || p.passed)
         .map(({ weights, ballots, ...p }) => p),
     );
   }

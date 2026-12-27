@@ -1,4 +1,4 @@
-# Data model at migration 0054
+# Data model at migration 0055
 
 | Domain | Records and invariants |
 |---|---|
@@ -27,3 +27,5 @@ A discovery reward uses the original discovery ID and frozen discovery_rewards v
 0050 config_schedule references immutable saved Studio drafts. One pending entry per community can become cancelled, superseded, blocked or published. Execution rechecks the active Founder and provider readiness under the community lock. Publication copies the draft into a new published version. Audit entries link the schedule, version and actor without copying configuration contents.
 
 0051 adds recipient_search_windows, private per-account search counters by community, minute and UTC day. They hold counts only, never the search text.
+
+0055 adds community_rules, an append-only version stream per community and area. Version 0 means the built-in defaults. A version may cite the passed proposal it carries out. forum_posts holds topics and their replies. forum_reports keeps the text as it was when reported. forum_links gives each proposal at most one discussion. Removed and hidden posts keep their row and text, which only the author and the MFA Founder can still read.

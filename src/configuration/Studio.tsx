@@ -4,7 +4,12 @@ import { infoPages, pageIds, type InfoPage } from "../core/types";
 import { Review, contentFields } from "./Review";
 import { PhotoLayout } from "../spiral/PhotoLayout";
 import { tr } from "../i18n";
-import { Tabs, defaultNavigation, NavigationEditor } from "./Navigation";
+import {
+  Tabs,
+  defaultNavigation,
+  NavigationEditor,
+  withCommunity,
+} from "./Navigation";
 import { useState } from "react";
 import type {
   Screen,
@@ -40,7 +45,7 @@ export function Studio({ t, versions, ready }: Props) {
   const [message, notify] = useState("");
   const [mobile, narrow] = useState(false);
   const page = data.public ?? {};
-  const nav = page.navigation ?? defaultNavigation;
+  const nav = withCommunity(page.navigation ?? defaultNavigation);
   const style = page.appearance ?? {};
   const blocks = page.blocks ?? [];
   const update = (patch: Settings["public"]) =>

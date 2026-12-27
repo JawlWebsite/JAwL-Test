@@ -37,6 +37,12 @@ export const defaultNavigation: Navigation = {
       visible: true,
     },
     {
+      id: "community",
+      label: { he: "קהילה", en: "Community" },
+      icon: "✿",
+      visible: true,
+    },
+    {
       id: "account",
       label: { he: "חשבון", en: "Account" },
       icon: "●",
@@ -45,11 +51,24 @@ export const defaultNavigation: Navigation = {
   ],
 };
 
+/** Layouts saved before the community tab existed show it just before the last tab. */
+export function withCommunity(nav: Navigation): Navigation {
+  if (nav.tabs.some((tab) => tab.id === "community")) return nav;
+  const tabs = nav.tabs.slice();
+  tabs.splice(
+    -1,
+    0,
+    defaultNavigation.tabs.find((tab) => tab.id === "community")!,
+  );
+  return { ...nav, tabs };
+}
+
 const navigationPaths: Record<ModuleId, string> = {
   spiral: "M12 3a9 9 0 1 0 9 9c0-5-3-7-7-7a5 5 0 1 0 5 5c0-3-2-4-4-4a3 3 0 1 0 3 3c0-1-1-2-2-2",
   report: "M12 4v16 M4 12h16",
   wallet: "M4 7V5a2 2 0 0 1 2-2h13 M4 7h15a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2 M16 14h4",
   governance: "M4 20V11 M10 20V5 M16 20V9 M22 20H2",
+  community: "M4 5h16v11H11l-5 4v-4H4Z",
   account: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M4 21v-3a8 8 0 0 1 16 0v3",
 };
 function TabIcon({ tab }: { tab: Tab }) {

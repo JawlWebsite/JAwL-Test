@@ -9,9 +9,12 @@ F|correct_reward(report_id uuid, expected_points numeric, corrected_points numer
 F|create_invite(c uuid, n integer, expires timestamp with time zone, needs_approval boolean)|authenticated,service_role
 F|decide_energy(event_id uuid, decision text, why text, sources uuid[], calculation jsonb, boundary text, energy numeric, expected integer, expected_points numeric)|authenticated
 F|discovery_quote(event_id uuid, energy numeric, expected integer)|authenticated
+F|edit_post(p uuid, heading text, label jsonb, content text)|authenticated
 F|estimate_action(c uuid, a uuid, v integer, inputs jsonb)|authenticated
 F|find_recipient(c uuid, username_query text)|authenticated
 F|forbid_change()|service_role
+F|forum_events(c uuid)|authenticated
+F|forum_queue(c uuid)|authenticated
 F|founder_dashboard(c uuid)|authenticated
 F|founder_mfa(c uuid)|authenticated,service_role
 F|guard_active()|service_role
@@ -28,6 +31,7 @@ F|live_login()|authenticated
 F|mark_welcomed(c uuid)|authenticated,service_role
 F|me()|authenticated,service_role
 F|moderate_assessment(a uuid, expected integer, hide boolean, why text)|authenticated
+F|moderate_post(p uuid, decision text, why text)|authenticated
 F|my_wallet(c uuid, before_id bigint)|authenticated
 F|need_founder(c uuid)|authenticated,service_role
 F|new_recovery_codes()|authenticated,service_role
@@ -36,17 +40,23 @@ F|preview_action(c uuid, d jsonb, inputs jsonb)|authenticated
 F|preview_catalog_reward(c uuid, terms jsonb, joules numeric)|authenticated
 F|promote_discovery(c uuid, event_id uuid, a uuid, d jsonb, inputs jsonb)|authenticated
 F|proof_ticket(c uuid, request_id uuid)|authenticated
+F|proposal_topics(c uuid)|authenticated
 F|propose(c uuid, proposal_id uuid, title text, category text, description text, rationale text, submit boolean)|authenticated
+F|propose_from_topic(c uuid, source uuid, proposal_id uuid, title text, category text, description text, rationale text, submit boolean)|authenticated
 F|publish_config(c uuid, new_data jsonb, expected_version integer, why text)|authenticated,service_role
 F|publish_currency(c uuid, expected integer, new_rate numeric, confirmed boolean)|authenticated
 F|rate_ok(k text, max integer, secs integer)|service_role
 F|read_config(c uuid)|anon,authenticated,service_role
+F|read_forum(c uuid, label jsonb, before_at timestamp with time zone, before_id uuid)|authenticated
 F|read_notice(n uuid)|authenticated
+F|read_topic(p uuid, after_at timestamp with time zone, after_id uuid)|authenticated
 F|record_proof(p text, oid uuid, rev text, fingerprint text)|service_role
 F|register_username(c uuid, auth_id uuid, uname text, dname text, invite text, accepted boolean, accepted_version integer, reason text)|service_role
 F|registration_backlog(c uuid)|authenticated
+F|remove_post(p uuid)|authenticated
 F|reply_report(report_id uuid, answer text)|authenticated
 F|report_matches(c uuid, ids uuid[])|authenticated
+F|report_post(p uuid, explanation text)|authenticated
 F|resolve_request(request_id uuid, hide boolean, why text)|authenticated
 F|review_discovery_photo(event_id uuid, approve boolean, why text)|authenticated
 F|review_proposal(p uuid, decision text, why text)|authenticated
@@ -66,11 +76,13 @@ F|set_assessment_policy(c uuid, expected integer, estimates boolean, questions b
 F|set_discovery_policy(c uuid, expected integer, enabled boolean, daily_limit integer)|authenticated
 F|set_discovery_rewards(c uuid, expected integer, rate numeric, cap numeric, rounding text, daily numeric, weekly numeric)|authenticated
 F|set_membership(c uuid, p uuid, s text, why text)|authenticated,service_role
+F|set_rules(c uuid, kind text, expected integer, rules jsonb, decided uuid)|authenticated
 F|set_upload_limit(c uuid, expected integer, daily integer)|authenticated
 F|set_voting_policy(c uuid, expected integer, model text, days integer, quorum numeric, threshold numeric, changes boolean)|authenticated
 F|spiral(c uuid, after_key uuid)|anon,authenticated
 F|submit_assessment(c uuid, photo uuid, request_id uuid, kind text, joules numeric, evidence jsonb)|authenticated
 F|submit_discovery(c uuid, request_id uuid, description text, share_members boolean, share_guests boolean, details jsonb)|authenticated
+F|submit_post(c uuid, post_id uuid, parent uuid, heading text, category jsonb, content text, about uuid)|authenticated
 F|submit_report(c uuid, a uuid, v integer, inputs jsonb, description text, request_id uuid, share_members boolean, share_guests boolean)|authenticated
 F|tally(p uuid)|authenticated
 F|track_decision(p uuid, stage text, why text)|authenticated
@@ -99,6 +111,7 @@ T|communities|authenticated|select
 T|communities|service_role|select,insert,update,delete,truncate
 T|community_roles|authenticated|select
 T|community_roles|service_role|select,insert,update,delete,truncate
+T|community_rules|authenticated|select
 T|config_schedule|authenticated|select
 T|config_versions|authenticated|select
 T|config_versions|service_role|select,insert,update,delete,truncate

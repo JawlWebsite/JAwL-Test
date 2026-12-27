@@ -991,6 +991,51 @@ dialog .picture img {
 .governance label:nth-of-type(-n + 2) > textarea {
   min-height: 46px;
 }
+.topics {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.topics button {
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border-radius: 1rem;
+  color: var(--ink);
+  background: var(--paper);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.topics span,
+.byline {
+  color: var(--muted);
+  font-size: 0.88em;
+  font-weight: 400;
+}
+.byline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.7rem;
+}
+.post,
+.forumQueue .card {
+  overflow-wrap: anywhere;
+}
+.post > .body,
+.forumQueue .body,
+.reported,
+.forumRules .guide {
+  white-space: pre-wrap;
+}
+.reported blockquote {
+  margin: 0.4rem 0;
+  padding-inline-start: 0.8rem;
+  border-inline-start: 3px solid var(--line);
+}
 .thumbs {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 7.5rem), 1fr));

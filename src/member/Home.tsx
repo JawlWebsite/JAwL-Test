@@ -1,8 +1,10 @@
 import { RecoveryCodes } from "./RecoveryCodes";
-import { Tabs, defaultNavigation } from "../configuration/Navigation";
-import type { ModuleId, Language, Navigation, Settings } from "../core/types";
+import { Tabs, defaultNavigation, withCommunity } from "../configuration/Navigation";
+import type { ModuleId, Language, Settings } from "../core/types";
 import { lazy, Suspense } from "react";
 const Governance = lazy(() => import("../governance/Governance"));
+const Forum = lazy(() => import("../community/Forum"));
+import type { ForumTarget, ProposalSeed } from "../community/Forum";
 import { Safety } from "./Safety";
 import { Spiral } from "../spiral/Spiral";
 import { Wallet } from "../wallet/Wallet";
@@ -22,6 +24,8 @@ import type { AccountScreen, Membership } from "../core/types";
 export function Home({ t, user }: AccountScreen) {
   const [selected, selectTab] = useState<ModuleId | "founder">();
   const [photo, openPhoto] = useState<{ key: string }>();
+  const [forum, visit] = useState<ForumTarget>();
+  const [seed, propose] = useState<ProposalSeed>();
   const [counts, count] = useState<{ unread: number; requests: number }>();
   const [settings, setSettings] = useState<Settings>({});
   const [m, setM] = useState<Membership | null | undefined>(undefined),
@@ -63,7 +67,7 @@ export function Home({ t, user }: AccountScreen) {
     return () => window.removeEventListener("founder-governance", go);
   }, []);
   const language = t("languageCode") as Language;
-  const nav: Navigation = settings.public?.navigation ?? defaultNavigation;
+  const nav = withCommunity(settings.public?.navigation ?? defaultNavigation);
   const tab =
     selected === "founder" && m?.role === "founder"
       ? "founder"
@@ -74,7 +78,7 @@ export function Home({ t, user }: AccountScreen) {
           : nav.home;
   const visible = (id: ModuleId) =>
     nav.tabs.some((x) => x.id === id && x.visible);
-  function follow({ tab: target, list, record, photo }: Place) {
+  function follow({ tab: target, list, record, photo, topic }: Place) {
     const allowed =
       !target ||
       (target === "founder"
@@ -84,9 +88,15 @@ export function Home({ t, user }: AccountScreen) {
     return () => {
       if (target) selectTab(target);
       openPhoto(photo ? { key: photo } : undefined);
+      if (target === "community") visit({ topic });
       if (list) openRecord(list, record);
     };
   }
+  const discuss = (target: ForumTarget) => {
+    selectTab("community");
+    visit(target);
+    openRecord(".forum", target.topic && "topic-" + target.topic);
+  };
   const out = (
     <button className="signout" onClick={() => sb.auth.signOut()}>
       {t("out")}
@@ -130,6 +140,7 @@ export function Home({ t, user }: AccountScreen) {
             choose={(id) => {
               openPhoto(undefined);
               selectTab(id);
+              if (id === "community") visit((now) => now ?? {});
             }}
           />
           {m.role === "founder" && aal === "aal2" && (
@@ -195,6 +206,37 @@ export function Home({ t, user }: AccountScreen) {
                 <Governance
                   t={t}
                   admin={m.role === "founder" && aal === "aal2"}
+                  seed={seed}
+                  discuss={visible("community") ? discuss : undefined}
+                />
+              </Suspense>
+            </div>
+          )}
+          {visible("community") && (forum || tab === "community") && (
+            <div className="tab-panel" hidden={tab !== "community"}>
+              <Suspense fallback={null}>
+                <Forum
+                  t={t}
+                  admin={m.role === "founder" && aal === "aal2"}
+                  target={forum ?? {}}
+                  visit={visit}
+                  propose={
+                    visible("governance")
+                      ? (draft) => {
+                          propose({ ...draft, at: Date.now() });
+                          selectTab("governance");
+                          openRecord(".governance", "new-proposal");
+                        }
+                      : undefined
+                  }
+                  proposal={
+                    visible("governance")
+                      ? (id) => {
+                          selectTab("governance");
+                          openRecord(".governance", "proposal-" + id);
+                        }
+                      : undefined
+                  }
                 />
               </Suspense>
             </div>

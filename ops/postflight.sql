@@ -3,7 +3,7 @@ begin transaction isolation level repeatable read read only;
 do $$
 begin
  if (select array_agg(version order by version) from public.schema_migrations)
-   is distinct from array(select generate_series(1,54)) then raise exception 'Expected 0001 through 0054'; end if;
+   is distinct from array(select generate_series(1,55)) then raise exception 'Expected 0001 through 0055'; end if;
  if exists(select from unnest(array[
     'public.forbid_change()','public.guard_founder()','public.guard_precision()','public.guard_config()',
     'public.check_config()','public.h(text)','public.need_founder(uuid)','public.apply_ledger()','public.me()',
@@ -100,6 +100,11 @@ begin
  then raise exception 'Reward correction missing original credit or audit'; end if;
  if exists(select 1 from public.ballots b left join public.vote_weights w using(proposal,profile_id)
    where w.profile_id is null) then raise exception 'Ballot without frozen weight'; end if;
+ if exists(select from unnest(array['forum_posts','forum_reports','forum_links']) f
+    cross join unnest(array['anon','authenticated','service_role']) r
+    where has_table_privilege(r,'public.'||f,'SELECT') or not (select relrowsecurity from pg_class where oid=('public.'||f)::regclass))
+ or exists(select from public.community_rules where valid_rules(area,data) is not true)
+ then raise exception 'Forum privacy or rules mismatch'; end if;
 end $$;
 select (select count(*) from jawl_proof_private.checked) verification_receipts,
  (select count(*) from jawl_proof_private.used) fingerprint_claims,
