@@ -1,4 +1,5 @@
 import { C, must, sb } from "../api";
+import type { Area } from "../community/shared";
 import type { Copy, Language, ModuleId } from "../core/types";
 
 export type Notice = {
@@ -13,7 +14,8 @@ export type Place = {
   list?: string;
   record?: string;
   photo?: string;
-  topic?: string;
+  /** A record in the Community tab. */
+  part?: { area: Area; id?: string };
   name?: string;
   /** Text key of the section, shown when there is no record name. */
   section: string;
@@ -44,6 +46,13 @@ const forum = {
   tab: "community" as const,
   list: ".forum",
   section: "forum",
+  part: { area: "forum" as const },
+};
+const library = {
+  tab: "community" as const,
+  list: ".library",
+  section: "knowledge",
+  part: { area: "knowledge" as const },
 };
 const safety = { list: ".safety", section: "safety" };
 const review = {
@@ -80,6 +89,11 @@ const sections: Record<string, Place> = {
   forumReviewed: forum,
   forumPending: forum,
   forumReport: forum,
+  libraryDecision: library,
+  libraryPending: library,
+  workshopSeat: library,
+  workshopChanged: library,
+  workshopCancelled: library,
   codesRotated: codes,
   codesRevoked: codes,
   codeRedeemed: codes,
@@ -214,8 +228,18 @@ export async function loadRecords(
         ...forum,
         kinds: [row.kind],
         at: row.at,
-        topic: row.topic,
+        part: { area: "forum", id: row.topic },
         record: "topic-" + row.topic,
+        name: row.title,
+      })),
+    ),
+    must(sb.rpc("library_events", { c: C })).then((rows) =>
+      list(rows as any[]).map((row): Entry => ({
+        ...library,
+        kinds: [row.kind],
+        at: row.at,
+        part: { area: "knowledge", id: row.item },
+        record: "item-" + row.item,
         name: row.title,
       })),
     ),

@@ -1,4 +1,4 @@
-# Data model at migration 0055
+# Data model at migration 0056
 
 | Domain | Records and invariants |
 |---|---|
@@ -29,3 +29,5 @@ A discovery reward uses the original discovery ID and frozen discovery_rewards v
 0051 adds recipient_search_windows, private per-account search counters by community, minute and UTC day. They hold counts only, never the search text.
 
 0055 adds community_rules, an append-only version stream per community and area. Version 0 means the built-in defaults. A version may cite the passed proposal it carries out. forum_posts holds topics and their replies. forum_reports keeps the text as it was when reported. forum_links gives each proposal at most one discussion. Removed and hidden posts keep their row and text, which only the author and the MFA Founder can still read.
+
+0056 adds rule_areas, one row per community area with its settings and defaults as data. community_rules, the server check and both screens read it. library_items holds pages and workshops, workshop_signups one row per member and workshop, and topic_records links a record of any area to one discussion. Meeting details are returned only to registered members, the host and the MFA Founder.

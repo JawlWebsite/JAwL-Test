@@ -235,7 +235,21 @@ export function Founder({ t }: Screen) {
               id={"member-" + m.profile_id}
               data-status={m.status}
             >
-              {m.profiles?.display_name} ({m.profiles?.username})
+              {/* Labelled, because a display name can read like a status. */}
+              <dl className="dates">
+                <div>
+                  <dt>{t("display")}</dt>
+                  <dd>
+                    <bdi>{m.profiles?.display_name}</bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{t("username")}</dt>
+                  <dd>
+                    <bdi>{m.profiles?.username}</bdi>
+                  </dd>
+                </div>
+              </dl>
               {m.applied_at && (
                 <p>
                   {t(m.application_method)} ·{" "}

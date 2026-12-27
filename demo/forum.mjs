@@ -1,28 +1,16 @@
 import { governanceApi } from "./governance.mjs";
 import { notify } from "./notifications.mjs";
+import { rulesFor, ruleAreas, validRules } from "./rules.mjs";
 import { people } from "./seed.mjs";
 import { balanceUnits } from "./wallet.mjs";
 
 // Simulated only. The real checks are in supabase/migrations/0055_forum.sql.
-const defaults = {
-  enabled: true,
-  start: "members",
-  reply: "members",
-  minimum: 0,
-  review: "none",
-  topics: 5,
-  replies: 50,
-  categories: [
-    { he: "כללי", en: "General" },
-    { he: "אנרגיה", en: "Energy" },
-    { he: "רעיונות להחלטה", en: "Ideas for a decision" },
-  ],
-};
+const defaults = ruleAreas.forum.defaults;
 const founderId = people[0].id;
 const open = ["published", "voting", "closed"];
 const same = (a, b) => a?.he === b?.he && a?.en === b?.en;
 
-function forum(state) {
+export function forum(state) {
   const at = "2026-12-20T09:00:00.000Z";
   const post = (id, author, fields) => ({
     id: "f1000000-0000-4000-8000-00000000000" + id,
@@ -64,33 +52,17 @@ function forum(state) {
   });
 }
 
-function validRules(d) {
-  const who = ["members", "threshold", "founder"];
-  const count = (n) => Number.isInteger(n) && n >= 1 && n <= 1000;
-  const copy = (x, max) =>
-    ["he", "en"].every(
-      (l) => typeof x?.[l] === "string" && x[l].trim() && x[l].length <= max,
-    );
-  return (
-    typeof d?.enabled === "boolean" &&
-    who.includes(d.start) &&
-    who.includes(d.reply) &&
-    d.minimum >= 0 &&
-    ["none", "topics", "all"].includes(d.review) &&
-    count(d.topics) &&
-    count(d.replies) &&
-    d.categories?.length >= 1 &&
-    d.categories.length <= 20 &&
-    d.categories.every((x) => copy(x, 60)) &&
-    (!d.guide || copy(d.guide, 1000))
-  );
-}
-
 export function forumApi(args) {
   const { path, method, person, body, state, json, save } = args;
   const endpoint = path.split("/").at(-1);
   if (path === "/rest/v1/community_rules" && method === "GET")
-    return json(person ? forum(state).rules : []);
+    return json(
+      person
+        ? forum(state).rules.filter(
+            (r) => !args.query.has("area") || args.query.get("area") === "eq." + r.area,
+          )
+        : [],
+    );
   const names = [
     "read_forum",
     "read_topic",
@@ -115,10 +87,7 @@ export function forumApi(args) {
   const reject = (message) => json({ code: "P0001", message }, 400);
   if (!person) return reject("membership required");
   const founder = person.role === "founder";
-  const { version, data: rules } = data.rules[0] ?? {
-    version: 0,
-    data: defaults,
-  };
+  const { version, data: rules } = rulesFor(data.rules, "forum");
   const now = new Date().toISOString();
   const commit = (value = null) => {
     save(state);
@@ -279,19 +248,20 @@ export function forumApi(args) {
     );
   if (endpoint === "set_rules") {
     if (!founder) return reject("founder with MFA required");
-    if (body.expected !== version) return reject("stale rules");
-    if (body.kind !== "forum" || !validRules(body.rules))
-      return reject("invalid rules");
+    const { kind } = body;
+    if (!validRules(kind, body.rules)) return reject("invalid rules");
+    const latest = rulesFor(data.rules, kind).version;
+    if (body.expected !== latest) return reject("stale rules");
     if (body.decided && !proposals().find((q) => q.id === body.decided)?.passed)
       return reject("approved decision required");
     data.rules.unshift({
-      area: "forum",
-      version: version + 1,
+      area: kind,
+      version: latest + 1,
       data: body.rules,
       decision: body.decided ?? null,
       created_at: now,
     });
-    return commit(version + 1);
+    return commit(latest + 1);
   }
   const published = (p) => {
     const head = p.topic && find(p.topic);

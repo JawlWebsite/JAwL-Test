@@ -8,7 +8,9 @@ F|complete_registration(c uuid, uname text, dname text, invite text, accepted bo
 F|correct_reward(report_id uuid, expected_points numeric, corrected_points numeric, why text)|authenticated
 F|create_invite(c uuid, n integer, expires timestamp with time zone, needs_approval boolean)|authenticated,service_role
 F|decide_energy(event_id uuid, decision text, why text, sources uuid[], calculation jsonb, boundary text, energy numeric, expected integer, expected_points numeric)|authenticated
+F|decide_item(p uuid, decision text, why text)|authenticated
 F|discovery_quote(event_id uuid, energy numeric, expected integer)|authenticated
+F|discuss_record(c uuid, kind text, record_id uuid, post_id uuid, heading text, category jsonb, content text)|authenticated
 F|edit_post(p uuid, heading text, label jsonb, content text)|authenticated
 F|estimate_action(c uuid, a uuid, v integer, inputs jsonb)|authenticated
 F|find_recipient(c uuid, username_query text)|authenticated
@@ -26,6 +28,9 @@ F|incomplete_registrations(c uuid)|authenticated
 F|is_active(c uuid)|authenticated,service_role
 F|is_founder(c uuid)|authenticated,service_role
 F|join_community(c uuid, invite text)|authenticated,service_role
+F|join_workshop(p uuid, attend boolean)|authenticated
+F|library_events(c uuid)|authenticated
+F|library_queue(c uuid)|authenticated
 F|list_invites(c uuid)|authenticated,service_role
 F|live_login()|authenticated
 F|mark_welcomed(c uuid)|authenticated,service_role
@@ -48,6 +53,8 @@ F|publish_currency(c uuid, expected integer, new_rate numeric, confirmed boolean
 F|rate_ok(k text, max integer, secs integer)|service_role
 F|read_config(c uuid)|anon,authenticated,service_role
 F|read_forum(c uuid, label jsonb, before_at timestamp with time zone, before_id uuid)|authenticated
+F|read_item(p uuid)|authenticated
+F|read_library(c uuid, label jsonb, words text, before_at timestamp with time zone, before_id uuid)|authenticated
 F|read_notice(n uuid)|authenticated
 F|read_topic(p uuid, after_at timestamp with time zone, after_id uuid)|authenticated
 F|record_proof(p text, oid uuid, rev text, fingerprint text)|service_role
@@ -71,6 +78,7 @@ F|rollback_config(c uuid, to_version integer, expected_version integer)|authenti
 F|save_action(c uuid, a uuid, expected_version integer, d jsonb, inputs jsonb, publish boolean)|authenticated
 F|save_catalog_reward(c uuid, expected integer, terms jsonb, joules numeric, confirmed numeric)|authenticated
 F|save_config_draft(c uuid, new_data jsonb, expected_version integer)|authenticated
+F|save_item(c uuid, item_id uuid, expected integer, entry jsonb)|authenticated
 F|schedule_config(c uuid, expected integer, due_at timestamp with time zone)|authenticated
 F|set_assessment_policy(c uuid, expected integer, estimates boolean, questions boolean, notices boolean, daily_limit integer)|authenticated
 F|set_discovery_policy(c uuid, expected integer, enabled boolean, daily_limit integer)|authenticated
@@ -85,6 +93,7 @@ F|submit_discovery(c uuid, request_id uuid, description text, share_members bool
 F|submit_post(c uuid, post_id uuid, parent uuid, heading text, category jsonb, content text, about uuid)|authenticated
 F|submit_report(c uuid, a uuid, v integer, inputs jsonb, description text, request_id uuid, share_members boolean, share_guests boolean)|authenticated
 F|tally(p uuid)|authenticated
+F|topic_source(p uuid)|authenticated
 F|track_decision(p uuid, stage text, why text)|authenticated
 F|transfer(c uuid, a uuid, recipient uuid, amt numeric, request_id uuid)|authenticated,service_role
 F|use_recovery_code(uname text, code text)|service_role
@@ -92,6 +101,7 @@ F|validate_config(c uuid, candidate jsonb)|authenticated
 F|visible_photo(k uuid)|anon,authenticated
 F|vote(p uuid, choice boolean)|authenticated
 F|withdraw_discovery(event_id uuid)|authenticated
+F|withdraw_item(p uuid)|authenticated
 F|withdraw_photo(report_id uuid)|authenticated
 T|action_versions|authenticated|select
 T|assessment_answers|authenticated|select
@@ -137,6 +147,7 @@ T|provider_readiness|authenticated|select
 T|rate_hits|service_role|select,insert,update,delete,truncate
 T|recovery_codes|service_role|select,insert,update,delete,truncate
 T|reports|authenticated|select
+T|rule_areas|authenticated|select
 T|safety_requests|authenticated|select
 T|schema_migrations|service_role|select,insert,update,delete,truncate
 T|upload_limits|authenticated|select

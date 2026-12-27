@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { openRecord } from "../core/records";
 import { useEffect, useState } from "react";
 import type { Screen } from "../core/types";
-import type { ForumTarget, ProposalSeed } from "../community/Forum";
+import type { ProposalSeed, Visit } from "../community/shared";
 import { C, sb, must } from "../api";
 
 type Rule = {
@@ -41,7 +41,7 @@ type Tally = {
 type Panel = Screen & {
   admin: boolean;
   /** Absent when the community tab is hidden. */
-  discuss?: (target: ForumTarget) => void;
+  discuss?: Visit;
 };
 type Change = { area: string; version: number; decision: string };
 type Run = (
@@ -372,9 +372,10 @@ function Item({
             type="button"
             onClick={() =>
               discuss(
+                "forum",
                 topic
-                  ? { topic }
-                  : { about: { id: r.id, title: r.title, category: r.category } },
+                  ? { id: topic }
+                  : { about: { area: "proposal", id: r.id, title: r.title } },
               )
             }
           >

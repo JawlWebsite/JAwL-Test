@@ -1,5 +1,13 @@
 # JAwL development history
 
+## 2026-12-27 · Knowledge · 0056 (branch, awaiting review)
+
+- The Community tab has a second part, the knowledge library: articles, guides, links and workshops, with search and categories.
+- Workshops have seats, registration, a waiting list, an optional JAwL balance that is not charged, and meeting details shown only to participants.
+- An item can open a linked forum discussion.
+- The settings of each part are described once, as data. The Founder's form, the members' list and the server check read that description.
+- Member cards for the Founder label the display name and the username.
+
 ## 2026-12-27 · Forum · 0055
 
 - A Community tab with a forum: topics by category, replies, editing, removal and content reports.

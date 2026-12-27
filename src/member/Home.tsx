@@ -3,8 +3,9 @@ import { Tabs, defaultNavigation, withCommunity } from "../configuration/Navigat
 import type { ModuleId, Language, Settings } from "../core/types";
 import { lazy, Suspense } from "react";
 const Governance = lazy(() => import("../governance/Governance"));
-const Forum = lazy(() => import("../community/Forum"));
-import type { ForumTarget, ProposalSeed } from "../community/Forum";
+const Community = lazy(() => import("../community/Community"));
+import type { Place as Spot } from "../community/Community";
+import type { ProposalSeed, Visit } from "../community/shared";
 import { Safety } from "./Safety";
 import { Spiral } from "../spiral/Spiral";
 import { Wallet } from "../wallet/Wallet";
@@ -24,7 +25,7 @@ import type { AccountScreen, Membership } from "../core/types";
 export function Home({ t, user }: AccountScreen) {
   const [selected, selectTab] = useState<ModuleId | "founder">();
   const [photo, openPhoto] = useState<{ key: string }>();
-  const [forum, visit] = useState<ForumTarget>();
+  const [community, show] = useState<Spot>();
   const [seed, propose] = useState<ProposalSeed>();
   const [counts, count] = useState<{ unread: number; requests: number }>();
   const [settings, setSettings] = useState<Settings>({});
@@ -78,7 +79,9 @@ export function Home({ t, user }: AccountScreen) {
           : nav.home;
   const visible = (id: ModuleId) =>
     nav.tabs.some((x) => x.id === id && x.visible);
-  function follow({ tab: target, list, record, photo, topic }: Place) {
+  const visit: Visit = (area, target) =>
+    show((now) => ({ area, at: { ...now?.at, [area]: target } }));
+  function follow({ tab: target, list, record, photo, part }: Place) {
     const allowed =
       !target ||
       (target === "founder"
@@ -88,14 +91,14 @@ export function Home({ t, user }: AccountScreen) {
     return () => {
       if (target) selectTab(target);
       openPhoto(photo ? { key: photo } : undefined);
-      if (target === "community") visit({ topic });
+      if (part) visit(part.area, { id: part.id });
       if (list) openRecord(list, record);
     };
   }
-  const discuss = (target: ForumTarget) => {
+  const discuss: Visit = (area, target) => {
     selectTab("community");
-    visit(target);
-    openRecord(".forum", target.topic && "topic-" + target.topic);
+    visit(area, target);
+    openRecord(".forum", target.id && "topic-" + target.id);
   };
   const out = (
     <button className="signout" onClick={() => sb.auth.signOut()}>
@@ -140,7 +143,8 @@ export function Home({ t, user }: AccountScreen) {
             choose={(id) => {
               openPhoto(undefined);
               selectTab(id);
-              if (id === "community") visit((now) => now ?? {});
+              if (id === "community")
+                show((now) => now ?? { area: "forum", at: { forum: {} } });
             }}
           />
           {m.role === "founder" && aal === "aal2" && (
@@ -212,13 +216,13 @@ export function Home({ t, user }: AccountScreen) {
               </Suspense>
             </div>
           )}
-          {visible("community") && (forum || tab === "community") && (
+          {visible("community") && (community || tab === "community") && (
             <div className="tab-panel" hidden={tab !== "community"}>
               <Suspense fallback={null}>
-                <Forum
+                <Community
                   t={t}
                   admin={m.role === "founder" && aal === "aal2"}
-                  target={forum ?? {}}
+                  place={community ?? { area: "forum", at: { forum: {} } }}
                   visit={visit}
                   propose={
                     visible("governance")

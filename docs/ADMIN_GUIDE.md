@@ -91,6 +91,14 @@ Reports and posts that wait for approval appear under **Needs attention**. Hidin
 
 **Turn into a proposal** opens a proposal linked to the discussion. It follows the usual review. When a vote changes a forum rule, choose the decision while publishing the settings, and the proposal shows the update. A vote never changes settings by itself.
 
+## Knowledge library
+
+The second part of the **Community** tab holds articles, guides, links and workshops. Members suggest and you approve under **Needs attention**. An approved item is edited only by you, unless you turn approval off.
+
+A workshop can have a number of seats and a required JAwL balance. Nothing is charged. When it is full, members join a waiting list, and a freed or added seat goes to the first in line with a notice. A member whose balance has since dropped keeps their place. Meeting details appear only to registered members, the host and you. You and the host see the participants. Changing the time, place or meeting details, or cancelling, notifies everyone registered and waiting.
+
+**Knowledge library settings** decide who suggests content and workshops, approval, the waiting list, the daily limit, categories and content types, with versions and restoration as in the forum.
+
 ## Dashboard and reports
 
 The founder dashboard refreshes counts on request. It displays membership queues, pending reviews, proposals, safety requests, transfers, issued JAwL and branch status. Monthly totals use UTC and separate action versions and accounting boundaries. CSV contains monthly energy rows with stable action identifiers. JSON also contains summary counts and branch metadata. Neither file is a backup. Audit history is available in pages of 20 entries. Protect exports as community records.

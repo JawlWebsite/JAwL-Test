@@ -81,3 +81,5 @@ Exactly six additions in tests/expected_privileges.txt after the four-entry isol
 0053 and 0054 change two function bodies and the timing of one Auth trigger. The reviewed privilege snapshot has no difference.
 
 0055 adds authenticated SELECT on community_rules under active membership RLS, and authenticated EXECUTE on 12 functions. set_rules, moderate_post and forum_queue require Founder MFA. The others check live active membership, and authorship where a post changes. forum_posts, forum_reports and forum_links have RLS and no client grants, so hidden text leaves only through forum_view. No anonymous or service grants. Helper functions stay private.
+
+0056 adds authenticated SELECT on rule_areas, which holds setting definitions and no community data, and authenticated EXECUTE on 10 functions. decide_item and library_queue require Founder MFA. The others check live active membership, and authorship where an item changes. library_items, workshop_signups and topic_records have RLS and no client grants. No anonymous or service grants.

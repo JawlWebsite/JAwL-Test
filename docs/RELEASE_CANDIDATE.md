@@ -1,4 +1,4 @@
-# JAwL rehearsal candidate · migrations 0001–0055
+# JAwL rehearsal candidate · migrations 0001–0056
 For a synthetic test project see the [Windows owner checklist](OWNER_UPGRADE.md). For real data require a documented freeze plan for Auth, REST, RPC, Storage, Edge and scheduled workers. Verify blocked writes with controlled probes and drained requests in logs. There is no single hosted switch. Stop if any channel remains writable.
 
 
@@ -77,6 +77,7 @@ psql -X -v ON_ERROR_STOP=1 'service=jawl_rehearsal' -f UPGRADE_FROM_0006.sql
 | 0053 | Required before register is deployed. The reserved-name guard on auth.users now runs at commit. Register a synthetic member through real Auth and check that a reserved name without the community is refused. |
 | 0054 | Founder transfers need the authenticator. Check one refusal before the code and one transfer after it. Member transfers are unchanged. |
 | 0055 | Forum. Start a topic, reply, report and hide it. A guest and another community see nothing. Publish a rule change and restore the earlier one. |
+| 0056 | Knowledge library. Suggest and approve an item. Fill a workshop, join the line, cancel and check that the first in line gets the seat. Meeting details stay hidden from anyone not registered. |
 
 After the single commit, run `ops/postflight.sql` and repeat `ops/reconcile.sql` and `ops/snapshot_0006.sql` using the same command pattern. Then run `ops/additions.sql` once. Require versions 1–54, intact guards, private bucket policy, a clean ledger and identical pre/post reconciliation output before reopening. Compare protected history and Storage inventory separately. Review the grant inventory from `tests/privileges_snapshot.sql` under an owner connection in the authorized rehearsal. Separate provider-managed objects from JAwL objects. Inspect all differences, default ACLs, RLS, column grants, sequences and actual API responses. Never run fixture or mutation scripts against a hosted database.
 

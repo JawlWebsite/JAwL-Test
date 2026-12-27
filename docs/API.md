@@ -48,3 +48,7 @@ To bind a version, include rewardPolicy as its integer version and copy all five
 ## Forum · 0055
 
 All calls need an active membership. The Founder also needs MFA. read_forum returns the rules, what the caller may do and up to 21 topics. read_topic returns up to 51 replies. In both, the extra row means there are more. submit_post repeats safely with the same post_id. Results are `visible` or `pending`. community_rules is readable by active members. The other forum tables are not readable directly.
+
+## Knowledge library · 0056
+
+All calls need an active membership. The Founder also needs MFA. read_library returns the rules, what the caller may do, up to 21 pages and, on the first page, up to 100 workshops. The extra page means there are more. Continue with the last row's `at` and `id`. save_item takes the expected revision, 0 for a new item. join_workshop returns `registered`, `waiting` or `cancelled`. discuss_record opens one forum topic for a record. rule_areas is readable by signed-in users.

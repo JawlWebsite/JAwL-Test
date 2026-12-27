@@ -7,6 +7,7 @@ import {
 import { noticeApi } from "./notifications.mjs";
 import { catalogApi } from "./catalog.mjs";
 import { forumApi } from "./forum.mjs";
+import { libraryApi } from "./library.mjs";
 import { governanceApi } from "./governance.mjs";
 import { walletApi } from "./wallet.mjs";
 import { discoveryApi } from "./discovery.mjs";
@@ -180,6 +181,7 @@ function localDemo({ origin, directory }) {
             noticeApi(args) ||
             walletApi(args) ||
             catalogApi(args) ||
+            libraryApi(args) ||
             forumApi(args) ||
             governanceApi(args) ||
             discoveryApi(args) ||

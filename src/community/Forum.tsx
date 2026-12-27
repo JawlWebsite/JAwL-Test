@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { C, must, sb } from "../api";
 import type { Copy, Language, Screen } from "../core/types";
-import { RuleList, RulesEditor, type Rules } from "./ForumRules";
+import { RuleList, RulesEditor, type BaseRules } from "./Rules";
+import { useRun, When, type PartProps, type Run } from "./shared";
+
+type Rules = BaseRules & { review: "none" | "topics" | "all" };
 
 type Post = {
   id: string;
@@ -22,6 +25,8 @@ type Post = {
 type Listed = Post & { replies: number; active_at: string };
 type Linked = { id: string; title: string; state: string };
 type Topic = Post & { posts: Post[]; proposals: Linked[] };
+/** The library item this topic is about, when the reader may see it. */
+type Source = { area: "knowledge"; id: string; title: string };
 type Report = { id: string; details: string; seen: string; reporter: string };
 type Waiting = Post & { heading: string; reports: Report[] };
 type Overview = {
@@ -30,20 +35,6 @@ type Overview = {
   can: { start: boolean; reply: boolean };
   topics: Listed[];
 };
-/** What another screen asked the forum to show. */
-export type ForumTarget = {
-  topic?: string;
-  about?: { id: string; title: string; category: string };
-};
-export type ProposalSeed = {
-  source?: string;
-  title: string;
-  category: string;
-  description: string;
-  /** Tells apart two requests with the same text. */
-  at?: number;
-};
-type Run = (work: () => Promise<unknown>) => Promise<boolean>;
 
 const page = 20;
 const problems: Record<string, string> = {
@@ -51,19 +42,9 @@ const problems: Record<string, string> = {
   "topic closed": "forumTopicClosed",
   "post locked": "forumLocked",
   "discussion exists": "forumExists",
+  unavailable: "forumUnavailable",
   "too many requests": "try_later",
 };
-
-function When({ t, at }: Screen & { at: string }) {
-  return (
-    <time dateTime={at}>
-      {new Date(at).toLocaleString(
-        t("languageCode") === "he" ? "he-IL" : "en-GB",
-        { dateStyle: "medium", timeStyle: "short" },
-      )}
-    </time>
-  );
-}
 
 function Fields({
   t,
@@ -209,7 +190,7 @@ function Entry({
         <strong>
           <bdi>{post.author}</bdi>
         </strong>
-        {post.founder && <span>{t("forum-founder")}</span>}
+        {post.founder && <span>{t("who-founder")}</span>}
         <When t={t} at={post.created_at} />
         {post.edited_at && post.state !== "removed" && (
           <span>{t("forumEdited")}</span>
@@ -444,25 +425,20 @@ export default function Forum({
   visit,
   propose,
   proposal,
-}: Screen & {
-  admin: boolean;
-  target: ForumTarget;
-  visit: (target: ForumTarget) => void;
-  /** Absent when the votes tab is hidden. */
-  propose?: (seed: ProposalSeed) => void;
-  proposal?: (id: string) => void;
-}) {
+}: PartProps) {
   const lang = t("languageCode") as Language;
   const [data, show] = useState<Overview>();
   const [queue, wait] = useState<Waiting[]>([]);
   const [topic, read] = useState<Topic>();
+  const [sources, link] = useState<Source[]>([]);
   const [filter, choose] = useState<Copy>();
   const [more, extend] = useState(false);
-  const [busy, working] = useState(false);
-  const [message, say] = useState("");
-  const [failed, fail] = useState("");
+  const { busy, working, message, failed, fail, done, run } = useRun(
+    load,
+    problems,
+  );
   const turn = useRef(0);
-  const key = JSON.stringify([target.topic, filter]);
+  const key = JSON.stringify([target.id, filter]);
 
   async function loadList(last?: Listed) {
     const value: Overview = await must(
@@ -500,21 +476,26 @@ export default function Forum({
     try {
       const { extra, ...list } = await loadList();
       const waiting = admin ? await must(sb.rpc("forum_queue", { c: C })) : [];
-      const found = target.topic ? await loadTopic(target.topic) : undefined;
+      const found = target.id ? await loadTopic(target.id) : undefined;
+      // An addition. The discussion works without it.
+      const about = found
+        ? await must(sb.rpc("topic_source", { p: found.id })).catch(() => [])
+        : [];
       if (current !== turn.current) return;
       show(list);
       wait(waiting);
       read(found);
+      link(about);
       extend(found ? found.extra : extra);
       fail("");
     } catch {
       if (current !== turn.current) return;
       read(undefined);
-      fail(target.topic ? "forumUnavailable" : "error");
+      fail(target.id ? "forumUnavailable" : "error");
     }
   }
   useEffect(() => {
-    if (topic && topic.id !== target.topic) read(undefined);
+    if (topic && topic.id !== target.id) read(undefined);
     void load();
     window.addEventListener("proposals-change", load);
     return () => {
@@ -522,25 +503,6 @@ export default function Forum({
       window.removeEventListener("proposals-change", load);
     };
   }, [key, admin]);
-  const run: Run = async (work) => {
-    if (busy) return false;
-    working(true);
-    fail("");
-    say("");
-    try {
-      const result = await work();
-      await load();
-      say(result === "pending" ? "forumPendingNote" : "forumDone");
-      window.dispatchEvent(new Event("reports-change"));
-      window.dispatchEvent(new Event("forum-change"));
-      return true;
-    } catch (e) {
-      fail(problems[(e as Error)?.message] ?? "error");
-      return false;
-    } finally {
-      working(false);
-    }
-  };
   async function next() {
     const current = turn.current;
     working(true);
@@ -580,7 +542,7 @@ export default function Forum({
     );
   const { rules, can } = data;
   const about = target.about;
-  const open = (id: string) => visit({ topic: id });
+  const open = (id: string) => visit("forum", { id });
   const submit =
     (parent: string | null) =>
     async (
@@ -589,28 +551,39 @@ export default function Forum({
       category: Copy | null,
       content: string,
     ) => {
-      const done = await run(() =>
+      const item = !parent && about?.area !== "proposal" ? about : undefined;
+      const sent = await run(() =>
         must(
-          sb.rpc("submit_post", {
-            c: C,
-            post_id: id,
-            parent,
-            heading,
-            category,
-            content,
-            about: (!parent && about?.id) || null,
-          }),
+          item
+            ? sb.rpc("discuss_record", {
+                c: C,
+                kind: item.area,
+                record_id: item.id,
+                post_id: id,
+                heading,
+                category,
+                content,
+              })
+            : sb.rpc("submit_post", {
+                c: C,
+                post_id: id,
+                parent,
+                heading,
+                category,
+                content,
+                about: (!parent && about?.id) || null,
+              }),
         ),
       );
-      if (done && !parent) open(id);
-      return done;
+      if (sent && !parent) open(id);
+      return sent;
     };
   return (
     <section className="forum">
       <h2>{t("forum")}</h2>
       <fieldset disabled={busy}>
         {topic ? (
-          <button className="refresh" onClick={() => visit({})}>
+          <button className="refresh" onClick={() => visit("forum", {})}>
             {t("forumBack")}
           </button>
         ) : (
@@ -622,8 +595,8 @@ export default function Forum({
         {failed && (
           <p role="alert">
             {t(failed)}{" "}
-            {target.topic && !topic && (
-              <button onClick={() => visit({})}>{t("forumBack")}</button>
+            {target.id && !topic && (
+              <button onClick={() => visit("forum", {})}>{t("forumBack")}</button>
             )}
           </p>
         )}
@@ -663,6 +636,14 @@ export default function Forum({
                 ))}
               </p>
             )}
+            {sources.map((x) => (
+              <p className="linked" key={x.id}>
+                {t("libraryFrom")}{" "}
+                <button type="button" onClick={() => visit(x.area, { id: x.id })}>
+                  <bdi>{x.title}</bdi>
+                </button>
+              </p>
+            ))}
             {propose && topic.state === "visible" && (
               <button
                 type="button"
@@ -704,7 +685,7 @@ export default function Forum({
                 rules.enabled && <p>{t("forumCannotReply")}</p>
               ))}
           </div>
-        ) : target.topic && !failed ? null : (
+        ) : target.id && !failed ? null : (
           <>
             {admin && (
               <>
@@ -712,13 +693,12 @@ export default function Forum({
                 <RulesEditor
                   key={data.version}
                   t={t}
+                  area="forum"
                   version={data.version}
                   rules={rules}
                   saved={() => {
                     void load();
-                    say("forumDone");
-                    window.dispatchEvent(new Event("reports-change"));
-                    window.dispatchEvent(new Event("forum-change"));
+                    done();
                   }}
                 />
               </>
@@ -726,6 +706,7 @@ export default function Forum({
             {rules.enabled && (
               <RuleList
                 t={t}
+                area="forum"
                 rules={rules}
                 propose={
                   propose &&
@@ -752,7 +733,8 @@ export default function Forum({
                   >
                     {about && (
                       <p>
-                        {t("forumAbout")} <bdi>{about.title}</bdi>
+                        {t(about.area === "proposal" ? "forumAbout" : "libraryFrom")}{" "}
+                        <bdi>{about.title}</bdi>
                       </p>
                     )}
                     {!admin && rules.review !== "none" && (
