@@ -82,4 +82,4 @@ Local coverage uses PostgreSQL 17 with synthetic Supabase tables. tests/run.sh c
 
 0053 moves the reserved-name guard on auth.users from before each row to commit time, because Auth stores app metadata after it inserts the account. The rules are the same. A refused registration still leaves no account. 0054 makes `transfer` require the second factor when the caller is the Founder. Neither changes rows, grants or signatures.
 
-An installation already at 0052, such as JAwL-Test, must not use UPGRADE_FROM_0006.sql again. Run only 0053 and then 0054, each as its own file, then ops/postflight.sql. Each refuses to run out of order or twice. The snapshot_0006 and additions checks compare against 0006 before any use, so they no longer apply there.
+JAwL-Test received 0053 and 0054 on 2026-12-27. Any other installation at 0052 must not use UPGRADE_FROM_0006.sql again. Run only 0053 and then 0054, each as its own file, then ops/postflight.sql. Each refuses to run out of order or twice. The snapshot_0006 and additions checks compare against 0006 before any use, so they no longer apply there.
