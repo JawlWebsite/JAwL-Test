@@ -1,6 +1,6 @@
 # JAwL development history
 
-## 2026-12-27 · Reuse · 0057 (branch, awaiting review)
+## 2026-12-27 · Reuse · 0057
 
 - The Community tab has a third part, the reuse store ("מאגר הזבל"): objects with a photo, receipt, borrowing or keeping, a line, returns, late marks and history.
 - Only the Founder sees who holds an object. Photos are shown to active members only.

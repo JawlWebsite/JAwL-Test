@@ -49,15 +49,15 @@ Next: the Founder turns the Data API on and registers one synthetic member. Keep
 
 ### Reuse store checkpoint · 2026-12-27
 
-Branch `design/reuse`, base `6a92349`. **Not merged, not applied anywhere hosted.** Migration 0057 is additive, see docs/MIGRATIONS.md. Client: src/community/Store.tsx, with shared search and choices in shared.tsx. The photo upload and the private thumbnail moved unchanged from Reports.tsx and Overview.tsx to src/core/photo.tsx. No Edge Function changed.
+Branch `design/reuse`, base `6a92349`. **Approved by the Founder and merged into dev/reconciliation on 2026-12-27. 0057 is not applied anywhere hosted.** Migration 0057 is additive, see docs/MIGRATIONS.md. Client: src/community/Store.tsx, with shared search and choices in shared.tsx. The photo upload and the private thumbnail moved unchanged from Reports.tsx and Overview.tsx to src/core/photo.tsx. No Edge Function changed.
 
 Verification, local and synthetic only: all SQL suites on PostgreSQL 16 including the populated 0006 upgrade, dump and restore, and tests/reuse.sql; 11 reviewed additions to the privilege baseline and one Storage read policy, added to the ops checks; concurrent requests never gave one object to two members or passed the member limit; tsc, `npm test` 26/26, build, PWA check, mocked Chromium 41/41 and demo 25/25 (three new in demo/store.test.mjs). No overflow at 320, 390 and 1280 px. Not run: real Supabase Auth, Storage and API, Deno (no function changed), Safari, Firefox and real phones.
 
 Limits: one photo per object, no change of a due date, no notice when a loan becomes late, only a mark. A photo already sent as evidence cannot be used for an object.
 
-Logo: the Founder sent a chalk sketch and four drafts were made outside the repository. The Founder has not chosen one, and the interim wordmark stays until then.
+Logo: the Founder sent a chalk sketch and four drafts were made outside the repository. The Founder chose the gold coin with small changes to J and L, and the interim wordmark stays until then.
 
-Next: Founder review, then merge. 0055, 0056 and 0057 on JAwL-Test and publishing a website each need separate approval, in that order.
+Next: 0057 on JAwL-Test and publishing a website each need separate approval, in that order.
 
 ### Knowledge library checkpoint · 2026-12-27
 
