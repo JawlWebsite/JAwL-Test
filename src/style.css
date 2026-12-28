@@ -936,6 +936,10 @@ dialog .picture img {
   background: var(--tint);
   font-size: 1em;
 }
+.auth-closed .segments button:not(:first-child) {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--field);
+}
 .auth-closed .segments button:first-child {
   color: var(--paper);
   background: var(--green);
@@ -1709,6 +1713,26 @@ dialog .picture img {
     }
     .own-logo {
       height: 4rem;
+    }
+    > .spiral > h2 {
+      text-align: center;
+    }
+    /* People, actions and points in a row, and each energy total on its own line. */
+    > .spiral > .metrics {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+      text-align: center;
+      > :nth-child(n + 4) {
+        grid-column: 1 / -1;
+      }
+      > :nth-child(n + 4) b {
+        display: inline;
+        margin-inline-end: 0.4rem;
+        font-size: 1.25em;
+      }
+    }
+    > .spiral > .spiral-tools {
+      justify-content: center;
     }
   }
   /* The app tabs need the whole row, so the Founder's button moves below. */

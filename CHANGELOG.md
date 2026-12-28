@@ -3,6 +3,7 @@
 ## 2026-12-28 · First screen for guests
 
 - On a phone the logo and language share the top row, then come Log in and Register, then the Spiral. Pressing one of them opens its form in place without scrolling, and pressing it again closes it. Password recovery appears once a form is open.
+- On that screen the Spiral's heading, numbers and buttons are centered, with members, actions and points in one row and the energy total below them.
 - On a computer the Spiral is on the left and the form on the right, in both languages.
 
 ## 2026-12-28 · Notification bell
