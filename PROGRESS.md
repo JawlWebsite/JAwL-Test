@@ -8,6 +8,12 @@ Approved by the Founder and built in `src/member/Bell.tsx`, with small edits in 
 
 Live tests on JAwL-Test that passed on 2026-12-27 and 2026-12-28: recovery through the Founder, the recovery codes reminder, the password confirmation field, the reuse store (hidden until receipt, borrow, handover, return) and the forum (topic, reply, hide, restore).
 
+## Guest-layout · based on 0f29754
+
+Branch `design/guest-layout`. **Not merged.** The first screen as the Founder decided on 2026-12-28, see docs/DECISIONS.md. `src/auth/Forms.tsx`, `src/App.tsx` and `src/style.css` only, no migration or Edge Function.
+
+Verification, local and synthetic: `npm test` 31/31, build, PWA check, mocked Chromium 48/48 (one new, and four tests now press Log in first at phone width), demo 28/28, no overflow from 320 to 1440 px in both languages. Not run: SQL suites and Deno (nothing there changed), Safari, Firefox, real phones, the real CAPTCHA.
+
 ## Studio-options · based on d1f5c06
 
 Branch `design/studio-options`. **Texts approved by the Founder and merged into dev/reconciliation on 2026-12-28. 0060 was applied to JAwL-Test the same day.** Only that file ran, with the Founder's direct approval. Before it, 0060 passed on a local Supabase stack from 0059 with real Auth. On hosted, structure, function bodies and grants equal that stack, ops/postflight.sql passed at 60, every existing table kept its fingerprint and all saved configurations stay valid. No backup exists. Not tested on hosted: uploading a logo and publishing a points name or menu position. Built for the Founder's request of 2026-12-28. Migration 0060, `src/configuration/Logo.tsx`, `src/core/name.ts`, `src/configuration/appearance.ts`, Studio, Review, Brand and the wide-screen menu rules in `src/style.css`.

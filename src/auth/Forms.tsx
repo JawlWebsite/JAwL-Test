@@ -1,7 +1,7 @@
 import { Instructions } from "../configuration/Brand";
 import { usePasswordDisplay } from "./Password";
 import { Assisted, savedRequest } from "./Assisted";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { sb, C, email, must, here, errorKey, Captcha } from "../api";
 import type {
   Screen,
@@ -16,6 +16,16 @@ type Fields = Partial<Record<string, string | boolean>> & {
   reason?: string;
   rules?: boolean;
 };
+// The same width as the two columns in style.css, section 11.
+const columns = matchMedia("(min-width: 60.01rem)");
+const useColumns = () =>
+  useSyncExternalStore(
+    (changed) => {
+      columns.addEventListener("change", changed);
+      return () => columns.removeEventListener("change", changed);
+    },
+    () => columns.matches,
+  );
 function Consent({
   t,
   f,
@@ -67,6 +77,11 @@ export function Auth({ t }: Screen) {
       .then((d) => setCfg(d ?? {}))
       .catch(() => setMsg(t("error")));
   }, []);
+  // In one column the form opens on request, so the Spiral is seen first. A saved
+  // recovery request opens at once.
+  const wide = useColumns();
+  const [asked, ask] = useState(view === "assist");
+  const shown = wide || asked;
   const secret = usePasswordDisplay({ t });
   const mode = cfg?.registration_mode ?? "approval",
     methods = { username: true, email: false, google: false, ...cfg?.methods };
@@ -161,13 +176,22 @@ export function Auth({ t }: Screen) {
   const byMail =
     view === "register" && methods.email && (isMail || !methods.username);
   return (
-    <section className="auth">
+    <section className={shown ? "auth" : "auth auth-closed"}>
       <nav className="segments">
-        {["login", ...(open ? ["register"] : []), "recover"].map((v) => (
+        {[
+          "login",
+          ...(open ? ["register"] : []),
+          ...(shown ? ["recover"] : []),
+        ].map((v) => (
           <button
             key={v}
-            disabled={v === view}
+            disabled={wide && v === view}
+            aria-expanded={wide ? undefined : shown && v === view}
             onClick={() => {
+              // Pressing the open form's button closes it, with its CAPTCHA.
+              const close = shown && v === view;
+              ask(!close);
+              if (close) setToken("");
               setView(v);
               secret.hide();
               setF({});
@@ -178,9 +202,9 @@ export function Auth({ t }: Screen) {
           </button>
         ))}
       </nav>
-      {mode === "closed" && <p>{t("closedNow")}</p>}
-      <h2>{t(view)}</h2>
-      {view === "assist" ? (
+      {shown && mode === "closed" && <p>{t("closedNow")}</p>}
+      {shown && <h2>{t(view)}</h2>}
+      {!shown ? null : view === "assist" ? (
         <Assisted
           t={t}
           done={(username) => {

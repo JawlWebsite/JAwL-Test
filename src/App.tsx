@@ -133,12 +133,12 @@ function App() {
         </Suspense>
       ) : (
         <>
+          <Auth t={t} />
           <Spiral
             key={JSON.stringify(page?.navigation)}
             t={t}
             nav={page?.navigation}
           />
-          <Auth t={t} />
         </>
       )}
       <Information content={page} lang={lang} />

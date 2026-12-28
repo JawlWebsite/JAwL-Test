@@ -35,8 +35,18 @@ test("one switch shows every typed password and resets between forms", async ({
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(
     "jAwL",
   );
+  // On a phone the Spiral is seen first and the form opens on request.
+  const login = page.getByRole("button", { name: "Log in" });
   const show = page.getByLabel("Show password");
   const password = page.getByPlaceholder("Password (");
+  await expect(login).toBeInViewport({ ratio: 1 });
+  await expect(password).toHaveCount(0);
+  await login.click();
+  await expect(login).toHaveAttribute("aria-expanded", "true");
+  await expect(password).toBeInViewport({ ratio: 1 });
+  await login.click();
+  await expect(password).toHaveCount(0);
+  await login.click();
   await password.fill("example-password");
   await expect(password).toHaveAttribute("type", "password");
   await show.check();
@@ -497,6 +507,7 @@ test("bilingual content reaches guests with working internal links and plain tex
     await expect(
       guest.getByText("Document an action", { exact: true }),
     ).toBeVisible();
+    await guest.getByRole("button", { name: "Log in" }).click();
     await expect(guest.locator(".instructions")).toHaveText("Use your account");
     await guest.getByRole("button", { name: "Register", exact: true }).click();
     await expect(guest.locator(".instructions")).toHaveText("Join our garden");
@@ -728,6 +739,24 @@ test("the app menu stays beside the page and the Founder's sections stay above",
   // A screen opened from far down the page starts at its top.
   await menu.getByRole("button", { name: "Account" }).click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+});
+
+test("a guest sees the Spiral on the left and the form on the right", async ({
+  page,
+}) => {
+  await gallery(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const form = page.locator(".auth");
+  for (const dir of ["rtl", "ltr"]) {
+    await expect(page.locator("html")).toHaveAttribute("dir", dir);
+    await expect(form.locator("input").first()).toBeVisible();
+    const spiral = (await page.locator(".spiral").boundingBox())!;
+    const side = (await form.boundingBox())!;
+    expect(spiral.x + spiral.width).toBeLessThan(side.x);
+    expect(side.y).toBe(spiral.y);
+    await page.locator(".locale").click();
+  }
 });
 
 test("guest gallery supports grid and anonymous photo dialog", async ({
@@ -2656,6 +2685,7 @@ test("a member without codes asks the Founder and finishes in the same browser",
   });
   await page.goto("/");
   await page.getByText("English").click();
+  await page.getByRole("button", { name: "Log in" }).click();
   await page.getByRole("button", { name: "Recover password" }).click();
   await page.getByRole("button", { name: "I have no recovery code" }).click();
   await page.getByPlaceholder("Username").fill("Dana");
@@ -2763,6 +2793,7 @@ test("a recovery code is not sent until both passwords match", async ({
   });
   await page.goto("/");
   await page.getByText("English").click();
+  await page.getByRole("button", { name: "Log in" }).click();
   await page.getByRole("button", { name: "Recover password" }).click();
   await page.getByPlaceholder("Username").fill("dana");
   await page.getByPlaceholder("Password (").fill("new-example-password");

@@ -134,3 +134,9 @@ The current checkpoint addresses functional walkthrough blockers only. Founder r
 - On a computer the main menu is at the top for members. The Founder's own menu stays at the side, as decided on 2026-12-27. Studio can change this.
 - After sign-in a member sees the report screen, not the Spiral. The default tab in Studio can change this.
 - The transfer form is headed "העברת jAwL". This replaces "העברת הג׳אול".
+
+## First screen for guests · 2026-12-28 · Founder decision
+
+- The Spiral is an essential part of the JAwL identity. A person meeting the project for the first time should see the community's activity before being asked to identify.
+- On a phone the order is logo and language, then Log in and Register, then the Spiral. Pressing Log in opens the form at once, without scrolling.
+- On a computer the Spiral is on the left and the form on the right.

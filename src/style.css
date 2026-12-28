@@ -911,11 +911,34 @@ dialog .picture img {
   font-size: 0.9em;
   line-height: 1.2;
 }
-.segments button:disabled {
+.segments button:is(:disabled, [aria-expanded="true"]) {
   color: var(--ink);
   background: var(--paper);
   box-shadow: 0 1px 4px #14281f30;
   opacity: 1;
+}
+/* Only the buttons, until one opens its form. */
+.auth-closed {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.auth-closed .segments {
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+.auth-closed .segments button {
+  flex: 1;
+  min-height: 3rem;
+  border-radius: 99px;
+  background: var(--tint);
+  font-size: 1em;
+}
+.auth-closed .segments button:first-child {
+  color: var(--paper);
+  background: var(--green);
 }
 .welcome {
   justify-self: center;
@@ -1507,20 +1530,20 @@ dialog .picture img {
   .shell-guest:has(> .spiral) {
     grid-template-columns: minmax(0, 1fr) 23rem;
     align-items: start;
-  }
-  .shell-guest:has(> .spiral) > :is(.brand, .spiral) {
-    grid-column: 1;
-  }
-  .shell-guest:has(> .spiral) > .preferences {
-    grid-area: 1 / 2;
-  }
-  .shell-guest:has(> .spiral) > .auth {
-    grid-column: 2;
+    /* Joining comes first in the page, and the Spiral goes back up beside it. */
+    grid-auto-flow: dense;
+    > :is(.brand, .spiral) {
+      grid-column: 1;
+    }
+    > .preferences {
+      grid-area: 1 / 2;
+    }
+    > .auth {
+      grid-column: 2;
+    }
   }
   .shell-guest:has(> .spiral):dir(rtl) {
     grid-template-columns: 23rem minmax(0, 1fr);
-    /* The Spiral comes first in the page, and joining goes back up beside it. */
-    grid-auto-flow: dense;
     > .spiral {
       grid-column: 2;
     }
@@ -1659,6 +1682,35 @@ dialog .picture img {
   }
 }
 @media (max-width: 60rem) {
+  /* Logo and language share a row, then joining, then the Spiral. */
+  .shell-guest:has(> .spiral) {
+    grid-template-columns: minmax(auto, 1fr) auto;
+    gap: 0 0.6rem;
+    > .brand {
+      display: contents;
+    }
+    > .brand > * {
+      grid-column: 1 / -1;
+    }
+    > .brand > h1 {
+      grid-area: 1 / 1;
+      min-width: min-content;
+    }
+    > .preferences {
+      grid-area: 1 / 2;
+      align-self: center;
+      max-width: 15.6rem;
+    }
+    .coin {
+      flex: none;
+      width: 4rem;
+      max-width: none;
+      height: 4rem;
+    }
+    .own-logo {
+      height: 4rem;
+    }
+  }
   /* The app tabs need the whole row, so the Founder's button moves below. */
   .app-menu > .tabs {
     grid-area: 2 / 1 / auto / -1;
