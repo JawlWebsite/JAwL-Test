@@ -242,10 +242,6 @@ const rows = {
     "נימוק להחלטה שיוצג למגיש",
     "Decision reason visible to contributor",
   ],
-  oldestDiscoveries: [
-    "עד 20 התמונות הוותיקות ביותר בהמתנה",
-    "Oldest pending photos (up to 20)",
-  ],
   discoveryPolicy: ["הגדרות פעולות חדשות", "Discovery settings"],
   discoveryPolicyHint: [
     "ההגשה פרטית. אין פרסום או תגמול אוטומטי. יש לבדוק את אבטחת התמונות לפני הפעלה.",
@@ -409,6 +405,12 @@ const rows = {
   actionBack: ["לשלב הקודם", "Previous step"],
   actionNext: ["לשלב הבא", "Next step"],
   founderWorkspace: ["מרחב ניהול", "Founder workspace"],
+  dailyWork: ["ניהול שוטף", "Daily management"],
+  advancedSettings: ["הגדרות מתקדמות", "Advanced settings"],
+  toOverview: ["חזרה לסקירה", "Back to overview"],
+  calculationDetails: ["פרטי החישוב והמקורות", "Calculation details and sources"],
+  estimatedSaving: ["אנרגיה שנחסכה", "Energy saved"],
+  estimatedReward: ["תגמול משוער", "Estimated reward"],
   founderOverview: ["סקירה וגישה", "Overview and access"],
   founderContent: ["תוכן והגדרות", "Content and settings"],
   founderEnergy: ["קטלוג ומדיניות אנרגיה", "Catalog and energy policies"],

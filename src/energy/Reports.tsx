@@ -6,7 +6,10 @@ import { type PhotoCheck, Guidance, type Guide } from "./Guide";
 import { Questions, type Answers, type Question } from "./Questions";
 import { useEffect, useState } from "react";
 import { C, must, sb } from "../api";
-import { sendPhoto } from "../core/photo";
+import { acceptsPhoto, sendPhoto } from "../core/photo";
+import { figure } from "../core/number";
+import { Pager } from "../core/Pager";
+import { mine, pageOf, useReveal, waiting } from "../founder/queues";
 import type { Screen, Language, Copy } from "../core/types";
 import { Dates } from "../member/Dates";
 
@@ -136,9 +139,13 @@ export function Evidence({
           type="file"
           accept="image/jpeg,image/png,image/webp"
           onChange={(e) => {
+            const chosen = e.target.files?.[0];
+            // Say at once that a file cannot be used, not after the form is sent.
+            const usable = !chosen || acceptsPhoto(chosen);
+            if (!usable) e.target.value = "";
             confirmPhoto({});
-            message("");
-            select(e.target.files?.[0]);
+            message(usable ? "" : "photoInput");
+            select(usable ? chosen : undefined);
             uploaded("");
           }}
         />
@@ -191,6 +198,32 @@ export function Evidence({
       </button>
       {msg && <p role="alert">{t(msg)}</p>}
     </fieldset>
+  );
+}
+
+/** Physical energy and the community's points, each under its own name. */
+export function Amounts({
+  t,
+  joules,
+  points,
+}: Screen & { joules: string; points: string }) {
+  return (
+    <dl className="amounts">
+      <div>
+        <dt>{t("estimatedSaving")}</dt>
+        <dd>
+          <bdi dir="ltr">{figure(joules)} J</bdi>
+        </dd>
+      </div>
+      <div>
+        <dt>{t("estimatedReward")}</dt>
+        <dd>
+          <bdi>
+            {figure(points)} {t("pointsName")}
+          </bdi>
+        </dd>
+      </div>
+    </dl>
   );
 }
 
@@ -288,7 +321,11 @@ function Review({
     ];
     if (decision === "approved")
       summary.push(
-        (energy ?? r.estimate.joules) + " J · " + amount + " " + t("pointsName"),
+        figure(energy ?? r.estimate.joules) +
+          " J · " +
+          figure(amount) +
+          " " +
+          t("pointsName"),
         t(audience),
       );
     if (!confirm(summary.join("\n"))) return;
@@ -352,7 +389,8 @@ function Review({
         <p key={f.key}>
           {f.label[lang]} ·{" "}
           <bdi dir="ltr">
-            {r.inputs[f.key]} {f.unit}
+            {figure(r.inputs[f.key] as number)}
+            {f.unit !== "count" && " " + f.unit}
           </bdi>
           {f.entryUnit && (
             <small>
@@ -371,26 +409,22 @@ function Review({
           {describe(d.formula, [...d.fields, ...(d.coefficients ?? [])], lang)}
         </p>
         <p>
-          {t("rate")} · {r.estimate.currencyRate ?? d.rate}
+          {t("rate")} · {figure(r.estimate.currencyRate ?? d.rate)}
         </p>
         <p>
-          {t("cap")} · {d.cap}
+          {t("cap")} · {figure(d.cap)}
         </p>
         <p>
           {t("rounding")} ·{" "}
           {t(d.rounding === "down" ? "floorPoint" : "nearestPoint")}
         </p>
       </details>
-      <p>
-        <bdi dir="ltr">
-          {r.estimate.joules} J · {r.estimate.points} {t("pointsName")}
-        </bdi>
-      </p>
+      <Amounts t={t} joules={r.estimate.joules} points={r.estimate.points} />
       {r.status === "approved" && (
         <strong>
           {t("approved")} ·{" "}
           <bdi dir="ltr">
-            {r.approved_j} J · {r.points} {t("pointsName")}
+            {figure(r.approved_j)} J · {figure(r.points)} {t("pointsName")}
           </bdi>
         </strong>
       )}
@@ -584,6 +618,13 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
   const [matches, mark] = useState<Record<string, number> | null>({});
   const [rows, set] = useState<Report[]>([]),
     [failed, fail] = useState(false);
+  const panel = useReveal(admin ? "report-" : "", async (id) => {
+    const list = admin ? waiting.reports : await mine("reports");
+    const found = await pageOf(list, id, pageSize, false);
+    if (found === undefined) return;
+    filter(emptyFilters);
+    go(found);
+  });
   useEffect(() => {
     let generation = 0;
     const load = async () => {
@@ -638,6 +679,7 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
           throw result.error;
         }
         const rows = result.data as unknown as Report[];
+        if (!rows.length && page > 0 && current === generation) return go(0);
         let counts: Record<string, number> | null = {};
         if (admin && rows.length) {
           try {
@@ -670,7 +712,7 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
     };
   }, [admin, filters, page, lang]);
   return (
-    <details className={admin ? "report-queue" : "my-reports"}>
+    <details ref={panel} className={admin ? "report-queue" : "my-reports"}>
       <summary>
         {t(admin ? "reviewQueue" : "myReports")} · {total}
       </summary>
@@ -686,26 +728,17 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
           />
         </details>
       )}
-      <div className="row">
-        {page > 0 && (
-          <button disabled={loading} onClick={() => go(page - 1)}>
-            {t("newerReports")}
-          </button>
-        )}
-        {(!admin || total > pageSize) && !loading && !failed && (
-          <span role="status">
-            <bdi dir="ltr">
-              {rows.length ? page * pageSize + 1 : 0}–
-              {page * pageSize + rows.length} / {total}
-            </bdi>
-          </span>
-        )}
-        {(page + 1) * pageSize < total && (
-          <button disabled={loading} onClick={() => go(page + 1)}>
-            {t("olderReports")}
-          </button>
-        )}
-      </div>
+      {!failed && (!admin || total > pageSize) && (
+        <Pager
+          t={t}
+          page={page}
+          size={pageSize}
+          shown={rows.length}
+          total={total}
+          go={go}
+          busy={loading}
+        />
+      )}
       {failed && <p role="alert">{t("error")}</p>}
       {admin && !matches && <p role="alert">{t("repeatUnavailable")}</p>}
       {(admin || !loading) &&

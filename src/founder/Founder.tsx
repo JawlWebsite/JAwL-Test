@@ -11,7 +11,7 @@ import { DiscoveryPolicy, DiscoveryQueue } from "../energy/Discovery";
 import { Designer } from "../energy/Designer";
 import { Studio } from "../configuration/Studio";
 import type { Screen, ActionScreen, Version } from "../core/types";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { sb, C, must } from "../api";
 
 export function Mfa({
@@ -102,6 +102,30 @@ export function Mfa({
   );
 }
 
+/* One section shows at a time. Daily work comes before the settings, and every
+   section stays loaded, so unsaved edits remain when moving between them. */
+const groups = [
+  [
+    "dailyWork",
+    [
+      ["founder-overview", "founderOverview"],
+      ["founder-review", "founderReview"],
+      ["founder-members", "members"],
+    ],
+  ],
+  [
+    "advancedSettings",
+    [
+      ["founder-content", "founderContent"],
+      ["founder-energy", "founderEnergy"],
+    ],
+  ],
+] as const;
+const home = "founder-overview";
+const ids: string[] = groups.flatMap(([, sections]) =>
+  sections.map(([id]) => id),
+);
+
 export function Founder({ t }: Screen) {
   const [factorKey, setFactorKey] = useState(0);
   const [history, setHistory] = useState<any[]>([]);
@@ -170,24 +194,67 @@ export function Founder({ t }: Screen) {
   useEffect(() => {
     load().catch(() => setOut(t("error")));
   }, []);
-  const sections = [
-    ["founder-overview", "founderOverview"],
-    ["founder-review", "founderReview"],
-    ["founder-members", "members"],
-    ["founder-content", "founderContent"],
-    ["founder-energy", "founderEnergy"],
-  ] as const;
+  const workspace = useRef<HTMLElement>(null);
+  // Studio reloads the page after saving. The address keeps the open section.
+  const [current, choose] = useState(() => {
+    const id = location.hash.slice(1);
+    return ids.includes(id) ? id : home;
+  });
+  // A link to a record opens the section that holds it, and the browser's own
+  // back button returns to the previous one.
+  useEffect(() => {
+    const element = workspace.current;
+    const reveal = (event: Event) => {
+      const section = (event.target as Element).closest(".founder-section");
+      const id = section?.getAttribute("aria-labelledby");
+      if (id) choose(id);
+    };
+    const back = () => {
+      const id = location.hash.slice(1) || home;
+      if (ids.includes(id)) choose(id);
+    };
+    element?.addEventListener("reveal", reveal);
+    window.addEventListener("hashchange", back);
+    return () => {
+      element?.removeEventListener("reveal", reveal);
+      window.removeEventListener("hashchange", back);
+    };
+  }, []);
+  const enter = (id: string) => {
+    choose(id);
+    // After the section is shown, and not in the middle of a long one.
+    setTimeout(() => workspace.current?.scrollIntoView({ block: "start" }), 0);
+  };
+  const toOverview = (
+    <a className="to-overview" href={"#" + home} onClick={() => enter(home)}>
+      {t("toOverview")}
+    </a>
+  );
   return (
-    <section className="founder-workspace">
+    <section className="founder-workspace" ref={workspace}>
       <h2>{t("founderWorkspace")}</h2>
       <nav className="founder-jump" aria-label={t("founderWorkspace")}>
-        {sections.map(([id, label]) => (
-          <a key={id} href={"#" + id}>
-            {t(label)}
-          </a>
+        {groups.map(([group, sections]) => (
+          <div key={group} role="group" aria-label={t(group)}>
+            <small aria-hidden="true">{t(group)}</small>
+            {sections.map(([id, label]) => (
+              <a
+                key={id}
+                href={"#" + id}
+                aria-current={current === id ? "true" : undefined}
+                onClick={() => enter(id)}
+              >
+                {t(label)}
+              </a>
+            ))}
+          </div>
         ))}
       </nav>
-      <section className="founder-section" aria-labelledby="founder-overview">
+      <section
+        className="founder-section"
+        aria-labelledby="founder-overview"
+        hidden={current !== "founder-overview"}
+      >
         <h3 id="founder-overview">{t("founderOverview")}</h3>
         <Operations
           t={t}
@@ -201,26 +268,45 @@ export function Founder({ t }: Screen) {
           done={() => setFactorKey((k) => k + 1)}
         />
       </section>
-      <section className="founder-section" aria-labelledby="founder-review">
+      <section
+        className="founder-section"
+        aria-labelledby="founder-review"
+        hidden={current !== "founder-review"}
+      >
         <h3 id="founder-review">{t("founderReview")}</h3>
         <Reports t={t} admin />
         <DiscoveryQueue t={t} />
         <EnergyReview t={t} />
         <Corrections t={t} />
+        {toOverview}
       </section>
-      <section className="founder-section" aria-labelledby="founder-content">
+      <section
+        className="founder-section"
+        aria-labelledby="founder-content"
+        hidden={current !== "founder-content"}
+      >
         <h3 id="founder-content">{t("founderContent")}</h3>
         {versions && <Studio t={t} versions={versions} ready={ready} />}
+        {toOverview}
       </section>
-      <section className="founder-section" aria-labelledby="founder-energy">
+      <section
+        className="founder-section"
+        aria-labelledby="founder-energy"
+        hidden={current !== "founder-energy"}
+      >
         <h3 id="founder-energy">{t("founderEnergy")}</h3>
         <CurrencyPolicy t={t} />
         <Designer t={t} />
         <UploadPolicy t={t} />
         <DiscoveryPolicy t={t} />
         <Participation t={t} />
+        {toOverview}
       </section>
-      <section className="founder-section" aria-labelledby="founder-members">
+      <section
+        className="founder-section"
+        aria-labelledby="founder-members"
+        hidden={current !== "founder-members"}
+      >
         <h3 id="founder-members">{t("members")}</h3>
         {unfinished && (
           <p>
@@ -230,73 +316,80 @@ export function Founder({ t }: Screen) {
           </p>
         )}
         <div className="founder-member-grid">
-          {members.map((m) => (
-            <div
-              key={m.profile_id}
-              id={"member-" + m.profile_id}
-              data-status={m.status}
-            >
-              {/* Labelled, because a display name can read like a status. */}
-              <dl className="dates">
-                <div>
-                  <dt>{t("display")}</dt>
-                  <dd>
-                    <bdi>{m.profiles?.display_name}</bdi>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t("username")}</dt>
-                  <dd>
-                    <bdi>{m.profiles?.username}</bdi>
-                  </dd>
-                </div>
-              </dl>
-              {m.applied_at && (
-                <p>
-                  {t(m.application_method)} ·{" "}
-                  {new Date(m.applied_at).toLocaleDateString()} · {t("terms")} v
-                  {m.accepted_version}
-                </p>
-              )}
-              {m.joining_reason && <blockquote>{m.joining_reason}</blockquote>}
-              <details>
-                <summary>{t("decisions")}</summary>
-                {history
-                  .filter((h) => h.entity === m.profile_id)
-                  .map((h) => (
-                    <p key={h.id}>
-                      {new Date(h.created_at).toLocaleDateString()} ·{" "}
-                      {t(h.old_value)} → {t(h.new_value)} {h.reason}
-                    </p>
-                  ))}
-              </details>
-              {m.role !== "founder" && (
-                <select
-                  aria-label={
-                    t("membershipStatus") +
-                    " · " +
-                    (m.profiles?.username || m.profiles?.display_name || "")
-                  }
-                  value={m.status}
-                  onChange={(e) =>
-                    act(
-                      sb.rpc("set_membership", {
-                        c: C,
-                        p: m.profile_id,
-                        s: e.target.value,
-                      }),
-                    )
-                  }
-                >
-                  {["pending", "active", "rejected", "suspended"].map((s) => (
-                    <option key={s} value={s}>
-                      {t(s)}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </div>
-          ))}
+          {[...members]
+            .sort(
+              (a, b) =>
+                Number(b.status === "pending") - Number(a.status === "pending"),
+            )
+            .map((m) => (
+              <div
+                key={m.profile_id}
+                id={"member-" + m.profile_id}
+                data-status={m.status}
+              >
+                {/* Labelled, because a display name can read like a status. */}
+                <dl className="dates">
+                  <div>
+                    <dt>{t("display")}</dt>
+                    <dd>
+                      <bdi>{m.profiles?.display_name}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t("username")}</dt>
+                    <dd>
+                      <bdi>{m.profiles?.username}</bdi>
+                    </dd>
+                  </div>
+                </dl>
+                {m.applied_at && (
+                  <p>
+                    {t(m.application_method)} ·{" "}
+                    {new Date(m.applied_at).toLocaleDateString()} · {t("terms")}{" "}
+                    v{m.accepted_version}
+                  </p>
+                )}
+                {m.joining_reason && (
+                  <blockquote>{m.joining_reason}</blockquote>
+                )}
+                <details>
+                  <summary>{t("decisions")}</summary>
+                  {history
+                    .filter((h) => h.entity === m.profile_id)
+                    .map((h) => (
+                      <p key={h.id}>
+                        {new Date(h.created_at).toLocaleDateString()} ·{" "}
+                        {t(h.old_value)} → {t(h.new_value)} {h.reason}
+                      </p>
+                    ))}
+                </details>
+                {m.role !== "founder" && (
+                  <select
+                    aria-label={
+                      t("membershipStatus") +
+                      " · " +
+                      (m.profiles?.username || m.profiles?.display_name || "")
+                    }
+                    value={m.status}
+                    onChange={(e) =>
+                      act(
+                        sb.rpc("set_membership", {
+                          c: C,
+                          p: m.profile_id,
+                          s: e.target.value,
+                        }),
+                      )
+                    }
+                  >
+                    {["pending", "active", "rejected", "suspended"].map((s) => (
+                      <option key={s} value={s}>
+                        {t(s)}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            ))}
         </div>
         <Recovery t={t} />
         <h4>{t("invites")}</h4>
@@ -367,6 +460,7 @@ export function Founder({ t }: Screen) {
               </button>
             </div>
           ))}
+        {toOverview}
       </section>
     </section>
   );

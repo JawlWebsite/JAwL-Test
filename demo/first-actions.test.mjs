@@ -83,6 +83,7 @@ test("the Founder publishes a first action from Studio and only then members see
   await expect(choices).not.toContainText(name);
 
   await identity.selectOption("noa");
+  await page.locator('.founder-jump a[href="#founder-energy"]').click();
   const editor = page.locator(".designer");
   await editor.locator(":scope > summary").click();
   await editor
@@ -90,9 +91,10 @@ test("the Founder publishes a first action from Studio and only then members see
     .selectOption("cycleTrip");
   await expect(editor.getByLabel("Action · en")).toHaveValue(name);
   await editor.getByRole("button", { name: "Calculate estimate" }).click();
-  await expect(editor.getByRole("status")).toContainText(
-    "10000000 J · 10000 jAwL",
-  );
+  await expect(editor.locator(".quote dd")).toHaveText([
+    "10,000,000 J",
+    "10,000 jAwL",
+  ]);
   await editor.getByRole("button", { name: "Publish", exact: true }).click();
   await expect(
     editor.getByRole("combobox", { name: "Action", exact: true }),
@@ -107,7 +109,8 @@ test("the Founder publishes a first action from Studio and only then members see
     .getByLabel(/petrol or diesel car, not a hybrid or electric one/)
     .check();
   await estimate.click();
-  await expect(
-    catalog.getByText("8000000 J · 8000 jAwL", { exact: true }),
-  ).toBeVisible();
+  await expect(catalog.locator(".quote dd")).toHaveText([
+    "8,000,000 J",
+    "8,000 jAwL",
+  ]);
 });

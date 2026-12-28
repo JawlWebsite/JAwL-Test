@@ -6,6 +6,9 @@ import type { Screen } from "../core/types";
 import { Dates } from "../member/Dates";
 import { ProofViewer } from "./ProofViewer";
 import { Evidence } from "./Reports";
+import { Pager } from "../core/Pager";
+import { figure } from "../core/number";
+import { mine, pageOf, readPage, useReveal, waiting } from "../founder/queues";
 
 type Policy = { version: number; enabled: boolean; daily_limit: number };
 type Original = {
@@ -160,6 +163,10 @@ export function Discoveries({
   const [path, view] = useState("");
   const [opened, history] = useState("");
   const [form, reset] = useState(0);
+  const panel = useReveal("", async (id) => {
+    const found = await pageOf(await mine("discoveries"), id, 20, false);
+    if (found !== undefined) go(found);
+  });
   useEffect(() => {
     let revision = 0;
     const load = async () => {
@@ -198,7 +205,7 @@ export function Discoveries({
   }, [page]);
   if (!rule?.enabled && !items.length && !failed && !error) return null;
   return (
-    <details className="discoveries">
+    <details ref={panel} className="discoveries">
       <summary>{t("discovery")}</summary>
       {!historyOnly && rule?.enabled && (
         <>
@@ -226,9 +233,9 @@ export function Discoveries({
                   <>
                     {t("approved")} ·{" "}
                     <bdi>
-                      {row.discovery_energy.joules} J ·{" "}
-                      {row.discovery_energy.points} {t("pointsName")} · v
-                      {row.discovery_energy.policy}
+                      {figure(row.discovery_energy.joules ?? "")} J ·{" "}
+                      {figure(row.discovery_energy.points ?? "")}{" "}
+                      {t("pointsName")} · v{row.discovery_energy.policy}
                     </bdi>
                   </>
                 ) : (
@@ -407,8 +414,15 @@ function PhotoDecision({ t, row }: Screen & { row: Original }) {
     </article>
   );
 }
+const queueSize = 20;
 export function DiscoveryQueue({ t }: Screen) {
   const [rows, list] = useState<Original[]>([]);
+  const [total, count] = useState(0);
+  const [page, go] = useState(0);
+  const panel = useReveal("photo-", async (id) => {
+    const found = await pageOf(waiting.photos, id, queueSize);
+    if (found !== undefined) go(found);
+  });
   const [failed, fail] = useState(false);
   const [open, expand] = useState(false);
   useEffect(() => {
@@ -417,22 +431,15 @@ export function DiscoveryQueue({ t }: Screen) {
     const load = async () => {
       const current = ++revision;
       try {
-        const result = await must(
-          sb
-            .from("discoveries")
-            .select(
-              "id,description,submitted_at,proof,share_guests,discovery_publications(),discovery_withdrawals()",
-            )
-            .eq("community_id", C)
-            .eq("share_members", true)
-            .is("discovery_publications", null)
-            .is("discovery_withdrawals", null)
-            .order("submitted_at", { ascending: true })
-            .order("id", { ascending: true })
-            .limit(20),
+        const result = await readPage<Original>(
+          waiting.photos("id,description,submitted_at,proof,share_guests"),
+          page * queueSize,
+          queueSize,
         );
         if (current === revision) {
-          list(result);
+          if (!result.rows.length && page) return go(0);
+          list(result.rows);
+          count(result.total);
           fail(false);
         }
       } catch {
@@ -448,9 +455,10 @@ export function DiscoveryQueue({ t }: Screen) {
       revision++;
       window.removeEventListener("reports-change", load);
     };
-  }, [open]);
+  }, [open, page]);
   return (
     <details
+      ref={panel}
       className="discoveryQueue"
       onToggle={(e) => expand(e.currentTarget.open)}
     >
@@ -462,9 +470,15 @@ export function DiscoveryQueue({ t }: Screen) {
       {failed ? (
         <p role="alert">{t("error")}</p>
       ) : (
-        <p>
-          {t("oldestDiscoveries")} · {rows.length}
-        </p>
+        <Pager
+          t={t}
+          page={page}
+          size={queueSize}
+          shown={rows.length}
+          total={total}
+          go={go}
+          oldestFirst
+        />
       )}
       {open &&
         rows.map((row) => <PhotoDecision key={row.id} row={row} t={t} />)}

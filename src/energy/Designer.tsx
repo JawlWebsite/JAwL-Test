@@ -18,7 +18,8 @@ import {
 } from "./Questions";
 import firstActions from "./catalog.json";
 import templates from "./templates.json";
-import { Evidence, reportSharing } from "./Reports";
+import { Amounts, Evidence, reportSharing } from "./Reports";
+import { figure } from "../core/number";
 import { useEffect, useRef, useState } from "react";
 import { C, must, sb } from "../api";
 import type { Copy, Language, Screen } from "../core/types";
@@ -256,10 +257,13 @@ function Quantity({
       : choices[unit] / choices[entry];
   const canonical = values[key];
   const display = (n: number) => Number((n * scale).toPrecision(15));
+  // A plain number of things needs no unit beside its name.
+  const shown = entry === "custom" ? alternate : entry === "count" ? "" : entry;
   return (
     <div>
       <label>
-        {name} · {entry === "custom" ? alternate : entry}
+        {name}
+        {shown && " · " + shown}
         <input
           type="number"
           required
@@ -291,38 +295,49 @@ function Quantity({
       <small>
         {t("fieldRange")} ·{" "}
         <bdi>
-          {display(integer ? Math.ceil(min) : min)}–{display(max)}{" "}
-          {entry === "custom" ? alternate : entry}
+          {[
+            figure(display(integer ? Math.ceil(min) : min)) +
+              "–" +
+              figure(display(max)),
+            shown,
+          ]
+            .filter(Boolean)
+            .join(" ")}
         </bdi>
         {integer && <> · {t("whole")}</>}
       </small>
       {(units[unit] || extra) && (
-        <label>
-          {t("entryUnit")} · {name}
-          <select
-            value={entry}
-            onChange={(e) => {
-              setTyped(undefined);
-              setEntry(e.target.value);
-            }}
-          >
-            {Object.keys(choices).map((u) => (
-              <option key={u}>{u}</option>
-            ))}
-            {extra && alternate && extra.factor > 0 && (
-              <option value="custom">{alternate}</option>
-            )}
-          </select>
-        </label>
-      )}
-      {entry !== unit && (
-        <small>
-          {t("formulaInput")} ·{" "}
-          <bdi dir="ltr">
-            {canonical ?? "—"} {unit}
-          </bdi>
-          {integer && <> · {t("whole")}</>}
-        </small>
+        <details className="entry-unit">
+          <summary>
+            {t("entryUnit")} · {entry === "custom" ? alternate : entry}
+          </summary>
+          <label>
+            {t("entryUnit")} · {name}
+            <select
+              value={entry}
+              onChange={(e) => {
+                setTyped(undefined);
+                setEntry(e.target.value);
+              }}
+            >
+              {Object.keys(choices).map((u) => (
+                <option key={u}>{u}</option>
+              ))}
+              {extra && alternate && extra.factor > 0 && (
+                <option value="custom">{alternate}</option>
+              )}
+            </select>
+          </label>
+          {entry !== unit && (
+            <small>
+              {t("formulaInput")} ·{" "}
+              <bdi dir="ltr">
+                {canonical ?? "—"} {unit}
+              </bdi>
+              {integer && <> · {t("whole")}</>}
+            </small>
+          )}
+        </details>
       )}
     </div>
   );
@@ -375,11 +390,7 @@ function QuoteResult({ t, quote }: Screen & { quote: Quote }) {
   return (
     <div ref={result} className="card quote" role="status">
       <strong>{t("quoteResult")}</strong>
-      <div className="quote-values">
-        <bdi dir="ltr">{quote.joules} J</bdi>
-        <span aria-hidden="true"> · </span>
-        <bdi>{quote.points} {t("pointsName")}</bdi>
-      </div>
+      <Amounts t={t} joules={quote.joules} points={quote.points} />
     </div>
   );
 }
@@ -1003,6 +1014,30 @@ export function Designer({ t }: Screen) {
   );
 }
 
+/** How the estimate is made, for whoever wants to check it. */
+function Calculation({ t, d }: Screen & { d: Definition }) {
+  const lang = t("languageCode") as Language;
+  return (
+    <details className="calculation">
+      <summary>{t("calculationDetails")}</summary>
+      <p>{d.assumptions}</p>
+      <SourceList t={t} data={d} />
+      <p>
+        {t("cap")} · {figure(d.cap)} ·{" "}
+        {t(d.rounding === "down" ? "floorPoint" : "nearestPoint")}
+      </p>
+      <Limits data={d} t={t} />
+      <p className="formulaSummary">
+        {t("expression")}
+        <br />
+        <bdi dir="ltr">
+          {describe(d.formula, [...d.fields, ...(d.coefficients ?? [])], lang)}
+        </bdi>
+      </p>
+    </details>
+  );
+}
+
 export function Estimates({
   t,
   primary = false,
@@ -1100,33 +1135,6 @@ export function Estimates({
         {action && (
           <>
             <Guidance guide={action.definition.guide} t={t} />
-            <p>{action.definition.assumptions}</p>
-            <SourceList t={t} data={action.definition} />
-            {action.definition.rewardPolicy && (
-              <p>
-                {t("cap")} · {action.definition.cap} ·{" "}
-                {t(
-                  action.definition.rounding === "down"
-                    ? "floorPoint"
-                    : "nearestPoint",
-                )}
-              </p>
-            )}
-            <Limits data={action.definition} t={t} />
-            <p className="formulaSummary">
-              {t("expression")}
-              <br />
-              <bdi dir="ltr">
-                {describe(
-                  action.definition.formula,
-                  [
-                    ...action.definition.fields,
-                    ...(action.definition.coefficients ?? []),
-                  ],
-                  t("languageCode") as Language,
-                )}
-              </bdi>
-            </p>
             <Inputs
               t={t}
               action={action}
@@ -1167,19 +1175,18 @@ export function Estimates({
             {missingAnswer(action.definition.questions, values) && (
               <p>{t("answerFirst")}</p>
             )}
+            {quote && <QuoteResult t={t} quote={quote} />}
+            <Calculation t={t} d={action.definition} />
             {quote && (
-              <>
-                <QuoteResult t={t} quote={quote} />
-                <Evidence
-                  t={t}
-                  photoChecks={action.definition.photoChecks}
-                  action={id}
-                  version={action.version}
-                  inputs={values}
-                  sharing={sharing}
-                  share={share}
-                />
-              </>
+              <Evidence
+                t={t}
+                photoChecks={action.definition.photoChecks}
+                action={id}
+                version={action.version}
+                inputs={values}
+                sharing={sharing}
+                share={share}
+              />
             )}
           </>
         )}

@@ -3,6 +3,9 @@ import { useEdited } from "../core/edited";
 import { C, must, sb } from "../api";
 import type { Screen } from "../core/types";
 import { ProofViewer } from "./ProofViewer";
+import { Pager } from "../core/Pager";
+import { figure } from "../core/number";
+import { pageOf, readPage, useReveal, waiting } from "../founder/queues";
 import { AssessmentList, type Entry } from "./Assessment";
 
 type Terms = {
@@ -99,7 +102,15 @@ function Decide({
             member,
             label,
             ...(approve
-              ? [energy + " J · " + expected_points + " " + t("pointsName") + " · v" + expected]
+              ? [
+                  figure(energy!) +
+                    " J · " +
+                    figure(expected_points) +
+                    " " +
+                    t("pointsName") +
+                    " · v" +
+                    expected,
+                ]
               : []),
             t("finalEnergy"),
           ].join("\n"),
@@ -198,7 +209,10 @@ function Decide({
                 <p>
                   {t("rewardTerms")} · v{rule.version} ·{" "}
                   {item.currency_rates &&
-                    item.currency_rates.rate + " J / " + t("pointsName") + " ·"}{" "}
+                    item.currency_rates.rate +
+                      " J / " +
+                      t("pointsName") +
+                      " ·"}{" "}
                   {t("cap")} {rule.cap}
                 </p>
               )}
@@ -276,6 +290,7 @@ function Decide({
   );
 }
 
+const queueSize = 10;
 export function EnergyReview({ t }: Screen) {
   const [rule, set] = useState<Terms>();
   const { edited, reset, onChange } = useEdited(rule?.version ?? 0);
@@ -287,6 +302,13 @@ export function EnergyReview({ t }: Screen) {
   const [receipt, setReceipt] = useState("");
   const [archive, history] = useState(false);
   const [page, go] = useState(0);
+  const [total, count] = useState(0);
+  const panel = useReveal("energy-", async (id) => {
+    const found = await pageOf(waiting.energy, id, queueSize);
+    if (found === undefined) return;
+    history(false);
+    go(found);
+  });
   useEffect(() => {
     if (!open) return;
     let generation = 0;
@@ -303,24 +325,18 @@ export function EnergyReview({ t }: Screen) {
             .order("version", { ascending: false })
             .limit(1),
         );
-        const query = sb
-          .from("discoveries")
-          .select(
-            "id,photo_key,proof,description,submitted_at,details,currency_rates(rate::text),memberships(profiles(display_name)),discovery_energy()",
-          )
-          .eq("community_id", C);
-        const items = await must(
-          (archive
-            ? query.not("discovery_energy", "is", null)
-            : query.is("discovery_energy", null)
-          )
-            .order("submitted_at", { ascending: true })
-            .order("id", { ascending: true })
-            .range(page * 10, page * 10 + 10),
+        const columns =
+          "id,photo_key,proof,description,submitted_at,details,currency_rates(rate::text),memberships(profiles(display_name))";
+        const items = await readPage<Item>(
+          (archive ? waiting.decided : waiting.energy)(columns),
+          page * queueSize,
+          queueSize,
         );
         if (current !== generation) return;
         set(terms[0]);
-        list(items);
+        if (!items.rows.length && page) return go(0);
+        list(items.rows);
+        count(items.total);
         fail(false);
       } catch {
         if (current === generation) {
@@ -338,6 +354,7 @@ export function EnergyReview({ t }: Screen) {
   }, [open, version, page, archive]);
   return (
     <details
+      ref={panel}
       className="energyReview"
       onToggle={(e) => expand(e.currentTarget.open)}
     >
@@ -424,7 +441,7 @@ export function EnergyReview({ t }: Screen) {
         </p>
       )}
       {open &&
-        rows.slice(0, 10).map((item) =>
+        rows.map((item) =>
           archive ? (
             <article key={item.id}>
               <p dir="auto">{item.description}</p>
@@ -440,11 +457,16 @@ export function EnergyReview({ t }: Screen) {
             />
           ),
         )}
-      {page > 0 && (
-        <button onClick={() => go(page - 1)}>{t("olderReports")}</button>
-      )}
-      {rows.length > 10 && (
-        <button onClick={() => go(page + 1)}>{t("newerReports")}</button>
+      {!failed && (
+        <Pager
+          t={t}
+          page={page}
+          size={queueSize}
+          shown={rows.length}
+          total={total}
+          go={go}
+          oldestFirst
+        />
       )}
     </details>
   );

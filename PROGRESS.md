@@ -2,6 +2,27 @@
 
 **Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0058 with all four Edge Functions deployed; see the current state below. The website is not deployed. PR review and live approval remain separate.
 
+## UX-prelaunch · based on 0f44397
+
+Branch `feature/ux-prelaunch`. The Founder's review of 2026-12-28 (six points, base 0f29754). Website only: no migration, Edge Function, dependency or published setting changed.
+
+| Point | State |
+|---|---|
+| 1 Guest screen | Already delivered by Guest-layout, approved and merged the same day. Not touched |
+| 2 Founder workspace | Done. One section at a time, daily work apart from settings. With the same synthetic load the overview on a 390 px phone is 2,567 px high instead of 12,151 |
+| 3 Pending counts | Done. `src/founder/queues.ts` holds one definition per queue for counts, lists and links |
+| 4 Reporting | Done. See CHANGELOG |
+| 4 Six approved actions | All six previewed and published on a local Supabase stack at 0060. On JAwL-Test one is published, by the Founder on 2026-12-28 (conventional dryer, v1), identical to src/energy/catalog.json. Five wait. Publishing needs the Founder's own signed-in session and separate approval, see docs/DECISIONS.md |
+| 5 Mobile | Done in Chromium at 320, 390 and 1365 px |
+
+Queue counts were checked on a local Supabase stack at 0060 with real Auth and PostgREST: 30 reports, 42 photos, 27 energy decisions, 24 replies and 23 proposals. The earlier client showed 20, 30, 20, 17 and 20. Every record was reachable, and the first and last of each queue opened at 320 px in English and at 390 and 1365 px in Hebrew.
+
+Checks on this revision: `npm test` 33 of 33, browser 52 of 52, demo 28 of 28, type check, build and PWA pass. The SQL suites were not run again, because nothing in supabase/ changed. New browser tests cover more than 20 waiting records, a failed queue, sections with unsaved edits and the keyboard, and an unsupported photo.
+
+Not tested on JAwL-Test: everything in this section. The website on the Founder's computer needs only `git pull`. No migration is waiting.
+
+HEIC stays unsupported by decision. There is no compatibility evidence that it is needed.
+
 ## Notification bell and live tests, 2026-12-28
 
 Approved by the Founder and built in `src/member/Bell.tsx`, with small edits in App, Home and Safety. Website only, no migration. The bell shows the unread count on every tab and opens the list. Notices refresh every minute while the page is in view and on returning to it. A failed automatic refresh stays silent and the next one tries again. Checks, mocked and local: `npm test` 31/31, build, PWA check, Chromium 47/47, demo 28/28, no overflow at 320, 390 and 1280 px. Not yet tried by the Founder on JAwL-Test.

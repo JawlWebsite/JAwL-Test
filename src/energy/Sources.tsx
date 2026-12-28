@@ -1,5 +1,6 @@
 import type { Copy, Language, Screen } from "../core/types";
 import type { Expression } from "./expression";
+import { figure } from "../core/number";
 
 type Coefficient = {
   key: string;
@@ -149,7 +150,7 @@ export function SourceList({ t, data }: Screen & { data: Sources }) {
         <p key={c.key}>
           <strong>{c.label[lang]}</strong> ·{" "}
           <bdi>
-            {c.value} {c.unit}
+            {figure(c.value)} {c.unit}
           </bdi>
           <br />
           <bdi>{c.source}</bdi>

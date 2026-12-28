@@ -3,6 +3,11 @@ import { C, must, sb } from "../api";
 
 const bucket = "jawl-proof";
 
+/** Whether a file can be used at all, before it is decoded. */
+export const acceptsPhoto = (file: File) =>
+  file.size <= 12000000 &&
+  ["image/jpeg", "image/png", "image/webp"].includes(file.type);
+
 /** Decode the picture and draw it again, no larger than `side` pixels. */
 export async function redraw(
   file: File,
@@ -10,11 +15,7 @@ export async function redraw(
   type: "image/jpeg" | "image/png",
   limit: number,
 ) {
-  if (
-    file.size > 12000000 ||
-    !["image/jpeg", "image/png", "image/webp"].includes(file.type)
-  )
-    throw Error("photoInput");
+  if (!acceptsPhoto(file)) throw Error("photoInput");
   const bitmap = await createImageBitmap(file);
   try {
     const ratio = Math.min(1, side / Math.max(bitmap.width, bitmap.height));

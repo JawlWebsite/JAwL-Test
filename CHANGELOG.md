@@ -1,5 +1,15 @@
 # JAwL development history
 
+## 2026-12-28 · Pre-launch usability
+
+- The Founder's overview counts everything that waits. Before, each queue stopped at 20 records, and clarification replies were found only among the first 20 discoveries. Older records are reached with "Show more" and with pages in the photo queue. A link opens its record on any page of the list.
+- The Founder workspace shows one section at a time: daily management (overview, reviews, members) and advanced settings (content, catalog and policies). Unsaved edits stay when moving between them, and Studio returns to its section after saving. On a phone a button always leads back to the overview.
+- A member's history opens the record of a notice on any page.
+- The estimate shows the action, the quantity, the result and the photo first. Sources, assumptions, limits and the formula are in one closed part, and so is the choice of entry unit. Saved energy in J and the reward in points each have their own name.
+- Amounts in reports are written in groups, 19,440,000. The text of the number is formatted, so no digit is rounded.
+- A photo of an unsupported type or size is refused when it is chosen, not after submission.
+- The six tabs keep whole words on a 320 px phone.
+
 ## 2026-12-28 · First screen for guests
 
 - On a phone the logo and language share the top row, then come Log in and Register, then the Spiral. Pressing one of them opens its form in place without scrolling, and pressing it again closes it. Password recovery appears once a form is open.

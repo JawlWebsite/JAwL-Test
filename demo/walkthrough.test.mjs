@@ -106,7 +106,12 @@ async function session(t, role) {
   await page.locator("aside select").selectOption(role);
   return page;
 }
+const sections = { ".designer": "energy", ".energyReview": "review" };
 async function open(page, selector) {
+  if (sections[selector])
+    await page
+      .locator(`.founder-jump a[href="#founder-${sections[selector]}"]`)
+      .click();
   const pane = page.locator(selector);
   if (!(await pane.evaluate((element) => element.open)))
     await pane.locator(":scope > summary").click();
@@ -141,9 +146,10 @@ for (const role of ["noa", "yael"]) {
         .selectOption("a1000000-0000-4000-8000-000000000001");
       await pane.getByLabel("Hours of use · h", { exact: true }).fill("1");
       await pane.getByRole("button", { name: "Calculate estimate" }).click();
-      await expect(
-        pane.getByText("36000 J · 36 jAwL", { exact: true }),
-      ).toBeVisible();
+      await expect(pane.locator(".quote dd")).toHaveText([
+        "36,000 J",
+        "36 jAwL",
+      ]);
       await page.locator(".locale").click();
       await expect(
         page.getByText("תוצאת האומדן", { exact: true }),
@@ -158,9 +164,10 @@ test("Founder previews the saved multi-variable action in the actual editor", as
     .getByLabel("Action", { exact: true })
     .selectOption(laundry.action_id);
   await editor.getByRole("button", { name: "Calculate estimate" }).click();
-  await expect(editor.getByRole("status")).toContainText(
-    "10080000 J · 10080 jAwL",
-  );
+  await expect(editor.locator(".quote dd")).toHaveText([
+    "10,080,000 J",
+    "10,080 jAwL",
+  ]);
 });
 test("member enters valid quantities for the same saved action", async (t) => {
   const page = await session(t, "yael");
@@ -174,12 +181,13 @@ test("member enters valid quantities for the same saved action", async (t) => {
   await page
     .getByLabel("Action", { exact: true })
     .selectOption(laundry.action_id);
-  await page.getByLabel("Cycles · count").fill("2");
+  await page.getByLabel("Cycles").fill("2");
   await page.getByLabel("Power · kWh", { exact: true }).fill("1.4");
   await page.getByRole("button", { name: "Calculate estimate" }).click();
-  await expect(
-    page.getByText("10080000 J · 10080 jAwL", { exact: true }),
-  ).toBeVisible();
+  await expect(page.locator(".catalog-estimate .quote dd")).toHaveText([
+    "10,080,000 J",
+    "10,080 jAwL",
+  ]);
 });
 test("selected guided step stays legible with keyboard focus in both themes", async (t) => {
   const page = await session(t, "noa");

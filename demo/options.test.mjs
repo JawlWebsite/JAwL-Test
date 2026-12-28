@@ -55,6 +55,8 @@ test("the Founder renames the points, moves the menu and uploads a logo without 
   await as("noa");
   await expect(page.locator(".founder-workspace")).toBeVisible();
   assert.equal(await above(), false);
+  const settings = page.locator('.founder-jump a[href="#founder-content"]');
+  await settings.click();
   const studio = page.locator(".studio");
   await studio.getByLabel("Name of the points").fill("5 Leaves ");
   await studio.getByLabel("Main menu on a computer").selectOption("menuTop");
@@ -97,6 +99,7 @@ test("the Founder renames the points, moves the menu and uploads a logo without 
 
   // The default returns with one button.
   await as("noa");
+  await settings.click();
   await studio.getByRole("button", { name: "Reset branding" }).click();
   await studio.getByRole("button", { name: "Publish", exact: true }).click();
   await expect(page.locator("main > .brand .coin")).toBeVisible();

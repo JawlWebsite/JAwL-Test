@@ -250,7 +250,12 @@ test("Founder sees nothing but the code until it is accepted", async ({
   await expect(code).toHaveCount(0);
 });
 
-async function founder(page: Page) {
+type Section = "overview" | "review" | "members" | "content" | "energy";
+/** The Founder workspace shows one section at a time. */
+async function section(page: Page, name: Section) {
+  await page.locator(`.founder-jump a[href="#founder-${name}"]`).click();
+}
+async function founder(page: Page, first?: Section) {
   await page.addInitScript(() => {
     localStorage.setItem(
       "sb-127-auth-token",
@@ -314,15 +319,17 @@ async function founder(page: Page) {
   page.on("dialog", (d) => d.accept());
   await page.goto("/");
   await page.locator(".locale").click();
+  if (first) await section(page, first);
   return () => versions.find((v) => v.state === "published")?.data;
 }
 test("founder saves, resumes and publishes a branded draft", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "members");
   await expect(
     page.getByText("Of these, older than 30 days", { exact: false }),
   ).toContainText("· 1");
+  await section(page, "content");
   await page.getByText("What can I change without code?").click();
   await expect(page.getByText(/New calculation operators/)).toBeVisible();
   await page.getByLabel("Application name").fill("Garden");
@@ -343,7 +350,7 @@ test("founder saves, resumes and publishes a branded draft", async ({
 test("founder compares settings and confirms an audited restore", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "content");
   const studio = page.locator(".studio");
   const review = studio.locator(".changes");
   const name = studio.getByLabel("Application name");
@@ -395,7 +402,7 @@ test("founder compares settings and confirms an audited restore", async ({
 test("concurrent version conflict keeps edits for export and stops stale publication", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "content");
   const studio = page.locator(".studio");
   await page.route("**/rpc/publish_config", (r) =>
     r.fulfill({
@@ -422,7 +429,7 @@ test("bilingual content reaches guests with working internal links and plain tex
   page,
   browser,
 }) => {
-  const published = await founder(page);
+  const published = await founder(page, "content");
   const studio = page.locator(".studio");
   const preview = studio.locator(".preview");
   await studio.getByText("Bilingual content", { exact: true }).click();
@@ -524,7 +531,7 @@ test("bilingual content reaches guests with working internal links and plain tex
 test("founder builds two input formula and publishes after preview", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "energy");
   const rows: any[] = [];
   await page.route("**/rest/v1/action_versions?*", (r) =>
     r.fulfill({ json: rows }),
@@ -562,12 +569,12 @@ test("founder builds two input formula and publishes after preview", async ({
   await editor.getByLabel("Maximum").nth(1).fill("1000");
   await editor.getByRole("combobox", { name: "Unit" }).nth(1).selectOption("J");
   await editor.getByLabel("Energy formula in joules").nth(2).selectOption("x2");
-  await editor.getByLabel("Quantity · count").fill("2");
+  await editor.getByLabel("Quantity", { exact: true }).fill("2");
   await editor.getByLabel("Joules · J").fill("1000");
   const publish = editor.getByText("Publish", { exact: true });
   await expect(publish).toBeDisabled();
   await editor.getByText("Calculate estimate").click();
-  await expect(editor.getByRole("status")).toContainText("2000 J");
+  await expect(editor.getByRole("status")).toContainText("2,000 J");
   await publish.click();
   await page.getByRole("button", { name: "Report", exact: true }).click();
   if (!await page.locator(".catalog-estimate").evaluate(element => element.open)) await page.getByText("Energy savings estimate").click();
@@ -655,7 +662,7 @@ async function gallery(page: Page) {
 test("founder previews and publishes bilingual tabs and gallery, then restores Wallet", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "content");
   await gallery(page);
   const studio = page.locator(".studio");
   const nav = page.locator(".app-menu > nav.tabs");
@@ -709,6 +716,7 @@ test("founder previews and publishes bilingual tabs and gallery, then restores W
     page.getByRole("button", { name: /Create recovery codes/ }),
   ).toBeVisible();
   await page.getByRole("button", {name:"Founder workspace"}).click();
+  await section(page, "content");
   await edit.click();
   await group("Wallet").getByRole("checkbox").check();
   await publish.click();
@@ -850,7 +858,7 @@ test("appearance presets maintain text contrast and publish on mobile", async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "light" });
-  await founder(page);
+  await founder(page, "content");
   const studio = page.locator(".studio");
   const preview = studio.locator(".preview");
   const select = (name: string, value: string) =>
@@ -918,7 +926,7 @@ test("appearance presets maintain text contrast and publish on mobile", async ({
 test("a template becomes a new action and coefficient edits require a fresh preview", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "energy");
   const editor = page.locator(".designer");
   await editor.locator(":scope > summary").click();
   const template = editor.getByRole("combobox", {
@@ -969,9 +977,10 @@ test("a template becomes a new action and coefficient edits require a fresh prev
   const calculate = editor.getByRole("button", { name: "Calculate estimate" });
   const publish = editor.getByRole("button", { name: "Publish", exact: true });
   await calculate.click();
-  await expect(editor.getByRole("status")).toContainText(
-    "5040000 J · 5040 jAwL",
-  );
+  await expect(editor.locator(".quote dd")).toHaveText([
+    "5,040,000 J",
+    "5,040 jAwL",
+  ]);
   await publish.click();
   await expect(
     editor.getByRole("combobox", { name: "Action", exact: true }),
@@ -983,9 +992,10 @@ test("a template becomes a new action and coefficient edits require a fresh prev
   await editor.getByLabel("Reward rounding").selectOption("down");
   await expect(publish).toBeDisabled();
   await calculate.click();
-  await expect(editor.getByRole("status")).toContainText(
-    "4000000 J · 4000 jAwL",
-  );
+  await expect(editor.locator(".quote dd")).toHaveText([
+    "4,000,000 J",
+    "4,000 jAwL",
+  ]);
   await publish.click();
   await expect.poll(() => versions.length).toBe(2);
   expect(versions[0].action_id).toBe(versions[1].action_id);
@@ -1020,7 +1030,7 @@ test("a template becomes a new action and coefficient edits require a fresh prev
 test("founder publishes report questions and reviews private responses with a proof upload", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "energy");
   const catalog: any[] = [];
   const reports: any[] = [];
   await page.route("**/rpc/report_matches", (r) =>
@@ -1180,9 +1190,10 @@ test("founder publishes report questions and reviews private responses with a pr
   await expect(calculator.locator(".guidance")).toContainText(
     "Show the drying rack",
   );
-  await expect(calculator.getByLabel("Cycles avoided · count")).toHaveValue(
+  await expect(calculator.getByLabel("Cycles avoided", { exact: true })).toHaveValue(
     "2",
   );
+  await calculator.locator(".entry-unit > summary").click();
   await calculator
     .getByLabel("Entry unit · Cycles avoided")
     .selectOption({ label: "Pair" });
@@ -1192,7 +1203,7 @@ test("founder publishes report questions and reviews private responses with a pr
   await expect(calculator.locator(".sources")).toContainText(
     "Lab protocol 2025",
   );
-  await expect(calculator.locator(".sources")).toContainText("5040000 J/cycle");
+  await expect(calculator.locator(".sources")).toContainText("5,040,000 J/cycle");
   await calculator.getByLabel("Detail").fill("Private answer");
   await expect(
     calculator.getByRole("button", { name: "Calculate estimate" }),
@@ -1229,6 +1240,7 @@ test("founder publishes report questions and reviews private responses with a pr
     calculator.getByText("Submitted for review", { exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Founder workspace" }).click();
+  await section(page, "review");
   const queue = page
     .locator("details")
     .filter({ has: page.locator("summary", { hasText: "Review queue · 1" }) });
@@ -1250,7 +1262,7 @@ test("founder publishes report questions and reviews private responses with a pr
   );
   await expect(queue.locator(".questions")).toContainText("Private answer");
   await expect(queue.locator(".rewardLimits")).toContainText(
-    "Weekly jAwL limit · 12000",
+    "Weekly jAwL limit · 12,000",
   );
   const jpeg = await page.evaluate(
     () =>
@@ -1331,7 +1343,7 @@ test("consent follows reading order and unavailable login methods stay hidden", 
 test("unconfigured email and Google are off for a new community", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "content");
   const studio = page.locator(".studio");
   await studio.getByText("Registration mode", { exact: true }).click();
   for (const name of ["Email", "Continue with Google"]) {
@@ -1348,12 +1360,14 @@ test("unconfigured email and Google are off for a new community", async ({
 test("duration and power entry units preserve the formula quantities", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "energy");
   const editor = page.locator(".designer");
   await editor.locator(":scope > summary").click();
   await editor
     .getByRole("combobox", { name: "New action from template" })
     .selectOption("powerHours");
+  for (const units of await editor.locator(".entry-unit > summary").all())
+    await units.click();
   const duration = editor.getByLabel("Entry unit · Duration");
   await duration.selectOption("min");
   await expect(editor.getByLabel("Duration · min")).toHaveValue("120");
@@ -1370,9 +1384,9 @@ test("duration and power entry units preserve the formula quantities", async ({
     return r.fulfill({ json: { joules: "405000", points: "405" } });
   });
   await editor.getByRole("button", { name: "Calculate estimate" }).click();
-  await expect(editor.getByRole("status")).toContainText("405000 J");
+  await expect(editor.getByRole("status")).toContainText("405,000 J");
   await duration.selectOption("min");
-  await expect(editor.getByRole("status")).toContainText("405000 J");
+  await expect(editor.getByRole("status")).toContainText("405,000 J");
   await editor.getByLabel("Duration · min").fill("");
   await expect(
     editor.getByRole("button", { name: "Publish", exact: true }),
@@ -1382,7 +1396,7 @@ test("duration and power entry units preserve the formula quantities", async ({
 test("Founder confirms an exact one-time debit and retains the receipt", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "review");
   const region = page.locator(".corrections");
   await page.route("**/rpc/reward_history", (r) =>
     r.fulfill({
@@ -1762,7 +1776,7 @@ test("Spiral discovery separates pending energy from zero and updates the same p
 test("Founder enables discovery and a description plus photo suffices without a catalog", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "energy");
   let policy: any;
   let original: any;
   let uploads = 0;
@@ -1895,7 +1909,7 @@ test("Founder enables discovery and a description plus photo suffices without a 
 test("Founder must inspect a discovery before approving photo alone", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "review");
   let approved = false;
   const jpeg = await page.evaluate(
     () =>
@@ -1957,7 +1971,7 @@ test("Founder must inspect a discovery before approving photo alone", async ({
 test("community estimates and requests use a pending photo and never issue rewards", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "energy");
   await gallery(page);
   let rule: any;
   const entries: any[] = [];
@@ -2078,7 +2092,7 @@ test("community estimates and requests use a pending photo and never issue rewar
 test("Founder combines estimates, revises the calculation and confirms exact credit", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "review");
   let terms: any;
   let decision: any;
   const jpeg = await page.evaluate(
@@ -2216,7 +2230,7 @@ test("Founder combines estimates, revises the calculation and confirms exact cre
   page.on("dialog", (d) => dialogs.push(d.message()));
   await review.getByText("Review and confirm decision").click();
   await expect(review.locator("article")).toHaveCount(0);
-  expect(dialogs.join(" ")).toContain("2750 J · 2.750 jAwL");
+  expect(dialogs.join(" ")).toContain("2,750 J · 2.75 jAwL");
   expect(decision).toEqual({
     decision: "approved",
     energy: "2750",
@@ -2231,14 +2245,14 @@ test("Founder combines estimates, revises the calculation and confirms exact cre
   await page.getByRole("button", { name: "Report", exact: true }).click();
   await page.locator(".discoveries > summary").click();
   await expect(page.locator(".discoveries article")).toContainText(
-    "2750 J · 2.750 jAwL",
+    "2,750 J · 2.75 jAwL",
   );
 });
 
 test("discovery promotion keeps private notes out of the draft and requires an exact preview", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "energy");
   const editor = page.locator(".designer");
   const discovery = "42000000-0000-0000-0000-000000000005";
   await page.route("**/rest/v1/discovery_energy?*", (r) => {
@@ -2289,7 +2303,7 @@ test("discovery promotion keeps private notes out of the draft and requires an e
   const preview = editor.getByRole("button", { name: "Calculate estimate" });
   const save = editor.getByRole("button", { name: "Save draft", exact: true });
   await preview.click();
-  await expect(editor.getByRole("status")).toContainText("5039999 J");
+  await expect(editor.getByRole("status")).toContainText("5,039,999 J");
   await expect(save).toBeDisabled();
   match = true;
   await preview.click();
@@ -2308,7 +2322,7 @@ test("discovery promotion keeps private notes out of the draft and requires an e
 test("Founder changes the shared photo quota with the current version", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "energy");
   await page.route("**/rest/v1/upload_limits?*", (r) =>
     r.fulfill({ json: [{ version: 3, daily: 17 }] }),
   );
@@ -2331,7 +2345,7 @@ test("Founder changes the shared photo quota with the current version", async ({
 test("Founder adds a conditional result, changes the threshold and previews again", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "energy");
   const editor = page.locator(".designer");
   await editor.locator(":scope > summary").click();
   await editor
@@ -2371,7 +2385,10 @@ test("Founder adds a conditional result, changes the threshold and previews agai
   await expect(publish).toBeDisabled();
   await expect(editor.locator(".formulaSummary")).toContainText("≥ 2 then");
   await preview.click();
-  await expect(editor.getByRole("status")).toContainText("0 J · 0 jAwL");
+  await expect(editor.locator(".quote dd")).toHaveText([
+    "0 J",
+    "0 jAwL",
+  ]);
   await operator.selectOption("if_gt");
   await expect(publish).toBeDisabled();
   await expect(editor.locator(".formulaSummary")).toContainText("> 2 then");
@@ -2381,7 +2398,7 @@ test("Founder adds a conditional result, changes the threshold and previews agai
 test("Designer explains incompatible units and missing conversions", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "energy");
   const editor = page.locator(".designer");
   await editor.locator(":scope > summary").click();
   await editor
@@ -2409,7 +2426,7 @@ test("Designer explains incompatible units and missing conversions", async ({
 test("Catalog policies preview and save independently before explicit action binding", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "energy");
   const editor = page.locator(".designer"),
     policy = editor.locator(".catalogRewards");
   const terms = {
@@ -2471,7 +2488,10 @@ test("Catalog policies preview and save independently before explicit action bin
   await expect(actionTerms.getByLabel("Reward rounding")).toBeDisabled();
   await policy.locator("summary").click();
   await editor.getByText("Calculate estimate", { exact: true }).click();
-  await expect(editor.getByRole("status")).toContainText("5040000 J · 2 jAwL");
+  await expect(editor.locator(".quote dd")).toHaveText([
+    "5,040,000 J",
+    "2 jAwL",
+  ]);
   await editor.getByText(/Use individual action terms/).click();
   await expect(
     editor.getByRole("button", { name: "Publish", exact: true }),
@@ -2483,7 +2503,7 @@ test("Catalog policies preview and save independently before explicit action bin
 test("Currency Policy previews, confirms and reloads global versions in both languages", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "energy");
   const rows = [{ version: 1, rate: 1000, created_at: "2026-12-19T00:00:00Z" }];
   await page.route("**/rest/v1/currency_rates?*", (r) =>
     r.fulfill({ json: rows }),
@@ -2524,7 +2544,7 @@ test("Currency Policy previews, confirms and reloads global versions in both lan
 test("Studio schedules only the previewed saved draft and cancels in Hebrew", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "content");
   const studio = page.locator(".studio"),
     panel = studio.locator(".schedule");
   let history: any[] = [];
@@ -2569,7 +2589,7 @@ test("Founder can switch between guided and advanced editing without losing inpu
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  await founder(page);
+  await founder(page, "energy");
   await page.route("**/rpc/preview_action", (route) =>
     route.fulfill({
       json: { joules: "5040000", points: "5040", boundary: "electricity" },
@@ -2587,9 +2607,10 @@ test("Founder can switch between guided and advanced editing without losing inpu
   ).toHaveAttribute("aria-current", "step");
   await editor.getByRole("button", { name: "Next step" }).click();
   await editor.getByRole("button", { name: "Calculate estimate" }).click();
-  await expect(editor.getByRole("status")).toContainText(
-    "5040000 J · 5040 jAwL",
-  );
+  await expect(editor.locator(".quote dd")).toHaveText([
+    "5,040,000 J",
+    "5,040 jAwL",
+  ]);
   await page.locator(".locale").click();
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(
@@ -2599,7 +2620,7 @@ test("Founder can switch between guided and advanced editing without losing inpu
   await expect(
     editor.getByRole("button", { name: "חישוב אומדן", exact: true }),
   ).toBeVisible();
-  await expect(editor.getByRole("status")).toContainText("5040000 J");
+  await expect(editor.getByRole("status")).toContainText("5,040,000 J");
 });
 
 test("a notice links to a record only on an exact match and skips hidden tabs", async ({
@@ -2749,7 +2770,7 @@ test("the reminder leads to the codes and ends once they exist", async ({
 test("the Founder checks a typed code and must say how the member was identified", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "members");
   let approved = false;
   await page.route("**/rpc/read_recovery", (r) =>
     r.fulfill({
@@ -2857,4 +2878,181 @@ test("the bell shows new notices without a reload and opens the list", async ({
     document.dispatchEvent(new Event("visibilitychange")),
   );
   await expect(bell).toHaveAccessibleName("Unread notices: 0");
+});
+
+/** Answers like PostgREST: filters by id, then order, range and the exact count. */
+async function queue(page: Page, table: string, all: any[]) {
+  await page.route(`**/rest/v1/${table}?*`, (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    let rows = all;
+    const older = query.get("or")?.match(/submitted_at\.(lt|gt)\."([^"]+)"/);
+    if (query.has("id")) rows = rows.filter((r) => "eq." + r.id === query.get("id"));
+    if (query.get("share_members") === "eq.true")
+      rows = rows.filter((r) => r.share_members);
+    if (older)
+      rows = rows.filter((r) =>
+        older[1] === "lt" ? r.submitted_at < older[2] : r.submitted_at > older[2],
+      );
+    if (query.get("order")?.startsWith("submitted_at.desc"))
+      rows = [...rows].reverse();
+    const from = Number(query.get("offset") ?? 0);
+    const part = rows.slice(from, from + Number(query.get("limit") ?? 1000));
+    return route.fulfill({
+      json: part,
+      headers: {
+        "content-range": `${part.length ? `${from}-${from + part.length - 1}` : "*"}/${rows.length}`,
+        "access-control-expose-headers": "content-range",
+      },
+    });
+  });
+}
+
+test("Founder counts cover more than 20 waiting records and each one opens", async ({
+  page,
+}) => {
+  const at = (i: number) => new Date(Date.UTC(2026, 10, i)).toISOString();
+  const id = (n: number, i: number) =>
+    `${n}0000000-0000-4000-8000-${String(i).padStart(12, "0")}`;
+  const rows = (n: number, count: number, row: (i: number) => object) =>
+    Array.from({ length: count }, (_, i) => ({
+      id: id(n, i + 1),
+      submitted_at: at(i + 1),
+      ...row(i + 1),
+    }));
+  const definition = {
+    name: { en: "Drying", he: "ייבוש" },
+    fields: [],
+    formula: 1,
+    rate: 1000,
+    cap: 20000,
+    assumptions: "",
+  };
+  const discoveries = rows(2, 45, (i) => ({
+    description: "Discovery " + i,
+    photo_key: id(3, i),
+    details: {},
+    proof: "proof",
+    share_members: true,
+    share_guests: false,
+    memberships: { profiles: { display_name: "Dana" } },
+    energy_assessments: [
+      { assessment_answers: { answer: "Answer " + i, created_at: at(i) } },
+    ],
+  }));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await founder(page);
+  await queue(
+    page,
+    "reports",
+    rows(1, 60, (i) => ({
+      description: "Report " + i,
+      status: "pending",
+      version: 1,
+      inputs: {},
+      share_members: i % 2 === 0,
+      estimate: { joules: "19440000", points: "19440.000" },
+      profiles: { display_name: "Dana" },
+      action_versions: { definition },
+    })),
+  );
+  await queue(page, "discoveries", discoveries);
+  await page.reload();
+  const card = (key: string) => page.locator(`[data-queue="${key}"]`);
+  for (const [key, count] of [
+    ["pendingReports", "60"],
+    ["pendingPhotos", "75"],
+    ["pendingEnergy", "45"],
+    ["clarificationReplies", "45"],
+  ])
+    await expect(card(key).locator("h4 b")).toHaveText(count);
+
+  // The oldest report is on the last page of the review list, newest first.
+  await card("pendingReports").getByRole("link", { name: "Report 1" }).click();
+  const report = page.locator("#report-" + id(1, 1));
+  await expect(report).toBeInViewport();
+  await expect(report).toContainText("19,440,000 J");
+  await expect(page.locator("#founder-overview")).toBeHidden();
+  await expect(page.locator(".report-queue > .row")).toContainText("49–60 / 60");
+  // The browser's back button and the link both return to the overview.
+  await page.goBack();
+  await expect(card("pendingReports")).toBeVisible();
+
+  // Later records are added on request and open on their own page.
+  const energy = card("pendingEnergy");
+  await energy.getByRole("button", { name: "Show more" }).click();
+  await energy.getByRole("link", { name: "Discovery 22", exact: true }).click();
+  const item = page.locator("#energy-" + id(2, 22));
+  await expect(item).toBeInViewport();
+  await expect(page.locator(".energyReview > .row")).toContainText("21–30 / 45");
+  await page.locator(".to-overview:visible").click();
+  await expect(energy).toBeInViewport();
+
+  const photos = card("pendingPhotos");
+  await photos.getByRole("button", { name: "Show more" }).click();
+  await photos.getByRole("link", { name: "Discovery 14", exact: true }).click();
+  await expect(page.locator("#photo-" + id(2, 14))).toBeInViewport();
+  await page.locator(".discoveryQueue > .row button").click();
+  await expect(page.locator(".discoveryQueue > .row")).toContainText(
+    "21–40 / 45",
+  );
+});
+
+test("a failed queue shows no count and keeps the others", async ({ page }) => {
+  await founder(page);
+  await page.route("**/rest/v1/proposals?*", (r) =>
+    r.fulfill({ status: 500, json: {} }),
+  );
+  await page.reload();
+  const card = (key: string) =>
+    page.locator(`[data-queue="${key}"] h4 b`);
+  await expect(card("pendingProposals")).toHaveText("–");
+  await expect(card("pendingReports")).toHaveText("0");
+  await expect(page.locator(".operations [role=alert]")).toBeVisible();
+});
+
+test("Founder sections keep unsaved edits and work from the keyboard", async ({
+  page,
+}) => {
+  await founder(page, "content");
+  const name = page.locator(".studio").getByLabel("Application name");
+  await name.fill("Unsaved");
+  const review = page.locator('.founder-jump a[href="#founder-review"]');
+  await review.focus();
+  await page.keyboard.press("Enter");
+  await expect(review).toHaveAttribute("aria-current", "true");
+  await expect(page.locator(".report-queue")).toBeVisible();
+  await expect(name).toBeHidden();
+  await section(page, "content");
+  await expect(name).toHaveValue("Unsaved");
+});
+
+test("an unusable photo is explained as soon as it is chosen", async ({
+  page,
+}) => {
+  await founder(page);
+  await page.route("**/rest/v1/discovery_policies?*", (r) =>
+    r.fulfill({ json: [{ version: 1, enabled: true, daily_limit: 5 }] }),
+  );
+  await page.reload();
+  await page.getByRole("button", { name: "Report", exact: true }).click();
+  const form = page.locator(".report-secondary .discoveries");
+  await form.locator(":scope > summary").click();
+  await form.locator("textarea").fill("Laundry");
+  const file = form.locator("input[type=file]");
+  const send = form.getByRole("button", { name: "Submit for review" });
+  await file.setInputFiles({
+    name: "IMG_1.heic",
+    mimeType: "image/heic",
+    buffer: Buffer.from("x"),
+  });
+  await expect(form.getByRole("alert")).toContainText("JPEG, PNG or WebP");
+  await expect(file).toHaveValue("");
+  await expect(send).toBeDisabled();
+  await file.setInputFiles({
+    name: "a.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("x"),
+  });
+  await expect(form.getByRole("alert")).toHaveCount(0);
+  await expect(send).toBeEnabled();
 });
