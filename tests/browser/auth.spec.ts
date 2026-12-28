@@ -637,7 +637,7 @@ async function gallery(page: Page) {
         members: 3,
         actions: 1,
         issued: "2",
-        energy: { electricity: "2000" },
+        energy: { electricity: "2000", fuel: "500" },
       },
     }),
   );
@@ -765,7 +765,11 @@ test("guest gallery supports grid and anonymous photo dialog", async ({
   await gallery(page);
   await page.goto("/");
   await page.locator(".locale").click();
-  await expect(page.locator(".metrics")).toContainText("2000 J");
+  const energy = page.locator(".metrics span").last();
+  await expect(energy).toHaveText("2500joules");
+  await page.locator(".locale").click();
+  await expect(energy).toHaveText("2500ג׳אול");
+  await page.locator(".locale").click();
   await page.getByRole("button", { name: "Grid", exact: true }).click();
   await page.getByRole("button", { name: "Shared photo 1" }).click();
   await expect(page.getByRole("dialog").locator("img")).toBeVisible();

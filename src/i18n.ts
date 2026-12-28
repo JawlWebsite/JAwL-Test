@@ -522,6 +522,7 @@ const rows = {
   newAction: ["פעולה חדשה", "New action"],
   assumptions: ["הנחות ומקורות", "Assumptions and sources"],
   boundary: ["גבול החשבונאות", "Accounting boundary"],
+  joules: ["ג׳אול", "joules"],
   electricity: ["חשמל", "Electricity"],
   thermal: ["חום", "Thermal"],
   transport: ["תחבורה", "Transport"],

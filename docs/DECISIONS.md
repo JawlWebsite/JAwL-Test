@@ -140,3 +140,4 @@ The current checkpoint addresses functional walkthrough blockers only. Founder r
 - The Spiral is an essential part of the JAwL identity. A person meeting the project for the first time should see the community's activity before being asked to identify.
 - On a phone the order is logo and language, then Log in and Register, then the Spiral. Pressing Log in opens the form at once, without scrolling.
 - On a computer the Spiral is on the left and the form on the right.
+- The Spiral shows the saved energy as one total in "ג׳אול", without its kind. Totals by kind stay in the wallet and the reports.

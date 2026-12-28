@@ -5,6 +5,7 @@ import { RequestReview } from "../member/Safety";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { Copy, Language, Screen } from "../core/types";
 import { C, must, sb } from "../api";
+import { total } from "../core/total";
 
 const Assessment = lazy(() => import("../energy/Assessment"));
 type Photo = {
@@ -243,12 +244,13 @@ export function Spiral({
             <b>{feed.issued}</b>
             {t("issued")}
           </span>
-          {Object.entries(feed.energy).map(([boundary, total]) => (
-            <span key={boundary}>
-              <b>{total} J</b>
-              {t(boundary)}
+          {/* One total. The wallet and the dashboard keep it by kind of energy. */}
+          {!!Object.keys(feed.energy).length && (
+            <span>
+              <b>{total(Object.values(feed.energy))}</b>
+              {t("joules")}
             </span>
-          ))}
+          )}
         </div>
       )}
       {!!photos.length && (

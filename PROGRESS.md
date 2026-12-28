@@ -10,9 +10,9 @@ Live tests on JAwL-Test that passed on 2026-12-27 and 2026-12-28: recovery throu
 
 ## Guest-layout · based on 0f29754
 
-Branch `design/guest-layout`. **Not merged.** The first screen as the Founder decided on 2026-12-28, see docs/DECISIONS.md. `src/auth/Forms.tsx`, `src/App.tsx` and `src/style.css` only, no migration or Edge Function.
+Branch `design/guest-layout`. **Not merged.** The first screen as the Founder decided on 2026-12-28, see docs/DECISIONS.md. `src/auth/Forms.tsx`, `src/App.tsx`, `src/spiral/Spiral.tsx`, `src/core/total.ts` and `src/style.css`, no migration or Edge Function.
 
-Verification, local and synthetic: `npm test` 31/31, build, PWA check, mocked Chromium 48/48 (one new, and four tests now press Log in first at phone width), demo 28/28, no overflow from 320 to 1440 px in both languages. Not run: SQL suites and Deno (nothing there changed), Safari, Firefox, real phones, the real CAPTCHA.
+Verification, local and synthetic: `npm test` 32/32, build, PWA check, mocked Chromium 48/48 (one new, and four tests now press Log in first at phone width), demo 28/28, no overflow from 320 to 1440 px in both languages. Not run: SQL suites and Deno (nothing there changed), Safari, Firefox, real phones, the real CAPTCHA.
 
 ## Studio-options · based on d1f5c06
 
