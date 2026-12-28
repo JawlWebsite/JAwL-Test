@@ -1,5 +1,10 @@
 # JAwL development history
 
+## 2026-12-28 · Notification bell
+
+- Members see a bell in the header with the number of unread notices. It opens the list of notices.
+- Notices refresh every minute while the page is in view, and when the member returns to it. The site sends nothing while it is closed.
+
 ## 2026-12-28 · Studio choices · 0060
 
 - Founder Studio has three new choices under branding: the name of the points, the main menu on a computer (by default at the top for members and at the side for the Founder), and an uploaded picture as the logo. They are drafted, reviewed, published and restored like every other setting.

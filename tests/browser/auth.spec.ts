@@ -2777,3 +2777,49 @@ test("a recovery code is not sent until both passwords match", async ({
   expect(sent).toHaveLength(1);
   expect(sent[0]).toMatchObject({ code: "fixture-code", username: "dana" });
 });
+
+test("the bell shows new notices without a reload and opens the list", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await founder(page);
+  const notices = [
+    {
+      id: "n1",
+      kind: "forumReply",
+      read_at: null as string | null,
+      created_at: "2026-12-28T08:40:44Z",
+    },
+  ];
+  let shown = 0;
+  let broken = false;
+  await page.route("**/rest/v1/notifications**", (r) =>
+    broken
+      ? r.fulfill({ status: 500, json: {} })
+      : r.fulfill({ json: notices.slice(0, shown) }),
+  );
+  await page.reload();
+  const bell = page.locator(".bell");
+  await expect(bell).toHaveAccessibleName("Unread notices: 0");
+  await expect(bell.locator(".bell-count")).toHaveCount(0);
+  shown = 1;
+  await page.clock.runFor(61000);
+  await expect(bell).toHaveAccessibleName("Unread notices: 1");
+  broken = true;
+  await page.clock.runFor(61000);
+  await expect(bell).toHaveAccessibleName("Unread notices: 1");
+  broken = false;
+  await page.getByRole("button", { name: "Wallet", exact: true }).click();
+  await bell.click();
+  await page.clock.runFor(200);
+  await expect(page.locator(".notices")).toHaveAttribute("open", "");
+  await expect(
+    page.getByText("New reply in your discussion"),
+  ).toBeInViewport();
+  // Returning to the page refreshes at once.
+  notices[0].read_at = "2026-12-28T09:00:00Z";
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event("visibilitychange")),
+  );
+  await expect(bell).toHaveAccessibleName("Unread notices: 0");
+});

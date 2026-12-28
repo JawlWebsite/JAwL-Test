@@ -82,7 +82,7 @@ export function Safety({
   const [requests, list] = useState<Request[]>([]);
   const [failed, fail] = useState(false);
   const [url, display] = useState("");
-  async function load() {
+  async function load(quiet?: boolean) {
     try {
       set(
         await must(
@@ -104,13 +104,25 @@ export function Safety({
       );
       fail(false);
     } catch {
-      fail(true);
+      // The next automatic refresh tries again.
+      if (!quiet) fail(true);
     }
   }
   useEffect(() => {
-    load();
-    window.addEventListener("reports-change", load);
-    return () => window.removeEventListener("reports-change", load);
+    const again = () => void load();
+    // New notices arrive while the page is open and in view.
+    const refresh = () => {
+      if (!document.hidden) void load(true);
+    };
+    again();
+    const timer = setInterval(refresh, 60000);
+    window.addEventListener("reports-change", again);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("reports-change", again);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, [admin]);
   useEffect(() => {
     counted(
@@ -133,7 +145,7 @@ export function Safety({
   }, [reading, active, admin, lang, notices.length]);
   const markRead = (n: Notice) =>
     must(sb.rpc("read_notice", { n: n.id }))
-      .then(load)
+      .then(() => load())
       .catch(() => fail(true));
   async function resolve(r: Request, hide: boolean) {
     const why = prompt(t("explainDecision"));
@@ -175,7 +187,7 @@ export function Safety({
         <summary>
           {t("notifications")} · {notices.filter((n) => !n.read_at).length}
         </summary>
-        <button onClick={load}>{t("refreshNotices")}</button>
+        <button onClick={() => load()}>{t("refreshNotices")}</button>
         {notices.map((n) => {
           const place = records && locate(n, records, admin);
           const open = place && follow(place);

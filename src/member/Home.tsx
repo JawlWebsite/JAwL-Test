@@ -1,5 +1,7 @@
 import { RecoveryCodes } from "./RecoveryCodes";
 import { CodesReminder } from "./CodesReminder";
+import { Bell } from "./Bell";
+import { createPortal } from "react-dom";
 import { Tabs, defaultNavigation, withCommunity } from "../configuration/Navigation";
 import type { ModuleId, Language, Settings } from "../core/types";
 import { lazy, Suspense } from "react";
@@ -23,7 +25,11 @@ import { Finish } from "../auth/Forms";
 import { Founder, Mfa } from "../founder/Founder";
 import { sb, C, here, must } from "../api";
 import type { AccountScreen, Membership } from "../core/types";
-export function Home({ t, user }: AccountScreen) {
+export function Home({
+  t,
+  user,
+  bell,
+}: AccountScreen & { bell: HTMLElement | null }) {
   const [selected, selectTab] = useState<ModuleId | "founder">();
   const [photo, openPhoto] = useState<{ key: string }>();
   const [community, show] = useState<Spot>();
@@ -281,6 +287,7 @@ export function Home({ t, user }: AccountScreen) {
             <Discoveries t={t} historyOnly />
           </Overview>
         )}
+      {m && bell && createPortal(<Bell t={t} unread={counts?.unread} />, bell)}
       {m && (
         <Safety
           t={t}

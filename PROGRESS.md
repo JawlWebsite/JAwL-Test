@@ -2,17 +2,23 @@
 
 **Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0058 with all four Edge Functions deployed; see the current state below. The website is not deployed. PR review and live approval remain separate.
 
+## Notification bell and live tests, 2026-12-28
+
+Approved by the Founder and built in `src/member/Bell.tsx`, with small edits in App, Home and Safety. Website only, no migration. The bell shows the unread count on every tab and opens the list. Notices refresh every minute while the page is in view and on returning to it. A failed automatic refresh stays silent and the next one tries again. Checks, mocked and local: `npm test` 31/31, build, PWA check, Chromium 47/47, demo 28/28, no overflow at 320, 390 and 1280 px. Not yet tried by the Founder on JAwL-Test.
+
+Live tests on JAwL-Test that passed on 2026-12-27 and 2026-12-28: recovery through the Founder, the recovery codes reminder, the password confirmation field, the reuse store (hidden until receipt, borrow, handover, return) and the forum (topic, reply, hide, restore).
+
 ## Studio-options · based on d1f5c06
 
-Branch `design/studio-options`. **Texts approved by the Founder and merged into dev/reconciliation on 2026-12-28. 0060 is not applied to any hosted project.** Built for the Founder's request of 2026-12-28. Migration 0060, `src/configuration/Logo.tsx`, `src/core/name.ts`, `src/configuration/appearance.ts`, Studio, Review, Brand and the wide-screen menu rules in `src/style.css`.
+Branch `design/studio-options`. **Texts approved by the Founder and merged into dev/reconciliation on 2026-12-28. 0060 was applied to JAwL-Test the same day.** Only that file ran, with the Founder's direct approval. Before it, 0060 passed on a local Supabase stack from 0059 with real Auth. On hosted, structure, function bodies and grants equal that stack, ops/postflight.sql passed at 60, every existing table kept its fingerprint and all saved configurations stay valid. No backup exists. Not tested on hosted: uploading a logo and publishing a points name or menu position. Built for the Founder's request of 2026-12-28. Migration 0060, `src/configuration/Logo.tsx`, `src/core/name.ts`, `src/configuration/appearance.ts`, Studio, Review, Brand and the wide-screen menu rules in `src/style.css`.
 
 Verification, local and synthetic only: six SQL suites with tests/studio_options.sql, two reviewed privilege additions, `npm test` 31/31, build, PWA check, mocked Chromium 46/46, demo 28/28, no overflow and a menu that stays in view from 320 to 1440 px in both languages with the menu at the top. Not run: Deno (no Edge Function changed), Safari, Firefox, real phones, hosted Supabase.
 
-Order: 0060 is applied to a project, with separate approval, before a website containing it is published there. Until then the Founder's local copy must stay at a commit whose schema ends at 0059, `d926ecd` or its documentation-only successors: with the newer client, saving the new Studio choices fails on JAwL-Test. On 2026-12-28 the Founder also asked for the menu above for members, the report screen after sign-in and "העברת jAwL", all built here. A navigation saved earlier in Studio with the Spiral as default tab keeps it until the Founder changes the default tab. The report screen on JAwL-Test offers no catalog action because none is published there, see Catalog-draft in TASKS.md. The Founder reported this as missing.
+Order: 0060 is applied to a project, with separate approval, before a website containing it is published there. This is done on JAwL-Test, so the Founder's local copy may be updated. Before that it had to stay at a commit whose schema ends at 0059, `d926ecd` or its documentation-only successors: with the newer client, saving the new Studio choices fails on JAwL-Test. On 2026-12-28 the Founder also asked for the menu above for members, the report screen after sign-in and "העברת jAwL", all built here. A navigation saved earlier in Studio with the Spiral as default tab keeps it until the Founder changes the default tab. The report screen on JAwL-Test offers no catalog action because none is published there, see Catalog-draft in TASKS.md. The Founder reported this as missing.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0060 and the next free number is 0061. JAwL-Test is at 0059. Follow the open RC items in TASKS.md. Assisted recovery v1 and v2 are replaced by 0059. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0060 and the next free number is 0061. JAwL-Test is at 0060. Follow the open RC items in TASKS.md. Assisted recovery v1 and v2 are replaced by 0059. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
 
 ### Ownership and handover verification · 2026-12-23
 
@@ -34,7 +40,7 @@ For the second Claude:
 - Keep existing behavior, texts in both languages, RTL and accessibility. Run `npm test`, `npm run build` and `npm run test:browser`.
 - Recovery screens only after reading `supabase/functions/recover/handler.js` and `src/auth/Forms.tsx` here. The current contract is username, new password, single-use code and CAPTCHA. Assisted recovery is the 0059 flow in src/auth/Assisted.tsx: do not add other screens for it or merge its wip branches.
 
-State: JAwL-Test is at 0059, and all four Edge Functions are deployed. main is unchanged at `f41ac94`. The controlled test passed on 2026-12-27, see below. Waiting on the Founder: a look at the Community tab, header and password switch from the local site.
+State: JAwL-Test is at 0060, and all four Edge Functions are deployed. main is unchanged at `f41ac94`. The controlled test passed on 2026-12-27, see below. Waiting on the Founder: a look at the Community tab, header and password switch from the local site.
 
 ### Recovery help checkpoint · 2026-12-27
 
