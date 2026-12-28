@@ -1,14 +1,15 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 import { COMMUNITY } from "../_shared/community.js";
+import { publicKey, serverKey } from "../_shared/keys.ts";
 import { verifyProof } from "./handler.ts";
 
 Deno.serve((req) => {
   const url = Deno.env.get("SUPABASE_URL")!;
-  const server = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const server = createClient(url, serverKey());
   return verifyProof(req, {
     origin: Deno.env.get("ALLOWED_ORIGIN")!,
     async ticket(id) {
-      const caller = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      const caller = createClient(url, publicKey(), {
         global: {
           headers: { Authorization: req.headers.get("Authorization")! },
         },
