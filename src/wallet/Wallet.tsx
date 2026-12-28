@@ -104,7 +104,7 @@ function Send({
             "\n" +
             amount +
             " " +
-            named(asset.symbol) +
+            named(t, asset.symbol) +
             " → @" +
             to.username,
         )
@@ -141,9 +141,9 @@ function Send({
   return (
     <fieldset disabled={busy}>
       <legend>
-        {asset.symbol === SAVED_NAME
+        {named(t, asset.symbol) === NAME
           ? t("sendJawl")
-          : t("transfer") + " " + asset.symbol}
+          : t("transfer") + " " + named(t, asset.symbol)}
       </legend>
       <label>
         {t("recipient")}
@@ -269,14 +269,14 @@ export function Wallet({ t, sender }: Screen & { sender: string }) {
             <section key={asset.id}>
               <div className="side">
                 <h3 className="balance">
-                  <bdi dir="ltr">
-                    {asset.balance} {named(asset.symbol)}
+                  <bdi>
+                    {asset.balance} {named(t, asset.symbol)}
                   </bdi>
                 </h3>
                 <p>
                   {t("earned")} ·{" "}
-                  <bdi dir="ltr">
-                    {asset.earned} {named(asset.symbol)}
+                  <bdi>
+                    {asset.earned} {named(t, asset.symbol)}
                   </bdi>
                 </p>
                 {asset.symbol === SAVED_NAME && asset.eligible && (
@@ -299,7 +299,7 @@ export function Wallet({ t, sender }: Screen & { sender: string }) {
           ))}
           <div className="side">
             <p>
-              {t("waiting")} · <bdi dir="ltr">{data.pending} {NAME}</bdi>
+              {t("waiting")} · <bdi>{data.pending} {t("pointsName")}</bdi>
             </p>
             {Object.entries(data.savings).map(([k, v]) => (
               <p key={k}>
@@ -318,9 +318,12 @@ export function Wallet({ t, sender }: Screen & { sender: string }) {
                 <bdi dir="ltr">#{x.id}</bdi> ·{" "}
                 <bdi>{new Date(x.created_at).toLocaleDateString()}</bdi> ·{" "}
                 {t(x.type === "correction" ? "rewardCorrected" : x.type)}{" "}
-                <bdi dir="ltr">
-                  {x.incoming ? "+" : "−"}
-                  {x.amount} {named(x.symbol)}
+                <bdi>
+                  <bdi dir="ltr">
+                    {x.incoming ? "+" : "−"}
+                    {x.amount}
+                  </bdi>{" "}
+                  {named(t, x.symbol)}
                 </bdi>
                 {x.counterparty && (
                   <>

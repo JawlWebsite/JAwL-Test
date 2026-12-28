@@ -62,6 +62,7 @@ F|read_config(c uuid)|anon,authenticated,service_role
 F|read_forum(c uuid, label jsonb, before_at timestamp with time zone, before_id uuid)|authenticated
 F|read_item(p uuid)|authenticated
 F|read_library(c uuid, label jsonb, words text, before_at timestamp with time zone, before_id uuid)|authenticated
+F|read_logo(c uuid, p uuid)|anon,authenticated
 F|read_notes(kind text, record_id uuid)|authenticated
 F|read_notice(n uuid)|authenticated
 F|read_object(p uuid)|authenticated
@@ -91,6 +92,7 @@ F|save_action(c uuid, a uuid, expected_version integer, d jsonb, inputs jsonb, p
 F|save_catalog_reward(c uuid, expected integer, terms jsonb, joules numeric, confirmed numeric)|authenticated
 F|save_config_draft(c uuid, new_data jsonb, expected_version integer)|authenticated
 F|save_item(c uuid, item_id uuid, expected integer, entry jsonb)|authenticated
+F|save_logo(c uuid, p uuid, png text)|authenticated
 F|save_object(c uuid, object_id uuid, expected integer, entry jsonb)|authenticated
 F|schedule_config(c uuid, expected integer, due_at timestamp with time zone)|authenticated
 F|send_note(note_id uuid, kind text, record_id uuid, content text, approve boolean)|authenticated

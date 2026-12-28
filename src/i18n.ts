@@ -1,5 +1,6 @@
-import { NAME } from "./core/name";
+import { NAME, type Names } from "./core/name";
 
+// {points} and {app} are the names from Founder Studio.
 const rows = {
   memberTabs: ["ניווט חברים", "Member navigation"],
   previewTabs: ["תצוגת ניווט", "Navigation preview"],
@@ -300,7 +301,7 @@ const rows = {
   smaller: ["הקטנה", "Zoom out"],
   fullscreen: ["מסך מלא", "Full screen"],
   approvedActions: ["פעולות מאושרות", "Approved actions"],
-  issued: ["סך הנפקות לפני תיקונים", `Gross ${NAME} issued`],
+  issued: ["סך הנפקות לפני תיקונים", "Gross {points} issued"],
   wallet: ["הארנק שלי", "My wallet"],
   refreshWallet: ["רענון יתרה", "Refresh balance"],
   earned: ["תגמולים לאחר תיקונים", "Net earned"],
@@ -310,7 +311,7 @@ const rows = {
   transfer: ["העברה", "Transfer"],
   reward: ["תגמול", "Reward"],
   more: ["הצגת עוד", "Show more"],
-  sendJawl: ["העברת הג׳אול", `Transfer ${NAME}`],
+  sendJawl: ["העברת הג׳אול", "Transfer {points}"],
   recipient: ["שם המשתמש או השם של הנמען", "Recipient username or name"],
   recipientResults: ["נמענים מתאימים", "Matching recipients"],
   recipientSelected: ["נמען שנבחר", "Selected recipient"],
@@ -355,7 +356,7 @@ const rows = {
   ],
   loadRewards: ["טעינת תגמולים", "Load reward history"],
   reduceReward: ["הפחתת תגמול", "Reduce reward"],
-  correctedTotal: ["תגמול סופי לאחר תיקון", `Final corrected ${NAME}`],
+  correctedTotal: ["תגמול סופי לאחר תיקון", "Final corrected {points}"],
   debit: ["סכום להפחתה", "Amount to deduct"],
   correctionReason: ["נימוק לתיקון", "Reason for correction"],
   confirmCorrection: ["בדיקת התיקון", "Review correction"],
@@ -535,8 +536,8 @@ const rows = {
   formulaInput: ["ערך לחישוב", "Formula input"],
   unit: ["יחידה", "Unit"],
   rounding: ["עיגול התגמול", "Reward rounding"],
-  nearestPoint: ["לאלפית הקרובה", `Nearest 0.001 ${NAME}`],
-  floorPoint: ["כלפי מטה לאלפית", `Down to 0.001 ${NAME}`],
+  nearestPoint: ["לאלפית הקרובה", "Nearest 0.001 {points}"],
+  floorPoint: ["כלפי מטה לאלפית", "Down to 0.001 {points}"],
   numericDefault: ["ערך התחלתי לדיווח (לא חובה)", "Report default (optional)"],
   whole: ["מספר שלם", "Whole numbers only"],
   min: ["מינימום", "Minimum"],
@@ -609,7 +610,7 @@ const rows = {
   ],
   publishRate: ["פרסום שער חדש", "Publish new rate"],
   rateHistory: ["20 הגרסאות האחרונות", "Latest 20 versions"],
-  rate: ["ג׳אול לנקודה", `Joules per ${NAME}`],
+  rate: ["ג׳אול לנקודה", "Joules per {points}"],
   possibleRepeat: ["דיווחים דומים", "Possible repeat claims"],
   repeatCheck: [
     "אותו חבר דיווח על מדידות זהות באותה גרסת פעולה בטווח של 24 שעות. בדקו את התמונה ובקשו הבהרה במקרה הצורך.",
@@ -619,8 +620,8 @@ const rows = {
     "בדיקת כפילויות אינה זמינה. בדקו ידנית לפני אישור.",
     "Duplicate checks unavailable. Check manually before approval.",
   ],
-  dailyCap: [`תקרת ${NAME} ליום`, `Daily ${NAME} limit`],
-  weeklyCap: [`תקרת ${NAME} לשבוע`, `Weekly ${NAME} limit`],
+  dailyCap: ["תקרת {points} ליום", "Daily {points} limit"],
+  weeklyCap: ["תקרת {points} לשבוע", "Weekly {points} limit"],
   discardPolicy: [
     "לוותר על השינויים שלא נשמרו?",
     "Discard unsaved policy changes?",
@@ -667,7 +668,7 @@ const rows = {
     "החברות אינה פעילה. בדקו את מצב החברות לפני אישור או דחו את הדיווח עם נימוק.",
     "Membership is inactive. Review membership before approval or reject the report with a reason.",
   ],
-  cap: ["תקרת נקודות לפעולה", `${NAME} cap per action`],
+  cap: ["תקרת נקודות לפעולה", "{points} cap per action"],
   enabled: ["הצגה לחברים", "Available to members"],
   sample: ["ערכי בדיקה", "Test inputs"],
   calculating: ["מחשב אומדן…", "Calculating estimate…"],
@@ -801,6 +802,24 @@ const rows = {
   ],
   appearance: ["מיתוג ושפה", "Brand and language"],
   appTitle: ["שם היישום", "Application name"],
+  pointsLabel: ["שם הנקודות", "Name of the points"],
+  pointsHint: [
+    "מופיע ליד הסכומים ובטקסטים של האתר. היתרות וההיסטוריה לא משתנות. עד 20 תווים, בלי ספרות.",
+    "Shown beside amounts and in the site's texts. Balances and history do not change. Up to 20 characters, no digits.",
+  ],
+  menu: ["התפריט הראשי במחשב", "Main menu on a computer"],
+  menuSide: ["בצד", "At the side"],
+  menuTop: ["למעלה", "At the top"],
+  ownLogo: ["תמונה משלי", "My own picture"],
+  chooseLogo: ["בחירת תמונה ללוגו", "Choose a logo picture"],
+  logoHint: [
+    "PNG, JPEG או WebP. רקע שקוף נשמר. התמונה תופיע בראש האתר אחרי הפרסום, ואייקון האפליקציה לא ישתנה.",
+    "PNG, JPEG or WebP. A transparent background is kept. The picture appears in the header after you publish, and the app icon does not change.",
+  ],
+  logoFailed: [
+    "התמונה לא נשמרה. בחרו קובץ PNG, JPEG או WebP עד 12MB, או נסו שוב מאוחר יותר.",
+    "The picture was not saved. Choose a PNG, JPEG or WebP file up to 12 MB, or try again later.",
+  ],
   accent: ["צבע הדגשה", "Accent color"],
   matchPalette: ["לפי ערכת הצבעים", "Match palette"],
   ochre: ["אוכרה", "Ochre"],
@@ -840,8 +859,8 @@ const rows = {
   edit_privacy: ["פרטיות", "Privacy policy"],
   announcement: ["הודעה לחברים בלבד", "Members-only announcement"],
   heading: ["כותרת", "Heading"],
-  about: [`אודות ${NAME}`, `About ${NAME}`],
-  how: ["איך זה עובד", `How ${NAME} works`],
+  about: ["אודות {app}", "About {app}"],
+  how: ["איך זה עובד", "How {app} works"],
   calculations: ["חישובי אנרגיה ונקודות", "Energy calculations and rewards"],
   help: ["עזרה", "Help"],
   signin: ["הנחיות לכניסה", "Login instructions"],
@@ -1131,7 +1150,7 @@ const rows = {
   checkMail: ["בדקו את תיבת הדואר", "Check your email"],
   forgot: ["איפוס בדוא״ל", "Reset by email"],
   finish: ["השלמת הרשמה", "Finish registration"],
-  welcome: [`ברוכים הבאים לעולם ${NAME}!`, `Welcome to the ${NAME} world!`],
+  welcome: ["ברוכים הבאים לעולם {app}!", "Welcome to the {app} world!"],
   subtitle: ["האנרגיה שלך משנה", "Your energy makes a difference."],
   intro: [
     "חוסכים אנרגיה, מתעדים ומשפיעים יחד על הקהילה.",
@@ -1203,7 +1222,7 @@ const rows = {
   rulesOn: ["כן", "Yes"],
   rulesOff: ["לא", "No"],
   "who-members": ["כל חבר פעיל", "Every active member"],
-  "who-threshold": ["חברים מעל סף ג׳אולים", `Members above a ${NAME} balance`],
+  "who-threshold": ["חברים מעל סף {points}", "Members above a {points} balance"],
   "who-founder": ["המייסד", "Founder"],
   whoBalance: ["חברים עם יתרה של לפחות", "Members with a balance of at least"],
   knowledge: ["מאגר הידע", "Knowledge library"],
@@ -1239,7 +1258,7 @@ const rows = {
   workshopSeats: ["מספר מקומות (ריק: ללא הגבלה)", "Seats (empty: no limit)"],
   workshopTaken: ["נרשמו", "Registered"],
   workshopLine: ["בהמתנה", "Waiting"],
-  workshopMinimum: ["סף ג׳אולים להרשמה, ללא תשלום", `${NAME} balance needed to register, nothing is charged`],
+  workshopMinimum: ["סף {points} להרשמה, ללא תשלום", "{points} balance needed to register, nothing is charged"],
   workshopMeeting: ["פרטי המפגש, מוצגים רק לנרשמים (לא חובה)", "Meeting details, shown only to registered members (optional)"],
   workshopDetails: ["פרטי המפגש", "Meeting details"],
   workshopPrivate: ["פרטי המפגש מוצגים לאחר ההרשמה", "Meeting details appear after you register"],
@@ -1342,5 +1361,11 @@ const rows = {
   forumReport: ["דיווח חדש על תוכן בפורום", "New report on forum content"],
 };
 export type Key = keyof typeof rows;
-export const tr = (lang: "he" | "en") => (k: string) =>
-  rows[k as Key]?.[lang === "he" ? 0 : 1] ?? k;
+export const tr =
+  (lang: "he" | "en", names: Names = { app: NAME, points: NAME }) =>
+  (k: string) =>
+    k === "pointsName"
+      ? names.points
+      : (rows[k as Key]?.[lang === "he" ? 0 : 1]
+          .replaceAll("{points}", () => names.points)
+          .replaceAll("{app}", () => names.app) ?? k);

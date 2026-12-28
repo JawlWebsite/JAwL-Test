@@ -122,7 +122,7 @@ export function Safety({
   useEffect(() => {
     if (!reading || !active || !notices.length) return;
     const current = ++revision.current;
-    loadRecords(admin, lang)
+    loadRecords(admin, t)
       .catch(() => [])
       .then((found) => {
         if (current === revision.current) know(found);

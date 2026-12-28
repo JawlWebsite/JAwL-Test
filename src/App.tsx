@@ -14,7 +14,7 @@ import type { Settings, Language } from "./core/types";
 import { sb, C, must } from "./api";
 import type { Session } from "@supabase/supabase-js";
 import { tr } from "./i18n";
-import { appTitle } from "./core/name";
+import { appTitle, namesOf } from "./core/name";
 function usePreference<T extends string>(name: string, allowed: readonly T[]) {
   const key = "jawl:" + C + ":" + name;
   const [value, set] = useState<T | undefined>(() => {
@@ -75,7 +75,7 @@ function App() {
   useEffect(() => {
     document.documentElement.dataset.scheme = scheme;
   }, [scheme]);
-  const t = tr(lang);
+  const t = tr(lang, namesOf(page));
   return (
     <main
       className={session && !reset ? "shell-member" : "shell-guest"}

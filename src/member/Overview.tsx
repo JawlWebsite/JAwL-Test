@@ -3,7 +3,7 @@ import { C, must, sb } from "../api";
 import type { Copy, Language, ModuleId, Screen } from "../core/types";
 import { openRecord } from "../core/records";
 import { Thumb } from "../core/photo";
-import { NAME, SAVED_NAME } from "../core/name";
+import { SAVED_NAME } from "../core/name";
 
 type Entry = {
   id: string;
@@ -143,7 +143,7 @@ export function Overview({
   const figures: [string, ReactNode, (() => void) | undefined][] = [
     [
       "balance",
-      balance === undefined ? undefined : <bdi>{balance} {NAME}</bdi>,
+      balance === undefined ? undefined : <bdi>{balance} {t("pointsName")}</bdi>,
       can("wallet") ? () => go("wallet") : undefined,
     ],
     ["unread", unread, () => openRecord(".notices")],

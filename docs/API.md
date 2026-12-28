@@ -66,3 +66,8 @@ send_note takes a new note ID, `forum` or `knowledge`, the topic or item, the te
 The recover function takes `step`. Without it the call uses a recovery code as before. `request` takes a username and a 64-digit hex key made in the browser and returns an 8-character request code, the same way for an unknown username. `finish` takes the key and a new password. It answers `recovery_waiting` for every request that is not approved, unknown or expired. Each step needs CAPTCHA.
 
 read_recovery and approve_recovery take the request code and need Founder MFA. Approval needs a text saying how the member was identified. has_recovery_codes returns whether the caller has an unused code. start_recovery and finish_recovery are for the service role only.
+
+## Studio logo · 0060
+
+- `save_logo(c, p, png)`: Founder with MFA. `p` is a new UUID chosen by the client and makes a retry harmless. `png` is Base64 of a PNG of at most 131,072 bytes and 256 by 256 pixels. 20 pictures a day. Errors: `invalid logo`, `daily logo limit`.
+- `read_logo(c, p)`: anyone. Returns the Base64 PNG while the published configuration shows it, and always to the Founder. Otherwise null.

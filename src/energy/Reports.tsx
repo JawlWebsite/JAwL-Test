@@ -9,7 +9,6 @@ import { C, must, sb } from "../api";
 import { sendPhoto } from "../core/photo";
 import type { Screen, Language, Copy } from "../core/types";
 import { Dates } from "../member/Dates";
-import { NAME } from "../core/name";
 
 const refresh = () => window.dispatchEvent(new Event("reports-change"));
 export type Sharing = { members: boolean; guests: boolean };
@@ -289,7 +288,7 @@ function Review({
     ];
     if (decision === "approved")
       summary.push(
-        (energy ?? r.estimate.joules) + " J · " + amount + " " + NAME,
+        (energy ?? r.estimate.joules) + " J · " + amount + " " + t("pointsName"),
         t(audience),
       );
     if (!confirm(summary.join("\n"))) return;
@@ -384,14 +383,14 @@ function Review({
       </details>
       <p>
         <bdi dir="ltr">
-          {r.estimate.joules} J · {r.estimate.points} {NAME}
+          {r.estimate.joules} J · {r.estimate.points} {t("pointsName")}
         </bdi>
       </p>
       {r.status === "approved" && (
         <strong>
           {t("approved")} ·{" "}
           <bdi dir="ltr">
-            {r.approved_j} J · {r.points} {NAME}
+            {r.approved_j} J · {r.points} {t("pointsName")}
           </bdi>
         </strong>
       )}

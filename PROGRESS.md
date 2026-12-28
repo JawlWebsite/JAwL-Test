@@ -2,9 +2,17 @@
 
 **Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0058 with all four Edge Functions deployed; see the current state below. The website is not deployed. PR review and live approval remain separate.
 
+## Studio-options · based on d1f5c06
+
+Branch `design/studio-options`. **Not merged and not applied anywhere.** Built for the Founder's request of 2026-12-28. Migration 0060, `src/configuration/Logo.tsx`, `src/core/name.ts`, `src/configuration/appearance.ts`, Studio, Review, Brand and the wide-screen menu rules in `src/style.css`.
+
+Verification, local and synthetic only: six SQL suites with tests/studio_options.sql, two reviewed privilege additions, `npm test` 31/31, build, PWA check, mocked Chromium 46/46, demo 28/28, no overflow and a menu that stays in view from 320 to 1440 px in both languages with the menu at the top. Not run: Deno (no Edge Function changed), Safari, Firefox, real phones, hosted Supabase.
+
+Order: 0060 is applied to a project, with separate approval, before a website containing it is published there. Next step: the Founder's approval of texts and merge. The Founder also wants changes to the page after sign-in on a phone, details pending.
+
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0059 and the next free number is 0060. JAwL-Test is at 0059. Follow the open RC items in TASKS.md. Assisted recovery v1 and v2 are replaced by 0059. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0059 (0060 is ready on branch design/studio-options) and the next free number is 0061. JAwL-Test is at 0059. Follow the open RC items in TASKS.md. Assisted recovery v1 and v2 are replaced by 0059. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
 
 ### Ownership and handover verification · 2026-12-23
 

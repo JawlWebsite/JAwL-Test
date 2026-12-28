@@ -394,6 +394,24 @@ main > * {
   width: 7.5rem;
   height: 7.5rem;
 }
+/* The Founder's own picture keeps its shape beside the page title. */
+.brand .own-logo {
+  flex: 0 1 auto;
+  height: 4rem;
+  min-width: 2.5rem;
+}
+.own-logo img {
+  display: block;
+  max-width: min(100%, 10rem);
+  height: 100%;
+  object-fit: contain;
+}
+.shell-guest .own-logo {
+  height: 7.5rem;
+}
+.shell-guest .own-logo img {
+  max-width: min(100%, 18rem);
+}
 .brand p,
 .information p,
 .instructions,
@@ -1471,15 +1489,16 @@ dialog .picture img {
   .shell-guest:has(> .spiral) > .brand {
     grid-row: 1;
   }
-  /* The app's menu stays beside every screen while the page scrolls. */
-  .shell-member {
+  /* The app's menu stays beside every screen while the page scrolls, unless the
+     Founder placed it at the top in Studio. */
+  .shell-member:where(:not([data-menu="menuTop"])) {
     grid-template-columns: 12.5rem minmax(auto, 1fr) auto;
     width: min(100% - 2.5rem, 84rem);
   }
-  .shell-member > * {
+  .shell-member:where(:not([data-menu="menuTop"])) > * {
     grid-column: 2 / -1;
   }
-  .shell-member > .app-menu {
+  .shell-member:where(:not([data-menu="menuTop"])) > .app-menu {
     display: grid;
     /* Beside all rows of the page. Unused rows have no height. */
     grid-area: 2 / 1 / span 40;
@@ -1489,18 +1508,42 @@ dialog .picture img {
     top: 1rem;
     margin-block-start: 1rem;
   }
-  .app-menu > .tabs {
+  .shell-member:where(:not([data-menu="menuTop"])) > .app-menu > .tabs {
     flex-direction: column;
     justify-self: stretch;
     margin: 0;
     padding: 0.5rem;
     border-radius: var(--round);
   }
-  .app-menu > .tabs button {
+  .shell-member:where(:not([data-menu="menuTop"])) > .app-menu > .tabs button {
     justify-content: start;
   }
-  .shell-member > .app-menu ~ * {
+  .shell-member:where(:not([data-menu="menuTop"])) > .app-menu ~ * {
     margin-block-start: 1rem;
+  }
+  /* At the top, it leaves the side to the Founder's sections. */
+  [data-menu="menuTop"] > .app-menu > .tabs {
+    grid-area: 2 / 1 / auto / 3;
+    position: sticky;
+    z-index: 5;
+    top: 0.5rem;
+  }
+  [data-menu="menuTop"] > .app-menu > .founder-tab {
+    grid-area: 2 / 3;
+    justify-self: end;
+  }
+  [data-menu="menuTop"] > .founder-workspace {
+    display: grid;
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+    grid-template-rows: auto repeat(5, auto);
+    gap: 0 1.8rem;
+    align-items: start;
+  }
+  [data-menu="menuTop"] > .founder-workspace > h2 {
+    grid-column: 1 / -1;
+  }
+  [data-menu="menuTop"] > .founder-workspace > .founder-section {
+    grid-column: 2;
   }
   .shell-member > .spiral:not(:fullscreen) {
     display: grid;
@@ -1552,8 +1595,16 @@ dialog .picture img {
     background: var(--paper);
     box-shadow: var(--lift);
   }
-  /* Jumps stop below the sections menu. */
-  html:has(.founder-jump) {
+  [data-menu="menuTop"] .founder-jump {
+    top: 5rem;
+    grid-area: 2 / 1 / span 5;
+    flex-direction: column;
+    width: auto;
+    padding: 0.5rem;
+    border-radius: var(--round);
+  }
+  /* Jumps stop below the menu above the page. */
+  html:has(.founder-jump, [data-menu="menuTop"]) {
     scroll-padding-block-start: 5rem;
   }
 }

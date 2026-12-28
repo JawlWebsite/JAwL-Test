@@ -1,6 +1,6 @@
 import { C, must, sb } from "../api";
 import type { Area } from "../community/shared";
-import type { Copy, Language, ModuleId } from "../core/types";
+import type { Copy, Language, ModuleId, Screen } from "../core/types";
 import { named } from "../core/name";
 
 export type Notice = {
@@ -119,8 +119,9 @@ const sections: Record<string, Place> = {
 /** The caller's own records, with the time of each event that sends a notice. */
 export async function loadRecords(
   admin: boolean,
-  lang: Language,
+  t: Screen["t"],
 ): Promise<Entry[]> {
+  const lang = t("languageCode") as Language;
   const me = await must(sb.rpc("me"));
   const list = <T>(rows: T[] | null | undefined) =>
     Array.isArray(rows) ? rows : [];
@@ -287,7 +288,7 @@ export async function loadRecords(
         at: row.created_at,
         record: "transaction-" + row.id,
         name: [
-          row.amount + " " + named(row.symbol),
+          row.amount + " " + named(t, row.symbol),
           (row.counterparty as Copy | undefined)?.[lang],
         ]
           .filter(Boolean)

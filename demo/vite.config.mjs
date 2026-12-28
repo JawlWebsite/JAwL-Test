@@ -50,7 +50,7 @@ async function readBody(request) {
   let body = "";
   for await (const chunk of request) {
     body += chunk;
-    if (body.length > 100_000) throw Error("Demo request too large");
+    if (body.length > 200_000) throw Error("Demo request too large");
   }
   return JSON.parse(body || "{}");
 }
@@ -193,6 +193,22 @@ function localDemo({ origin, directory }) {
           )
             return;
           const { versions } = state;
+          if (path === "/rest/v1/rpc/read_logo") {
+            const live = versions.find((v) => v.state === "published");
+            const shown = live.data.public?.appearance;
+            return json(
+              (founder ||
+                (shown?.logo === "own" && shown.logoImage === body.p)) &&
+                state.logos?.[body.p]
+                ? state.logos[body.p]
+                : null,
+            );
+          }
+          if (founder && path === "/rest/v1/rpc/save_logo") {
+            (state.logos ??= {})[body.p] = body.png;
+            saveState(state);
+            return json(body.p);
+          }
           if (path === "/rest/v1/rpc/read_config") {
             const live = versions.find((v) => v.state === "published");
             return json({

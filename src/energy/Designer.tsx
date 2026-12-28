@@ -31,7 +31,6 @@ import {
   type Op,
   type Expression,
 } from "./expression";
-import { NAME } from "../core/name";
 type Field = {
   key: string;
   label: Copy;
@@ -379,7 +378,7 @@ function QuoteResult({ t, quote }: Screen & { quote: Quote }) {
       <div className="quote-values">
         <bdi dir="ltr">{quote.joules} J</bdi>
         <span aria-hidden="true"> · </span>
-        <bdi dir="ltr">{quote.points} {NAME}</bdi>
+        <bdi>{quote.points} {t("pointsName")}</bdi>
       </div>
     </div>
   );

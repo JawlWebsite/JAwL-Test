@@ -21,6 +21,8 @@ Choose **Add content block** on the landing page. For **FAQ entry**, fill in bot
 
 ## Navigation and Spiral
 
+Open **Branding and language** to change the name of the points, place the main menu at the side or at the top on a computer, and choose a picture as the logo. The points name changes only what is shown, not balances or history. The picture appears in the header after publication, while the phone app icon stays the coin. **Reset branding** returns all three to their defaults in the draft.
+
 Open **Navigation and Spiral**. Give each tab a short Hebrew and English label, pick an icon and move it up or down. Choose a visible default before hiding the previous default. Account stays available. Clear a module’s checkbox to hide its member tab or select it again to restore it. This affects presentation only. Sign out, safety and Founder Studio remain reachable. The guest gallery remains independent of member tab visibility.
 
 Choose Spiral or Grid, the starting Spiral zoom, thumbnail size, spacing and background. Numbers in the preview stand in for photos. Review both languages and widths. **Reset navigation** restores the five original tabs and gallery settings in the editor. Save a draft or publish to persist your changes. Publishing applies to subsequent page loads. Members can still switch gallery views and zoom locally.

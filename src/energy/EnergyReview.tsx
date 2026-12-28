@@ -4,7 +4,6 @@ import { C, must, sb } from "../api";
 import type { Screen } from "../core/types";
 import { ProofViewer } from "./ProofViewer";
 import { AssessmentList, type Entry } from "./Assessment";
-import { NAME } from "../core/name";
 
 type Terms = {
   version: number;
@@ -100,7 +99,7 @@ function Decide({
             member,
             label,
             ...(approve
-              ? [energy + " J · " + expected_points + " " + NAME + " · v" + expected]
+              ? [energy + " J · " + expected_points + " " + t("pointsName") + " · v" + expected]
               : []),
             t("finalEnergy"),
           ].join("\n"),
@@ -199,7 +198,7 @@ function Decide({
                 <p>
                   {t("rewardTerms")} · v{rule.version} ·{" "}
                   {item.currency_rates &&
-                    item.currency_rates.rate + " J / " + NAME + " ·"}{" "}
+                    item.currency_rates.rate + " J / " + t("pointsName") + " ·"}{" "}
                   {t("cap")} {rule.cap}
                 </p>
               )}

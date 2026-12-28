@@ -1,5 +1,11 @@
 # JAwL development history
 
+## 2026-12-28 · Studio choices · 0060
+
+- Founder Studio has three new choices under branding: the name of the points, the main menu at the side or at the top on a computer, and an uploaded picture as the logo. They are drafted, reviewed, published and restored like every other setting.
+- The points name is only what is shown. Balances, history and the saved currency symbol do not change. Texts in src/i18n.ts take the names from {points} and {app}.
+- An uploaded picture is redrawn as a PNG of at most 256 pixels. The phone app icon stays the coin. Exported settings name the picture but do not contain it, so they work only in the same community.
+
 ## 2026-12-27 · Menus swapped
 
 - On wide screens the app's menu is at the side and stays in view while the page scrolls. The Founder's sections menu is above the workspace and stays in view too.

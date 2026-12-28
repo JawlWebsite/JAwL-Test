@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { C, must, sb } from "../api";
 import type { Copy, Language, Screen } from "../core/types";
-import { NAME } from "../core/name";
 
 type Reward = {
   receipt: string;
@@ -65,8 +64,8 @@ export function Corrections({ t }: Screen) {
         [
           t("correctionConfirm"),
           selected.username + " · #" + selected.receipt,
-          selected.points + " → " + amount + " " + NAME,
-          t("debit") + " " + exact + " " + NAME,
+          selected.points + " → " + amount + " " + t("pointsName"),
+          t("debit") + " " + exact + " " + t("pointsName"),
           reason.trim(),
         ].join("\n"),
       )
@@ -124,8 +123,8 @@ export function Corrections({ t }: Screen) {
               {new Date(row.approved).toLocaleString()}
             </p>
             <p dir="ltr">
-              {row.points} {NAME}{" "}
-              {row.corrected !== null && <>→ {row.corrected} {NAME}</>}
+              {row.points} {t("pointsName")}{" "}
+              {row.corrected !== null && <>→ {row.corrected} {t("pointsName")}</>}
             </p>
             {row.corrected === null && (
               <button
@@ -162,7 +161,7 @@ export function Corrections({ t }: Screen) {
                 </label>
                 {debit !== null ? (
                   <p>
-                    {t("debit")} · <bdi>{exact} {NAME}</bdi>
+                    {t("debit")} · <bdi>{exact} {t("pointsName")}</bdi>
                   </p>
                 ) : (
                   amount && <p>{t("invalidAmount")}</p>

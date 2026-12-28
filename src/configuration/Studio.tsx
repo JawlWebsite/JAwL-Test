@@ -23,7 +23,8 @@ import type {
 } from "../core/types";
 import { sb, C, must } from "../api";
 import { Brand, Information, Instructions } from "./Brand";
-import { NAME, appTitle } from "../core/name";
+import { NAME, appTitle, namesOf } from "../core/name";
+import { saveLogo } from "./Logo";
 
 const languages: Language[] = ["he", "en"];
 const empty = (): Copy => ({ he: "", en: "" });
@@ -44,8 +45,14 @@ export function Studio({ t, versions, ready }: Props) {
   const [lang, language] = useState(t("languageCode") as Language);
   const [busy, working] = useState(false);
   const [message, notify] = useState("");
+  const [logoFailed, failLogo] = useState(false);
   const [mobile, narrow] = useState(false);
   const page = data.public ?? {};
+  // A space typed at the end of the name is not part of it.
+  const cleaned = (): Settings =>
+    page.points && page.points !== page.points.trim()
+      ? { ...data, public: { ...page, points: page.points.trim() } }
+      : data;
   const nav = withCommunity(page.navigation ?? defaultNavigation);
   const style = page.appearance ?? {};
   const blocks = page.blocks ?? [];
@@ -95,7 +102,7 @@ export function Studio({ t, versions, ready }: Props) {
             })
           : sb.rpc(draft ? "save_config_draft" : "publish_config", {
               c: C,
-              new_data: data,
+              new_data: cleaned(),
               expected_version,
             }),
       );
@@ -104,7 +111,7 @@ export function Studio({ t, versions, ready }: Props) {
   };
   const exportFile = () =>
     run(async () => {
-      const checked = await validate(data);
+      const checked = await validate(cleaned());
       const link = document.createElement("a");
       link.href = URL.createObjectURL(
         new Blob([JSON.stringify(checked, null, 2)], {
@@ -115,6 +122,19 @@ export function Studio({ t, versions, ready }: Props) {
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     });
+  async function chooseLogo(file: File) {
+    working(true);
+    failLogo(false);
+    try {
+      const logoImage = await saveLogo(file);
+      // Editing is disabled meanwhile, so no other change is lost.
+      update({ appearance: { ...style, logo: "own", logoImage } });
+    } catch {
+      failLogo(true);
+    } finally {
+      working(false);
+    }
+  }
   const importFile = (file: File) =>
     run(async () => {
       if (file.size > 200000) throw Error();
@@ -212,6 +232,20 @@ export function Studio({ t, versions, ready }: Props) {
               onChange={(e) => update({ title: e.target.value })}
             />
           </label>
+          <label>
+            {t("pointsLabel")}
+            <input
+              maxLength={20}
+              value={page.points ?? ""}
+              placeholder={NAME}
+              aria-describedby="points-hint"
+              onChange={(e) => {
+                const points = e.target.value.replace(/\d/g, "").trimStart();
+                update({ points: points || undefined });
+              }}
+            />
+          </label>
+          <p id="points-hint">{t("pointsHint")}</p>
           {appearanceKeys.map((k) => (
             <label key={k}>
               {t(k)}
@@ -245,8 +279,26 @@ export function Studio({ t, versions, ready }: Props) {
               <option value="spiral">{NAME}</option>
               <option value="leaf">🌿</option>
               <option value="sun">☀</option>
+              <option value="own" disabled={!style.logoImage}>
+                {t("ownLogo")}
+              </option>
             </select>
           </label>
+          <label>
+            {t("chooseLogo")}
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              aria-describedby="logo-hint"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (file) chooseLogo(file);
+              }}
+            />
+          </label>
+          <p id="logo-hint">{t("logoHint")}</p>
+          {logoFailed && <p role="alert">{t("logoFailed")}</p>}
           <label>
             {t("defaultLanguage")}
             <select
@@ -264,7 +316,7 @@ export function Studio({ t, versions, ready }: Props) {
               <option value="en">English</option>
             </select>
           </label>
-          <button onClick={() => update({ appearance: {}, title: NAME })}>
+          <button onClick={() => update({ appearance: {}, title: NAME, points: undefined })}>
             {t("defaults")}
           </button>
         </details>
@@ -483,13 +535,13 @@ export function Studio({ t, versions, ready }: Props) {
         >
           <Brand content={page} lang={lang} full preview />
           <Tabs nav={nav} lang={lang} current={nav.home} />
-          <p>{tr(lang)("samples")}</p>
+          <p>{tr(lang, namesOf(page))("samples")}</p>
           <PhotoLayout
             nav={nav}
             grid={nav.layout === "grid"}
             zoom={nav.scale}
             count={16}
-            label={tr(lang)("spiral")}
+            label={tr(lang, namesOf(page))("spiral")}
             render={(i, style) => (
               <span className="sample" style={style} key={i}>
                 {i + 1}
@@ -498,13 +550,13 @@ export function Studio({ t, versions, ready }: Props) {
           />
           {page.pages?.signin && (
             <>
-              <h3>{tr(lang)("login")}</h3>
+              <h3>{tr(lang, namesOf(page))("login")}</h3>
               <Instructions content={page} lang={lang} view="login" />
             </>
           )}
           {page.pages?.signup && (
             <>
-              <h3>{tr(lang)("register")}</h3>
+              <h3>{tr(lang, namesOf(page))("register")}</h3>
               <Instructions content={page} lang={lang} view="register" />
             </>
           )}

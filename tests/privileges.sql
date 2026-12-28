@@ -14,7 +14,7 @@ do $$ declare bad text; begin
  if bad is not null then raise exception 'FAIL authenticated direct writes: %',bad; end if;
  -- 4. anon may execute only the deliberately public functions
  select string_agg(p.proname,', ') into bad from pg_proc p join pg_namespace n on n.oid=p.pronamespace
-  where n.nspname='public' and has_function_privilege('anon',p.oid,'execute') and p.proname not in ('read_config','spiral','visible_photo');
+  where n.nspname='public' and has_function_privilege('anon',p.oid,'execute') and p.proname not in ('read_config','read_logo','spiral','visible_photo');
  if bad is not null then raise exception 'FAIL anon can execute: %',bad; end if;
  -- 5. every security-definer function pins its search_path
  select string_agg(p.proname,', ') into bad from pg_proc p join pg_namespace n on n.oid=p.pronamespace

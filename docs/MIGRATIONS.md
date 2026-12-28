@@ -1,6 +1,6 @@
 # Safe incremental updates
 
-Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0059 order, gates and checks. The ops SQL files only read the selected database.
+Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0060 order, gates and checks. The ops SQL files only read the selected database.
 
 These are instructions for isolated rehearsal. Live Supabase, secrets, functions and site changes require explicit founder approval. Never reset an existing installation or remove accounts to make an upgrade pass.
 
@@ -95,5 +95,7 @@ JAwL-Test received 0055 to 0059 on 2026-12-27.
 0058 adds the Founder's note to an author: author_notes and its functions. It changes no existing row or function. An installation at 0057 runs only 0058 and then ops/postflight.sql. A website that contains the notes shows an error in that box until 0058 is applied; the rest of the page works.
 
 0059 adds recovery_requests, five granted functions and one private helper. It changes no existing row or function. An installation at 0058 runs only 0059 and then ops/postflight.sql, then receives the new recover function, then the website. The new recover function still accepts recovery codes before 0059. Without 0059 the website shows no reminder and assisted recovery reports an error.
+
+0060 adds the logos table, save_logo and read_logo, and replaces valid_settings and check_settings. It changes no existing row, and configurations valid before it stay valid. An installation at 0059 runs only 0060 and then ops/postflight.sql, then receives the new release: the new Studio choices are refused by an older schema. Applying it needs the Founder's approval. The website without 0060 works as before until one of the new choices is saved.
 
 To add a setting later, update the fields and defaults of its area in a new migration, then use it in the function that acts on it. The Founder's form, the members' list and the server check follow by themselves. Give a new field "optional", or add it to saved versions, because a saved version must stay valid.

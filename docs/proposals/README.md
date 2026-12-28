@@ -89,3 +89,5 @@ Exactly six additions in tests/expected_privileges.txt after the four-entry isol
 0058 adds authenticated EXECUTE on 3 functions. send_note requires Founder MFA. read_notes and note_events return rows only to the note's recipient, and read_notes also to the Founder with MFA. author_notes has RLS and no client grants. No anonymous or service grants.
 
 0059 adds authenticated EXECUTE on read_recovery, approve_recovery (both Founder MFA) and has_recovery_codes (the caller only), and service_role EXECUTE on start_recovery and finish_recovery. recovery_requests has RLS and no client grants. No anonymous grants.
+
+0060 adds authenticated EXECUTE on save_logo (Founder MFA) and anon and authenticated EXECUTE on read_logo, which returns only the picture in the published configuration, or any picture of the community to its Founder. Guests need it because the logo is shown before sign-in. logos has RLS and no direct grants.
