@@ -128,7 +128,7 @@ function Editor({
           if (!item) {
             let stage = "photoDecode";
             try {
-              await sendPhoto([file!], target, uploaded.current, (next) => {
+              await sendPhoto(file!, target, uploaded.current, (next) => {
                 if (next === "photoVerify") uploaded.current = true;
                 stage = next;
               });

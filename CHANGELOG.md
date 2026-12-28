@@ -1,5 +1,11 @@
 # JAwL development history
 
+## 2026-12-28 · Launch preparation
+
+- `ops/backup.mjs` saves and restores an encrypted copy of a project with logins and photos. Rehearsed locally only.
+- The four Edge Functions accept Supabase's new keys as well as the old ones. Not deployed.
+- `tests/acceptance.mjs` runs the member journey on a local Supabase stack, and `demo/event.test.mjs` runs the event walkthrough.
+
 ## 2026-12-28 · Pre-launch usability
 
 - The Founder's overview counts everything that waits. Before, each queue stopped at 20 records, and clarification replies were found only among the first 20 discoveries. Older records are reached with "Show more" and with pages in the photo queue. A link opens its record on any page of the list.
@@ -8,8 +14,8 @@
 - The estimate shows the action, the quantity, the result and the photo first. Sources, assumptions, limits and the formula are in one closed part, and so is the choice of entry unit. Saved energy in J and the reward in points each have their own name.
 - Amounts in reports are written in groups, 19,440,000. The text of the number is formatted, so no digit is rounded.
 - A photo of an unsupported type or size is refused when it is chosen, not after submission.
-- A catalog report can hold a second, optional photo. The browser joins the two into one numbered picture before upload, so storage, checks and review work as before.
-- Walking and cycling are one template. The photo instructions of all five templates ask for two photos in the first report.
+- Walking and cycling are one template, which asks for the distance of the avoided car trip. Photo instructions for air drying, cold wash and walking or cycling ask for no GPS, home photo or second photo.
+- The second photo added earlier that day is removed. Publishing the joined picture would have shown both photos, and a photo already used alone was not recognised inside it.
 - The six tabs keep whole words on a 320 px phone.
 
 ## 2026-12-28 · First screen for guests

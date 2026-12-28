@@ -41,8 +41,8 @@
         "kind": "checkbox",
         "required": true,
         "label": {
-          "he": "הכביסה הזאת הייתה נכנסת למייבש רגיל, בלי משאבת חום",
-          "en": "This laundry would have gone in a dryer without a heat pump"
+          "he": "הייתי מפעיל/ה לכביסה הזאת מייבש רגיל, בלי משאבת חום, ובמקום זה ייבשתי אותה באוויר",
+          "en": "I would have run a dryer without a heat pump for this laundry, and I air-dried it instead"
         }
       }
     ],
@@ -58,8 +58,8 @@
         "en": "Report only laundry that would have gone in the dryer. If you always air dry, no cycle was saved."
       },
       "evidence": {
-        "he": "בדיווח הראשון צרפו שתי תמונות: הכביסה התלויה, והמייבש. אחר כך מספיקה תמונה של הכביסה התלויה.",
-        "en": "In your first report attach two photos: the laundry hanging, and the dryer. After that, a photo of the laundry hanging is enough."
+        "he": "צלמו את הכביסה התלויה. בדיווח הראשון צלמו כך שרואים גם את המייבש. אם הם לא נכנסים לתמונה אחת, צלמו את הכביסה וכתבו בתיאור איזה מייבש יש לכם.",
+        "en": "Show the laundry hanging. In your first report, also show the dryer. If one photo cannot show both, photograph the laundry and describe your dryer in the text."
       }
     },
     "sample": {
@@ -126,8 +126,8 @@
         "en": "Report only laundry that would have gone in the dryer. If you always air dry, no cycle was saved."
       },
       "evidence": {
-        "he": "בדיווח הראשון צרפו שתי תמונות: הכביסה התלויה, והמייבש. אחר כך מספיקה תמונה של הכביסה התלויה.",
-        "en": "In your first report attach two photos: the laundry hanging, and the dryer. After that, a photo of the laundry hanging is enough."
+        "he": "צלמו את הכביסה תלויה. בדיווח הראשון צלמו גם את המייבש.",
+        "en": "Show the laundry hanging. In your first report also show the dryer."
       }
     },
     "sample": {
@@ -194,8 +194,8 @@
         "en": "Report a full cotton wash at 20° that replaced a regular cotton wash at 40°."
       },
       "evidence": {
-        "he": "בדיווח הראשון צרפו שתי תמונות: צג המכונה עם 20°, והמכונה המלאה. אחר כך מספיקה תמונה של הצג.",
-        "en": "In your first report attach two photos: the machine display with 20°, and the full machine. After that, a photo of the display is enough."
+        "he": "צלמו את צג המכונה כך שרואים את התוכנית ואת הטמפרטורה. תמונה נוספת לא נדרשת.",
+        "en": "Show the machine display with the program and the temperature. No other photo is required."
       }
     },
     "sample": {
@@ -214,8 +214,8 @@
       {
         "key": "x1",
         "label": {
-          "he": "מרחק נסיעה ברכב שהוחלף",
-          "en": "Car distance replaced"
+          "he": "מרחק הנסיעה ברכב שנחסכה",
+          "en": "Distance of the avoided car trip"
         },
         "unit": "km",
         "min": 0.1,
@@ -258,12 +258,12 @@
         "en": "Transport"
       },
       "instructions": {
-        "he": "דווחו רק על נסיעה שהייתם נוהגים בה ברכב בנזין או דיזל. מי שהיה מצטרף לנסיעה של אחרים לא חסך. אופניים חשמליים וקורקינט אינם כלולים.",
-        "en": "Report only a trip you would have driven in a petrol or diesel car. Joining someone else's trip saves nothing. E-bikes and scooters are not included."
+        "he": "הזינו את המרחק שהייתם נוסעים ברכב, לא את המרחק שהלכתם או רכבתם. דווחו רק על נסיעה שהייתם נוהגים בה ברכב בנזין או דיזל. מי שהיה מצטרף לנסיעה של אחרים לא חסך. אופניים חשמליים וקורקינט אינם כלולים.",
+        "en": "Enter the distance you would have driven, not the distance you walked or cycled. Report only a trip you would have driven in a petrol or diesel car. Joining someone else's trip saves nothing. E-bikes and scooters are not included."
       },
       "evidence": {
-        "he": "בדיווח הראשון צרפו שתי תמונות. באופניים: האופניים ביציאה, והאופניים ביעד. בהליכה: מסך מסלול עם מרחק וזמן, ותמונה מהיעד. אחר כך מספיקה תמונה אחת: האופניים ביעד או מסך מסלול. צלמו בלי שם רחוב, מספר בית או כתובת הבית.",
-        "en": "In your first report attach two photos. Cycling: the bicycle when you leave, and the bicycle at your destination. Walking: a route screen with distance and time, and a photo from your destination. After that one photo is enough: the bicycle at your destination or a route screen. Leave out street names, house numbers and your home address."
+        "he": "צלמו משהו שמראה את ההליכה או הרכיבה, למשל את האופניים ביציאה או ביעד, תמונה מהדרך או מסך מסלול. אין חובה במעקב GPS. אל תצלמו את הבית, כתובת או מיקום מדויק.",
+        "en": "Show the walk or the ride, for example the bicycle when you leave or arrive, a photo from the way or a route screen. GPS tracking is not required. Leave out your home, addresses and exact locations."
       }
     },
     "sample": {
@@ -318,8 +318,8 @@
         "en": "Compare two meter readings, before and after, under the same conditions and for the same length of time. Do not report savings already reported in another action."
       },
       "evidence": {
-        "he": "צרפו תמיד שתי תמונות: המדידה לפני והמדידה אחרי, עם היחידה.",
-        "en": "Always attach two photos: the measurement before and the measurement after, with the unit."
+        "he": "צלמו את קריאת המונה עם היחידה.",
+        "en": "Show the meter reading with its unit."
       }
     },
     "sample": {

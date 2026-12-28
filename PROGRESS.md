@@ -1,12 +1,21 @@
 # JAwL handover
 
-**Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0058 with all four Edge Functions deployed; see the current state below. The website is not deployed. PR review and live approval remain separate.
+**Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0060 with all four Edge Functions deployed; see the current state below. The website is not deployed. PR review and live approval remain separate.
 
-## Second proof photo and proof instructions · based on a5e9b8f
+## Release readiness · based on f0347df
 
-Approved by the Founder on 2026-12-28. Website only: no migration, Edge Function or dependency. `join` in src/core/photo.tsx draws both photos into one JPEG of at most 1800 px, numbered 1 and 2, inside the limits of verify-proof. The photo instructions in src/energy/catalog.json follow docs/proposals/proof-rules.md and wait for the Founder's exact wording. On JAwL-Test nothing changes until the Founder publishes.
+Assessment: docs/LAUNCH_READINESS_HE.md. Nothing hosted changed: no migration, deployment, publication or setting.
 
-Local checks: `npm test` 33 of 33, browser 52 of 52, demo 28 of 28, type check, build and PWA pass. The server's own decoder accepted the joined picture, and all five templates gave the approved amounts on a local Supabase stack at 0060. Not tested: a real phone, and an upload to JAwL-Test.
+| Work | State |
+|---|---|
+| Evidence | Wording in src/energy/catalog.json and docs/proposals/proof-rules.md waits for the Founder. Numbers unchanged |
+| Second photo | Removed and deferred. A private second file needs a migration, a verify-proof change, policies and a Founder view |
+| Acceptance | tests/acceptance.mjs passes on local Supabase with old and new keys. docs/HOSTED_ACCEPTANCE_HE.md waits for approval. Voting takes 7 days |
+| Backup | ops/backup.mjs restored equal between two local stacks. Never run against a hosted project |
+| Keys | Functions read both kinds. Not deployed |
+| Event | docs/EVENT_WALKTHROUGH_HE.md, checked by demo/event.test.mjs |
+
+Local checks: `npm test` 33 of 33, browser 52 of 52, demo 29 of 29, type check, build, PWA and structural privileges pass. ops/postflight.sql stops on the local data with "Report missing proof metadata", on the source as on the copy, because the local test reports were inserted without photos in Storage. The other SQL suites were not run, because no migration changed.
 
 ## UX-prelaunch · based on 0f44397
 

@@ -2,6 +2,20 @@
 
 **Only a synthetic PostgreSQL restore has been rehearsed here.** Obtain authorization before accessing an operational project. Never reset, overwrite or clear the source. Use the provider’s supported backup and recovery methods for the selected project and plan. A default CLI database dump alone cannot establish recovery of managed Auth identities or Storage bytes.
 
+## Encrypted copy with ops/backup.mjs
+
+Reads database rows, logins with their authenticators, and photo bytes into one AES-256-GCM file. It needs Node and `npm install --no-save pg`, not Docker. The database is read in one read-only transaction. Photos are read just after it, so pause use of the site first.
+
+1. In the dashboard download the SSL certificate (Database settings). Copy the Session pooler connection string from Connect and leave `[YOUR-PASSWORD]` in it.
+2. `node ops/backup.mjs save`. The database password, Secret key and passphrase are asked for without being shown. Never paste them in chat or on a command line.
+3. `node ops/backup.mjs check FILE`. Keep the file outside the repository and the passphrase somewhere else. Without the passphrase the file cannot be opened.
+
+`restore FILE` accepts only a new, empty project at the same migration, and never the source project. It restores rows without running triggers, so no reward is issued again, then uploads the photos and compares every row and photo.
+
+Not in the file: Auth and API settings, Edge Functions and their secrets, Turnstile, and the site itself. Storage gives each photo a new version, and the private proof receipt is updated to match. Authenticator secrets are inside, so treat the file like a password.
+
+Rehearsed on 2026-12-28 between two local Supabase stacks at 0060 with synthetic data: 13 logins, 37 reports, 12 ledger entries and 8 photos came back equal, and the Founder signed in with the same password and authenticator. **It has never run against a hosted project, and no hosted backup exists.** A hosted restore may be refused permissions that the local stack gives.
+
 ## Before a change
 
 1. Record the approved source, UTC recovery point, database and migration versions, release revision, operator and separate recovery target. Agree on the recovery window and acceptable data loss with the founder. Inventory custom roles, grants, RLS, triggers, functions, redirects, provider settings, SMTP, TOTP, Turnstile, proxy and Edge revisions.

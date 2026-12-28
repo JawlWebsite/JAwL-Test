@@ -57,7 +57,6 @@ export function Evidence({
   const { members, guests } = choice.sharing ?? own;
   const share = choice.share ?? keep;
   const [file, select] = useState<File>();
-  const [second, add] = useState<File>();
   const [request, uploaded] = useState("");
   const [busy, working] = useState(false),
     [msg, message] = useState("");
@@ -75,7 +74,7 @@ export function Evidence({
     let stage = "photoDecode";
     try {
       const id = request || crypto.randomUUID();
-      await sendPhoto([file, second], id, !!request, (next) => {
+      await sendPhoto(file, id, !!request, (next) => {
         if (next === "photoVerify") uploaded(id);
         stage = next;
       });
@@ -113,16 +112,6 @@ export function Evidence({
       working(false);
     }
   }
-  function choose(input: HTMLInputElement, keep: (file?: File) => void) {
-    const chosen = input.files?.[0];
-    // Say at once that a file cannot be used, not after the form is sent.
-    const usable = !chosen || acceptsPhoto(chosen);
-    if (!usable) input.value = "";
-    confirmPhoto({});
-    message(usable ? "" : "photoInput");
-    keep(usable ? chosen : undefined);
-    uploaded("");
-  }
   if (msg === "submitted")
     return (
       <>
@@ -149,21 +138,18 @@ export function Evidence({
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          onChange={(e) => choose(e.target, select)}
+          onChange={(e) => {
+            const chosen = e.target.files?.[0];
+            // Say at once that a file cannot be used, not after the form is sent.
+            const usable = !chosen || acceptsPhoto(chosen);
+            if (!usable) e.target.value = "";
+            confirmPhoto({});
+            message(usable ? "" : "photoInput");
+            select(usable ? chosen : undefined);
+            uploaded("");
+          }}
         />
       </label>
-      {!discovery && (
-        <label>
-          {t("proofSecond")}
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            disabled={!file}
-            onChange={(e) => choose(e.target, add)}
-          />
-          <small>{t("proofSecondHelp")}</small>
-        </label>
-      )}
       {!!photoChecks.length && (
         <fieldset disabled={!file}>
           <legend>{t("photoConfirm")}</legend>
