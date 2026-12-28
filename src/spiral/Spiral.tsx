@@ -87,15 +87,17 @@ function EnergyStatus({ item, t }: Screen & { item: Photo }) {
   if (
     (item.assessment !== undefined && item.assessment !== "approved") ||
     !item.joules?.trim() ||
-    !item.points?.trim()
+    (item.points !== null && !item.points?.trim())
   )
     return <p>{t("unavailable")}</p>;
   return (
     <p>
       {t("approved")} ·{" "}
       <bdi dir="ltr">
-        {item.joules} J · {item.points} {t("pointsName")}
+        {item.joules} J
+        {item.points !== null && " · " + item.points + " " + t("pointsName")}
       </bdi>
+      {item.points === null && " · " + t("pointsWaiting")}
     </p>
   );
 }

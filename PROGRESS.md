@@ -2,6 +2,14 @@
 
 **Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0060 with all four Edge Functions deployed; see the current state below. The website is not deployed. PR review and live approval remain separate.
 
+## Walkthrough-trust · based on 509f3de
+
+Branch `design/trust`, migration 0061. **Built and tested locally. Texts, assumptions and merging wait for the Founder.** Nothing hosted changed and JAwL-Test stays at 0060. Server: `supabase/migrations/0061_member_trust.sql`. Client: `src/founder/Trust.tsx` on the member card, `src/energy/trust.ts` with the one list of permissions, `src/founder/queues.ts`, `src/energy/Reports.tsx`, small edits in Discovery and Spiral. Demo: `demo/trust.mjs`.
+
+Verification, local and synthetic: the six SQL suites with the new tests/trust.sql and a race of six similar reports, three reviewed privilege additions, `npm test` 33/33, build, PWA check, mocked Chromium 52/52, demo 30/30, no overflow at 320, 390 and 1280 px. The queue filters and finish_report also ran through PostgREST 12.2.12 on a disposable local cluster, and ops/postflight.sql passed there with automatic approvals. After those runs only the spacing of the permission labels changed; the type check, build, trust demo test and Founder browser tests ran again. In the shared browser test mock, the photo filter is now also recognised in its new `or` form. Not run: Deno (no Edge Function changed), Safari, Firefox, real phones, hosted Supabase.
+
+Order after approval: merge, then 0061 on JAwL-Test with separate approval, and only then the Founder's local copy is updated. The new review queue does not load on a project at 0060.
+
 ## Release readiness · based on f0347df
 
 Assessment: docs/LAUNCH_READINESS_HE.md. Nothing hosted changed: no migration, deployment, publication or setting.

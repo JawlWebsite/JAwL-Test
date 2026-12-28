@@ -2885,9 +2885,12 @@ async function queue(page: Page, table: string, all: any[]) {
   await page.route(`**/rest/v1/${table}?*`, (route) => {
     const query = new URL(route.request().url()).searchParams;
     let rows = all;
-    const older = query.get("or")?.match(/submitted_at\.(lt|gt)\."([^"]+)"/);
+    const older = query.getAll("or").join().match(/submitted_at\.(lt|gt)\."([^"]+)"/);
     if (query.has("id")) rows = rows.filter((r) => "eq." + r.id === query.get("id"));
-    if (query.get("share_members") === "eq.true")
+    if (
+      query.get("share_members") === "eq.true" ||
+      query.getAll("or").join().includes("share_members")
+    )
       rows = rows.filter((r) => r.share_members);
     if (older)
       rows = rows.filter((r) =>

@@ -67,6 +67,13 @@ The recover function takes `step`. Without it the call uses a recovery code as b
 
 read_recovery and approve_recovery take the request code and need Founder MFA. Approval needs a text saying how the member was identified. has_recovery_codes returns whether the caller has an unused code. start_recovery and finish_recovery are for the service role only.
 
+## Trust permissions · 0061
+
+- `set_trust(c, p, expected, allowed)` — Founder MFA. `allowed` is a subset of `approve`, `issue`, `photo`, and replaces the member's permissions. `expected` is the version that was read, 0 when there is none. Returns the new version. Only an active member who is not the Founder can receive permissions.
+- `trust_grants` — read only. A member reads their own rows, the Founder all.
+- `submit_report` and `submit_discovery` keep their form. A trigger decides inside the same transaction, and `reports.status` shows the result.
+- `finish_report(report_id, part, accept, expected_points, reason)` — Founder MFA. Decides `issue` or `photo` when it is listed in `reports.awaiting`. Points need the exact amount, and declining needs a reason. Repeating the same decision changes nothing.
+
 ## Studio logo · 0060
 
 - `save_logo(c, p, png)`: Founder with MFA. `p` is a new UUID chosen by the client and makes a retry harmless. `png` is Base64 of a PNG of at most 131,072 bytes and 256 by 256 pixels. 20 pictures a day. Errors: `invalid logo`, `daily logo limit`.

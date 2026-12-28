@@ -6,6 +6,8 @@ import { Corrections } from "./Corrections";
 import { Dashboard } from "./Dashboard";
 import { Operations } from "./Operations";
 import { Recovery } from "./Recovery";
+import { Trust } from "./Trust";
+import { readTrust, type Grant } from "../energy/trust";
 import { Reports } from "../energy/Reports";
 import { DiscoveryPolicy, DiscoveryQueue } from "../energy/Discovery";
 import { Designer } from "../energy/Designer";
@@ -129,6 +131,7 @@ const ids: string[] = groups.flatMap(([, sections]) =>
 export function Founder({ t }: Screen) {
   const [factorKey, setFactorKey] = useState(0);
   const [history, setHistory] = useState<any[]>([]);
+  const [grants, setGrants] = useState<Grant[]>();
   const [ready, setReady] = useState<Record<string, boolean>>({});
   const [unfinished, setUnfinished] = useState<{
     overHour: number;
@@ -182,6 +185,7 @@ export function Founder({ t }: Screen) {
           .order("version", { ascending: false }),
       ),
     );
+    setGrants(await readTrust());
   };
   const act = async (p: PromiseLike<any>) => {
     try {
@@ -363,6 +367,14 @@ export function Founder({ t }: Screen) {
                       </p>
                     ))}
                 </details>
+                {grants && m.role !== "founder" && m.status === "active" && (
+                  <Trust
+                    t={t}
+                    profile={m.profile_id}
+                    grants={grants}
+                    done={load}
+                  />
+                )}
                 {m.role !== "founder" && (
                   <select
                     aria-label={

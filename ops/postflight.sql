@@ -3,7 +3,7 @@ begin transaction isolation level repeatable read read only;
 do $$
 begin
  if (select array_agg(version order by version) from public.schema_migrations)
-   is distinct from array(select generate_series(1,60)) then raise exception 'Expected 0001 through 0060'; end if;
+   is distinct from array(select generate_series(1,61)) then raise exception 'Expected 0001 through 0061'; end if;
  if exists(select from unnest(array[
     'public.forbid_change()','public.guard_founder()','public.guard_precision()','public.guard_config()',
     'public.check_config()','public.h(text)','public.need_founder(uuid)','public.apply_ledger()','public.me()',
@@ -85,6 +85,14 @@ begin
     and not exists(select 1 from public.ledger l where l.event_key='report:'||r.id and l.community_id=r.community_id
       and l.to_profile=r.contributor and l.amount=r.points and l.type='reward'))
  then raise exception 'Approved credit is missing or inconsistent'; end if;
+ -- An automatic approval relies on a grant that covered each part it decided.
+ if exists(select from public.reports r left join public.trust_grants g
+    on (g.community_id,g.profile_id,g.version)=(r.community_id,r.contributor,r.trust_version)
+   where (r.status='approved' and r.reviewer is null and r.trust_version is null)
+    or (r.trust_version is not null and (r.status<>'approved' or r.reviewer is not null or 'approve'=any(g.permissions) is not true
+     or (r.points>0 and 'issue'<>all(g.permissions) and not exists(select from public.audit_log a
+       where a.community_id=r.community_id and a.operation='finish_report' and a.entity=r.id::text and a.new_value->>'part'='issue')))))
+ then raise exception 'Automatic approval without its permission'; end if;
  if exists(select 1 from public.discovery_energy e join public.discoveries d on e.discovery=d.id
    where e.points>0 and (d.contributor=e.reviewer or not exists(select from public.ledger l
     where l.event_key='discovery:'||e.discovery and l.community_id=e.community_id and l.to_profile=d.contributor

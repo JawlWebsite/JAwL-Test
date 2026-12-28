@@ -66,11 +66,7 @@ const queues: Queue[] = [
     async load(limit) {
       const [photos, reports] = await Promise.all([
         oldest(waiting.photos, text, limit),
-        oldest(
-          (select) => waiting.reports(select).eq("share_members", true),
-          text,
-          limit,
-        ),
+        oldest(waiting.reportPhotos, text, limit),
       ]);
       const items = [
         ...photos.rows.map((row) => ({ ...asWork(row), at: row.submitted_at })),

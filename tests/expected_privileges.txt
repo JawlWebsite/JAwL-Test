@@ -19,6 +19,7 @@ F|edit_post(p uuid, heading text, label jsonb, content text)|authenticated
 F|estimate_action(c uuid, a uuid, v integer, inputs jsonb)|authenticated
 F|find_recipient(c uuid, username_query text)|authenticated
 F|finish_recovery(key text)|service_role
+F|finish_report(report_id uuid, part text, accept boolean, expected_points numeric, reason text)|authenticated
 F|forbid_change()|service_role
 F|forum_events(c uuid)|authenticated
 F|forum_queue(c uuid)|authenticated
@@ -101,6 +102,7 @@ F|set_discovery_policy(c uuid, expected integer, enabled boolean, daily_limit in
 F|set_discovery_rewards(c uuid, expected integer, rate numeric, cap numeric, rounding text, daily numeric, weekly numeric)|authenticated
 F|set_membership(c uuid, p uuid, s text, why text)|authenticated,service_role
 F|set_rules(c uuid, kind text, expected integer, rules jsonb, decided uuid)|authenticated
+F|set_trust(c uuid, p uuid, expected integer, allowed text[])|authenticated
 F|set_upload_limit(c uuid, expected integer, daily integer)|authenticated
 F|set_voting_policy(c uuid, expected integer, model text, days integer, quorum numeric, threshold numeric, changes boolean)|authenticated
 F|spiral(c uuid, after_key uuid)|anon,authenticated
@@ -171,5 +173,6 @@ T|reports|authenticated|select
 T|rule_areas|authenticated|select
 T|safety_requests|authenticated|select
 T|schema_migrations|service_role|select,insert,update,delete,truncate
+T|trust_grants|authenticated|select
 T|upload_limits|authenticated|select
 T|voting_policies|authenticated|select

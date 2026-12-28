@@ -49,7 +49,7 @@ Without restore_prepare.sql the rehearsal copy had every row, but anonymous visi
 1. Run the snapshot again. It must equal the baseline.
 2. Follow [One database update](OWNER_UPGRADE.md#one-database-update).
 3. Run the snapshot a last time. **It must be identical to the baseline.** It covers every row and original definition of the 14 old tables, accounts, identities, MFA factors, sessions, the active Founder, published settings, account links, wallet balances and Storage objects.
-4. Run `ops/additions.sql`. It accepts only the reviewed additions: new versions 7–60, 13 columns, 5 constraints and 7 triggers on old tables, the new tables with their two seeded rows per community, the private jawl-proof bucket, its four policies and the username guard in Auth.
+4. Run `ops/additions.sql`. It accepts only the reviewed additions: new versions 7–61, 13 columns, 5 constraints and 8 triggers on old tables, the new tables with their two seeded rows per community, the private jawl-proof bucket, its four policies and the username guard in Auth.
 
 Any difference is a stop. Keep everything closed.
 

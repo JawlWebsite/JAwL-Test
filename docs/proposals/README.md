@@ -91,3 +91,5 @@ Exactly six additions in tests/expected_privileges.txt after the four-entry isol
 0059 adds authenticated EXECUTE on read_recovery, approve_recovery (both Founder MFA) and has_recovery_codes (the caller only), and service_role EXECUTE on start_recovery and finish_recovery. recovery_requests has RLS and no client grants. No anonymous grants.
 
 0060 adds authenticated EXECUTE on save_logo (Founder MFA) and anon and authenticated EXECUTE on read_logo, which returns only the picture in the published configuration, or any picture of the community to its Founder. Guests need it because the logo is shown before sign-in. logos has RLS and no direct grants.
+
+0061 adds authenticated EXECUTE on set_trust and finish_report, both Founder MFA, and authenticated SELECT on trust_grants, where RLS returns a member's own rows and all rows of the community to its Founder with MFA. The functions that decide, issue and record are granted to nobody and run only from triggers and from these two.

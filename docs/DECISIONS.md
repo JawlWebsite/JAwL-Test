@@ -145,3 +145,14 @@ The current checkpoint addresses functional walkthrough blockers only. Founder r
 - On a phone the order is logo and language, then Log in and Register, then the Spiral. Pressing Log in opens the form at once, without scrolling.
 - On a computer the Spiral is on the left and the form on the right.
 - The Spiral shows the saved energy as one total in "J" in both languages, without another word. Totals by kind stay in the wallet and the reports.
+
+## Trust permissions as built · 2026-12-28 · assumptions, not yet approved
+
+These fill gaps in the decisions of 2026-12-20 and 2026-12-27. The Founder reviews them before merging.
+
+- With approval but without points, the energy counts at once and the points wait for one press by the Founder. They keep their place in the daily and weekly limits.
+- An action without a daily or weekly limit is never approved automatically, because nothing would bound the points.
+- "Duplicate" means the existing warning rule: the same member, action version and numbers within 24 hours. A repeated photo is refused for everyone, as before.
+- The photo permission also covers open discoveries. When the Founder approves a report personally, the photo box starts ticked for such a member and the Founder can untick it.
+- Suspending a member, or making them the Founder, ends their permissions. They do not return by themselves.
+- The credit names the Founder who gave the permission. The audit entry has no actor and names the permission.

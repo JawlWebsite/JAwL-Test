@@ -30,6 +30,7 @@ type Original = {
   discovery_publications?: {
     approved: boolean;
     reason: string;
+    trust_version?: number | null;
     decided_at?: string;
   } | null;
   discovery_withdrawals: { withdrawn_at: string } | null;
@@ -177,7 +178,7 @@ export function Discoveries({
           sb
             .from("discoveries")
             .select(
-              "id,photo_key,proof,description,submitted_at,share_members,share_guests,discovery_energy(outcome,joules::text,points::text,why,policy,reviewed_at),discovery_publications(approved,reason,decided_at),discovery_withdrawals(withdrawn_at)",
+              "id,photo_key,proof,description,submitted_at,share_members,share_guests,discovery_energy(outcome,joules::text,points::text,why,policy,reviewed_at),discovery_publications(approved,reason,trust_version,decided_at),discovery_withdrawals(withdrawn_at)",
             )
             .eq("community_id", C)
             .eq("contributor", owner)
@@ -258,7 +259,12 @@ export function Discoveries({
                   ? "discoveryShared"
                   : "discoveryDeclined",
               )}{" "}
-              · <bdi>{row.discovery_publications.reason}</bdi>
+              ·{" "}
+              <bdi>
+                {row.discovery_publications.trust_version
+                  ? t("sharedAutomatically")
+                  : row.discovery_publications.reason}
+              </bdi>
             </p>
           )}
           <Dates

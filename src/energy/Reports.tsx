@@ -9,9 +9,16 @@ import { C, must, sb } from "../api";
 import { acceptsPhoto, sendPhoto } from "../core/photo";
 import { figure } from "../core/number";
 import { Pager } from "../core/Pager";
-import { mine, pageOf, useReveal, waiting } from "../founder/queues";
+import {
+  mine,
+  openReport,
+  pageOf,
+  useReveal,
+  waiting,
+} from "../founder/queues";
 import type { Screen, Language, Copy } from "../core/types";
 import { Dates } from "../member/Dates";
+import { latest, readTrust, type Permission } from "./trust";
 
 const refresh = () => window.dispatchEvent(new Event("reports-change"));
 export type Sharing = { members: boolean; guests: boolean };
@@ -61,6 +68,18 @@ export function Evidence({
   const [request, uploaded] = useState("");
   const [busy, working] = useState(false),
     [msg, message] = useState("");
+  // What the server decides for this member at once. See 0061_member_trust.sql.
+  const [trusted, trust] = useState<Permission[]>([]);
+  useEffect(() => {
+    readTrust().then(
+      (grants) => trust(grants[0]?.permissions ?? []),
+      () => undefined,
+    );
+  }, []);
+  const photoAtOnce =
+    members &&
+    trusted.includes("photo") &&
+    (!!discovery || trusted.includes("approve"));
   const missing = !file
     ? "photoRequired"
     : discovery && !description.trim()
@@ -92,7 +111,18 @@ export function Evidence({
           share_guests: guests,
         }),
       );
-      message("submitted");
+      let result = "submitted";
+      if (!discovery && trusted.includes("approve")) {
+        // The report is sent either way, so a failed read only shows less.
+        const { data } = await sb
+          .from("reports")
+          .select("status,points")
+          .eq("id", id)
+          .maybeSingle();
+        if (data?.status === "approved")
+          result = data.points === null ? "approvedWaiting" : "approvedAtOnce";
+      }
+      message(result);
       choice.share?.(reportSharing);
       refresh();
     } catch (e) {
@@ -123,7 +153,7 @@ export function Evidence({
     keep(usable ? chosen : undefined);
     uploaded("");
   }
-  if (msg === "submitted")
+  if (["submitted", "approvedWaiting", "approvedAtOnce"].includes(msg))
     return (
       <>
         <p role="status">{t(msg)}</p>
@@ -205,6 +235,7 @@ export function Evidence({
           {t(guests ? "guestConsent" : members ? "membersOnly" : "proofOnly")}
         </strong>
       </p>
+      {photoAtOnce && <p>{t("photoAtOnce")}</p>}
       {missing && <p>{t(missing)}</p>}
       {busy && <p role="status">{t("photoSending")}</p>}
       <button className="primary" disabled={!!missing} onClick={submit}>
@@ -243,7 +274,11 @@ export function Amounts({
 
 type Report = {
   id: string;
+  contributor: string;
   status: string;
+  /** Set when the server approved the report under the member's permissions. */
+  trust_version?: number | null;
+  awaiting?: ("issue" | "photo")[];
   proof: string;
   description: string;
   submitted_at: string;
@@ -257,7 +292,7 @@ type Report = {
   inputs: Answers;
   estimate: { currencyRate?: number; joules: string; points: string };
   approved_j: number;
-  points: number;
+  points: number | null;
   profiles: { display_name: string };
   action_versions: {
     definition: Sources &
@@ -285,11 +320,18 @@ function Review({
   t,
   admin,
   matches,
-}: Screen & { r: Report; admin: boolean; matches?: number }) {
+  share = false,
+}: Screen & {
+  r: Report;
+  admin: boolean;
+  matches?: number;
+  /** The member's photos are shared unless the Founder unticks one. */
+  share?: boolean;
+}) {
   const [viewing, show] = useState(false);
   const [reason, note] = useState(""),
     [correction, joules] = useState(""),
-    [allow, photo] = useState(false);
+    [allow, photo] = useState(share);
   const [busy, working] = useState(false),
     [error, fail] = useState("");
   const lang = t("languageCode") as Language,
@@ -355,6 +397,37 @@ function Review({
     );
     refresh();
   }
+  /** The part of an automatic approval that was left to the Founder. */
+  async function finish(part: "issue" | "photo", accept: boolean) {
+    const amount = figure(r.estimate.points) + " " + t("pointsName");
+    const chosen = t(
+      part === "issue"
+        ? accept
+          ? "issuePoints"
+          : "declinePoints"
+        : accept
+          ? "approvePhoto"
+          : "declinePhoto",
+    );
+    const audience =
+      part === "photo" && accept
+        ? t(r.share_guests ? "guestConsent" : "membersOnly")
+        : part === "issue"
+          ? amount
+          : "";
+    const who = d.name[lang] + " · " + r.profiles.display_name;
+    if (!confirm([who, chosen, audience].filter(Boolean).join("\n"))) return;
+    await must(
+      sb.rpc("finish_report", {
+        report_id: r.id,
+        part,
+        accept,
+        expected_points: part === "issue" ? r.estimate.points : null,
+        reason: reason.trim() || null,
+      }),
+    );
+    refresh();
+  }
   return (
     <article
       id={admin ? "report-" + r.id : undefined}
@@ -366,6 +439,7 @@ function Review({
       </strong>
       <p>
         {r.profiles.display_name} · v{r.version}
+        {r.trust_version && " · " + t("approvedAutomatically")}
       </p>
       <Dates
         t={t}
@@ -438,8 +512,11 @@ function Review({
         <strong>
           {t("approved")} ·{" "}
           <bdi dir="ltr">
-            {figure(r.approved_j)} J · {figure(r.points)} {t("pointsName")}
+            {figure(r.approved_j)} J
+            {r.points !== null &&
+              " · " + figure(r.points) + " " + t("pointsName")}
           </bdi>
+          {r.points === null && " · " + t("pointsWaiting")}
         </strong>
       )}
       {r.note && <p>{r.note}</p>}
@@ -507,6 +584,35 @@ function Review({
               >
                 {t(k)}
               </button>
+            ))}
+          </>
+        )}
+        {admin && !!r.awaiting?.length && (
+          <>
+            <label>
+              {t("declineNote")}
+              <textarea
+                maxLength={1000}
+                value={reason}
+                onChange={(e) => note(e.target.value)}
+              />
+            </label>
+            {r.awaiting.map((part) => (
+              <p key={part}>
+                <button
+                  className="primary"
+                  onClick={() => act(() => finish(part, true))}
+                >
+                  {t(part === "issue" ? "issuePoints" : "approvePhoto")}
+                </button>
+                <button
+                  className="danger"
+                  disabled={!reason.trim()}
+                  onClick={() => act(() => finish(part, false))}
+                >
+                  {t(part === "issue" ? "declinePoints" : "declinePhoto")}
+                </button>
+              </p>
             ))}
           </>
         )}
@@ -630,6 +736,7 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
   const [total, count] = useState(0);
   const [loading, wait] = useState(true);
   const [matches, mark] = useState<Record<string, number> | null>({});
+  const [sharing, trust] = useState<string[]>([]);
   const [rows, set] = useState<Report[]>([]),
     [failed, fail] = useState(false);
   const panel = useReveal(admin ? "report-" : "", async (id) => {
@@ -680,7 +787,7 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
             end.setDate(end.getDate() + 1);
             query = query.lt("submitted_at", end.toISOString());
           }
-        } else query = query.eq("status", "pending");
+        } else query = query.or(openReport);
         const result = await query
           .range(page * pageSize, (page + 1) * pageSize - 1)
           .order("submitted_at", { ascending: false })
@@ -694,6 +801,9 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
         }
         const rows = result.data as unknown as Report[];
         if (!rows.length && page > 0 && current === generation) return go(0);
+        // Without this list a photo only needs the Founder's own tick.
+        const grants =
+          admin && rows.length ? await readTrust().catch(() => []) : [];
         let counts: Record<string, number> | null = {};
         if (admin && rows.length) {
           try {
@@ -707,6 +817,11 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
         if (current !== generation) return;
         count(result.count ?? rows.length);
         mark(counts);
+        trust(
+          rows
+            .map((r) => r.contributor)
+            .filter((id) => latest(grants, id)?.permissions.includes("photo")),
+        );
         set(rows);
         fail(false);
       } catch {
@@ -758,7 +873,8 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
       {(admin || !loading) &&
         rows.map((r) => (
           <Review
-            key={r.id + r.status}
+            key={r.id + r.status + (r.awaiting ?? "")}
+            share={r.share_members && sharing.includes(r.contributor)}
             t={t}
             admin={admin}
             r={r}

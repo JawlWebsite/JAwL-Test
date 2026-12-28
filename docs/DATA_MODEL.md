@@ -1,4 +1,4 @@
-# Data model at migration 0060
+# Data model at migration 0061
 
 | Domain | Records and invariants |
 |---|---|
@@ -39,3 +39,5 @@ A discovery reward uses the original discovery ID and frozen discovery_rewards v
 0059 adds recovery_requests: profile, login, request code, hash of the browser's key and the times of creation, expiry, approval and use. A request lasts 24 hours, and two hours after approval. Expired requests that were never approved are removed at the member's next request. Approval and use are in audit_log without the code or key.
 
 0060 adds logos: community, PNG of at most 128 KB and 256 by 256 pixels, uploader and time. Rows cannot be changed or deleted, so an older configuration returns with its picture. No role reads the table directly. The points name (public.points), menu position (public.appearance.menu) and chosen picture (public.appearance.logo "own" with logoImage) are part of config_versions. The saved currency symbol stays JAwL.
+
+0061 adds trust_grants: community, member, version, the list of permissions (approve, issue, photo), the Founder who set it and time. Rows are never changed, and the latest applies. reports.trust_version names the row behind an automatic approval, and reviewer is then empty. reports.awaiting lists what the Founder still decides about it: issue, photo or nothing. While issue waits, points is empty and the estimate keeps its place in the daily and weekly limits. discovery_publications.trust_version marks a photo that a permission published.

@@ -19,7 +19,7 @@ added(kind,relation,name) as (values
  ('constraint','memberships','memberships_joining_reason_check'),
  ('trigger','communities','new_community_policy'),('trigger','communities','seed_currency'),
  ('trigger','config_versions','protect_schedule'),('trigger','ledger','notice_ledger'),
- ('trigger','memberships','notice_membership'),('trigger','memberships','provider_required'),
+ ('trigger','memberships','end_trust'),('trigger','memberships','notice_membership'),('trigger','memberships','provider_required'),
  ('trigger','profiles','reserved_name')
 ), protected(relation) as (values ('assets'),('audit_log'),('balances'),('branches'),('communities'),
  ('community_roles'),('config_versions'),('invites'),('ledger'),('memberships'),('profiles'),

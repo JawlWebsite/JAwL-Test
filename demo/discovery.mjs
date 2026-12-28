@@ -1,3 +1,4 @@
+import { trusted } from "./trust.mjs";
 import { notify } from "./notifications.mjs";
 import { currentCurrency, promoteDraft } from "./catalog.mjs";
 import { isDeepStrictEqual } from "node:util";
@@ -325,6 +326,21 @@ export function discoveryApi({
       details: {},
       currency_rates: { ...currentCurrency(state) },
     });
+    if (body.share_members && trusted(state, person.id, "photo")) {
+      rows[0].discovery_publications = {
+        approved: true,
+        reason: "automatic",
+        trust_version: 1,
+        decided_at: rows[0].submitted_at,
+      };
+      notify(
+        state,
+        person.id,
+        "discoveryShared",
+        body.request_id,
+        rows[0].submitted_at,
+      );
+    }
     return persist(body.request_id);
   }
   if (rpc("review_discovery_photo")) {

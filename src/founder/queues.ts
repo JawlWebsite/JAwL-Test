@@ -10,8 +10,14 @@ const undecided = (select: string) =>
     "discovery_energy",
     null,
   );
+/* A report also waits after an automatic approval that left its points or its photo
+   to the Founder. See awaiting in 0061_member_trust.sql. */
+export const openReport = "status.eq.pending,awaiting.neq.{}";
+const openPhoto =
+  "and(status.eq.pending,share_members.is.true),awaiting.cs.{photo}";
 export const waiting = {
-  reports: (select: string) => from("reports", select).eq("status", "pending"),
+  reports: (select: string) => from("reports", select).or(openReport),
+  reportPhotos: (select: string) => from("reports", select).or(openPhoto),
   photos: (select: string) =>
     from(
       "discoveries",

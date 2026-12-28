@@ -1,5 +1,14 @@
 # JAwL development history
 
+## 2026-12-28 · Trust permissions · 0061
+
+- The Founder can let the server decide for one member: approve catalog reports, add their points, publish photos the member shares. The three are separate, off by default, and changed on the member's card with the authenticator. Every change is kept.
+- An automatic approval happens while the report is sent. A similar report within 24 hours, a reached daily or weekly limit, an action without such a limit and a report without points wait for the Founder as before.
+- What a permission does not cover stays in the Founder's review queue: the points or the photo of a report that was already approved.
+- With the photo permission, shared photos of open discoveries are published at once too. Their energy still needs the Founder's decision.
+- The report form tells the member when a photo is published at once, and whether the points were added or wait.
+- Removing a permission applies to the next report. Suspending a member ends all their permissions.
+
 ## 2026-12-28 · Launch preparation
 
 - `ops/backup.mjs` saves and restores an encrypted copy of a project with logins and photos. Rehearsed locally only.

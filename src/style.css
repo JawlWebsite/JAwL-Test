@@ -1494,6 +1494,10 @@ dialog .picture img {
   background: var(--paper);
   box-shadow: var(--lift);
 }
+.trust label small {
+  display: block;
+  margin-block-start: 0.2rem;
+}
 .founder-member-grid > [data-status="pending"] {
   box-shadow:
     inset 0 0 0 2px light-dark(#d9a916, #c9a640),

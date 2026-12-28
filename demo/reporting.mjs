@@ -10,6 +10,7 @@ import {
 import { balanceUnits, demoAsset, transferActivity } from "./wallet.mjs";
 import { discoveryCredits, discoveryPhotos } from "./discovery.mjs";
 import { demoProfile, people, photos } from "./seed.mjs";
+import { decideTrusted, finishReport } from "./trust.mjs";
 
 const bucket = "/storage/v1/object/jawl-proof/";
 const photoPath =
@@ -156,7 +157,7 @@ export function reportApi({
     const definition = action.definition;
     if (definition.photoChecks?.some((key) => inputs?.["_" + key] !== true))
       throw Error("Required photo check missing");
-    reports.unshift({
+    const row = {
       id: body.request_id,
       proof,
       description,
@@ -172,7 +173,14 @@ export function reportApi({
       estimate: actionQuote(definition, inputs, currentCurrency(state)),
       submitted_at: new Date().toISOString(),
       photo_approved: false,
-    });
+      awaiting: [],
+    };
+    if (decideTrusted(state, row, reports)) {
+      notify(state, person.id, "approved", row.id, row.reviewed_at);
+      if (row.points)
+        notify(state, person.id, "reward", row.id, row.reviewed_at);
+    }
+    reports.unshift(row);
     save(state);
     return json(body.request_id);
   }
@@ -181,6 +189,13 @@ export function reportApi({
       (r) =>
         ((founder && !query.has("contributor")) ||
           r.contributor === person?.id) &&
+        (!query.has("id") || query.get("id") === "eq." + r.id) &&
+        (!query.has("or") ||
+          query.get("or").includes("submitted_at") ||
+          (query.get("or").includes("share_members")
+            ? (r.status === "pending" && r.share_members) ||
+              r.awaiting?.includes("photo")
+            : r.status === "pending" || !!r.awaiting?.length)) &&
         ["status", "share_members", "share_guests"].every(
           (key) => !query.has(key) || query.get(key) === "eq." + r[key],
         ) &&
@@ -207,12 +222,22 @@ export function reportApi({
   }
   if (rpc("report_matches") && founder)
     return json(Object.fromEntries(body.ids.map((id) => [id, 1])));
+  if (rpc("finish_report")) {
+    const row = reports.find((r) => r.id === body.report_id);
+    if (!founder || !row) return deny();
+    finishReport(row, body);
+    if (body.part === "issue" && body.accept)
+      notify(state, row.contributor, "reward", row.id);
+    save(state);
+    return json(row.points);
+  }
   if (rpc("review_quote") || rpc("review_report") || rpc("withdraw_photo")) {
     const row = reports.find((r) => r.id === body.report_id);
     if (!row) return deny();
     if (rpc("withdraw_photo")) {
       if (person?.id !== row.contributor) return deny();
       row.share_members = row.share_guests = false;
+      row.awaiting = row.awaiting?.filter((key) => key !== "photo");
       save(state);
       return json(null);
     }
@@ -302,7 +327,7 @@ export function reportApi({
                   }
                 : {}),
               joules: String(r.approved_j),
-              points: String(r.points),
+              points: r.points === null ? null : String(r.points),
             })),
             ...discoveryPhotos(state, person),
             ...visible,
@@ -368,7 +393,7 @@ export function reportApi({
       pending: String(
         total(
           owned
-            .filter((r) => r.status === "pending")
+            .filter((r) => r.status === "pending" || r.points === null)
             .reduce((n, r) => n + Number(r.estimate.points), 0),
         ),
       ),

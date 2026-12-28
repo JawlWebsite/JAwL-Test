@@ -4,6 +4,7 @@ import {
   scheduleApi,
   supersedeSchedule,
 } from "./schedule.mjs";
+import { trustApi } from "./trust.mjs";
 import { noticeApi } from "./notifications.mjs";
 import { catalogApi } from "./catalog.mjs";
 import { forumApi } from "./forum.mjs";
@@ -179,6 +180,7 @@ function localDemo({ origin, directory }) {
           };
           if (
             correctionApi(args) ||
+            trustApi(args) ||
             scheduleApi(args) ||
             noticeApi(args) ||
             walletApi(args) ||
