@@ -2,6 +2,12 @@
 
 **Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0058 with all four Edge Functions deployed; see the current state below. The website is not deployed. PR review and live approval remain separate.
 
+## Second proof photo and proof instructions · based on a5e9b8f
+
+Approved by the Founder on 2026-12-28. Website only: no migration, Edge Function or dependency. `join` in src/core/photo.tsx draws both photos into one JPEG of at most 1800 px, numbered 1 and 2, inside the limits of verify-proof. The photo instructions in src/energy/catalog.json follow docs/proposals/proof-rules.md and wait for the Founder's exact wording. On JAwL-Test nothing changes until the Founder publishes.
+
+Local checks: `npm test` 33 of 33, browser 52 of 52, demo 28 of 28, type check, build and PWA pass. The server's own decoder accepted the joined picture, and all five templates gave the approved amounts on a local Supabase stack at 0060. Not tested: a real phone, and an upload to JAwL-Test.
+
 ## UX-prelaunch · based on 0f44397
 
 Branch `feature/ux-prelaunch`. The Founder's review of 2026-12-28 (six points, base 0f29754). Website only: no migration, Edge Function, dependency or published setting changed.

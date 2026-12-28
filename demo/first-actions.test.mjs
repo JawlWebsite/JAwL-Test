@@ -46,6 +46,14 @@ after(async () => {
   if (directory) await rm(directory, { recursive: true, force: true });
 });
 
+const size = (page, bytes) =>
+  page.evaluate(async (data) => {
+    const image = new Image();
+    image.src = "data:image/jpeg;base64," + data;
+    await image.decode();
+    return [image.naturalWidth, image.naturalHeight];
+  }, bytes.toString("base64"));
+
 test("the first actions carry the approved numbers and never reach the cap", () => {
   const currency = currentCurrency(initialState());
   assert.deepEqual(Object.keys(actions), Object.keys(approved));
@@ -112,4 +120,39 @@ test("the Founder publishes a first action from Studio and only then members see
     "8,000,000 J",
     "8,000 jAwL",
   ]);
+
+  // Two photos travel as one numbered picture. A wide pair is stacked.
+  const pick = (file) => resolve("demo/photos", file);
+  const [first, second] = [
+    catalog.getByLabel("Required proof photo"),
+    catalog.getByLabel("Second photo, optional"),
+  ];
+  const seen = catalog.getByLabel("The action or result is visible");
+  await expect(second).toBeDisabled();
+  await first.setInputFiles(pick("cycle-parking.jpg"));
+  await seen.check();
+  await second.setInputFiles({
+    name: "b.heic",
+    mimeType: "image/heic",
+    buffer: Buffer.from("x"),
+  });
+  await expect(catalog.getByRole("alert")).toContainText("JPEG, PNG or WebP");
+  await expect(second).toHaveValue("");
+  await second.setInputFiles(pick("tool-shelf.jpg"));
+  // A changed picture has to be confirmed again.
+  await expect(seen).not.toBeChecked();
+  await seen.check();
+  await catalog.getByRole("button", { name: "Submit for review" }).click();
+  await expect(
+    catalog.getByText("Submitted for review", { exact: true }),
+  ).toBeVisible();
+  const state = JSON.parse(await readFile(resolve(directory, "state.json")));
+  const body = Buffer.from(
+    state.uploads[state.reports.at(0).proof].jpeg,
+    "base64",
+  );
+  const joined = await size(page, body);
+  const alone = await size(page, await readFile(pick("tool-shelf.jpg")));
+  assert.equal(Math.max(...joined), 1800);
+  assert.ok(joined[0] / joined[1] < (alone[0] / alone[1]) * 0.75, joined);
 });

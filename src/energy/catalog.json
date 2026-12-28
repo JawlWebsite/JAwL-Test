@@ -58,8 +58,8 @@
         "en": "Report only laundry that would have gone in the dryer. If you always air dry, no cycle was saved."
       },
       "evidence": {
-        "he": "צלמו את הכביסה תלויה. בדיווח הראשון צלמו גם את המייבש.",
-        "en": "Show the laundry hanging. In your first report also show the dryer."
+        "he": "בדיווח הראשון צרפו שתי תמונות: הכביסה התלויה, והמייבש. אחר כך מספיקה תמונה של הכביסה התלויה.",
+        "en": "In your first report attach two photos: the laundry hanging, and the dryer. After that, a photo of the laundry hanging is enough."
       }
     },
     "sample": {
@@ -126,8 +126,8 @@
         "en": "Report only laundry that would have gone in the dryer. If you always air dry, no cycle was saved."
       },
       "evidence": {
-        "he": "צלמו את הכביסה תלויה. בדיווח הראשון צלמו גם את המייבש.",
-        "en": "Show the laundry hanging. In your first report also show the dryer."
+        "he": "בדיווח הראשון צרפו שתי תמונות: הכביסה התלויה, והמייבש. אחר כך מספיקה תמונה של הכביסה התלויה.",
+        "en": "In your first report attach two photos: the laundry hanging, and the dryer. After that, a photo of the laundry hanging is enough."
       }
     },
     "sample": {
@@ -194,8 +194,8 @@
         "en": "Report a full cotton wash at 20° that replaced a regular cotton wash at 40°."
       },
       "evidence": {
-        "he": "צלמו את צג המכונה עם הטמפרטורה.",
-        "en": "Show the machine display with the temperature."
+        "he": "בדיווח הראשון צרפו שתי תמונות: צג המכונה עם 20°, והמכונה המלאה. אחר כך מספיקה תמונה של הצג.",
+        "en": "In your first report attach two photos: the machine display with 20°, and the full machine. After that, a photo of the display is enough."
       }
     },
     "sample": {
@@ -238,7 +238,7 @@
     "formula": ["*", "x1", "@1"],
     "references": "https://www.mdpi.com/1996-1073/19/21/5112\nTable 2, average per km: petrol 2.4, diesel 2.1, hybrid 1.0, electric 0.6 million J. The value used is 2.0.",
     "assumptions": "אנרגיית הדלק של רכב בנזין או דיזל, נתונים אירופיים · Fuel energy of a petrol or diesel car, European data",
-    "photoChecks": ["photoReading"],
+    "photoChecks": ["photoActivity"],
     "questions": [
       {
         "key": "q1",
@@ -262,8 +262,8 @@
         "en": "Report only a trip you would have driven in a petrol or diesel car. Joining someone else's trip saves nothing. E-bikes and scooters are not included."
       },
       "evidence": {
-        "he": "צלמו מסך מסלול עם המרחק, בלי כתובת הבית.",
-        "en": "Show a route screen with the distance, without your home address."
+        "he": "בדיווח הראשון צרפו שתי תמונות. באופניים: האופניים ביציאה, והאופניים ביעד. בהליכה: מסך מסלול עם מרחק וזמן, ותמונה מהיעד. אחר כך מספיקה תמונה אחת: האופניים ביעד או מסך מסלול. צלמו בלי שם רחוב, מספר בית או כתובת הבית.",
+        "en": "In your first report attach two photos. Cycling: the bicycle when you leave, and the bicycle at your destination. Walking: a route screen with distance and time, and a photo from your destination. After that one photo is enough: the bicycle at your destination or a route screen. Leave out street names, house numbers and your home address."
       }
     },
     "sample": {
@@ -318,8 +318,8 @@
         "en": "Compare two meter readings, before and after, under the same conditions and for the same length of time. Do not report savings already reported in another action."
       },
       "evidence": {
-        "he": "צלמו את קריאת המונה עם היחידה.",
-        "en": "Show the meter reading with its unit."
+        "he": "צרפו תמיד שתי תמונות: המדידה לפני והמדידה אחרי, עם היחידה.",
+        "en": "Always attach two photos: the measurement before and the measurement after, with the unit."
       }
     },
     "sample": {
