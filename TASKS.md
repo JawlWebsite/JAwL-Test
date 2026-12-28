@@ -16,7 +16,7 @@ The Founder's six required improvements to the JAwL-Test upgrade plan. Hosted st
 - [ ] RC-H — Reopen JAwL-Test following docs/MAINTENANCE.md section 4, then the hosted smoke plan. Done: settings and functions (2026-12-26) and the controlled test (2026-12-27, see PROGRESS). Open: registration after RC-I, then the rest of the smoke plan. Each needs separate Founder approval.
 - [x] RC-I — 0053 fixes registration, which failed at 0052 because the 0010 guard ran before Auth stored app metadata. Tested against real local Auth. Applied to JAwL-Test and register deployed on 2026-12-27. Registration passed there the same day, see PROGRESS.
 - [ ] Release-readiness (maintenance owner, base f0347df) — See PROGRESS.md and docs/LAUNCH_READINESS_HE.md. Open: the Founder's wording, the hosted acceptance run and a hosted backup.
-- [ ] Second-photo — Deferred until after launch. The action photo keeps the duplicate check and may be published. The context photo is a separate private file that may be reused.
+- [ ] Second-photo-private — Optional, after launch. The joined version is in use by the Founder's decision. A later version could store two files: the action photo keeps the duplicate check and may be published. The context photo is a separate private file that may be reused.
 - [ ] RC-J — Functions ready and tested locally on 2026-12-28, not deployed. Move the client and all four functions from the legacy anon and service_role keys to the new publishable and secret keys before Supabase retires them.
 - [x] RC-K — The Founder sees only the authenticator code after the password, and 0054 requires the second factor for the Founder's own transfers. Applied to JAwL-Test on 2026-12-27.
 - [x] RC-L — Display name in the header, display name and username in Account.

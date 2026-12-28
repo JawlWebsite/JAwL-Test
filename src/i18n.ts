@@ -329,6 +329,11 @@ const rows = {
   report: ["שליחה לבדיקה", "Submit for review"],
   description: ["תיאור הפעולה", "Action description"],
   proof: ["תמונת הוכחה חובה", "Required proof photo"],
+  proofSecond: ["תמונה שנייה, לא חובה", "Second photo, optional"],
+  proofSecondHelp: [
+    "שתי התמונות יחוברו לתמונה אחת. אם תאשרו שיתוף, שתיהן יוצגו.",
+    "The two photos are joined into one picture. If you allow sharing, both are shown.",
+  ],
   shareMembers: ["אישור שיתוף עם חברים", "Allow sharing with members"],
   shareGuests: ["אישור שיתוף גם עם אורחים", "Also allow guest viewing"],
   submitted: ["נשלח לבדיקה", "Submitted for review"],

@@ -58,8 +58,8 @@
         "en": "Report only laundry that would have gone in the dryer. If you always air dry, no cycle was saved."
       },
       "evidence": {
-        "he": "צלמו את הכביסה התלויה. בדיווח הראשון צלמו כך שרואים גם את המייבש. אם הם לא נכנסים לתמונה אחת, צלמו את הכביסה וכתבו בתיאור איזה מייבש יש לכם.",
-        "en": "Show the laundry hanging. In your first report, also show the dryer. If one photo cannot show both, photograph the laundry and describe your dryer in the text."
+        "he": "צלמו את הכביסה התלויה. בדיווח הראשון הוסיפו תמונה שנייה של המייבש.",
+        "en": "Show the laundry hanging. In your first report, add a second photo of the dryer."
       }
     },
     "sample": {
@@ -262,8 +262,8 @@
         "en": "Enter the distance you would have driven, not the distance you walked or cycled. Report only a trip you would have driven in a petrol or diesel car. Joining someone else's trip saves nothing. E-bikes and scooters are not included."
       },
       "evidence": {
-        "he": "צלמו משהו שמראה את ההליכה או הרכיבה, למשל את האופניים ביציאה או ביעד, תמונה מהדרך או מסך מסלול. אין חובה במעקב GPS. אל תצלמו את הבית, כתובת או מיקום מדויק.",
-        "en": "Show the walk or the ride, for example the bicycle when you leave or arrive, a photo from the way or a route screen. GPS tracking is not required. Leave out your home, addresses and exact locations."
+        "he": "צלמו משהו שמראה את ההליכה או הרכיבה, למשל את האופניים, תמונה מהדרך או מסך מסלול. אפשר לצרף שתי תמונות, למשל ביציאה וביעד. אין חובה במעקב GPS. אל תצלמו את הבית, כתובת או מיקום מדויק.",
+        "en": "Show the walk or the ride, for example the bicycle, a photo from the way or a route screen. You can add two photos, for example when you leave and when you arrive. GPS tracking is not required. Leave out your home, addresses and exact locations."
       }
     },
     "sample": {

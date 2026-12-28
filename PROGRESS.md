@@ -9,7 +9,7 @@ Assessment: docs/LAUNCH_READINESS_HE.md. Nothing hosted changed: no migration, d
 | Work | State |
 |---|---|
 | Evidence | Wording in src/energy/catalog.json and docs/proposals/proof-rules.md waits for the Founder. Numbers unchanged |
-| Second photo | Removed and deferred. A private second file needs a migration, a verify-proof change, policies and a Founder view |
+| Second photo | Kept as built. The Founder accepted that publishing shows both photos and that a photo already used alone is not recognised inside a joined one. The form tells the member that both are shown |
 | Acceptance | tests/acceptance.mjs passes on local Supabase with old and new keys. docs/HOSTED_ACCEPTANCE_HE.md waits for approval. Voting takes 7 days |
 | Backup | ops/backup.mjs restored equal between two local stacks. Never run against a hosted project |
 | Keys | Functions read both kinds. Not deployed |
