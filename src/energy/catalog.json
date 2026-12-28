@@ -203,10 +203,10 @@
       "q1": true
     }
   },
-  "walkTrip": {
+  "walkOrCycleTrip": {
     "name": {
-      "he": "הליכה במקום רכב",
-      "en": "Walking instead of driving"
+      "he": "הליכה או אופניים במקום רכב",
+      "en": "Walking or cycling instead of driving"
     },
     "boundary": "transport",
     "cap": 20000,
@@ -252,82 +252,14 @@
     ],
     "guide": {
       "position": 4,
-      "icon": "🌱",
-      "category": {
-        "he": "תחבורה",
-        "en": "Transport"
-      },
-      "instructions": {
-        "he": "דווחו רק על נסיעה שהייתם נוהגים בה ברכב בנזין או דיזל. מי שהיה מצטרף לנסיעה של אחרים לא חסך.",
-        "en": "Report only a trip you would have driven in a petrol or diesel car. Joining someone else's trip saves nothing."
-      },
-      "evidence": {
-        "he": "צלמו מסך מסלול עם המרחק, בלי כתובת הבית.",
-        "en": "Show a route screen with the distance, without your home address."
-      }
-    },
-    "sample": {
-      "x1": 2.5,
-      "q1": true
-    }
-  },
-  "cycleTrip": {
-    "name": {
-      "he": "אופניים במקום רכב",
-      "en": "Cycling instead of driving"
-    },
-    "boundary": "transport",
-    "cap": 20000,
-    "fields": [
-      {
-        "key": "x1",
-        "label": {
-          "he": "מרחק נסיעה ברכב שהוחלף",
-          "en": "Car distance replaced"
-        },
-        "unit": "km",
-        "min": 0.1,
-        "max": 10,
-        "integer": false
-      }
-    ],
-    "coefficients": [
-      {
-        "key": "@1",
-        "label": {
-          "he": "אנרגיית הרכב לק\"מ",
-          "en": "Car energy per km"
-        },
-        "value": 2000000,
-        "unit": "J/km",
-        "source": "Energies 2026, Table 2"
-      }
-    ],
-    "formula": ["*", "x1", "@1"],
-    "references": "https://www.mdpi.com/1996-1073/19/21/5112\nTable 2, average per km: petrol 2.4, diesel 2.1, hybrid 1.0, electric 0.6 million J. The value used is 2.0.",
-    "assumptions": "אנרגיית הדלק של רכב בנזין או דיזל, נתונים אירופיים · Fuel energy of a petrol or diesel car, European data",
-    "photoChecks": ["photoReading"],
-    "questions": [
-      {
-        "key": "q1",
-        "kind": "checkbox",
-        "required": true,
-        "label": {
-          "he": "הייתי נוהג/ת בנסיעה הזאת ברכב בנזין או דיזל, לא היברידי או חשמלי",
-          "en": "I would have driven this trip in a petrol or diesel car, not a hybrid or electric one"
-        }
-      }
-    ],
-    "guide": {
-      "position": 5,
       "icon": "🚲",
       "category": {
         "he": "תחבורה",
         "en": "Transport"
       },
       "instructions": {
-        "he": "דווחו רק על נסיעה שהייתם נוהגים בה ברכב בנזין או דיזל. אופניים חשמליים וקורקינט אינם כלולים.",
-        "en": "Report only a trip you would have driven in a petrol or diesel car. E-bikes and scooters are not included."
+        "he": "דווחו רק על נסיעה שהייתם נוהגים בה ברכב בנזין או דיזל. מי שהיה מצטרף לנסיעה של אחרים לא חסך. אופניים חשמליים וקורקינט אינם כלולים.",
+        "en": "Report only a trip you would have driven in a petrol or diesel car. Joining someone else's trip saves nothing. E-bikes and scooters are not included."
       },
       "evidence": {
         "he": "צלמו מסך מסלול עם המרחק, בלי כתובת הבית.",

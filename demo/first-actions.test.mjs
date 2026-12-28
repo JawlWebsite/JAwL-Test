@@ -8,15 +8,14 @@ import { actionQuote, currentCurrency } from "./catalog.mjs";
 import { initialState } from "./seed.mjs";
 import { demoConfig } from "./vite.config.mjs";
 
-// The first actions the Founder approved on 2026-12-27 (docs/DECISIONS.md).
+// The first actions the Founder approved on 2026-12-27 and 2026-12-28 (docs/DECISIONS.md).
 const port = 4193,
   origin = "http://127.0.0.1:" + port;
 const approved = {
   dryerElement: [9720, 19440],
   dryerHeatPump: [3600, 7200],
   coldWash: [1800, 3600],
-  walkTrip: [2000, 20000],
-  cycleTrip: [2000, 20000],
+  walkOrCycleTrip: [2000, 20000],
   measuredPower: [3600, 18000],
 };
 const actions = JSON.parse(
@@ -71,7 +70,7 @@ test("the Founder publishes a first action from Studio and only then members see
   await page.goto(origin);
   await page.locator(".locale").click();
   const identity = page.locator("aside select");
-  const name = "Cycling instead of driving";
+  const name = "Walking or cycling instead of driving";
   const catalog = page.locator(".catalog-estimate");
   const choices = catalog.getByLabel("Action", { exact: true });
   const member = async () => {
@@ -88,7 +87,7 @@ test("the Founder publishes a first action from Studio and only then members see
   await editor.locator(":scope > summary").click();
   await editor
     .getByRole("combobox", { name: "New action from template" })
-    .selectOption("cycleTrip");
+    .selectOption("walkOrCycleTrip");
   await expect(editor.getByLabel("Action · en")).toHaveValue(name);
   await editor.getByRole("button", { name: "Calculate estimate" }).click();
   await expect(editor.locator(".quote dd")).toHaveText([
