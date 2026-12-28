@@ -1726,8 +1726,6 @@ dialog .picture img {
         grid-column: 1 / -1;
       }
       > :nth-child(n + 4) b {
-        display: inline;
-        margin-inline-end: 0.4rem;
         font-size: 1.25em;
       }
     }

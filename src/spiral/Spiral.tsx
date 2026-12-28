@@ -247,8 +247,9 @@ export function Spiral({
           {/* One total. The wallet and the dashboard keep it by kind of energy. */}
           {!!Object.keys(feed.energy).length && (
             <span>
-              <b>{total(Object.values(feed.energy))}</b>
-              {t("joules")}
+              <b>
+                <bdi dir="ltr">{total(Object.values(feed.energy))} J</bdi>
+              </b>
             </span>
           )}
         </div>

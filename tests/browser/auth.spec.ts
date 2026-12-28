@@ -766,9 +766,9 @@ test("guest gallery supports grid and anonymous photo dialog", async ({
   await page.goto("/");
   await page.locator(".locale").click();
   const energy = page.locator(".metrics span").last();
-  await expect(energy).toHaveText("2500joules");
+  await expect(energy).toHaveText("2500 J");
   await page.locator(".locale").click();
-  await expect(energy).toHaveText("2500ג׳אול");
+  await expect(energy).toHaveText("2500 J");
   await page.locator(".locale").click();
   await page.getByRole("button", { name: "Grid", exact: true }).click();
   await page.getByRole("button", { name: "Shared photo 1" }).click();
