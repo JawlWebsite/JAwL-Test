@@ -8,7 +8,7 @@ Branch `design/studio-options`. **Not merged and not applied anywhere.** Built f
 
 Verification, local and synthetic only: six SQL suites with tests/studio_options.sql, two reviewed privilege additions, `npm test` 31/31, build, PWA check, mocked Chromium 46/46, demo 28/28, no overflow and a menu that stays in view from 320 to 1440 px in both languages with the menu at the top. Not run: Deno (no Edge Function changed), Safari, Firefox, real phones, hosted Supabase.
 
-Order: 0060 is applied to a project, with separate approval, before a website containing it is published there. Next step: the Founder's approval of texts and merge. The Founder also wants changes to the page after sign-in on a phone, details pending.
+Order: 0060 is applied to a project, with separate approval, before a website containing it is published there. Next step: the Founder's approval of texts and merge. On 2026-12-28 the Founder also asked for the menu above for members, the report screen after sign-in and "העברת jAwL", all built here. A navigation saved earlier in Studio with the Spiral as default tab keeps it until the Founder changes the default tab. The report screen on JAwL-Test offers no catalog action because none is published there, see Catalog-draft in TASKS.md. The Founder reported this as missing.
 
 ## Resume in Codex or Claude
 

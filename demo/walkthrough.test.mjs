@@ -273,6 +273,9 @@ test("Discovery distinguishes unreadable photos and an exhausted quota on repeat
 });
 test("a member can submit a second independent assessment from the same photo", async (t) => {
   const page = await session(t, "yael");
+  // Members start from the report screen.
+  await expect(page.locator(".report-workspace")).toBeVisible();
+  await page.locator("[data-tab=spiral]").click();
   await page.getByRole("button", { name: "Grid", exact: true }).click();
   const photos = page.locator(".gallery button");
   await photos.first().waitFor();

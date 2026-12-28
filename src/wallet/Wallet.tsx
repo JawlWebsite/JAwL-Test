@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Copy, Language, Screen } from "../core/types";
 import { sb, must, C } from "../api";
-import { NAME, SAVED_NAME, named } from "../core/name";
+import { SAVED_NAME, named } from "../core/name";
 
 type Asset = {
   id: string;
@@ -141,7 +141,7 @@ function Send({
   return (
     <fieldset disabled={busy}>
       <legend>
-        {named(t, asset.symbol) === NAME
+        {asset.symbol === SAVED_NAME
           ? t("sendJawl")
           : t("transfer") + " " + named(t, asset.symbol)}
       </legend>

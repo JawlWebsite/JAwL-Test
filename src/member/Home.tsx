@@ -75,7 +75,10 @@ export function Home({ t, user }: AccountScreen) {
       ? "founder"
       : nav.tabs.some((x) => x.visible && x.id === selected)
         ? selected!
-        : m?.role === "founder" && aal === "aal2" && nav.home === "spiral"
+        : m?.role === "founder" &&
+            aal === "aal2" &&
+            // The current default and the one saved in earlier settings.
+            ["report", "spiral"].includes(nav.home)
           ? "founder"
           : nav.home;
   const visible = (id: ModuleId) =>

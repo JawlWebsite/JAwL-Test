@@ -43,7 +43,7 @@ export type Appearance = {
   scheme?: "device" | "light" | "dark";
   typeface?: "sans" | "serif";
   textSize?: "standard" | "largeText" | "extraLarge";
-  menu?: "menuSide" | "menuTop";
+  menu?: "menuByRole" | "menuSide" | "menuTop";
   logo?: "spiral" | "leaf" | "sun" | "own";
   logoImage?: string;
   language?: Language;

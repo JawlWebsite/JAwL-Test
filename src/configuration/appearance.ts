@@ -8,7 +8,7 @@ export const options = {
   scheme: ["dark", "light", "device"],
   typeface: ["sans", "serif"],
   textSize: ["standard", "largeText", "extraLarge"],
-  menu: ["menuSide", "menuTop"],
+  menu: ["menuByRole", "menuSide", "menuTop"],
 } as const;
 export const appearanceKeys = Object.keys(options) as (keyof typeof options)[];
 

@@ -9,7 +9,7 @@ begin;
 \set png '''iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='''
 select ok(valid_settings(d::jsonb),'accepted '||d) from (values
  ('{"public":{"points":"עלים"}}'),('{"public":{"points":"Green leaves"}}'),
- ('{"public":{"appearance":{"menu":"menuTop"}}}'),('{"public":{"appearance":{"menu":"menuSide","scheme":"dark","logo":"sun"}}}'),
+ ('{"public":{"appearance":{"menu":"menuTop"}}}'),('{"public":{"appearance":{"menu":"menuByRole"}}}'),('{"public":{"appearance":{"menu":"menuSide","scheme":"dark","logo":"sun"}}}'),
  ('{"public":{"appearance":{"logo":"leaf","logoImage":"d1000000-0000-4000-8000-000000000001"}}}'),
  ('{"public":{"title":"Garden"}}'),('{}')) x(d);
 select ok(not valid_settings(d::jsonb),'refused '||d) from (values

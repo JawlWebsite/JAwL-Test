@@ -8,7 +8,7 @@ import type {
 } from "../core/types";
 
 export const defaultNavigation: Navigation = {
-  home: "spiral",
+  home: "report",
   layout: "spiral",
   scale: 1,
   tabs: [

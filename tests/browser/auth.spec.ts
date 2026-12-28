@@ -659,10 +659,10 @@ test("founder previews and publishes bilingual tabs and gallery, then restores W
   await report.getByLabel("עברית").fill("הוספת פעולה");
   await report.getByRole("combobox").selectOption("★");
   await report.getByRole("button", { name: "Move up" }).click();
-  await select("Default tab", "report");
+  await select("Default tab", "governance");
   await group("Wallet").getByRole("checkbox").uncheck();
   await expect(group("Account").getByRole("checkbox")).toBeDisabled();
-  await expect(report.getByRole("checkbox")).toBeDisabled();
+  await expect(group("Votes").getByRole("checkbox")).toBeDisabled();
   await select("Photo layout", "grid");
   await select("Initial Spiral zoom", "2");
   await select("Thumbnail size", "70");
@@ -675,7 +675,7 @@ test("founder previews and publishes bilingual tabs and gallery, then restores W
   await expect(nav.getByRole("button", { name: "Wallet" })).toBeVisible();
   const publish = studio.getByRole("button", { name: "Publish", exact: true });
   await publish.click();
-  await expect(nav.locator("[aria-current]")).toHaveText("★Record action");
+  await expect(nav.locator("[aria-current]")).toHaveText("Votes");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(nav.locator("button").first()).toHaveText("★Record action");
   await expect(nav.getByRole("button", { name: "Wallet" })).toHaveCount(0);

@@ -67,7 +67,7 @@ declare a jsonb:=coalesce(d#>'{public,appearance}','{}'); points jsonb:=d#>'{pub
   "scheme":["dark","light","device"],
   "typeface":["sans","serif"],
   "textSize":["standard","largeText","extraLarge"],
-  "menu":["menuSide","menuTop"]}';
+  "menu":["menuByRole","menuSide","menuTop"]}';
 begin
  if jsonb_typeof(d) is distinct from 'object' or length(d::text)>50000
     or jsonb_typeof(a)<>'object' then return false; end if;

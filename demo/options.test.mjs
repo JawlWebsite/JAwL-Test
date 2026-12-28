@@ -44,7 +44,17 @@ test("the Founder renames the points, moves the menu and uploads a logo without 
   await page.goto(origin);
   await page.locator(".locale").click();
   const as = (id) => page.locator("aside select").selectOption(id);
+  // By default the menu is above for a member and at the side for the Founder.
+  const above = async () => {
+    const menu = await page.locator(".app-menu > .tabs").boundingBox();
+    return menu.width > menu.height;
+  };
+  await as("maya");
+  await expect(page.locator(".report-workspace")).toBeVisible();
+  assert.equal(await above(), true);
   await as("noa");
+  await expect(page.locator(".founder-workspace")).toBeVisible();
+  assert.equal(await above(), false);
   const studio = page.locator(".studio");
   await studio.getByLabel("Name of the points").fill("5 Leaves ");
   await studio.getByLabel("Main menu on a computer").selectOption("menuTop");
@@ -90,5 +100,5 @@ test("the Founder renames the points, moves the menu and uploads a logo without 
   await studio.getByRole("button", { name: "Reset branding" }).click();
   await studio.getByRole("button", { name: "Publish", exact: true }).click();
   await expect(page.locator("main > .brand .coin")).toBeVisible();
-  await expect(page.locator("main")).toHaveAttribute("data-menu", "menuSide");
+  await expect(page.locator("main")).toHaveAttribute("data-menu", "menuByRole");
 });

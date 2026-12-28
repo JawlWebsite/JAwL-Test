@@ -2,7 +2,9 @@
 
 ## 2026-12-28 · Studio choices · 0060
 
-- Founder Studio has three new choices under branding: the name of the points, the main menu at the side or at the top on a computer, and an uploaded picture as the logo. They are drafted, reviewed, published and restored like every other setting.
+- Founder Studio has three new choices under branding: the name of the points, the main menu on a computer (by default at the top for members and at the side for the Founder), and an uploaded picture as the logo. They are drafted, reviewed, published and restored like every other setting.
+- Members start from the report screen instead of the Spiral, unless settings saved in Studio name another default tab. The Founder still starts from the workspace.
+- The transfer form is headed "העברת jAwL", with the current points name.
 - The points name is only what is shown. Balances, history and the saved currency symbol do not change. Texts in src/i18n.ts take the names from {points} and {app}.
 - An uploaded picture is redrawn as a PNG of at most 256 pixels. The phone app icon stays the coin. Exported settings name the picture but do not contain it, so they work only in the same community.
 

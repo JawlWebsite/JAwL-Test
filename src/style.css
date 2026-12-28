@@ -1489,45 +1489,50 @@ dialog .picture img {
   .shell-guest:has(> .spiral) > .brand {
     grid-row: 1;
   }
-  /* The app's menu stays beside every screen while the page scrolls, unless the
-     Founder placed it at the top in Studio. */
-  .shell-member:where(:not([data-menu="menuTop"])) {
-    grid-template-columns: 12.5rem minmax(auto, 1fr) auto;
-    width: min(100% - 2.5rem, 84rem);
-  }
-  .shell-member:where(:not([data-menu="menuTop"])) > * {
-    grid-column: 2 / -1;
-  }
-  .shell-member:where(:not([data-menu="menuTop"])) > .app-menu {
-    display: grid;
-    /* Beside all rows of the page. Unused rows have no height. */
-    grid-area: 2 / 1 / span 40;
-    align-self: start;
-    gap: 0.8rem;
-    position: sticky;
-    top: 1rem;
-    margin-block-start: 1rem;
-  }
-  .shell-member:where(:not([data-menu="menuTop"])) > .app-menu > .tabs {
-    flex-direction: column;
-    justify-self: stretch;
-    margin: 0;
-    padding: 0.5rem;
-    border-radius: var(--round);
-  }
-  .shell-member:where(:not([data-menu="menuTop"])) > .app-menu > .tabs button {
-    justify-content: start;
-  }
-  .shell-member:where(:not([data-menu="menuTop"])) > .app-menu ~ * {
-    margin-block-start: 1rem;
-  }
-  /* At the top, it leaves the side to the Founder's sections. */
-  [data-menu="menuTop"] > .app-menu > .tabs {
+  .shell-member > .app-menu > .tabs {
     grid-area: 2 / 1 / auto / 3;
     position: sticky;
     z-index: 5;
     top: 0.5rem;
   }
+  /* The app's menu stays beside every screen while the page scrolls. By default
+     only the Founder has it there, and Studio can change that. */
+  .shell-member:where(
+      [data-menu="menuSide"],
+      [data-menu="menuByRole"]:has(> .app-menu > .founder-tab)
+    ) {
+    grid-template-columns: 12.5rem minmax(auto, 1fr) auto;
+    width: min(100% - 2.5rem, 84rem);
+    > * {
+      grid-column: 2 / -1;
+    }
+    > .app-menu {
+      display: grid;
+      /* Beside all rows of the page. Unused rows have no height. */
+      grid-area: 2 / 1 / span 40;
+      align-self: start;
+      gap: 0.8rem;
+      position: sticky;
+      top: 1rem;
+      margin-block-start: 1rem;
+    }
+    > .app-menu > .tabs {
+      grid-area: auto;
+      position: static;
+      flex-direction: column;
+      justify-self: stretch;
+      margin: 0;
+      padding: 0.5rem;
+      border-radius: var(--round);
+    }
+    > .app-menu > .tabs button {
+      justify-content: start;
+    }
+    > .app-menu ~ * {
+      margin-block-start: 1rem;
+    }
+  }
+  /* At the top, it leaves the side to the Founder's sections. */
   [data-menu="menuTop"] > .app-menu > .founder-tab {
     grid-area: 2 / 3;
     justify-self: end;
@@ -1604,7 +1609,7 @@ dialog .picture img {
     border-radius: var(--round);
   }
   /* Jumps stop below the menu above the page. */
-  html:has(.founder-jump, [data-menu="menuTop"]) {
+  html:has(.founder-jump, [data-menu="menuTop"], [data-menu="menuByRole"]) {
     scroll-padding-block-start: 5rem;
   }
 }

@@ -128,3 +128,9 @@ The current checkpoint addresses functional walkthrough blockers only. Founder r
 - The Founder approved building and testing a reminder to create recovery codes, and recovery with a one-time code through the Founder if it stays simple. This replaces the clarification that a person who loses every recovery method has no further way back. Proof of ownership is that the Founder identifies the member personally.
 - To keep §26, the code travels from the member to the Founder and opens nothing. The key stays in the member's browser. The rejected v1 and deferred v2 drafts are not used.
 - Remaining risk: a Founder who is deceived, or who starts a request themselves and approves it, can open a member's login. The approval is logged and the member gets a notice, but the notice does not prevent it.
+
+## Screen after sign-in and menu for members · 2026-12-28 · Founder decision
+
+- On a computer the main menu is at the top for members. The Founder's own menu stays at the side, as decided on 2026-12-27. Studio can change this.
+- After sign-in a member sees the report screen, not the Spiral. The default tab in Studio can change this.
+- The transfer form is headed "העברת jAwL". This replaces "העברת הג׳אול".
