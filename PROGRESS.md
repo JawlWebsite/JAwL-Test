@@ -4,11 +4,11 @@
 
 ## Walkthrough-trust · based on 509f3de
 
-Branch `design/trust`, migration 0061. **Built and tested locally. Texts, assumptions and merging wait for the Founder.** Nothing hosted changed and JAwL-Test stays at 0060. Server: `supabase/migrations/0061_member_trust.sql`. Client: `src/founder/Trust.tsx` on the member card, `src/energy/trust.ts` with the one list of permissions, `src/founder/queues.ts`, `src/energy/Reports.tsx`, small edits in Discovery and Spiral. Demo: `demo/trust.mjs`.
+Branch `design/trust`, migration 0061. **Texts and decisions approved by the Founder and merged into dev/reconciliation on 2026-12-28.** Nothing hosted changed and JAwL-Test stays at 0060. Server: `supabase/migrations/0061_member_trust.sql`. Client: `src/founder/Trust.tsx` on the member card, `src/energy/trust.ts` with the one list of permissions, `src/founder/queues.ts`, `src/energy/Reports.tsx`, small edits in Discovery and Spiral. Demo: `demo/trust.mjs`.
 
 Verification, local and synthetic: the six SQL suites with the new tests/trust.sql and a race of six similar reports, three reviewed privilege additions, `npm test` 33/33, build, PWA check, mocked Chromium 52/52, demo 30/30, no overflow at 320, 390 and 1280 px. The queue filters and finish_report also ran through PostgREST 12.2.12 on a disposable local cluster, and ops/postflight.sql passed there with automatic approvals. After those runs only the spacing of the permission labels changed; the type check, build, trust demo test and Founder browser tests ran again. In the shared browser test mock, the photo filter is now also recognised in its new `or` form. Not run: Deno (no Edge Function changed), Safari, Firefox, real phones, hosted Supabase.
 
-Order after approval: merge, then 0061 on JAwL-Test with separate approval, and only then the Founder's local copy is updated. The new review queue does not load on a project at 0060.
+Order: 0061 on JAwL-Test with separate approval, and only then the Founder's local copy is updated. The new review queue does not load on a project at 0060.
 
 ## Release readiness · based on f0347df
 
@@ -68,7 +68,7 @@ Order: 0060 is applied to a project, with separate approval, before a website co
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0060 and the next free number is 0062, as 0061 is reserved by Walkthrough-trust. JAwL-Test is at 0060. Follow the open RC items in TASKS.md. Assisted recovery v1 and v2 are replaced by 0059. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0061 and the next free number is 0062. JAwL-Test is at 0060. Follow the open RC items in TASKS.md. Assisted recovery v1 and v2 are replaced by 0059. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
 
 ### Ownership and handover verification · 2026-12-23
 

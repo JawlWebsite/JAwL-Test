@@ -146,9 +146,9 @@ The current checkpoint addresses functional walkthrough blockers only. Founder r
 - On a computer the Spiral is on the left and the form on the right.
 - The Spiral shows the saved energy as one total in "J" in both languages, without another word. Totals by kind stay in the wallet and the reports.
 
-## Trust permissions as built · 2026-12-28 · assumptions, not yet approved
+## Trust permissions as built · 2026-12-28
 
-These fill gaps in the decisions of 2026-12-20 and 2026-12-27. The Founder reviews them before merging.
+These fill gaps in the decisions of 2026-12-20 and 2026-12-27. The Founder approved the texts and the first, second, fourth and fifth points below on 2026-12-28. The third and sixth describe the implementation.
 
 - With approval but without points, the energy counts at once and the points wait for one press by the Founder. They keep their place in the daily and weekly limits.
 - An action without a daily or weekly limit is never approved automatically, because nothing would bound the points.
