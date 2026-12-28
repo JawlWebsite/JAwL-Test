@@ -130,7 +130,7 @@ The Founder's six required improvements to the JAwL-Test upgrade plan. Hosted st
 
 ## Priority · Open Environmental Action Discovery and Community Energy Assessment
 
-**Handover** Claude Code is sole owner since 2026-12-23. No other claims are open. Verified schema through 0060. Next free migration 0061, after checking remote claims. See PROGRESS.md for verification and exact next steps. WIP 53fe1b4 is superseded.
+**Handover** Claude Code is sole owner since 2026-12-23. No other claims are open. Verified schema through 0060. Next free migration 0062, as 0061 is reserved by Walkthrough-trust, after checking remote claims. See PROGRESS.md for verification and exact next steps. WIP 53fe1b4 is superseded.
 
 Approved 2026-12-18 in docs/DECISIONS.md. This is the implementation order for C1-extension and C1-audit custom actions, alongside B2, D1/D2 and F1. 0036 is complete. Codex integrated discovery foundations in **0037**. 0038 adds separate publication. 0039 adds community assessments. 0040 adds independent energy decisions. 0041 adds private promotion. 0042 covers discovery corrections. 0043–0044 enforce upload limits and proof verification, 0045 adds private discussion history and 0046 supports conditional results. Claim the next free migration number before extending the schema. Check GitHub before claiming work, avoid concurrent edits to the same files and never integrate research data without Founder approval.
 
