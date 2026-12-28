@@ -14,8 +14,8 @@
 - The estimate shows the action, the quantity, the result and the photo first. Sources, assumptions, limits and the formula are in one closed part, and so is the choice of entry unit. Saved energy in J and the reward in points each have their own name.
 - Amounts in reports are written in groups, 19,440,000. The text of the number is formatted, so no digit is rounded.
 - A photo of an unsupported type or size is refused when it is chosen, not after submission.
-- Walking and cycling are one template, which asks for the distance of the avoided car trip. Photo instructions for air drying, cold wash and walking or cycling ask for no GPS, home photo or second photo.
-- The second photo added earlier that day is removed. Publishing the joined picture would have shown both photos, and a photo already used alone was not recognised inside it.
+- Walking and cycling are one template, which asks for the distance of the avoided car trip. Photo instructions for air drying, cold wash and walking or cycling require no GPS or home photo. Air drying asks for a second photo, of the dryer, in the first report.
+- A catalog report can hold a second, optional photo. The browser joins the two into one numbered picture, and the form says that sharing shows both.
 - The six tabs keep whole words on a 320 px phone.
 
 ## 2026-12-28 · First screen for guests
