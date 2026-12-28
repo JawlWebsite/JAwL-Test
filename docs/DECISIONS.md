@@ -100,7 +100,8 @@ The current checkpoint addresses functional walkthrough blockers only. Founder r
 ## First catalog actions · 2026-12-27 · Founder decision
 
 - The first catalog list has six actions: air drying instead of a conventional dryer, air drying instead of a heat pump dryer, a cold wash, walking instead of driving, cycling instead of driving, and measured electricity saved. The cap is 20,000 JAwL per report for each. Details are in docs/proposals/action-catalog-draft.md.
-- This approves the list and the cap, not publication. The six coefficients were checked against their source pages on 2026-12-27. The Founder can add, hide or change actions and caps in Studio at any time.
+- On 2026-12-28 the Founder approved publication on JAwL-Test of cold wash, walking, cycling and measured electricity, with the approved numbers. The heat pump dryer is held back until the Founder decides. The conventional dryer was already published.
+- The 2026-12-27 decision approves the list and the cap, not publication. The six coefficients were checked against their source pages on 2026-12-27. The Founder can add, hide or change actions and caps in Studio at any time.
 
 ## Issuance timing for trusted members · 2026-12-27 · Founder decision
 
