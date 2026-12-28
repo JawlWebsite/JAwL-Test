@@ -1503,7 +1503,7 @@ dialog .picture img {
 
 /* 11 · Wide and small screens --------------------------------------------- */
 @media (min-width: 60.01rem) {
-  /* The Spiral leads and joining stays in view beside it. */
+  /* The Spiral is on the left and joining on the right, in both languages. */
   .shell-guest:has(> .spiral) {
     grid-template-columns: minmax(0, 1fr) 23rem;
     align-items: start;
@@ -1516,6 +1516,17 @@ dialog .picture img {
   }
   .shell-guest:has(> .spiral) > .auth {
     grid-column: 2;
+  }
+  .shell-guest:has(> .spiral):dir(rtl) {
+    grid-template-columns: 23rem minmax(0, 1fr);
+    /* The Spiral comes first in the page, and joining goes back up beside it. */
+    grid-auto-flow: dense;
+    > .spiral {
+      grid-column: 2;
+    }
+    > .auth {
+      grid-column: 1;
+    }
   }
   .shell-guest > .brand {
     margin-block-end: 1.2rem;
