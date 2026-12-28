@@ -4,15 +4,15 @@
 
 ## Studio-options · based on d1f5c06
 
-Branch `design/studio-options`. **Not merged and not applied anywhere.** Built for the Founder's request of 2026-12-28. Migration 0060, `src/configuration/Logo.tsx`, `src/core/name.ts`, `src/configuration/appearance.ts`, Studio, Review, Brand and the wide-screen menu rules in `src/style.css`.
+Branch `design/studio-options`. **Texts approved by the Founder and merged into dev/reconciliation on 2026-12-28. 0060 is not applied to any hosted project.** Built for the Founder's request of 2026-12-28. Migration 0060, `src/configuration/Logo.tsx`, `src/core/name.ts`, `src/configuration/appearance.ts`, Studio, Review, Brand and the wide-screen menu rules in `src/style.css`.
 
 Verification, local and synthetic only: six SQL suites with tests/studio_options.sql, two reviewed privilege additions, `npm test` 31/31, build, PWA check, mocked Chromium 46/46, demo 28/28, no overflow and a menu that stays in view from 320 to 1440 px in both languages with the menu at the top. Not run: Deno (no Edge Function changed), Safari, Firefox, real phones, hosted Supabase.
 
-Order: 0060 is applied to a project, with separate approval, before a website containing it is published there. Next step: the Founder's approval of texts and merge. On 2026-12-28 the Founder also asked for the menu above for members, the report screen after sign-in and "העברת jAwL", all built here. A navigation saved earlier in Studio with the Spiral as default tab keeps it until the Founder changes the default tab. The report screen on JAwL-Test offers no catalog action because none is published there, see Catalog-draft in TASKS.md. The Founder reported this as missing.
+Order: 0060 is applied to a project, with separate approval, before a website containing it is published there. Until then the Founder's local copy must stay at a commit whose schema ends at 0059, `d926ecd` or its documentation-only successors: with the newer client, saving the new Studio choices fails on JAwL-Test. On 2026-12-28 the Founder also asked for the menu above for members, the report screen after sign-in and "העברת jAwL", all built here. A navigation saved earlier in Studio with the Spiral as default tab keeps it until the Founder changes the default tab. The report screen on JAwL-Test offers no catalog action because none is published there, see Catalog-draft in TASKS.md. The Founder reported this as missing.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0059 (0060 is ready on branch design/studio-options) and the next free number is 0061. JAwL-Test is at 0059. Follow the open RC items in TASKS.md. Assisted recovery v1 and v2 are replaced by 0059. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0060 and the next free number is 0061. JAwL-Test is at 0059. Follow the open RC items in TASKS.md. Assisted recovery v1 and v2 are replaced by 0059. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
 
 ### Ownership and handover verification · 2026-12-23
 
