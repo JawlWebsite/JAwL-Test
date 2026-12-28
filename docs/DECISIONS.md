@@ -83,6 +83,7 @@ The current checkpoint addresses functional walkthrough blockers only. Founder r
 - This is a basic project rule. What the Founder can change belongs in Founder Studio. What only code can change is built so that a later change needs as little coding as possible.
 - In practice: one data definition for each option, limit, default and list, shared components and checks that read it, and extension of existing mechanisms. Security checks, history and tests are not reduced for this.
 - The Founder asked again on 2026-12-27 that as many things as possible can be changed directly in Founder Studio, as long as this does not get in the way of the interface.
+- Approved on 2026-12-28 for building: three Studio settings. One field for the name of the points, shown across the site without changing balances or history. The desktop menu at the side or above. An uploaded logo in place of the coin in the header. The phone app icon stays the coin.
 
 ## Community tab · 2026-12-27 · Founder decision
 
