@@ -2,6 +2,14 @@
 
 **Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0066 with all four Edge Functions deployed; see the current state below. The website is not deployed. PR review and live approval remain separate.
 
+## New project for the launch · 2026-12-29
+
+Founder decisions, passed on by another session with the Founder's yes: January 7 is a closed launch for invited guests with accounts opened in advance; real users go to a new clean project; a check on January 3. JAwLive is paused by that session. The new project JAwL, ref sxtrjjycfzxgosvpefad, was read only here: empty, no functions, wide default privileges. **Nothing was changed in it.**
+
+The ordered plan is docs/NEW_PROJECT_HE.md. Rehearsed on a clean local stack: FRESH_INSTALL.sql to 0066, postflight, privileges, a refused second run, opening accounts with ops/accounts.mjs, first entry and bootstrap_founder, without the register function. The installer now narrows the default privileges first; function and table grants then equal JAwL-Test for the API roles.
+
+Next: the Founder's step 1, then approval of the database installation.
+
 ## New Supabase keys · RC-J
 
 **The four functions were deployed to JAwL-Test on 2026-12-29** with the Founder's approval: photo, verify-proof and register version 2, recover version 3, platform JWT check off on all, source read back equal to the repository. Not yet exercised on hosted. No key is changed and the website still sends the old anon key. The function code of 2026-12-28 is unchanged. `tests/acceptance.mjs` now also shows that verify-proof refuses unauthorised callers without the platform's JWT check, and passes with the old and the new keys. JAwLive already uses a publishable key. Order and reasons: docs/SECURITY.md. Next: a hosted check with the old key, then the Founder puts the publishable key in .env.local.

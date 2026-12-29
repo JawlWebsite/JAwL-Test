@@ -32,7 +32,10 @@ def bundle(files, fresh=False):
              checks("preflight_0006")]
     if fresh:
         parts = ["-- Empty isolated project only.", "begin;",
-                 "do $$ begin if to_regclass('public.schema_migrations') is not null then raise exception 'Existing installation'; end if; end $$;"]
+                 "do $$ begin if to_regclass('public.schema_migrations') is not null then raise exception 'Existing installation'; end if; end $$;",
+                 # Same starting privileges as JAwL-Test, whatever the project's defaults.
+                 *(f"alter default privileges in schema public revoke all on {kind} from anon,authenticated,service_role;"
+                   for kind in ("tables", "sequences", "functions"))]
         for n, path in enumerate(paths[:6], 1):
             if n > 1:
                 parts.append(f"""do $$ begin

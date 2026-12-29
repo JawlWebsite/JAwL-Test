@@ -36,7 +36,7 @@ Follow the order in [MAINTENANCE step 4](MAINTENANCE.md#4-reopen-in-this-order):
 npx supabase login
 npx supabase functions deploy recover --project-ref REF --no-verify-jwt
 npx supabase functions deploy photo --project-ref REF --no-verify-jwt
-npx supabase functions deploy verify-proof --project-ref REF
+npx supabase functions deploy verify-proof --project-ref REF --no-verify-jwt
 # Only after the Data API is on and the local client test passed
 npx supabase functions deploy register --project-ref REF --no-verify-jwt
 ```
