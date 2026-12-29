@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { C, must, sb } from "../api";
-import { sendPhoto, Thumb } from "../core/photo";
+import { PhotoPicker, sendPhoto, Thumb } from "../core/photo";
 import type { Copy, Language, Screen } from "../core/types";
 import { RuleList, RulesEditor, type BaseRules } from "./Rules";
 import {
+  below,
   Finder,
+  heading,
+  More,
   Names,
   useRun,
   When,
@@ -25,13 +28,7 @@ type Request = {
   kind: Kind;
   days?: number;
   state:
-    | "waiting"
-    | "out"
-    | "returned"
-    | "kept"
-    | "lost"
-    | "declined"
-    | "cancelled";
+    "waiting" | "out" | "returned" | "kept" | "lost" | "declined" | "cancelled";
   due_at?: string;
   late: boolean;
   reason?: string;
@@ -115,6 +112,16 @@ function Editor({
   });
   const [file, select] = useState<File>();
   const [sending, send] = useState(false);
+  const [refused, refuse] = useState(false);
+  const category = (
+    <Names
+      t={t}
+      label="category"
+      names={rules.categories}
+      value={draft.category}
+      change={(category) => edit({ ...draft, category })}
+    />
+  );
   // One ID for the photo and the object, kept until the offer is accepted.
   const id = useRef(crypto.randomUUID() as string);
   const uploaded = useRef(false);
@@ -144,8 +151,11 @@ function Editor({
               expected: item?.revision ?? 0,
               entry: {
                 ...draft,
-                title: draft.title.trim(),
-                body: draft.body.trim(),
+                // A new offer has one text. Its first line is the name.
+                title: item ? draft.title.trim() : heading(draft.body),
+                body: item
+                  ? draft.body.trim()
+                  : below(heading(draft.body), draft.body.trim()),
               },
             }),
           );
@@ -154,23 +164,28 @@ function Editor({
         if (sent) done(target);
       }}
     >
+      {item && (
+        <label>
+          {t("title")}
+          <input
+            dir="auto"
+            required
+            maxLength={120}
+            value={draft.title}
+            onChange={(e) => edit({ ...draft, title: e.target.value })}
+          />
+        </label>
+      )}
       <label>
-        {t("title")}
-        <input
+        {t(item ? "forumText" : "giveWhat")}
+        <textarea
           dir="auto"
-          required
-          maxLength={120}
-          value={draft.title}
-          onChange={(e) => edit({ ...draft, title: e.target.value })}
+          rows={2}
+          maxLength={2000}
+          value={draft.body}
+          onChange={(e) => edit({ ...draft, body: e.target.value })}
         />
       </label>
-      <Names
-        t={t}
-        label="category"
-        names={rules.categories}
-        value={draft.category}
-        change={(category) => edit({ ...draft, category })}
-      />
       <Names
         t={t}
         label="storeCondition"
@@ -178,36 +193,32 @@ function Editor({
         value={draft.condition}
         change={(condition) => edit({ ...draft, condition })}
       />
-      <label>
-        {t("forumText")}
-        <textarea
-          dir="auto"
-          maxLength={2000}
-          value={draft.body}
-          onChange={(e) => edit({ ...draft, body: e.target.value })}
-        />
-      </label>
-      {!item && (
-        <label>
-          {t("storePhoto")}
-          <input
-            type="file"
-            required
-            accept="image/jpeg,image/png,image/webp"
-            onChange={(e) => {
-              select(e.target.files?.[0]);
+      {item ? (
+        category
+      ) : (
+        <>
+          <PhotoPicker
+            t={t}
+            label="storePhoto"
+            file={file}
+            choose={(next) => {
+              select(next);
+              refuse(false);
               id.current = crypto.randomUUID();
               uploaded.current = false;
             }}
+            refuse={() => refuse(true)}
           />
-        </label>
+          {refused && <p role="alert">{t("photoInput")}</p>}
+          <More t={t}>{category}</More>
+        </>
       )}
       {sending && !item && <p role="status">{t("photoSending")}</p>}
       <button
         className="primary"
-        disabled={!draft.title.trim() || (!item && !file)}
+        disabled={item ? !draft.title.trim() : !draft.body.trim() || !file}
       >
-        {t(item ? "forumSave" : "librarySend")}
+        {t(item ? "forumSave" : "send")}
       </button>
     </form>
   );
@@ -262,8 +273,14 @@ function List({
   );
 }
 
-function Ask({ t, item, rules, run }: Screen & { item: Thing; rules: Rules; run: Run }) {
-  const kinds: Kind[] = rules.uses === "both" ? ["borrow", "keep"] : [rules.uses];
+function Ask({
+  t,
+  item,
+  rules,
+  run,
+}: Screen & { item: Thing; rules: Rules; run: Run }) {
+  const kinds: Kind[] =
+    rules.uses === "both" ? ["borrow", "keep"] : [rules.uses];
   const [kind, choose] = useState(kinds[0]);
   const [days, count] = useState(String(Math.min(7, rules.days)));
   const [note, write] = useState("");
@@ -290,10 +307,7 @@ function Ask({ t, item, rules, run }: Screen & { item: Thing; rules: Rules; run:
       {kinds.length > 1 && (
         <label>
           {t("storeHow")}
-          <select
-            value={kind}
-            onChange={(e) => choose(e.target.value as Kind)}
-          >
+          <select value={kind} onChange={(e) => choose(e.target.value as Kind)}>
             {kinds.map((x) => (
               <option key={x} value={x}>
                 {t(x === "borrow" ? "storeBorrow" : "storeKeep")}
@@ -377,7 +391,11 @@ function History({ t, item, run }: Screen & { item: Thing; run: Run }) {
             {x.late && <> · {t("storeLate")}</>}
           </strong>
           <p className="byline">
-            {[x.asked_at, x.handed_at, x.state === "out" ? x.due_at : x.closed_at]
+            {[
+              x.asked_at,
+              x.handed_at,
+              x.state === "out" ? x.due_at : x.closed_at,
+            ]
               .filter((at) => !!at)
               .map((at, i) => (
                 <When key={i} t={t} at={at!} />
@@ -534,7 +552,9 @@ function Details({
                 "forum",
                 item.topic
                   ? { id: item.topic }
-                  : { about: { area: "reuse", id: item.id, title: item.title } },
+                  : {
+                      about: { area: "reuse", id: item.id, title: item.title },
+                    },
               )
             }
           >
@@ -728,42 +748,15 @@ export default function Store({ t, admin, target, visit, propose }: PartProps) {
                     <List t={t} items={rows!} open={open} />
                   </section>
                 ))}
-                <RulesEditor
-                  key={data.version}
-                  t={t}
-                  area="reuse"
-                  version={data.version}
-                  rules={rules}
-                  saved={() => {
-                    void load();
-                    done();
-                  }}
-                />
               </>
-            )}
-            {rules.enabled && (
-              <RuleList
-                t={t}
-                area="reuse"
-                rules={rules}
-                propose={
-                  propose &&
-                  (() =>
-                    propose({
-                      title: "",
-                      category: t("reuseRules"),
-                      description: "",
-                    }))
-                }
-              />
             )}
             <div className="proposals">
               {can.offer && (
-                <details>
-                  <summary>{t("storeNew")}</summary>
-                  {!admin && <p>{t("storeNewNote")}</p>}
+                <div className="compose">
+                  <h3>{t("giveObject")}</h3>
                   <Editor t={t} rules={rules} run={run} done={open} />
-                </details>
+                  {!admin && <p className="hint">{t("storeNewNote")}</p>}
+                </div>
               )}
               {rules.enabled && !can.offer && !can.request && (
                 <p>{t("storeCannot")}</p>
@@ -801,6 +794,37 @@ export default function Store({ t, admin, target, visit, propose }: PartProps) {
                 {more && <button onClick={next}>{t("more")}</button>}
               </div>
             </div>
+            {rules.enabled && (
+              <More t={t}>
+                <RuleList
+                  t={t}
+                  area="reuse"
+                  rules={rules}
+                  propose={
+                    propose &&
+                    (() =>
+                      propose({
+                        title: "",
+                        category: t("reuseRules"),
+                        description: "",
+                      }))
+                  }
+                />
+              </More>
+            )}
+            {admin && (
+              <RulesEditor
+                key={data.version}
+                t={t}
+                area="reuse"
+                version={data.version}
+                rules={rules}
+                saved={() => {
+                  void load();
+                  done();
+                }}
+              />
+            )}
           </>
         )}
       </fieldset>

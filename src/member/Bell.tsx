@@ -1,15 +1,18 @@
-import { openRecord } from "../core/records";
 import type { Screen } from "../core/types";
 
-/** In the header on every tab. It opens the list of notices further down the page. */
-export function Bell({ t, unread = 0 }: Screen & { unread?: number }) {
+/** In the header on every tab. It opens the list of notices. */
+export function Bell({
+  t,
+  unread = 0,
+  open,
+}: Screen & { unread?: number; open: () => void }) {
   return (
     <button
       type="button"
       className="bell"
       aria-label={t("unread") + ": " + unread}
       title={t("notifications")}
-      onClick={() => openRecord(".notices")}
+      onClick={open}
     >
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
         <path

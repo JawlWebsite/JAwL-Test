@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Copy, Language, Screen } from "../core/types";
 import { sb, must, C } from "../api";
 import { SAVED_NAME, named } from "../core/name";
@@ -50,34 +50,56 @@ function Send({
   const [msg, message] = useState("");
   const [receipt, confirmReceipt] = useState("");
   const key = ["jawl-transfer", C, sender, asset.id].join(":");
-  async function find() {
-    working(true);
-    message("");
-    confirmReceipt("");
-    showResults([]);
-    select(undefined);
-    try {
-      const response = await sb.rpc("find_recipient", {
-        c: C,
-        username_query: query,
-      });
-      if (response.error) {
-        message(
-          response.error.message.includes("recipient search limit")
-            ? "recipientSearchLimit"
-            : "error",
-        );
-        return;
-      }
-      const result = response.data as Recipient[];
-      showResults(result);
-      if (!result.length) message("noRecipient");
-    } catch {
-      message("error");
-    } finally {
-      working(false);
+  // Results appear while typing. The server counts every search against a limit, so a
+  // short pause comes first, and a longer text narrows a complete answer here.
+  const last = useRef<{ words: string; found: Recipient[] }>(undefined);
+  const words = query.trim().toLowerCase();
+  useEffect(() => {
+    if (to || words.length < 3 || words.length > 40) return;
+    const answer = last.current;
+    if (
+      answer &&
+      (answer.words === words ||
+        (words.includes(answer.words) && answer.found.length < 5))
+    ) {
+      const found = answer.found.filter((x) =>
+        [x.username, x.display_name].some((name) =>
+          name.toLowerCase().includes(words),
+        ),
+      );
+      showResults(found);
+      message(found.length ? "" : "noRecipient");
+      return;
     }
-  }
+    let stale = false;
+    const timer = setTimeout(async () => {
+      try {
+        const response = await sb.rpc("find_recipient", {
+          c: C,
+          username_query: words,
+        });
+        if (stale) return;
+        if (response.error) {
+          message(
+            response.error.message.includes("recipient search limit")
+              ? "recipientSearchLimit"
+              : "error",
+          );
+          return;
+        }
+        const found = response.data as Recipient[];
+        last.current = { words, found };
+        showResults(found);
+        message(found.length ? "" : "noRecipient");
+      } catch {
+        if (!stale) message("error");
+      }
+    }, 500);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [words, to]);
   async function send() {
     if (!to) return;
     working(true);
@@ -148,21 +170,18 @@ function Send({
       <label>
         {t("recipient")}
         <input
+          type="search"
+          autoComplete="off"
           value={query}
           onChange={(e) => {
             search(e.target.value);
             select(undefined);
             showResults([]);
             message("");
+            confirmReceipt("");
           }}
         />
       </label>
-      <button
-        disabled={query.trim().length < 3 || query.trim().length > 40}
-        onClick={find}
-      >
-        {t("find")}
-      </button>
       {results.length > 0 && (
         <div
           className="recipient-results"
@@ -197,7 +216,7 @@ function Send({
             />
           </label>
           <button className="primary" disabled={!amount} onClick={send}>
-            {t("confirmTransfer")}
+            {t("transfer")}
           </button>
         </>
       )}
@@ -299,7 +318,10 @@ export function Wallet({ t, sender }: Screen & { sender: string }) {
           ))}
           <div className="side">
             <p>
-              {t("waiting")} · <bdi>{data.pending} {t("pointsName")}</bdi>
+              {t("waiting")} ·{" "}
+              <bdi>
+                {data.pending} {t("pointsName")}
+              </bdi>
             </p>
             {Object.entries(data.savings).map(([k, v]) => (
               <p key={k}>

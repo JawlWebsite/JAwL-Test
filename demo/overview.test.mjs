@@ -145,12 +145,12 @@ test("the account opens on balance, waiting work and photos with their statuses"
   await expect(overview.getByRole("button", { name: /Balance/ })).toHaveText(
     "119 jAwL Balance",
   );
-  await expect(
-    overview.getByRole("button", { name: /Reports waiting/ }),
-  ).toHaveText("2 Reports waiting");
-  await expect(
-    overview.getByRole("button", { name: /Unread notices/ }),
-  ).toBeVisible();
+  await expect(overview.getByRole("button", { name: /Waiting/ })).toHaveText(
+    "2 Waiting",
+  );
+  await expect(overview.getByRole("button", { name: /Actions/ })).toHaveText(
+    "1 Actions",
+  );
   const photos = overview.locator(".thumbs button");
   await expect(photos).toHaveCount(3);
   await expect(photos.locator("img")).toHaveCount(3);
@@ -203,12 +203,15 @@ test("Wallet and Votes open on their content in both directions", async (t) => {
     await page.locator("[data-tab=governance]").click();
     const votes = page.locator(".governance");
     await expect(votes.locator("textarea").first()).toBeVisible();
+    // One required field, and the open vote without a further click.
+    await expect(votes.locator("textarea:visible")).toHaveCount(1);
     await votes
       .getByRole("button", {
-        name: language === "he" ? /הצבעות פעילות/ : /Active votes/,
+        name: language === "he" ? "בעד" : "For",
+        exact: true,
       })
-      .click();
-    await expect(votes.locator(".stage > article").first()).toBeInViewport();
+      .first()
+      .scrollIntoViewIfNeeded();
     assert.ok(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

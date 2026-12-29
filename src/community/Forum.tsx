@@ -3,7 +3,18 @@ import { C, must, sb } from "../api";
 import type { Copy, Language, Screen } from "../core/types";
 import { Notes } from "./Notes";
 import { RuleList, RulesEditor, type BaseRules } from "./Rules";
-import { useRun, When, type Area, type PartProps, type Run } from "./shared";
+import {
+  below,
+  heading,
+  More,
+  Names,
+  useRun,
+  When,
+  type About,
+  type Area,
+  type PartProps,
+  type Run,
+} from "./shared";
 
 type Rules = BaseRules & { review: "none" | "topics" | "all" };
 
@@ -155,6 +166,69 @@ function Fields({
   );
 }
 
+/** A new discussion from one text. */
+function Start({
+  t,
+  rules,
+  about,
+  send,
+  children,
+}: Screen & {
+  rules: Rules;
+  about?: About;
+  send: (
+    id: string,
+    title: string,
+    category: Copy,
+    body: string,
+  ) => Promise<boolean>;
+  children?: ReactNode;
+}) {
+  const [text, write] = useState("");
+  const [category, choose] = useState(rules.categories[0]);
+  // One ID until it is accepted, so a repeated request cannot post twice.
+  const id = useRef(crypto.randomUUID() as string);
+  return (
+    <form
+      className="compose"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const body = text.trim();
+        const title = about?.title ?? heading(body);
+        if (await send(id.current, title, category, body)) {
+          id.current = crypto.randomUUID();
+          write("");
+        }
+      }}
+    >
+      <h3>{t("discussNew")}</h3>
+      {children}
+      <label>
+        {t("discussWhat")}
+        <textarea
+          dir="auto"
+          rows={3}
+          maxLength={4000}
+          value={text}
+          onChange={(e) => write(e.target.value)}
+        />
+      </label>
+      <More t={t}>
+        <Names
+          t={t}
+          label="category"
+          names={rules.categories}
+          value={category}
+          change={choose}
+        />
+      </More>
+      <button className="primary" disabled={!text.trim()}>
+        {t("publish")}
+      </button>
+    </form>
+  );
+}
+
 function Entry({
   t,
   post,
@@ -222,9 +296,11 @@ function Entry({
             )}
         </Fields>
       ) : (
-        <p className="body" dir="auto">
-          {post.body}
-        </p>
+        below(topic ? post.title : undefined, post.body) && (
+          <p className="body" dir="auto">
+            {below(topic ? post.title : undefined, post.body)}
+          </p>
+        )
       )}
       {post.reason && <p dir="auto">{post.reason}</p>}
       <div className="row">
@@ -296,16 +372,18 @@ function Entry({
           </>
         )}
       </div>
-      {topic && post.state !== "removed" && (admin ? !post.mine : post.mine) && (
-        <Notes
-          t={t}
-          area="forum"
-          record={post.id}
-          admin={admin}
-          pending={post.state === "pending"}
-          run={run}
-        />
-      )}
+      {topic &&
+        post.state !== "removed" &&
+        (admin ? !post.mine : post.mine) && (
+          <Notes
+            t={t}
+            area="forum"
+            record={post.id}
+            admin={admin}
+            pending={post.state === "pending"}
+            run={run}
+          />
+        )}
       {!post.mine && !admin && post.state === "visible" && (
         <details>
           <summary>{t("forumFlag")}</summary>
@@ -607,7 +685,9 @@ export default function Forum({
           <p role="alert">
             {t(failed)}{" "}
             {target.id && !topic && (
-              <button onClick={() => visit("forum", {})}>{t("forumBack")}</button>
+              <button onClick={() => visit("forum", {})}>
+                {t("forumBack")}
+              </button>
             )}
           </p>
         )}
@@ -650,7 +730,10 @@ export default function Forum({
             {sources.map((x) => (
               <p className="linked" key={x.id}>
                 {t("libraryFrom")}{" "}
-                <button type="button" onClick={() => visit(x.area, { id: x.id })}>
+                <button
+                  type="button"
+                  onClick={() => visit(x.area, { id: x.id })}
+                >
                   <bdi>{x.title}</bdi>
                 </button>
               </p>
@@ -663,7 +746,7 @@ export default function Forum({
                     source: topic.id,
                     title: topic.title!,
                     category: topic.category![lang],
-                    description: topic.body!,
+                    description: below(topic.title, topic.body!),
                   })
                 }
               >
@@ -698,83 +781,35 @@ export default function Forum({
           </div>
         ) : target.id && !failed ? null : (
           <>
-            {admin && (
-              <>
-                <Queue t={t} items={queue} open={open} run={run} />
-                <RulesEditor
-                  key={data.version}
-                  t={t}
-                  area="forum"
-                  version={data.version}
-                  rules={rules}
-                  saved={() => {
-                    void load();
-                    done();
-                  }}
-                />
-              </>
-            )}
-            {rules.enabled && (
-              <RuleList
-                t={t}
-                area="forum"
-                rules={rules}
-                propose={
-                  propose &&
-                  (() =>
-                    propose({
-                      title: "",
-                      category: t("forumRules"),
-                      description: "",
-                    }))
-                }
-              />
-            )}
+            {admin && <Queue t={t} items={queue} open={open} run={run} />}
             <div className="proposals">
               {can.start ? (
-                <details key={about?.id ?? "new"} open={!!about || undefined}>
-                  <summary>{t("forumNew")}</summary>
-                  <Fields
-                    t={t}
-                    topic
-                    rules={rules}
-                    start={about && { title: about.title }}
-                    action="forumPublish"
-                    send={submit(null)}
-                  >
-                    {about && (
-                      <p>
-                        {t(about.area === "proposal" ? "forumAbout" : "libraryFrom")}{" "}
-                        <bdi>{about.title}</bdi>
-                      </p>
-                    )}
-                    {!admin && rules.review !== "none" && (
-                      <p>{t("forumReviewNote")}</p>
-                    )}
-                  </Fields>
-                </details>
+                <Start
+                  key={about?.id ?? "new"}
+                  t={t}
+                  rules={rules}
+                  about={about}
+                  send={submit(null)}
+                >
+                  {about && (
+                    <p>
+                      {t(
+                        about.area === "proposal"
+                          ? "forumAbout"
+                          : "libraryFrom",
+                      )}{" "}
+                      <bdi>{about.title}</bdi>
+                    </p>
+                  )}
+                  {!admin && rules.review !== "none" && (
+                    <p>{t("forumReviewNote")}</p>
+                  )}
+                </Start>
               ) : (
                 rules.enabled && <p>{t("forumCannotStart")}</p>
               )}
               <div className="stage">
-                <label>
-                  {t("category")}
-                  <select
-                    value={filter ? JSON.stringify(filter) : ""}
-                    onChange={(e) =>
-                      choose(
-                        e.target.value ? JSON.parse(e.target.value) : undefined,
-                      )
-                    }
-                  >
-                    <option value="">{t("allCategories")}</option>
-                    {rules.categories.map((x) => (
-                      <option key={JSON.stringify(x)} value={JSON.stringify(x)}>
-                        {x[lang]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <h3>{t("discussRecent")}</h3>
                 {!data.topics.length && <p>{t("forumEmpty")}</p>}
                 <ul className="topics">
                   {data.topics.map((x) => (
@@ -804,6 +839,55 @@ export default function Forum({
                 {more && <button onClick={next}>{t("more")}</button>}
               </div>
             </div>
+            <More t={t}>
+              <label>
+                {t("category")}
+                <select
+                  value={filter ? JSON.stringify(filter) : ""}
+                  onChange={(e) =>
+                    choose(
+                      e.target.value ? JSON.parse(e.target.value) : undefined,
+                    )
+                  }
+                >
+                  <option value="">{t("allCategories")}</option>
+                  {rules.categories.map((x) => (
+                    <option key={JSON.stringify(x)} value={JSON.stringify(x)}>
+                      {x[lang]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {rules.enabled && (
+                <RuleList
+                  t={t}
+                  area="forum"
+                  rules={rules}
+                  propose={
+                    propose &&
+                    (() =>
+                      propose({
+                        title: "",
+                        category: t("forumRules"),
+                        description: "",
+                      }))
+                  }
+                />
+              )}
+            </More>
+            {admin && (
+              <RulesEditor
+                key={data.version}
+                t={t}
+                area="forum"
+                version={data.version}
+                rules={rules}
+                saved={() => {
+                  void load();
+                  done();
+                }}
+              />
+            )}
           </>
         )}
       </fieldset>

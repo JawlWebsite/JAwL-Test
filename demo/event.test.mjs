@@ -80,6 +80,13 @@ test("the birthday walkthrough works from the Spiral to the vote", async (t) => 
   const report = page.locator(".report-queue [data-record]").first();
   const approve = report.getByRole("button", { name: "אושר", exact: true });
   await expect(report.locator(".amounts dd")).toHaveText(["36,000 J", /^36 /]);
+  // One action counts as one. The Founder can correct the quantity before deciding.
+  await report.locator(".update-quantity > summary").click();
+  const quantity = report.locator(".evaluate input[type=number]").first();
+  await expect(quantity).toHaveValue("1");
+  await quantity.fill("2");
+  await report.locator(".evaluate").getByRole("button").click();
+  await expect(report.locator(".amounts dd")).toHaveText(["72,000 J", /^72 /]);
   await report.getByLabel("אישור פרסום התמונה").check();
   await approve.click();
   await expect(page.locator('[data-queue="pendingReports"] h4 b')).toHaveText(
@@ -91,7 +98,7 @@ test("the birthday walkthrough works from the Spiral to the vote", async (t) => 
   await tab("wallet");
   await expect
     .poll(async () => parseFloat(await balance.innerText()))
-    .toBe(before + 36);
+    .toBe(before + 72);
   assert.ok(before > 0);
   await tab("governance");
   await expect(page.locator(".governance").first()).toBeVisible();
@@ -110,9 +117,9 @@ test("the birthday walkthrough works from the Spiral to the vote", async (t) => 
       c: "00000000-0000-0000-0000-000000000001",
       proposal_id: randomUUID(),
       title: "ספסל בצל",
-      category: "חצר",
-      description: "ספסל ליד הגינה",
-      rationale: "מקום לשבת",
+      category: "",
+      description: "",
+      rationale: "",
       submit: true,
     },
   });

@@ -3,7 +3,17 @@ import { C, must, sb } from "../api";
 import type { Copy, Language, Screen } from "../core/types";
 import { Notes } from "./Notes";
 import { RuleList, RulesEditor, type BaseRules } from "./Rules";
-import { Finder, Names, useRun, When, type PartProps, type Run } from "./shared";
+import {
+  below,
+  Finder,
+  heading,
+  More,
+  Names,
+  useRun,
+  When,
+  type PartProps,
+  type Run,
+} from "./shared";
 
 type Rules = BaseRules & { review: boolean; waitlist: boolean; types: Copy[] };
 type Item = {
@@ -129,6 +139,57 @@ function Editor({
       />
     </label>
   );
+  const category = (
+    <Names
+      t={t}
+      label="category"
+      names={rules.categories}
+      value={draft.category}
+      change={(category) => edit({ ...draft, category })}
+    />
+  );
+  // Everything a workshop can do without. A new one shows it only on request.
+  const rest = (
+    <>
+      {!item && category}
+      {text("link", "libraryLink", 500)}
+      {workshop && (
+        <>
+          {date("ends", "workshopEnds")}
+          <label>
+            {t("workshopSeats")}
+            <input
+              type="number"
+              min={1}
+              max={10000}
+              step={1}
+              value={draft.seats}
+              onChange={(e) => edit({ ...draft, seats: e.target.value })}
+            />
+          </label>
+          <label>
+            {t("workshopMinimum")}
+            <input
+              type="number"
+              min={0}
+              step="any"
+              value={draft.minimum}
+              onChange={(e) => edit({ ...draft, minimum: e.target.value })}
+            />
+          </label>
+          <label>
+            {t("workshopMeeting")}
+            <textarea
+              dir="auto"
+              maxLength={1000}
+              value={draft.meeting}
+              onChange={(e) => edit({ ...draft, meeting: e.target.value })}
+            />
+          </label>
+        </>
+      )}
+    </>
+  );
   return (
     <form
       onSubmit={async (e) => {
@@ -176,13 +237,7 @@ function Editor({
       }}
     >
       {text("title", "title", 120, true)}
-      <Names
-        t={t}
-        label="category"
-        names={rules.categories}
-        value={draft.category}
-        change={(category) => edit({ ...draft, category })}
-      />
+      {item && category}
       {!workshop && (
         <Names
           t={t}
@@ -202,49 +257,109 @@ function Editor({
           onChange={(e) => edit({ ...draft, body: e.target.value })}
         />
       </label>
-      {text("link", "libraryLink", 500)}
       {workshop && (
         <>
           {date("starts", "workshopStarts")}
-          {date("ends", "workshopEnds")}
           {text("place", "workshopPlace", 200)}
-          <label>
-            {t("workshopSeats")}
-            <input
-              type="number"
-              min={1}
-              max={10000}
-              step={1}
-              value={draft.seats}
-              onChange={(e) => edit({ ...draft, seats: e.target.value })}
-            />
-          </label>
-          <label>
-            {t("workshopMinimum")}
-            <input
-              type="number"
-              min={0}
-              step="any"
-              value={draft.minimum}
-              onChange={(e) => edit({ ...draft, minimum: e.target.value })}
-            />
-          </label>
-          <label>
-            {t("workshopMeeting")}
-            <textarea
-              dir="auto"
-              maxLength={1000}
-              value={draft.meeting}
-              onChange={(e) => edit({ ...draft, meeting: e.target.value })}
-            />
-          </label>
         </>
       )}
+      {item ? rest : <More t={t}>{rest}</More>}
       <button
         className="primary"
         disabled={!draft.title.trim() || !draft.body.trim()}
       >
         {t(item ? "forumSave" : "librarySend")}
+      </button>
+    </form>
+  );
+}
+
+/** A page from one text and an optional link. */
+function Share({
+  t,
+  rules,
+  run,
+  done,
+}: Screen & { rules: Rules; run: Run; done: (id: string) => void }) {
+  const blank = {
+    text: "",
+    link: "",
+    category: rules.categories[0],
+    type: rules.types[0],
+  };
+  const [draft, edit] = useState(blank);
+  // One ID until it is accepted, so a repeated request cannot add twice.
+  const id = useRef(crypto.randomUUID() as string);
+  return (
+    <form
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const target = id.current;
+        const body = draft.text.trim();
+        const sent = await run(() =>
+          must(
+            sb.rpc("save_item", {
+              c: C,
+              item_id: target,
+              expected: 0,
+              entry: {
+                title: heading(body),
+                category: draft.category,
+                body,
+                link: draft.link.trim(),
+                workshop: false,
+                type: draft.type,
+              },
+            }),
+          ),
+        );
+        if (sent) {
+          id.current = crypto.randomUUID();
+          edit(blank);
+          done(target);
+        }
+      }}
+    >
+      <label>
+        {t("shareWhat")}
+        <textarea
+          dir="auto"
+          rows={3}
+          maxLength={10000}
+          value={draft.text}
+          onChange={(e) => edit({ ...draft, text: e.target.value })}
+        />
+      </label>
+      <label>
+        {t("shareLink")}
+        <input
+          dir="ltr"
+          type="url"
+          pattern="https://.+"
+          placeholder="https://"
+          maxLength={500}
+          value={draft.link}
+          onChange={(e) => edit({ ...draft, link: e.target.value })}
+        />
+      </label>
+      <More t={t}>
+        <Names
+          t={t}
+          label="category"
+          names={rules.categories}
+          value={draft.category}
+          change={(category) => edit({ ...draft, category })}
+        />
+        <Names
+          t={t}
+          label="libraryType"
+          names={rules.types}
+          value={draft.type}
+          change={(type) => edit({ ...draft, type })}
+        />
+      </More>
+      <button className="primary" disabled={!draft.text.trim()}>
+        {t("share")}
       </button>
     </form>
   );
@@ -336,8 +451,7 @@ function List({
               {x.workshop ? (
                 <>
                   {" "}
-                  · <When t={t} at={x.starts_at!} /> ·{" "}
-                  <Seats t={t} item={x} />
+                  · <When t={t} at={x.starts_at!} /> · <Seats t={t} item={x} />
                 </>
               ) : (
                 <>
@@ -435,7 +549,11 @@ function Workshop({
             if (confirm(t("sure"))) void signUp(false);
           }}
         >
-          {t(item.status === "registered" ? "workshopLeave" : "workshopLeaveLine")}
+          {t(
+            item.status === "registered"
+              ? "workshopLeave"
+              : "workshopLeaveLine",
+          )}
         </button>
       ) : full && !waitlist ? (
         <p>{t("workshopFull")}</p>
@@ -514,13 +632,16 @@ function Details({
         />
       ) : (
         <>
-          <p className="body" dir="auto">
-            {item.body}
-          </p>
+          {below(item.title, item.body ?? "") && (
+            <p className="body" dir="auto">
+              {below(item.title, item.body ?? "")}
+            </p>
+          )}
           {item.link && (
             <p>
               <a href={item.link} target="_blank" rel="noopener noreferrer">
-                {t("libraryVisit")} · <bdi>{item.link.slice(8).split("/")[0]}</bdi>
+                {t("libraryVisit")} ·{" "}
+                <bdi>{item.link.slice(8).split("/")[0]}</bdi>
               </a>
             </p>
           )}
@@ -594,7 +715,13 @@ function Details({
   );
 }
 
-export default function Library({ t, admin, target, visit, propose }: PartProps) {
+export default function Library({
+  t,
+  admin,
+  target,
+  visit,
+  propose,
+}: PartProps) {
   const lang = t("languageCode") as Language;
   const [data, show] = useState<Overview>();
   const [queue, wait] = useState<Item[]>([]);
@@ -722,53 +849,30 @@ export default function Library({ t, admin, target, visit, propose }: PartProps)
                     <List t={t} items={queue} open={open} />
                   </section>
                 )}
-                <RulesEditor
-                  key={data.version}
-                  t={t}
-                  area="knowledge"
-                  version={data.version}
-                  rules={rules}
-                  saved={() => {
-                    void load();
-                    done();
-                  }}
-                />
               </>
             )}
-            {rules.enabled && (
-              <RuleList
-                t={t}
-                area="knowledge"
-                rules={rules}
-                propose={
-                  propose &&
-                  (() =>
-                    propose({
-                      title: "",
-                      category: t("knowledgeRules"),
-                      description: "",
-                    }))
-                }
-              />
-            )}
             <div className="proposals">
-              {(["suggest", "host"] as const)
-                .filter((x) => can[x])
-                .map((x) => (
-                  <details key={x}>
-                    <summary>
-                      {t(x === "host" ? "workshopNew" : "libraryNew")}
-                    </summary>
-                    {!admin && rules.review && <p>{t("libraryReviewNote")}</p>}
-                    <Editor
-                      t={t}
-                      workshop={x === "host"}
-                      rules={rules}
-                      run={run}
-                      done={open}
-                    />
-                  </details>
-                ))}
+              {(can.suggest || can.host) && (
+                <div className="compose">
+                  <h3>{t("shareKnowledge")}</h3>
+                  {!admin && rules.review && <p>{t("libraryReviewNote")}</p>}
+                  {can.suggest && (
+                    <Share t={t} rules={rules} run={run} done={open} />
+                  )}
+                  {can.host && (
+                    <details>
+                      <summary>{t("workshopNew")}</summary>
+                      <Editor
+                        t={t}
+                        workshop
+                        rules={rules}
+                        run={run}
+                        done={open}
+                      />
+                    </details>
+                  )}
+                </div>
+              )}
               {rules.enabled && !can.suggest && !can.host && (
                 <p>{t("libraryCannot")}</p>
               )}
@@ -801,6 +905,37 @@ export default function Library({ t, admin, target, visit, propose }: PartProps)
                 {more && <button onClick={next}>{t("more")}</button>}
               </div>
             </div>
+            {rules.enabled && (
+              <More t={t}>
+                <RuleList
+                  t={t}
+                  area="knowledge"
+                  rules={rules}
+                  propose={
+                    propose &&
+                    (() =>
+                      propose({
+                        title: "",
+                        category: t("knowledgeRules"),
+                        description: "",
+                      }))
+                  }
+                />
+              </More>
+            )}
+            {admin && (
+              <RulesEditor
+                key={data.version}
+                t={t}
+                area="knowledge"
+                version={data.version}
+                rules={rules}
+                saved={() => {
+                  void load();
+                  done();
+                }}
+              />
+            )}
           </>
         )}
       </fieldset>

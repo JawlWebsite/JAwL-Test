@@ -69,6 +69,8 @@ Under **Members**, **Credit a member for an action** records an action the membe
 
 The report form asks for an action, a photo and sharing, with optional notes. Every report counts as one of the action's unit, or as the **Report default** you set for the field in Studio. When one cannot be counted, such as a meter reading or several quantities, the report shows **Not yet estimated** in the review queue. Enter the quantity and answers there and press Calculate estimate, then approve the exact sum as before. If you do not know the quantity, ask for clarification. Automatic approval does not apply to a report without a quantity.
 
+While a report waits for a decision you can correct its quantity: open **Update quantity** (עדכון כמות) on the report in the review queue, enter it and press the button. The saving and points are calculated again with the same formula, and only your approval pays them. The original stays in the audit log. Needs migration 0065.
+
 ## Wallet
 
 An active member can review each asset separately, see earned JAwL and pending estimates and check approved savings by accounting boundary. Estimated linear voting power is the current eligible balance. A later voting snapshot may differ.

@@ -624,7 +624,7 @@ details[open] > :last-child {
   margin-block-end: 0.9rem;
 }
 /* A section that stands alone on the page is a card, open or closed. */
-main > details,
+:is(main, .inbox) > details,
 .tab-panel > section,
 .report-columns > div > details,
 .founder-section > details,
@@ -642,14 +642,14 @@ main > details,
   background: var(--paper);
   box-shadow: var(--lift);
 }
-main > details > summary,
+:is(main, .inbox) > details > summary,
 .report-columns > div > details > summary,
 .founder-section > details > summary,
 .personal-photos > .stage > details > summary,
 .information > details > summary {
   padding-block: 1.05rem;
 }
-main > details[open],
+:is(main, .inbox) > details[open],
 .report-columns > div > details[open],
 .founder-section > details[open],
 .personal-photos > .stage > details[open],
@@ -1079,9 +1079,65 @@ dialog .picture img {
   font-weight: inherit;
   text-align: start;
 }
-/* Titles and categories are short. The two texts below them are not. */
-.governance label:nth-of-type(-n + 2) > textarea {
-  min-height: 46px;
+/* The one main action of a screen. */
+.compose {
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+}
+.proposals .compose > h3:first-child {
+  margin-block-start: 0;
+}
+.compose .compose,
+article .compose {
+  padding: 0;
+  border: 0;
+}
+.compose textarea {
+  min-height: 0;
+}
+.compose > .primary,
+.compose form > .primary,
+.quick-report .primary {
+  width: 100%;
+  margin-inline: 0;
+}
+.compose .chosen-photo,
+.compose .pick-photo {
+  margin-block-end: 0.7rem;
+}
+.compose details {
+  padding-inline: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+/* The part above already names the screen. */
+:is(.forum, .library, .store) > h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-width: 60rem) {
+  .shell-member :is(.spiral, .overview) .metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+}
+.hint {
+  color: var(--muted);
+  font-size: 0.88em;
+}
+.governance .card h4 {
+  margin: 0;
+  font-size: 1.08em;
+  overflow-wrap: anywhere;
+}
+.ballot button {
+  flex: 1;
+  margin: 0;
 }
 .topics {
   display: grid;
@@ -1953,7 +2009,7 @@ dialog .picture img {
   width: 100%;
   max-width: none;
 }
-.quick-report .label {
+:is(.quick-report, .compose) .label {
   display: block;
   margin-block: 0.7rem 0.3rem;
 }
@@ -1963,7 +2019,7 @@ dialog .picture img {
 .quick-report .counted :is(p, ul) {
   margin-block: 0.4rem;
 }
-.quick-report .pick-photo {
+:is(.quick-report, .compose) .pick-photo {
   display: grid;
   gap: 0.6rem;
   justify-items: center;
