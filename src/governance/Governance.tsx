@@ -409,8 +409,9 @@ export default function Governance({
   t,
   admin,
   seed,
+  shown,
   discuss,
-}: Panel & { seed?: ProposalSeed }) {
+}: Panel & { seed?: ProposalSeed; shown: boolean }) {
   const [topics, link] = useState<Record<string, string>>();
   const [changes, note] = useState<Change[]>([]);
   const [items, list] = useState<Proposal[]>([]);
@@ -458,10 +459,12 @@ export default function Governance({
     note(applied.status === "fulfilled" ? (applied.value ?? []) : []);
   }
   useEffect(() => {
+    // Others submit and vote while this screen is hidden, so it loads when opened.
+    if (!shown) return;
     load();
     window.addEventListener("forum-change", load);
     return () => window.removeEventListener("forum-change", load);
-  }, [admin]);
+  }, [admin, shown]);
   const run: Run = async (op, input, done) => {
     working(true);
     try {
