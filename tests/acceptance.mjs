@@ -282,9 +282,10 @@ await must(
     c,
     proposal_id: proposal,
     title: "Synthetic proposal",
-    category: "Garden",
-    description: "Test",
-    rationale: "Test",
+    // The simple form sends one text.
+    category: "",
+    description: "",
+    rationale: "",
     submit: true,
   }),
 );
@@ -407,7 +408,11 @@ assert.ok((await decide(quick, null, false)).error, "no estimate, no approval");
 const evaluation = { report_id: quick, inputs: { x1: 1, q1: true } };
 assert.ok((await maya.rpc("evaluate_report", evaluation)).error);
 assert.ok((await oneStep.rpc("evaluate_report", evaluation)).error);
+await must(
+  founder.rpc("evaluate_report", { ...evaluation, inputs: { x1: 2, q1: true } }),
+);
+// The Founder corrects the quantity before deciding.
 await must(founder.rpc("evaluate_report", evaluation));
 await must(decide(quick, 2000, true));
 assert.equal(Number((await row()).points), 2000);
-step("report without a quantity: unestimated, evaluated, approved once");
+step("report without a quantity: unestimated, evaluated, corrected, approved once");

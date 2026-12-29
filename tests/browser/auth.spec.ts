@@ -604,14 +604,16 @@ test("wallet retains transfer key across a lost receipt", async ({ page }) => {
       },
     }),
   );
-  await page.route("**/rpc/find_recipient", (r) =>
-    r.fulfill({
+  const searches: string[] = [];
+  await page.route("**/rpc/find_recipient", (r) => {
+    searches.push(r.request().postDataJSON().username_query);
+    return r.fulfill({
       json: [
         { username: "dana", display_name: "Dana", profile_id: "member" },
         { username: "maya", display_name: "Maya", profile_id: "other" },
       ],
-    }),
-  );
+    });
+  });
   await page.route("**/rpc/transfer", (r) => {
     attempts.push(r.request().postDataJSON().request_id);
     return attempts.length === 1
@@ -620,16 +622,21 @@ test("wallet retains transfer key across a lost receipt", async ({ page }) => {
   });
   await page.getByRole("button", { name: "Wallet", exact: true }).click();
   await page.getByText("Refresh balance").click();
-  await page.getByLabel("Recipient username or name").fill("dan");
-  await page.getByText("Find recipient").click();
+  await page.getByLabel("To", { exact: true }).fill("da");
+  await page.waitForTimeout(700);
+  expect(searches).toEqual([]);
+  await page.getByLabel("To", { exact: true }).pressSequentially("na");
   await expect(page.getByRole("group", { name: "Matching recipients" }).getByRole("button")).toHaveCount(2);
-  await expect(page.getByLabel("Amount", { exact: true })).toHaveCount(0);
+  // Typing on while a search waits asks the server once.
+  expect(searches).toEqual(["dana"]);
+  await expect(page.getByLabel("Amount to transfer", { exact: true })).toHaveCount(0);
   await page.getByRole("group", { name: "Matching recipients" }).getByRole("button", { name: /Dana/ }).click();
   await expect(page.getByText(/Selected recipient.*Dana/)).toBeVisible();
-  await page.getByLabel("Amount", { exact: true }).fill("1.001");
-  await page.getByText("Confirm transfer").click();
+  await page.getByLabel("Amount to transfer", { exact: true }).fill("1.001");
+  const send = page.getByRole("button", { name: "Transfer", exact: true });
+  await send.click();
   await expect(page.getByText(/Outcome unknown/)).toBeVisible();
-  await page.getByText("Confirm transfer").click();
+  await send.click();
   await expect(page.getByText("Receipt #21")).toBeVisible();
   expect(attempts).toHaveLength(2);
   expect(attempts[0]).toBe(attempts[1]);
@@ -702,6 +709,7 @@ test("founder previews and publishes bilingual tabs and gallery, then restores W
     "sky",
   );
   await expect(page.locator(".spiral .gallery")).toHaveCSS("gap", "16px");
+  await page.locator(".spiral-tools > summary").click();
   await page
     .locator(".spiral")
     .getByRole("button", { name: "Energy Spiral" })
@@ -711,6 +719,7 @@ test("founder previews and publishes bilingual tabs and gallery, then restores W
     "140px",
   );
   await nav.getByRole("button", { name: "Account" }).click();
+  await page.locator(".account-settings > summary").click();
   await expect(
     page.getByRole("button", { name: /Create recovery codes/ }),
   ).toBeVisible();
@@ -772,8 +781,10 @@ test("guest gallery supports grid and anonymous photo dialog", async ({
   await gallery(page);
   await page.goto("/");
   await page.locator(".locale").click();
-  const energy = page.locator(".metrics span").last();
+  await page.locator(".spiral-tools > summary").click();
+  const energy = page.locator(".spiral-tools p").last();
   await expect(energy).toHaveText("2500 J");
+  await expect(page.locator(".metrics")).toContainText("< 0.01kWh saved");
   await page.locator(".locale").click();
   await expect(energy).toHaveText("2500 J");
   await page.locator(".locale").click();
@@ -838,11 +849,8 @@ test("submit proposal and review frozen voting figures", async ({ page }) => {
     }),
   );
   await page.getByRole("button", { name: "Votes", exact: true }).click();
-  await page.getByLabel("Title", { exact: true }).fill("Garden");
-  await page.getByLabel("Category", { exact: true }).fill("Local");
-  await page.getByLabel("Proposal description").fill("Plant trees");
-  await page.getByLabel("Rationale").fill("Shade");
-  await page.getByText("Submit proposal").click();
+  await page.getByLabel("What do I propose?").fill("Garden");
+  await page.getByRole("button", { name: "Send proposal" }).click();
   await page.getByRole("button", { name: "Publish proposal" }).click();
   await expect(page.getByText(/Voting has not opened yet/)).toBeVisible();
   await expect(page.getByText(/Your weight/)).toHaveCount(0);
@@ -1502,6 +1510,7 @@ test("recovery codes clear on hide and late results cannot reappear after naviga
   });
   const account = page.getByRole("button", { name: "Account", exact: true });
   await account.click();
+  await page.locator(".account-settings > summary").click();
   const create = page.getByRole("button", { name: /Create recovery codes/ });
   await create.click();
   const secret = page.getByText("synthetic-recovery-fixture");
@@ -1516,6 +1525,7 @@ test("recovery codes clear on hide and late results cannot reappear after naviga
   resolve();
   await done;
   await account.click();
+  await page.locator(".account-settings > summary").click();
   await expect(secret).toHaveCount(0);
   await create.click();
   await expect(secret).toBeVisible();
@@ -1534,6 +1544,7 @@ test("refused recovery code rotation explains the limit and shows no codes", asy
     }),
   );
   await page.getByRole("button", { name: "Account", exact: true }).click();
+  await page.locator(".account-settings > summary").click();
   await page.getByRole("button", { name: /Create recovery codes/ }).click();
   await expect(
     page.getByText(/Too many code changes in the last hour/),
@@ -2676,6 +2687,7 @@ test("a notice links to a record only on an exact match and skips hidden tabs", 
   );
   await page.evaluate(() => window.dispatchEvent(new Event("reports-change")));
   await page.reload();
+  await page.locator("button[data-tab=account]").click();
   await page.locator(".notices > summary").click();
   const rows = page.locator(".notice");
   await expect(rows).toHaveCount(4);
@@ -3110,6 +3122,7 @@ test("a member changes the password and other devices are signed out", async ({
   );
   await page.reload();
   await page.locator('button[data-tab="account"]').click();
+  await page.locator(".account-settings > summary").click();
   await page.getByRole("button", { name: "Change password" }).click();
   const save = page.getByRole("button", { name: "Save new password" });
   const now = page.getByLabel("Current password");

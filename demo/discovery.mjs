@@ -287,6 +287,11 @@ export function discoveryApi({
       if (filter === "is.null") result = result.filter((item) => !item[key]);
       if (filter === "not.is.null") result = result.filter((item) => item[key]);
     }
+    const outcome = query.get("discovery_energy.outcome");
+    if (outcome)
+      result = result.filter(
+        (item) => outcome === "eq." + item.discovery_energy?.outcome,
+      );
     if (query.get("order")?.startsWith("submitted_at.asc")) result.reverse();
     return json(page(result, query));
   }

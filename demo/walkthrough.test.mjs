@@ -260,6 +260,7 @@ test("a member can submit a second independent assessment from the same photo", 
   // Members start from the report screen.
   await expect(page.locator(".report-workspace")).toBeVisible();
   await page.locator("[data-tab=spiral]").click();
+  await page.locator(".spiral-tools > summary").click();
   await page.getByRole("button", { name: "Grid", exact: true }).click();
   const photos = page.locator(".gallery button");
   await photos.first().waitFor();

@@ -1,4 +1,4 @@
-# JAwL rehearsal candidate · migrations 0001–0064
+# JAwL rehearsal candidate · migrations 0001–0065
 For a synthetic test project see the [Windows owner checklist](OWNER_UPGRADE.md). For real data require a documented freeze plan for Auth, REST, RPC, Storage, Edge and scheduled workers. Verify blocked writes with controlled probes and drained requests in logs. There is no single hosted switch. Stop if any channel remains writable.
 
 
@@ -86,6 +86,7 @@ psql -X -v ON_ERROR_STOP=1 'service=jawl_rehearsal' -f UPGRADE_FROM_0006.sql
 | 0062 | Founder credit. The Founder credits an active member once for a published action, with and without a photo. A member, a Founder without the code, the Founder as recipient, a wrong sum, a similar report and a reached limit are refused. The member is told, sees who reported and may open the photo. No one else can. |
 | 0063 | Short report. A report without a quantity shows no saving and no points and cannot be approved. The Founder enters the quantity, sees the calculated sum and approves it once. The limits hold. |
 | 0064 | Credit photo. A member sees the photo of a credit in the Spiral without a name. A guest does not. After the credited member agrees the name appears, and removing the photo keeps the points. |
+| 0065 | Simple forms. A member sends a proposal with a title only. The Founder corrects the quantity of a pending report that already has one, sees the new sum and approves it once. After the decision a correction is refused. |
 
 After the single commit, run `ops/postflight.sql` and repeat `ops/reconcile.sql` and `ops/snapshot_0006.sql` using the same command pattern. Then run `ops/additions.sql` once. Require versions 1–54, intact guards, private bucket policy, a clean ledger and identical pre/post reconciliation output before reopening. Compare protected history and Storage inventory separately. Review the grant inventory from `tests/privileges_snapshot.sql` under an owner connection in the authorized rehearsal. Separate provider-managed objects from JAwL objects. Inspect all differences, default ACLs, RLS, column grants, sequences and actual API responses. Never run fixture or mutation scripts against a hosted database.
 

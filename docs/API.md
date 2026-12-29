@@ -67,10 +67,16 @@ The recover function takes `step`. Without it the call uses a recovery code as b
 
 read_recovery and approve_recovery take the request code and need Founder MFA. Approval needs a text saying how the member was identified. has_recovery_codes returns whether the caller has an unused code. start_recovery and finish_recovery are for the service role only.
 
+## Simple forms · 0065
+
+- `propose` accepts an empty category, description and rationale. The title stays required, and the longest lengths are unchanged.
+- `evaluate_report(report_id, inputs)` now also corrects a pending report that already has a quantity. Not after the decision, and not for a credit the Founder recorded (`cannot evaluate`). What the member confirmed about the photo stays in the inputs. audit_log keeps the old and the new inputs and estimate. A correction pays nothing.
+- `find_recipient` is unchanged: 3 to 40 characters, 20 searches a minute and 100 a day. The website now searches while the member types, after a short pause, and narrows a complete answer itself.
+
 ## Report without a quantity · 0063, credit photo · 0064
 
 - `submit_report` with `inputs` null keeps the report without an estimate. It cannot be approved, also with corrected joules, and no automatic decision applies.
-- `evaluate_report(report_id, inputs)` — Founder MFA. Enters the quantity and answers of a pending report that came without them, with the formula of its version and the rate of the day it was sent. Repeatable until the decision. A quantity sent by a member is never replaced (`cannot evaluate`).
+- `evaluate_report(report_id, inputs)` — Founder MFA. Enters the quantity and answers of a pending report that came without them, with the formula of its version and the rate of the day it was sent. Repeatable until the decision. Before 0065 a quantity sent by a member could not be corrected.
 - `credit_action` with a photo publishes it to members in the Spiral at once, without a name. `name_photo(report_id)` — the credited member agrees to show the name. `withdraw_photo` removes the photo. Guests never see it.
 
 ## Founder credit · 0062

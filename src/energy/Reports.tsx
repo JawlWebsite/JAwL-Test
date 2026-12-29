@@ -341,14 +341,19 @@ type Report = {
       };
   };
 };
-/** The Founder enters the quantity and answers of a report that came without them. */
+/** The Founder enters or corrects the quantity and answers of a report. */
 function Evaluate({ t, r }: Screen & { r: Report }) {
-  const [values, change] = useState<Answers>(r.estimate ? r.inputs : {});
+  const [values, change] = useState<Answers>(
+    // Without what the member confirmed about the photo, which the server keeps.
+    Object.fromEntries(
+      Object.entries(r.estimate ? r.inputs : {}).filter(([k]) => k[0] !== "_"),
+    ),
+  );
   const [error, fail] = useState("");
   const d = r.action_versions.definition;
   return (
     <fieldset className="evaluate">
-      <legend>{t("estimate")}</legend>
+      {!r.estimate && <legend>{t("estimate")}</legend>}
       <Inputs
         t={t}
         action={
@@ -374,7 +379,7 @@ function Evaluate({ t, r }: Screen & { r: Report }) {
           }
         }}
       >
-        {t("estimate")}
+        {t(r.estimate ? "updateQuantity" : "estimate")}
       </button>
       {error && <p role="alert">{t(error)}</p>}
     </fieldset>
@@ -635,9 +640,16 @@ function Review({
             {t("withdraw")}
           </button>
         )}
-        {admin && r.status === "pending" && (!r.estimate || r.evaluated_by) && (
-          <Evaluate t={t} r={r} />
-        )}
+        {admin &&
+          r.status === "pending" &&
+          (r.estimate ? (
+            <details className="update-quantity">
+              <summary>{t("updateQuantity")}</summary>
+              <Evaluate t={t} r={r} />
+            </details>
+          ) : (
+            <Evaluate t={t} r={r} />
+          ))}
         {admin && r.status === "pending" && (
           <>
             <label>

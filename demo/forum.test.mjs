@@ -55,16 +55,15 @@ async function visit(t, answer = "Checked together") {
 test("a discussion becomes a linked proposal and its author hears of a reply", async (t) => {
   const { page, as, forum } = await visit(t);
   await as("maya");
-  await forum.getByText("New topic", { exact: true }).click();
-  await forum.getByLabel("Title").fill("Shared bicycle pump");
+  await forum
+    .getByLabel("What would you like to talk about?")
+    .fill("Shared bicycle pump\n<b>One pump</b> by the gate");
+  await forum.locator(".compose").getByText("More options").click();
   await forum
     .locator("form")
     .getByLabel("Category")
     .selectOption({ label: "Energy" });
-  await forum
-    .getByLabel("Text", { exact: true })
-    .fill("<b>One pump</b> by the gate");
-  await forum.getByRole("button", { name: "Post topic" }).click();
+  await forum.getByRole("button", { name: "Publish", exact: true }).click();
   await expect(forum.locator(".thread h3")).toHaveText("Shared bicycle pump");
   await expect(forum.locator(".post .body")).toHaveText(
     "<b>One pump</b> by the gate",
@@ -80,6 +79,7 @@ test("a discussion becomes a linked proposal and its author hears of a reply", a
   await expect(forum.getByLabel("Reply", { exact: true })).toHaveValue("");
 
   await as("maya");
+  await page.locator("[data-tab=account]").click();
   await page.locator(".notices > summary").click();
   await page
     .locator(".notice", { hasText: "New reply in your discussion" })
@@ -88,13 +88,15 @@ test("a discussion becomes a linked proposal and its author hears of a reply", a
   await expect(forum.locator(".thread h3")).toHaveText("Shared bicycle pump");
   await forum.getByRole("button", { name: "Turn into a proposal" }).click();
   const editor = page.locator("#new-proposal");
-  await expect(editor.getByLabel("Title")).toHaveValue("Shared bicycle pump");
+  await expect(editor.getByLabel("What do I propose?")).toHaveValue(
+    "Shared bicycle pump",
+  );
   await expect(editor).toContainText("will link to the forum discussion");
-  await editor.getByLabel("Rationale").fill("Fewer car trips");
-  await editor.getByRole("button", { name: "Submit proposal" }).click();
+  await editor.getByRole("button", { name: "Send proposal" }).click();
   const proposal = page.locator(".governance article", {
     hasText: "Shared bicycle pump",
   });
+  await proposal.getByText("Proposal details", { exact: true }).click();
   await proposal
     .getByRole("button", { name: "Open the forum discussion" })
     .click();
@@ -109,13 +111,17 @@ test("a proposal without a discussion can start one", async (t) => {
   const { page, as, forum } = await visit(t);
   await as("yael");
   await page.locator("button[data-tab=governance]").click();
-  await page
-    .locator(".governance article", { hasText: "Audit storeroom lighting" })
-    .getByRole("button", { name: "Start a forum discussion" })
-    .click();
+  await page.getByText(/^Past votes/).click();
+  const past = page.locator(".governance article", {
+    hasText: "Audit storeroom lighting",
+  });
+  await past.getByText("Discussion and voting details").click();
+  await past.getByRole("button", { name: "Start a forum discussion" }).click();
   await expect(forum).toContainText("Discussion about the proposal:");
-  await forum.getByLabel("Text", { exact: true }).fill("Which lamps first?");
-  await forum.getByRole("button", { name: "Post topic" }).click();
+  await forum
+    .getByLabel("What would you like to talk about?")
+    .fill("Which lamps first?");
+  await forum.getByRole("button", { name: "Publish", exact: true }).click();
   await expect(forum.locator(".linked")).toContainText(
     "Audit storeroom lighting",
   );
@@ -150,7 +156,9 @@ test("the Founder changes the rules without code, cites a decision and moderates
   await forum.getByRole("button", { name: "Send reply" }).click();
   await expect(forum).toContainText("Waiting for approval");
   await as("yael");
-  await expect(forum.getByText("New topic", { exact: true })).toBeVisible();
+  await expect(
+    forum.getByLabel("What would you like to talk about?"),
+  ).toBeVisible();
   await forum.getByRole("button", { name: /electricity meter/ }).click();
   await expect(forum.locator(".post")).toHaveCount(1);
   await forum.getByText("Report content", { exact: true }).click();

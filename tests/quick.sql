@@ -57,8 +57,7 @@ select ok(review_report(:r1,'approved',null,null,5,true)=5,'approved with the ex
 select denied(format('select evaluate_report(%L,''{"x1":9,"q1":true}'')',:r1),'cannot evaluate');
 select ok((select count(*)=1 and sum(amount)=5 from ledger where event_key='report:'||:r1),'paid once');
 
--- The limits still hold, a report may be refused without a quantity, and a member's
--- own quantity is not replaced.
+-- The limits still hold, and a report may be refused without a quantity.
 set request.jwt.claims=:two;
 select ok(pg_temp.quick(:r1)=:r1,'a late repeat after the decision is harmless');
 select pg_temp.quick(:r2);
@@ -73,5 +72,29 @@ select gen_random_uuid() as own \gset
 insert into storage.objects values('jawl-proof',:c||'/'||:'own'||'.jpg',auth.uid()::text,'{"mimetype":"image/jpeg","size":32}');
 select submit_report(:c,:a,1,'{"x1":96,"q1":true,"_photoActivity":true}','',:'own',false,false);
 set request.jwt.claims=:boss;
-select denied(format('select evaluate_report(%L,''{"x1":1,"q1":true}'')',:'own'),'cannot evaluate');
+
+-- The Founder corrects a quantity the member gave. The member's photo confirmation stays,
+-- the audit row keeps what was sent, and only a decision pays.
+select ok((evaluate_report(:'own','{"x1":3,"q1":true}')->>'points')::numeric=3,'a given quantity is corrected');
+select ok((select status='pending' and inputs='{"x1":3,"q1":true,"_photoActivity":true}' and (estimate->>'points')::numeric=3 from reports where id=:'own'),
+ 'the photo confirmation is kept');
+select ok((select old_value#>>'{inputs,x1}'='96' and (old_value#>>'{estimate,points}')::numeric=96 and new_value#>>'{inputs,x1}'='3'
+ from audit_log where operation='evaluate_report' and entity=:'own'),'the audit row keeps what the member sent');
+select ok(not exists(select from ledger where event_key='report:'||:'own'),'a correction pays nothing');
+set request.jwt.claims=:two;
+select denied(format('select evaluate_report(%L,''{"x1":90,"q1":true}'')',:'own'),'unavailable');
+set request.jwt.claims=:boss;
+select denied(format('select review_report(%L,''approved'',null,null,96,false)',:'own'),'confirm exact reward');
+select ok(review_report(:'own','approved',null,null,3,false)=3,'the corrected sum is paid');
+
+-- A credit the Founder recorded keeps its quantity.
+select credit_action(:c,:'p2',:a,1,'{"x1":2,"q1":true}','Seen',gen_random_uuid(),true,false,2) as credit \gset
+select denied(format('select evaluate_report(%L,''{"x1":1,"q1":true}'')',id),'cannot evaluate') from reports where community_id=:c and recorded_by is not null;
+
+-- A proposal needs one text, within the old limits.
+set request.jwt.claims=:two;
+select propose(:c,gen_random_uuid(),'Shade in the yard','','','',true) as p \gset
+select ok((select state='submitted' and category='' and description='' and rationale='' from proposals where id=:'p'),'a title is enough');
+select fails(format('select propose(%L,%L,%L,%L,%L,%L,true)',:c,gen_random_uuid(),a,b,x,y)) from (values
+ ('','','',''),('  ','','',''),('T',repeat('x',61),'',''),('T','',repeat('x',4001),''),('T','','',repeat('x',2001)),(repeat('x',121),'','','')) v(a,b,x,y);
 rollback;

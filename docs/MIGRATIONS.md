@@ -1,6 +1,6 @@
 # Safe incremental updates
 
-Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0064 order, gates and checks. The ops SQL files only read the selected database.
+Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0065 order, gates and checks. The ops SQL files only read the selected database.
 
 These are instructions for isolated rehearsal. Live Supabase, secrets, functions and site changes require explicit founder approval. Never reset an existing installation or remove accounts to make an upgrade pass.
 
@@ -88,7 +88,7 @@ JAwL-Test received 0053 and 0054 on 2026-12-27. Any other installation at 0052 m
 
 0056 adds the knowledge library: rule_areas, library_items, workshop_signups and topic_records with their functions. valid_rules and current_rules now read the definitions in rule_areas, and saved forum rules are checked against them before the migration commits. It changes no existing row. An installation at 0055 runs only 0056 and then ops/postflight.sql. Apply it before publishing a website that contains the Knowledge library, because the forum settings on that website read rule_areas too.
 
-JAwL-Test received 0055 to 0059 on 2026-12-27 0060 on 2026-12-28, and 0061 and 0062 on 2026-12-29.
+JAwL-Test received 0055 to 0059 on 2026-12-27, 0060 on 2026-12-28, and 0061 to 0064 on 2026-12-29.
 
 0057 adds the reuse store: one row in rule_areas, store_objects, store_requests, their functions and a read policy on the private photo bucket. discuss_record and topic_source now find the record of any area through area_record. It changes no existing row. An installation at 0056 runs only 0057 and then ops/postflight.sql. Apply it before publishing a website that contains the reuse store.
 
@@ -103,5 +103,7 @@ JAwL-Test received 0055 to 0059 on 2026-12-27 0060 on 2026-12-28, and 0061 and 0
 0062 adds credit_action and reports.recorded_by, lets reports.proof be empty for those rows only, and limits three triggers on reports to the rows they concern. It replaces notify_activity. No existing row changes. An installation at 0061 runs only 0062 and then ops/postflight.sql. The website before it does not know the new notice, so the website is updated at the same time.
 
 0063 lets a report arrive without an estimate and adds evaluate_report. It replaces submit_report and similar_reports. 0064 adds reports.named and name_photo and replaces credit_action and spiral. Existing reports do not change. The new report form does not work on a project before 0063, so install both before the website is updated, then run ops/postflight.sql.
+
+0065 lets the category, description and rationale of a proposal be empty, and replaces evaluate_report so that the Founder can correct the quantity of any pending report. It changes no existing row and no permission. An installation at 0064 runs only 0065 and then ops/postflight.sql, then receives the new website: before 0065 a proposal without an explanation is refused, and so is the correction. The previous website keeps working on 0065. Not applied to JAwL-Test yet; that needs the Founder's approval.
 
 To add a setting later, update the fields and defaults of its area in a new migration, then use it in the function that acts on it. The Founder's form, the members' list and the server check follow by themselves. Give a new field "optional", or add it to saved versions, because a saved version must stay valid.

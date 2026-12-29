@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { Copy, Language, Screen } from "../core/types";
 
 /** The parts of the Community tab, in order. Each has rules in rule_areas. */
@@ -76,6 +76,33 @@ export function useRun(
   return { busy, working, message, failed, fail, done, run };
 }
 
+/** The heading of a text written in one field: its first line, up to 120 characters. */
+export function heading(text: string) {
+  const line = text.trim().split("\n")[0].trim();
+  if (line.length <= 120) return line;
+  const cut = line.slice(0, 119);
+  const space = cut.lastIndexOf(" ");
+  return cut.slice(0, space > 60 ? space : 119) + "…";
+}
+/** The text without a first line that the heading already shows. */
+export const below = (title: string | undefined, text: string) =>
+  title && (text === title || text.startsWith(title + "\n"))
+    ? text.slice(title.length).trim()
+    : text;
+
+/** Choices most people skip. A field that needs attention opens them. */
+export function More({ t, children }: Screen & { children: ReactNode }) {
+  return (
+    <details
+      className="more-options"
+      onInvalidCapture={(e) => (e.currentTarget.open = true)}
+    >
+      <summary>{t("moreOptions")}</summary>
+      {children}
+    </details>
+  );
+}
+
 const same = (a?: Copy, b?: Copy) => a?.he === b?.he && a?.en === b?.en;
 /** A choice from the Founder's list. An item keeps a name removed since. */
 export function Names({
@@ -125,44 +152,47 @@ export function Finder({
   const lang = t("languageCode") as Language;
   const [typed, type] = useState("");
   return (
-    <form
-      className="row"
-      role="search"
-      onSubmit={(e) => {
-        e.preventDefault();
-        search(typed.trim());
-      }}
-    >
-      <label>
-        {t("librarySearch")}
-        <input
-          type="search"
-          dir="auto"
-          maxLength={100}
-          value={typed}
-          onChange={(e) => {
-            type(e.target.value);
-            if (!e.target.value) search("");
-          }}
-        />
-      </label>
-      <label>
-        {t("category")}
-        <select
-          value={filter ? JSON.stringify(filter) : ""}
-          onChange={(e) =>
-            choose(e.target.value ? JSON.parse(e.target.value) : undefined)
-          }
-        >
-          <option value="">{t("allCategories")}</option>
-          {categories.map((x) => (
-            <option key={JSON.stringify(x)} value={JSON.stringify(x)}>
-              {x[lang]}
-            </option>
-          ))}
-        </select>
-      </label>
-      <button>{t("librarySearch")}</button>
-    </form>
+    <details className="finder">
+      <summary>{t("librarySearch")}</summary>
+      <form
+        className="row"
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          search(typed.trim());
+        }}
+      >
+        <label>
+          {t("librarySearch")}
+          <input
+            type="search"
+            dir="auto"
+            maxLength={100}
+            value={typed}
+            onChange={(e) => {
+              type(e.target.value);
+              if (!e.target.value) search("");
+            }}
+          />
+        </label>
+        <label>
+          {t("category")}
+          <select
+            value={filter ? JSON.stringify(filter) : ""}
+            onChange={(e) =>
+              choose(e.target.value ? JSON.parse(e.target.value) : undefined)
+            }
+          >
+            <option value="">{t("allCategories")}</option>
+            {categories.map((x) => (
+              <option key={JSON.stringify(x)} value={JSON.stringify(x)}>
+                {x[lang]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button>{t("librarySearch")}</button>
+      </form>
+    </details>
   );
 }

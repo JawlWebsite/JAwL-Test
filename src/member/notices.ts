@@ -61,7 +61,11 @@ const store = {
   section: "reuse",
   part: { area: "reuse" as const },
 };
-const safety = { list: ".safety", section: "safety" };
+const safety = {
+  tab: "account" as const,
+  list: ".safety",
+  section: "safety",
+};
 const review = {
   tab: "founder" as const,
   list: ".energyReview",

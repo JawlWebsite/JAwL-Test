@@ -185,3 +185,10 @@ These fill gaps in the decisions of 2026-12-20 and 2026-12-27. The Founder appro
 
 - The quantity is one in every report, so the member does not fill it in. This replaces "Without a quantity it stays not yet estimated" above wherever one can be counted.
 - Implementation, not a Founder decision: one means one of the action's own unit, such as one kilometre. A report default set in Studio replaces the one. The form shows what is counted and the action's required statements, which the member confirms by sending. Meter readings, actions with several quantities and questions that need a written or chosen answer still wait for the Founder. The duplicate rule is unchanged, so a second report of the same action version within 24 hours is never approved automatically.
+
+## Simple member screens · 2026-12-29 · Founder request
+
+- Every member tab follows the short report form: one main action, few fields, and the rest one click away. No function or stored data is removed, and issuing, voting, permissions and privacy do not change.
+- The Founder may correct the quantity of a report, such as the kilometres of a bicycle ride, in the review queue. This replaces the rule of 0063 that a member's quantity is not changed. The member's original stays in the audit log.
+- Implementation, not a Founder decision: a text written in one field gets its first line as the title. Category and type start as the first ones in the Founder's lists, under More options. The condition of a given object stays visible, because an assumed condition could be false. Messages, safety and logout appear only under Account.
+- Local work only. Installing 0065 and publishing the website need separate approval.

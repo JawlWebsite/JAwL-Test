@@ -44,4 +44,4 @@ A discovery reward uses the original discovery ID and frozen discovery_rewards v
 
 0062 adds reports.recorded_by, the Founder who recorded an action for the member. Only such a row may have no proof, and it can never be shared. The answer about asking the member is in audit_log under credit_action. The member's notice has the kind credited.
 
-0063 lets reports.estimate be empty until the Founder enters the quantity. evaluated_by names who did, and audit_log keeps every entry. 0064 adds reports.named, false while the photo of a Founder credit waits for the member's agreement.
+0063 lets reports.estimate be empty until the Founder enters the quantity. evaluated_by names who did, and audit_log keeps every entry. 0064 adds reports.named, false while the photo of a Founder credit waits for the member's agreement. 0065 lets proposals.category, description and rationale be empty, and lets evaluate_report correct a quantity until the decision.

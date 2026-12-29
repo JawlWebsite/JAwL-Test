@@ -28,6 +28,14 @@ type Feed = {
   energy: Record<string, string>;
 };
 
+/** Joules in kilowatt-hours, for reading. The exact joules stay in the details. */
+const kwh = (joules: string) => {
+  const value = Number(joules) / 3600000;
+  return value > 0 && value < 0.01
+    ? "< 0.01"
+    : value.toLocaleString("en-US", { maximumFractionDigits: 2 });
+};
+
 function Picture({
   item,
   large = false,
@@ -220,6 +228,7 @@ export function Spiral({
     };
   }, []);
   const photos = feed?.photos ?? [];
+  const joules = total(Object.values(feed?.energy ?? {}));
   // A notice can ask for one photo. Honor it once, when that photo is loaded.
   const asked = useRef<string>(undefined);
   useEffect(() => {
@@ -243,56 +252,15 @@ export function Spiral({
           </span>
           <span>
             <b>{feed.actions}</b>
-            {t("approvedActions")}
+            {t("myActions")}
           </span>
-          <span>
-            <b>{feed.issued}</b>
-            {t("issued")}
-          </span>
-          {/* One total. The wallet and the dashboard keep it by kind of energy. */}
           {!!Object.keys(feed.energy).length && (
             <span>
               <b>
-                <bdi dir="ltr">{total(Object.values(feed.energy))} J</bdi>
+                <bdi dir="ltr">{kwh(joules)}</bdi>
               </b>
+              {t("kwhSaved")}
             </span>
-          )}
-        </div>
-      )}
-      {!!photos.length && (
-        <div className="row spiral-tools">
-          <button onClick={() => toggle(!grid)}>
-            {t(grid ? "spiral" : "grid")}
-          </button>
-          {!grid && (
-            <>
-              <button
-                disabled={zoom <= 1}
-                aria-label={t("smaller")}
-                onClick={() => scale(Math.max(1, zoom - 0.5))}
-              >
-                −
-              </button>
-              <button
-                disabled={zoom >= 3}
-                aria-label={t("larger")}
-                onClick={() => scale(Math.min(3, zoom + 0.5))}
-              >
-                +
-              </button>
-            </>
-          )}
-          {document.fullscreenEnabled && (
-            <button
-              aria-label={t("fullscreen")}
-              onClick={() =>
-                document.fullscreenElement
-                  ? document.exitFullscreen()
-                  : root.current?.requestFullscreen()
-              }
-            >
-              ⛶
-            </button>
           )}
         </div>
       )}
@@ -325,6 +293,57 @@ export function Spiral({
       )}
       {more && (
         <button onClick={() => load(photos.at(-1)?.key)}>{t("more")}</button>
+      )}
+      {feed && (
+        <details className="spiral-tools">
+          <summary>{t("moreOptions")}</summary>
+          {!!photos.length && (
+            <div className="row">
+              <button onClick={() => toggle(!grid)}>
+                {t(grid ? "spiral" : "grid")}
+              </button>
+              {!grid && (
+                <>
+                  <button
+                    disabled={zoom <= 1}
+                    aria-label={t("smaller")}
+                    onClick={() => scale(Math.max(1, zoom - 0.5))}
+                  >
+                    −
+                  </button>
+                  <button
+                    disabled={zoom >= 3}
+                    aria-label={t("larger")}
+                    onClick={() => scale(Math.min(3, zoom + 0.5))}
+                  >
+                    +
+                  </button>
+                </>
+              )}
+              {document.fullscreenEnabled && (
+                <button
+                  aria-label={t("fullscreen")}
+                  onClick={() =>
+                    document.fullscreenElement
+                      ? document.exitFullscreen()
+                      : root.current?.requestFullscreen()
+                  }
+                >
+                  ⛶
+                </button>
+              )}
+            </div>
+          )}
+          <p>
+            {t("issued")} · <bdi>{feed.issued}</bdi>
+          </p>
+          {/* One total. The wallet and the dashboard keep it by kind of energy. */}
+          {!!Object.keys(feed.energy).length && (
+            <p>
+              <bdi dir="ltr">{joules} J</bdi>
+            </p>
+          )}
+        </details>
       )}
       {item && (
         <Viewer

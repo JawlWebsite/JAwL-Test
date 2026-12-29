@@ -52,6 +52,7 @@ async function visit(t) {
     await expect(library.locator(".topics").first()).toBeVisible();
   };
   const notice = async (kind, title) => {
+    await page.locator("[data-tab=account]").click();
     await page.locator(".notices > summary").click();
     await page
       .locator(".notice", { hasText: kind })
@@ -65,13 +66,14 @@ async function visit(t) {
 test("a suggestion is approved, found by search and discussed in the forum", async (t) => {
   const { page, as, library, notice } = await visit(t);
   await as("amir");
-  await library.getByText("Suggest content", { exact: true }).click();
-  const form = library.locator("form").first();
-  await form.getByLabel("Title").fill("Fixing a <b>zip</b>");
+  const form = library.locator(".compose > form");
+  await form
+    .getByLabel("What am I sharing?")
+    .fill("Fixing a <b>zip</b>\nRub the teeth with a pencil");
+  await form.getByText("More options").click();
   await form.getByLabel("Type").selectOption({ label: "Guide" });
-  await form.getByLabel("Text").fill("Rub the teeth with a pencil");
   await form.getByLabel(/^Link/).fill("https://example.org/zip");
-  await form.getByRole("button", { name: "Send suggestion" }).click();
+  await form.getByRole("button", { name: "Share", exact: true }).click();
   await expect(library.locator(".item")).toContainText("Waiting for approval");
   await expect(library.locator(".item h3")).toHaveText("Fixing a <b>zip</b>");
   await as("yael");
@@ -88,6 +90,7 @@ test("a suggestion is approved, found by search and discussed in the forum", asy
   );
 
   await as("yael");
+  await library.locator(".finder > summary").click();
   await library.getByLabel("Search").fill("PENCIL");
   await library.getByRole("button", { name: "Search" }).click();
   await expect(library.locator(".topics button")).toHaveCount(1);
@@ -96,11 +99,15 @@ test("a suggestion is approved, found by search and discussed in the forum", asy
     "href",
     "https://example.org/zip",
   );
-  await library.getByRole("button", { name: "Start a forum discussion" }).click();
+  await library
+    .getByRole("button", { name: "Start a forum discussion" })
+    .click();
   const forum = page.locator(".forum");
   await expect(forum).toContainText("Discussion about the item:");
-  await forum.getByLabel("Text", { exact: true }).fill("Works on metal too?");
-  await forum.getByRole("button", { name: "Post topic" }).click();
+  await forum
+    .getByLabel("What would you like to talk about?")
+    .fill("Works on metal too?");
+  await forum.getByRole("button", { name: "Publish", exact: true }).click();
   await forum.locator(".linked").getByRole("button", { name: /zip/ }).click();
   await expect(
     library.getByRole("button", { name: "Open the forum discussion" }),
@@ -115,11 +122,11 @@ test("a suggestion is approved, found by search and discussed in the forum", asy
 test("a note with the approval reaches only the author", async (t) => {
   const { page, as, library, notice } = await visit(t);
   await as("amir");
-  await library.getByText("Suggest content", { exact: true }).click();
-  const form = library.locator("form").first();
-  await form.getByLabel("Title").fill("Drying herbs");
-  await form.getByLabel("Text").fill("Hang them in the shade");
-  await form.getByRole("button", { name: "Send suggestion" }).click();
+  const form = library.locator(".compose > form");
+  await form
+    .getByLabel("What am I sharing?")
+    .fill("Drying herbs\nHang them in the shade");
+  await form.getByRole("button", { name: "Share", exact: true }).click();
   await expect(library.locator(".item h3")).toHaveText("Drying herbs");
   await expect(library.locator(".notes")).toHaveCount(0);
 
@@ -129,7 +136,9 @@ test("a note with the approval reaches only the author", async (t) => {
     .getByRole("button", { name: /herbs/ })
     .click();
   const notes = library.locator(".notes");
-  await expect(notes.getByRole("button", { name: "Send note", exact: true })).toBeDisabled();
+  await expect(
+    notes.getByRole("button", { name: "Send note", exact: true }),
+  ).toBeDisabled();
   await notes.getByLabel("Note", { exact: true }).fill("Add a <b>picture</b>");
   await notes.getByRole("button", { name: "Approve and send note" }).click();
   await expect(notes.locator(".body")).toHaveText("Add a <b>picture</b>");
@@ -150,13 +159,16 @@ test("a note with the approval reaches only the author", async (t) => {
   await expect(library).not.toContainText("picture");
 
   await as("amir");
+  await page.locator("[data-tab=account]").click();
   await page.locator(".notices > summary").click();
   await page
     .locator(".notice", { hasText: "The Founder left a note on your content" })
     .getByRole("button", { name: /herbs/ })
     .first()
     .click();
-  await expect(notes).toContainText("Visible only to the author and the Founder");
+  await expect(notes).toContainText(
+    "Visible only to the author and the Founder",
+  );
   await expect(notes.locator(".body")).toHaveCount(2);
   await expect(notes.locator("textarea")).toHaveCount(0);
 });
@@ -171,10 +183,10 @@ test("the Founder leaves a note on a forum topic", async (t) => {
   };
   await as("yael");
   await page.locator("button[data-part=forum]").click();
-  await forum.getByText("New topic", { exact: true }).click();
-  await forum.getByLabel("Title").fill("Quiet hours");
-  await forum.getByLabel("Text", { exact: true }).fill("From ten?");
-  await forum.getByRole("button", { name: "Post topic" }).click();
+  await forum
+    .getByLabel("What would you like to talk about?")
+    .fill("Quiet hours\nFrom ten?");
+  await forum.getByRole("button", { name: "Publish", exact: true }).click();
   await topic("noa");
   await forum.getByLabel("Note", { exact: true }).fill("Try a proposal");
   await forum.getByRole("button", { name: "Send note", exact: true }).click();
@@ -239,8 +251,12 @@ test("the Founder changes who suggests workshops without code", async (t) => {
   await settings
     .getByLabel("Who can suggest a workshop")
     .selectOption("founder");
-  await settings.getByLabel("The Founder approves before publication").uncheck();
-  await settings.getByRole("button", { name: "Add a line · Categories" }).click();
+  await settings
+    .getByLabel("The Founder approves before publication")
+    .uncheck();
+  await settings
+    .getByRole("button", { name: "Add a line · Categories" })
+    .click();
   await expect(settings.getByRole("alert")).toBeVisible();
   await settings.getByLabel("Categories 4 · עברית").fill("מים");
   await settings.getByLabel("Categories 4 · English").fill("Water");
@@ -256,12 +272,13 @@ test("the Founder changes who suggests workshops without code", async (t) => {
   await expect(
     library.getByText("Suggest a workshop", { exact: true }),
   ).toHaveCount(0);
-  await library.getByText("Suggest content", { exact: true }).click();
-  const form = library.locator("form").first();
-  await form.getByLabel("Title").fill("Rain barrel");
+  const form = library.locator(".compose > form");
+  await form
+    .getByLabel("What am I sharing?")
+    .fill("Rain barrel\nPlace it under the gutter");
+  await form.getByText("More options").click();
   await form.getByLabel("Category").selectOption({ label: "Water" });
-  await form.getByLabel("Text").fill("Place it under the gutter");
-  await form.getByRole("button", { name: "Send suggestion" }).click();
+  await form.getByRole("button", { name: "Share", exact: true }).click();
   await expect(library.locator(".item")).not.toContainText(
     "Waiting for approval",
   );

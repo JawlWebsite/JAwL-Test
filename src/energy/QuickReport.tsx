@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { C, must, sb } from "../api";
 import { figure } from "../core/number";
-import { acceptsPhoto, sendPhoto } from "../core/photo";
+import { PhotoPicker, sendPhoto } from "../core/photo";
 import type { Language, Screen } from "../core/types";
 import { catalog, type Action } from "./Designer";
 import type { Answers } from "./Questions";
@@ -54,13 +54,11 @@ export function QuickReport({ t }: Screen) {
   const [id, choose] = useState("");
   const [notes, write] = useState("");
   const [file, select] = useState<File>();
-  const [preview, show] = useState("");
   const [sharing, share] = useState(reportSharing);
   // Kept once the photo is stored, so another attempt does not send it again.
   const [request, uploaded] = useState("");
   const [busy, working] = useState(false);
   const [msg, message] = useState("");
-  const picker = useRef<HTMLInputElement>(null);
   const action = actions.find((x) => x.action_id === id);
   const count = action && counted(action);
   useEffect(() => {
@@ -72,12 +70,6 @@ export function QuickReport({ t }: Screen) {
     window.addEventListener("catalog-change", load);
     return () => window.removeEventListener("catalog-change", load);
   }, []);
-  useEffect(() => {
-    if (!file) return show("");
-    const url = URL.createObjectURL(file);
-    show(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
   function keep(next?: File) {
     select(next);
     uploaded("");
@@ -154,60 +146,13 @@ export function QuickReport({ t }: Screen) {
             }}
           />
         </label>
-        <span className="label" id="report-photo">
-          {t("reportPhoto")}
-        </span>
-        <input
-          ref={picker}
-          hidden
-          type="file"
-          aria-labelledby="report-photo"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={(e) => {
-            const chosen = e.target.files?.[0];
-            // The same file can be chosen again after it was removed.
-            e.target.value = "";
-            if (!chosen) return;
-            if (acceptsPhoto(chosen)) keep(chosen);
-            else message("photoInput");
-          }}
+        <PhotoPicker
+          t={t}
+          label="reportPhoto"
+          file={file}
+          choose={keep}
+          refuse={() => message("photoInput")}
         />
-        {preview ? (
-          <div className="chosen-photo">
-            <img src={preview} alt={t("reportPhoto")} />
-            <div className="row">
-              <button type="button" onClick={() => picker.current?.click()}>
-                {t("replacePhoto")}
-              </button>
-              <button type="button" onClick={() => keep()}>
-                {t("remove")}
-              </button>
-            </div>
-          </div>
-        ) : (
-          <button
-            type="button"
-            className="pick-photo"
-            onClick={() => picker.current?.click()}
-          >
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M8.5 6 10 4h4l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3.5Z"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinejoin="round"
-              />
-              <circle
-                cx="12"
-                cy="12.5"
-                r="3.2"
-                stroke="currentColor"
-                strokeWidth="1.8"
-              />
-            </svg>
-            {t("pickPhoto")}
-          </button>
-        )}
         <label>
           <input
             type="checkbox"

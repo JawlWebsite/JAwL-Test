@@ -313,13 +313,15 @@ export function reportApi({
   if (rpc("evaluate_report")) {
     const row = reports.find((r) => r.id === body.report_id);
     if (!founder || row?.status !== "pending") return deny();
-    if (row.estimate && !row.evaluated_by) return deny();
+    if (row.recorded_by) return deny();
     row.estimate = actionQuote(
       row.action_versions.definition,
       body.inputs,
       currentCurrency(state),
     );
-    Object.assign(row, { inputs: body.inputs, evaluated_by: person.id });
+    const confirmed = Object.entries(row.inputs).filter(([k]) => k[0] === "_");
+    const inputs = { ...body.inputs, ...Object.fromEntries(confirmed) };
+    Object.assign(row, { inputs, evaluated_by: person.id });
     save(state);
     return json(row.estimate);
   }

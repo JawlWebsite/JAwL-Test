@@ -52,6 +52,7 @@ async function visit(t) {
     await expect(store.locator(".thumbs").first()).toBeVisible();
   };
   const notice = async (kind, title) => {
+    await page.locator("[data-tab=account]").click();
     await page.locator(".notices > summary").click();
     await page
       .locator(".notice", { hasText: kind })
@@ -68,12 +69,12 @@ test("an offered object is received, borrowed, queued for and returned", async (
   const { page, as, store, notice } = await visit(t);
   const item = store.locator(".item");
   await as("yael");
-  await store.getByText("Offer an object", { exact: true }).click();
-  const form = store.locator("form").first();
-  await form.getByLabel("Title").fill("<i>Watering</i> can");
+  const form = store.locator(".compose form");
+  await form.getByLabel("What am I giving?").fill("<i>Watering</i> can");
+  await form.getByText("More options").click();
   await form.getByLabel("Category").selectOption({ label: "Home" });
-  await form.getByLabel("Photo of the object").setInputFiles(picture);
-  await form.getByRole("button", { name: "Send suggestion" }).click();
+  await form.locator("input[type=file]").setInputFiles(picture);
+  await form.getByRole("button", { name: "Submit", exact: true }).click();
   await expect(item).toContainText("Waiting for receipt");
   await expect(item.locator("img")).toBeVisible();
   await as("maya");
@@ -112,7 +113,9 @@ test("an offered object is received, borrowed, queued for and returned", async (
     .getByRole("button", { name: "Approve and hand over" })
     .first()
     .click();
-  await expect(item.getByRole("button", { name: "Confirm return" })).toBeVisible();
+  await expect(
+    item.getByRole("button", { name: "Confirm return" }),
+  ).toBeVisible();
   await expect(
     item.getByRole("button", { name: "Approve and hand over" }),
   ).toHaveCount(0);
@@ -126,13 +129,21 @@ test("an offered object is received, borrowed, queued for and returned", async (
   await expect(item).not.toContainText("Requests and history");
   await item.getByRole("button", { name: "Start a forum discussion" }).click();
   const forum = page.locator(".forum");
-  await forum.getByLabel("Text", { exact: true }).fill("Does it leak?");
-  await forum.getByRole("button", { name: "Post topic" }).click();
-  await forum.locator(".linked").getByRole("button", { name: /Watering/ }).click();
+  await forum
+    .getByLabel("What would you like to talk about?")
+    .fill("Does it leak?");
+  await forum.getByRole("button", { name: "Publish", exact: true }).click();
+  await forum
+    .locator(".linked")
+    .getByRole("button", { name: /Watering/ })
+    .click();
   await expect(item).toBeVisible();
 
   await as("noa");
-  await store.getByRole("button", { name: /Watering/ }).first().click();
+  await store
+    .getByRole("button", { name: /Watering/ })
+    .first()
+    .click();
   await item.getByRole("button", { name: "Confirm return" }).click();
   await item.getByRole("button", { name: "Approve and hand over" }).click();
   await expect(item).toContainText("Given to keep");
@@ -171,7 +182,10 @@ test("the Founder turns on automatic approval and loans without code", async (t)
   await store.getByRole("button", { name: /Tool shelf/ }).click();
   const item = store.locator(".item");
   await expect(item.getByLabel("How to request")).toHaveCount(0);
-  await expect(item.getByLabel("For how many days")).toHaveAttribute("max", "4");
+  await expect(item.getByLabel("For how many days")).toHaveAttribute(
+    "max",
+    "4",
+  );
   await item.getByRole("button", { name: "Send request" }).click();
   await expect(item).toContainText("You have this object until");
 });

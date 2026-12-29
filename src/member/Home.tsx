@@ -2,7 +2,11 @@ import { RecoveryCodes } from "./RecoveryCodes";
 import { CodesReminder } from "./CodesReminder";
 import { Bell } from "./Bell";
 import { createPortal } from "react-dom";
-import { Tabs, defaultNavigation, withCommunity } from "../configuration/Navigation";
+import {
+  Tabs,
+  defaultNavigation,
+  withCommunity,
+} from "../configuration/Navigation";
 import type { ModuleId, Language, Settings } from "../core/types";
 import { lazy, Suspense } from "react";
 const Governance = lazy(() => import("../governance/Governance"));
@@ -41,7 +45,10 @@ export function Home({
     [msg, setMsg] = useState(""),
     [aal, setAal] = useState("");
   const fail = () => setMsg(t("error"));
-  const [name, setName] = useState<{ username: string; display_name: string }>();
+  const [name, setName] = useState<{
+    username: string;
+    display_name: string;
+  }>();
   const load = async () => {
     const id = await must(sb.rpc("me"));
     if (!id) {
@@ -276,27 +283,38 @@ export function Home({
       {m?.status === "active" &&
         tab === "account" &&
         (m.role !== "founder" || aal === "aal2") && (
-          <Overview
-            t={t}
-            name={name}
-            unread={counts?.unread}
-            requests={counts?.requests}
-            can={visible}
-            go={selectTab}
-          >
+          <Overview t={t} name={name} can={visible} go={selectTab}>
             <Reports t={t} />
             <Discoveries t={t} historyOnly />
           </Overview>
         )}
-      {m && bell && createPortal(<Bell t={t} unread={counts?.unread} />, bell)}
+      {m &&
+        bell &&
+        createPortal(
+          <Bell
+            t={t}
+            unread={counts?.unread}
+            open={() => {
+              if (m.status === "active") selectTab("account");
+              openRecord(".notices");
+            }}
+          />,
+          bell,
+        )}
+      {/* It keeps counting notices while another tab is shown. */}
       {m && (
-        <Safety
-          t={t}
-          active={m.status === "active"}
-          admin={m.role === "founder" && aal === "aal2"}
-          follow={follow}
-          counted={(unread, requests) => count({ unread, requests })}
-        />
+        <div
+          className="inbox"
+          hidden={m.status === "active" && tab !== "account"}
+        >
+          <Safety
+            t={t}
+            active={m.status === "active"}
+            admin={m.role === "founder" && aal === "aal2"}
+            follow={follow}
+            counted={(unread, requests) => count({ unread, requests })}
+          />
+        </div>
       )}
       {m?.status === "active" && settings.members?.announcement && (
         <p className="card announcement">
@@ -309,7 +327,11 @@ export function Home({
       {m &&
         (m.status !== "active" || tab === "account") &&
         (m.role !== "founder" || aal === "aal2") && (
-          <>
+          <details
+            className="account-settings"
+            open={m.status !== "active" || undefined}
+          >
+            <summary>{t("accountSettings")}</summary>
             {user.email && user.app_metadata?.provider === "email" && (
               <ChangePassword t={t} email={user.email} />
             )}
@@ -328,10 +350,10 @@ export function Home({
                 {t("link")}
               </button>
             )}
-          </>
+          </details>
         )}
       <p role="status">{msg}</p>
-      {out}
+      {(m?.status !== "active" || tab === "account") && out}
     </>
   );
 }
