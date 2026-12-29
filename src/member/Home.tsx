@@ -236,6 +236,7 @@ export function Home({
                   t={t}
                   admin={m.role === "founder" && aal === "aal2"}
                   seed={seed}
+                  shown={tab === "governance"}
                   discuss={visible("community") ? discuss : undefined}
                 />
               </Suspense>

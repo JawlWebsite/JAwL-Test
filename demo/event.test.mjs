@@ -1,10 +1,11 @@
+import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium, expect } from "@playwright/test";
 import { createServer } from "vite";
-import { initialState } from "./seed.mjs";
+import { initialState, people } from "./seed.mjs";
 import { demoConfig } from "./vite.config.mjs";
 
 // The journey in docs/EVENT_WALKTHROUGH_HE.md, in Hebrew and with its numbers.
@@ -101,4 +102,25 @@ test("the birthday walkthrough works from the Spiral to the vote", async (t) => 
   await expect(page.locator(".governance").first()).toContainText(
     "בעד 45 · נגד 30",
   );
+
+  // 5. A proposal sent meanwhile is there when the tab opens again, without a refresh.
+  await tab("wallet");
+  const sent = await page.request.post(origin + "/rest/v1/rpc/propose", {
+    headers: {
+      Origin: origin,
+      Authorization: "Bearer " + people.find((p) => p.id === "yael").token,
+    },
+    data: {
+      c: "00000000-0000-0000-0000-000000000001",
+      proposal_id: randomUUID(),
+      title: "ספסל בצל",
+      category: "חצר",
+      description: "ספסל ליד הגינה",
+      rationale: "מקום לשבת",
+      submit: true,
+    },
+  });
+  assert.ok(sent.ok(), await sent.text());
+  await tab("governance");
+  await expect(page.locator(".governance")).toContainText("ספסל בצל");
 });

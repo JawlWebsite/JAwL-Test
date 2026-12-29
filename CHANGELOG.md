@@ -1,5 +1,9 @@
 # JAwL development history
 
+## 2026-12-29 · Votes tab loads when opened
+
+- The Votes tab read its list once, when the site loaded. A proposal sent later was missing until a refresh. The list now loads whenever the tab is opened. Found in the live test on JAwL-Test.
+
 ## 2026-12-29 · Short report form · 0063, 0064
 
 - The report form has an action, optional notes, one photo with preview, two sharing choices and the send button. Quantities, questions, guidance, the estimate and the second photo are no longer asked of the member. The calculator, definitions and stored data stay.
