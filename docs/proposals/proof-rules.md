@@ -36,6 +36,8 @@
 
 ### 3. הליכה או אופניים במקום רכב
 
+**עדכון, 2026-12-29:** המייסד הוריד את ההצהרה בפעולה הזאת. התנאי נשאר בהנחיות. הנוסח הקובע ב-`launch-texts.md`.
+
 - שדה: מרחק הנסיעה ברכב שנחסכה · Distance of the avoided car trip
 - הצהרה, ללא שינוי: הייתי נוהג/ת בנסיעה הזאת ברכב בנזין או דיזל, לא היברידי או חשמלי
 - Declaration, unchanged: I would have driven this trip in a petrol or diesel car, not a hybrid or electric one
