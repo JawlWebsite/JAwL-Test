@@ -34,7 +34,7 @@ export default function Community({
             aria-current={x === place.area ? "page" : undefined}
             onClick={() => visit(x, place.at[x] ?? {})}
           >
-            {t(x)}
+            {t("part-" + x)}
           </button>
         ))}
       </nav>

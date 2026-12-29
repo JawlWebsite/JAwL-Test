@@ -1,5 +1,41 @@
 # JAwL development history
 
+## 2026-12-29 · One jAwL for each approved report · 0066
+
+- In Currency Policy the Founder chooses a fixed reward for each approved report or a reward by the energy saved, and may limit how many reports a member sends in a day. Off until published.
+- The quantity and energy of every report are kept and shown as before. The overview under Account now also shows the kilowatt-hours saved.
+- Reports sent before a change keep the rule of the day they were sent.
+
+## 2026-12-29 · Simple member screens · 0065
+
+- Votes, Community, Wallet, Account and Spiral follow the short report form: one main action, few fields, and everything else under one click. Nothing is removed.
+- A proposal, discussion, shared knowledge or given object starts from one text. An open vote shows its title, end date, voting power and the two choices, with the figures and discussion below. Closed votes are folded.
+- The wallet finds a recipient while the member types. Messages, safety and logout moved to Account, and the bell leads there.
+- The Founder can correct the quantity of any report that waits for a decision. The control is drawn as a button, because in the live test it was not recognised as something to press.
+- A report card shows the member, date, quantity, sum and photo. The guidance, what the member confirmed, the limits and the formula wait under Action details. Something not confirmed, a written answer and a repeat warning stay in sight.
+
+## 2026-12-29 · One per report, limit hints
+
+- Every report counts as one of the action's unit, or as the report default from Studio. The form shows what is counted and what the member confirms by sending, so automatic approval works from it. Meter readings, several quantities and open questions still wait for the Founder.
+- Studio says how many reports like the example the daily and weekly limits allow, and warns before publishing when a limit is missing or too low. The trust permissions list the actions without a limit.
+
+## 2026-12-29 · Votes tab loads when opened
+
+- The Votes tab read its list once, when the site loaded. A proposal sent later was missing until a refresh. The list now loads whenever the tab is opened. Found in the live test on JAwL-Test.
+
+## 2026-12-29 · Short report form · 0063, 0064
+
+- The report form has an action, optional notes, one photo with preview, two sharing choices and the send button. Quantities, questions, guidance, the estimate and the second photo are no longer asked of the member. The calculator, definitions and stored data stay.
+- A report without a quantity is "Not yet estimated". The Founder enters the quantity and answers in the review queue, and nothing can be approved or paid before that.
+- A photo the Founder adds to a credit is shown to members in the Spiral at once without a name. The name appears after the member agrees.
+
+## 2026-12-29 · Founder credit · 0062
+
+- The Founder can credit an active member for a published action, under Members. The calculation, rate and limits are those of an ordinary report, and the exact sum is confirmed.
+- The photo is optional and never published. The Founder confirms that the member was asked what they would have done otherwise.
+- The member gets a notice, and the history says that the Founder reported and whether there is a photo.
+- An identical report within 24 hours, the Founder as recipient and a person who is not an active member are refused.
+
 ## 2026-12-28 · Trust permissions · 0061
 
 - The Founder can let the server decide for one member: approve catalog reports, add their points, publish photos the member shares. The three are separate, off by default, and changed on the member's card with the authenticator. Every change is kept.
@@ -8,6 +44,11 @@
 - With the photo permission, shared photos of open discoveries are published at once too. Their energy still needs the Founder's decision.
 - The report form tells the member when a photo is published at once, and whether the points were added or wait.
 - Removing a permission applies to the next report. Suspending a member ends all their permissions.
+
+## 2026-12-29 · Accounts for the event
+
+- A signed-in member can change the password in Account. The current password is checked first, and other devices are signed out.
+- `ops/accounts.mjs` opens sign-ins in advance from a list of usernames, with random first passwords. At the first entry the person must choose a new password, then a display name, and accept the rules.
 
 ## 2026-12-28 · Launch preparation
 

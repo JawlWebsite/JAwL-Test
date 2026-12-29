@@ -3,7 +3,7 @@ begin transaction isolation level repeatable read read only;
 do $$
 begin
  if (select array_agg(version order by version) from public.schema_migrations)
-   is distinct from array(select generate_series(1,61)) then raise exception 'Expected 0001 through 0061'; end if;
+   is distinct from array(select generate_series(1,66)) then raise exception 'Expected 0001 through 0066'; end if;
  if exists(select from unnest(array[
     'public.forbid_change()','public.guard_founder()','public.guard_precision()','public.guard_config()',
     'public.check_config()','public.h(text)','public.need_founder(uuid)','public.apply_ledger()','public.me()',
@@ -71,10 +71,10 @@ begin
     and o.id=k.object_id and o.version is not distinct from k.revision
    where o.id is null or split_part(u.proof,'/',1)<>u.community_id::text)
  then raise exception 'Claimed proof receipt or object identity mismatch'; end if;
- if exists(select 1 from public.reports r where not exists(select 1 from storage.objects o
+ if exists(select 1 from public.reports r where r.proof is not null and not exists(select 1 from storage.objects o
       where o.bucket_id='jawl-proof' and o.name=r.proof))
  then raise exception 'Report missing proof metadata'; end if;
- if exists(select 1 from (select id,proof,photo_key from public.reports union all
+ if exists(select 1 from (select id,proof,photo_key from public.reports where proof is not null union all
    select id,proof,photo_key from public.discoveries) r
    where not exists(select 1 from public.proof_claims k where k.event_id=r.id and k.proof=r.proof and k.photo_key=r.photo_key))
  then raise exception 'Proof claim mismatch'; end if;
@@ -85,6 +85,20 @@ begin
     and not exists(select 1 from public.ledger l where l.event_key='report:'||r.id and l.community_id=r.community_id
       and l.to_profile=r.contributor and l.amount=r.points and l.type='reward'))
  then raise exception 'Approved credit is missing or inconsistent'; end if;
+ if exists(select from public.reports r where r.estimate is null and (r.status='approved' or r.points>0
+    or exists(select from public.ledger l where l.event_key='report:'||r.id)))
+ then raise exception 'Reward without an estimate'; end if;
+ -- Under a fixed rule every approved report earned exactly it, or nothing.
+ if exists(select from public.reports r join public.currency_rates v on (v.community_id,v.version)=(r.community_id,r.currency_version)
+   where v.fixed is not null and r.points>0 and r.points<>v.fixed)
+ or exists(select from public.ledger l join public.reports r on l.event_key='report:'||r.id
+   join public.currency_rates v on (v.community_id,v.version)=(r.community_id,r.currency_version) where l.amount<>coalesce(v.fixed,l.amount))
+ then raise exception 'Fixed reward mismatch'; end if;
+ -- What the Founder recorded was confirmed with the member and approved in the same request.
+ if exists(select from public.reports r where r.recorded_by is not null and (r.status<>'approved' or r.reviewer is distinct from r.recorded_by
+    or not exists(select from public.audit_log a where a.community_id=r.community_id and a.operation='credit_action'
+      and a.entity=r.id::text and a.actor=r.recorded_by and a.new_value->>'asked'='true')))
+ then raise exception 'Founder credit without its confirmation'; end if;
  -- An automatic approval relies on a grant that covered each part it decided.
  if exists(select from public.reports r left join public.trust_grants g
     on (g.community_id,g.profile_id,g.version)=(r.community_id,r.contributor,r.trust_version)

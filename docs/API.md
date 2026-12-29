@@ -67,6 +67,30 @@ The recover function takes `step`. Without it the call uses a recovery code as b
 
 read_recovery and approve_recovery take the request code and need Founder MFA. Approval needs a text saying how the member was identified. has_recovery_codes returns whether the caller has an unused code. start_recovery and finish_recovery are for the service role only.
 
+## Fixed reward · 0066
+
+- `set_reward_rule(c, expected, new_rate, new_fixed, new_per_day, confirmed)` — Founder MFA. Adds the next currency version. `new_fixed` (0.001 to 1,000,000, three decimals) is the reward for each approved report, or null to follow the energy and `new_rate`. `new_per_day` (1 to 1,000, or null) is the most reports a member may send in a UTC day, in all actions. Requires the current version, a change and confirmation. Audited.
+- `publish_currency` stays for the previous website. It changes only the rate.
+- Estimates under a fixed rule add `fixedReward`. `points` is that amount and `joules` is calculated as always. The cap per report does not apply. The daily and weekly limits of the action and all approvals do.
+- `submit_report` answers `daily report limit` when the member reached the limit. Rejected reports and credits recorded by the Founder do not count.
+
+## Simple forms · 0065
+
+- `propose` accepts an empty category, description and rationale. The title stays required, and the longest lengths are unchanged.
+- `evaluate_report(report_id, inputs)` now also corrects a pending report that already has a quantity. Not after the decision, and not for a credit the Founder recorded (`cannot evaluate`). What the member confirmed about the photo stays in the inputs. audit_log keeps the old and the new inputs and estimate. A correction pays nothing.
+- `find_recipient` is unchanged: 3 to 40 characters, 20 searches a minute and 100 a day. The website now searches while the member types, after a short pause, and narrows a complete answer itself.
+
+## Report without a quantity · 0063, credit photo · 0064
+
+- `submit_report` with `inputs` null keeps the report without an estimate. It cannot be approved, also with corrected joules, and no automatic decision applies.
+- `evaluate_report(report_id, inputs)` — Founder MFA. Enters the quantity and answers of a pending report that came without them, with the formula of its version and the rate of the day it was sent. Repeatable until the decision. Before 0065 a quantity sent by a member could not be corrected.
+- `credit_action` with a photo publishes it to members in the Spiral at once, without a name. `name_photo(report_id)` — the credited member agrees to show the name. `withdraw_photo` removes the photo. Guests never see it.
+
+## Founder credit · 0062
+
+- `credit_action(c, p, a, v, inputs, description, request_id, asked, with_photo, expected_points)` — Founder MFA. Records a published action for the active member `p` and approves it in the same transaction. Returns the points. `asked` confirms that the member was asked what they would have done otherwise. With `with_photo`, the photo is first uploaded and verified under `request_id`, as for a report. Repeating a request pays once.
+- Refusals: `ask the member first`, `no self-reward`, `not an active member of this community`, `similar report exists`, `nothing to credit`, `confirm exact reward`, `definition changed`, `private proof required`, `daily reward limit`, `weekly reward limit`, `invalid credit`.
+
 ## Trust permissions · 0061
 
 - `set_trust(c, p, expected, allowed)` — Founder MFA. `allowed` is a subset of `approve`, `issue`, `photo`, and replaces the member's permissions. `expected` is the version that was read, 0 when there is none. Returns the new version. Only an active member who is not the Founder can receive permissions.

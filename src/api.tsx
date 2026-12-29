@@ -6,6 +6,33 @@ export const sb = createClient(
   import.meta.env.VITE_SUPABASE_ANON_KEY || "missing",
   { auth: { flowType: "pkce", detectSessionInUrl: false } },
 );
+/** Checks a password without touching the member's own session. */
+export const isPassword = async (
+  email: string,
+  password: string,
+  captchaToken: string,
+) => {
+  const probe = createClient(
+    import.meta.env.VITE_SUPABASE_URL || "http://localhost",
+    import.meta.env.VITE_SUPABASE_ANON_KEY || "missing",
+    {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+        storageKey: "password-check",
+      },
+    },
+  );
+  await must(
+    probe.auth.signInWithPassword({
+      email,
+      password,
+      options: { captchaToken },
+    }),
+  );
+  await probe.auth.signOut({ scope: "local" }).catch(() => {});
+};
 export const here = () => location.origin + location.pathname;
 export const email = (u: string) =>
   `${u.trim().toLowerCase()}@users.jawl.invalid`;
@@ -25,6 +52,7 @@ export const errorKey = async (e: any) => {
     "invalid_credentials",
     "captcha_failed",
     "weak_password",
+    "same_password",
   ].includes(code)
     ? code
     : e?.status === 429

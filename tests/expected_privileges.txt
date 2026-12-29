@@ -9,6 +9,7 @@ F|close_vote(p uuid)|authenticated
 F|complete_registration(c uuid, uname text, dname text, invite text, accepted boolean, accepted_version integer, reason text)|authenticated
 F|correct_reward(report_id uuid, expected_points numeric, corrected_points numeric, why text)|authenticated
 F|create_invite(c uuid, n integer, expires timestamp with time zone, needs_approval boolean)|authenticated,service_role
+F|credit_action(c uuid, p uuid, a uuid, v integer, inputs jsonb, description text, request_id uuid, asked boolean, with_photo boolean, expected_points numeric)|authenticated
 F|decide_energy(event_id uuid, decision text, why text, sources uuid[], calculation jsonb, boundary text, energy numeric, expected integer, expected_points numeric)|authenticated
 F|decide_item(p uuid, decision text, why text)|authenticated
 F|decide_object(p uuid, decision text, why text)|authenticated
@@ -17,6 +18,7 @@ F|discovery_quote(event_id uuid, energy numeric, expected integer)|authenticated
 F|discuss_record(c uuid, kind text, record_id uuid, post_id uuid, heading text, category jsonb, content text)|authenticated
 F|edit_post(p uuid, heading text, label jsonb, content text)|authenticated
 F|estimate_action(c uuid, a uuid, v integer, inputs jsonb)|authenticated
+F|evaluate_report(report_id uuid, inputs jsonb)|authenticated
 F|find_recipient(c uuid, username_query text)|authenticated
 F|finish_recovery(key text)|service_role
 F|finish_report(report_id uuid, part text, accept boolean, expected_points numeric, reason text)|authenticated
@@ -45,6 +47,7 @@ F|me()|authenticated,service_role
 F|moderate_assessment(a uuid, expected integer, hide boolean, why text)|authenticated
 F|moderate_post(p uuid, decision text, why text)|authenticated
 F|my_wallet(c uuid, before_id bigint)|authenticated
+F|name_photo(report_id uuid)|authenticated
 F|need_founder(c uuid)|authenticated,service_role
 F|new_recovery_codes()|authenticated,service_role
 F|note_events(c uuid)|authenticated
@@ -101,6 +104,7 @@ F|set_assessment_policy(c uuid, expected integer, estimates boolean, questions b
 F|set_discovery_policy(c uuid, expected integer, enabled boolean, daily_limit integer)|authenticated
 F|set_discovery_rewards(c uuid, expected integer, rate numeric, cap numeric, rounding text, daily numeric, weekly numeric)|authenticated
 F|set_membership(c uuid, p uuid, s text, why text)|authenticated,service_role
+F|set_reward_rule(c uuid, expected integer, new_rate numeric, new_fixed numeric, new_per_day integer, confirmed boolean)|authenticated
 F|set_rules(c uuid, kind text, expected integer, rules jsonb, decided uuid)|authenticated
 F|set_trust(c uuid, p uuid, expected integer, allowed text[])|authenticated
 F|set_upload_limit(c uuid, expected integer, daily integer)|authenticated

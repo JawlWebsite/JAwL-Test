@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import { openRecord } from "../core/records";
 import { useEffect, useState } from "react";
 import type { Screen } from "../core/types";
 import type { ProposalSeed, Visit } from "../community/shared";
@@ -160,6 +159,8 @@ function Editor({
         }
       : blank(),
   );
+  // Fields of an earlier proposal stay editable. A new one does not ask for them.
+  const kept = (["category", "rationale"] as const).filter((k) => item?.[k]);
   function save(submit: boolean) {
     run(
       source ? "propose_from_topic" : "propose",
@@ -177,31 +178,52 @@ function Editor({
     );
   }
   return (
-    <details id={item ? undefined : "new-proposal"} open={!item || undefined}>
-      <summary>{t(item ? "editProposal" : "newProposal")}</summary>
+    <section className="compose" id={item ? undefined : "new-proposal"}>
+      <h3>{t(item ? "editProposal" : "newProposal")}</h3>
       {source && <p>{t("fromTopic")}</p>}
-      {(["title", "category", "description", "rationale"] as const).map((k) => (
-        <label key={k}>
-          {t(k === "description" ? "proposalBody" : k)}
-          <textarea
-            dir="auto"
-            value={draft[k]}
-            maxLength={
-              { title: 120, category: 60, description: 4000, rationale: 2000 }[
-                k
-              ]
-            }
-            onChange={(e) => edit({ ...draft, [k]: e.target.value })}
-          />
-        </label>
-      ))}
-      <div className="row">
-        <button onClick={() => save(false)}>{t("saveDraft")}</button>
-        <button className="primary" onClick={() => save(true)}>
-          {t("submitProposal")}
+      <label>
+        {t("proposeWhat")}
+        <textarea
+          dir="auto"
+          rows={2}
+          value={draft.title}
+          maxLength={120}
+          onChange={(e) => edit({ ...draft, title: e.target.value })}
+        />
+      </label>
+      <details open={!!draft.description || undefined}>
+        <summary>{t("proposeWhy")}</summary>
+        <textarea
+          aria-label={t("proposeWhy")}
+          dir="auto"
+          value={draft.description}
+          maxLength={4000}
+          onChange={(e) => edit({ ...draft, description: e.target.value })}
+        />
+        {kept.map((k) => (
+          <label key={k}>
+            {t(k)}
+            <textarea
+              dir="auto"
+              rows={k === "category" ? 1 : 3}
+              value={draft[k]}
+              maxLength={k === "category" ? 60 : 2000}
+              onChange={(e) => edit({ ...draft, [k]: e.target.value })}
+            />
+          </label>
+        ))}
+        <button disabled={!draft.title.trim()} onClick={() => save(false)}>
+          {t("saveDraft")}
         </button>
-      </div>
-    </details>
+      </details>
+      <button
+        className="primary"
+        disabled={!draft.title.trim()}
+        onClick={() => save(true)}
+      >
+        {t("sendProposal")}
+      </button>
+    </section>
   );
 }
 
@@ -240,39 +262,62 @@ function Item({
       return () => clearInterval(timer);
     }
   }, [r]);
+  const lang = t("languageCode") === "he" ? "he-IL" : "en-GB";
+  const reviewing = admin && r.state === "submitted";
   return (
     <article id={"proposal-" + r.id} className="card">
-      <strong>
-        <bdi>{r.title}</bdi> · <bdi>{r.category}</bdi>
-      </strong>
-      <p>
-        {t(r.state)} · {t(rule.model)} · v{rule.version}
+      <h4>
+        <bdi>{r.title}</bdi>
+      </h4>
+      <p className="byline">
+        {vote ? (
+          <span>
+            {t("voteEnds")}
+            <bdi>{new Date(r.deadline).toLocaleDateString(lang)}</bdi>
+          </span>
+        ) : r.state === "closed" ? (
+          t(r.passed ? "passed" : "notPassed")
+        ) : (
+          t(r.state)
+        )}
       </p>
-      <p dir="auto">{r.description}</p>
-      <p dir="auto">{r.rationale}</p>
+      {vote && score && (
+        <>
+          <p>
+            {t("votePower")} · <bdi dir="ltr">{score.mine}</bdi>
+          </p>
+          {score.choice !== null && (
+            <p>
+              {t("yourChoice")} · {t(score.choice ? "forVote" : "againstVote")}
+            </p>
+          )}
+          {!over &&
+            score.mine > 0 &&
+            (score.choice === null || rule.changes) && (
+              <div className="row ballot">
+                {[true, false].map((choice) => (
+                  <button
+                    key={String(choice)}
+                    onClick={() => {
+                      if (confirm(t("sure"))) run("vote", { p: r.id, choice });
+                    }}
+                  >
+                    {t(choice ? "forVote" : "againstVote")}
+                  </button>
+                ))}
+              </div>
+            )}
+          {over && (
+            <button onClick={() => run("close_vote", { p: r.id })}>
+              {t("closeVote")}
+            </button>
+          )}
+        </>
+      )}
+      {failed && <p role="alert">{t("error")}</p>}
       {r.reason && <p>{r.reason}</p>}
       {r.author === owner && ["draft", "clarify"].includes(r.state) && (
         <Editor t={t} run={run} item={r} />
-      )}
-      {admin && r.state === "submitted" && (
-        <>
-          <label>
-            {t("reviewNote")}
-            <textarea value={why} onChange={(e) => note(e.target.value)} />
-          </label>
-          {["published", "clarify", "rejected"].map((decision) => (
-            <button
-              key={decision}
-              className={{ published: "primary", rejected: "danger" }[decision]}
-              onClick={() => {
-                if (confirm(t("sure")))
-                  run("review_proposal", { p: r.id, decision, why });
-              }}
-            >
-              {t(decision === "published" ? "publishProposal" : decision)}
-            </button>
-          ))}
-        </>
       )}
       {r.state === "published" && (
         <>
@@ -294,112 +339,126 @@ function Item({
           )}
         </>
       )}
-      {failed && <p role="alert">{t("error")}</p>}
-      {score && (
-        <>
-          <p>
-            {t("deadline")} ·{" "}
-            <bdi dir="ltr">{new Date(r.deadline).toLocaleString()}</bdi>
-          </p>
-          <p>
-            {t("threshold")} <bdi dir="ltr">&gt; {rule.threshold}%</bdi> ·{" "}
-            {t("quorum")} <bdi dir="ltr">≥ {rule.quorum}%</bdi>
-          </p>
-          <p>
-            {t("yourWeight")} ·{" "}
-            <bdi dir="ltr">
-              {score.mine} / {score.total}
-            </bdi>
-          </p>
-          <p>
-            {t("forVote")} {score.yes} · {t("againstVote")} {score.no} ·{" "}
-            {t("support")} {score.support}%
-          </p>
-          <div
-            className="support-bar"
-            aria-hidden="true"
-            style={{ "--support": score.support + "%" } as CSSProperties}
-          />
-          <p>
-            {t("participants")} {score.participants} · {t("participation")}{" "}
-            {score.participation}%
-          </p>
-          {score.choice !== null && (
-            <p>
-              {t("yourChoice")} · {t(score.choice ? "forVote" : "againstVote")}
-            </p>
+      <details open={reviewing || undefined}>
+        <summary>
+          {t(vote || r.state === "closed" ? "voteDetails" : "proposalDetails")}
+        </summary>
+        {r.description && <p dir="auto">{r.description}</p>}
+        {r.rationale && <p dir="auto">{r.rationale}</p>}
+        <p>
+          {r.category && (
+            <>
+              <bdi>{r.category}</bdi> ·{" "}
+            </>
           )}
-          {vote &&
-            !over &&
-            score.mine > 0 &&
-            (score.choice === null || rule.changes) && (
-              <div className="row">
-                {[true, false].map((choice) => (
-                  <button
-                    key={String(choice)}
-                    onClick={() => {
-                      if (confirm(t("sure"))) run("vote", { p: r.id, choice });
-                    }}
-                  >
-                    {t(choice ? "forVote" : "againstVote")}
-                  </button>
-                ))}
-              </div>
+          {t(rule.model)} · v{rule.version}
+        </p>
+        {score && (
+          <>
+            <p>
+              {t("deadline")} ·{" "}
+              <bdi dir="ltr">{new Date(r.deadline).toLocaleString(lang)}</bdi>
+            </p>
+            <p>
+              {t("threshold")} <bdi dir="ltr">&gt; {rule.threshold}%</bdi> ·{" "}
+              {t("quorum")} <bdi dir="ltr">≥ {rule.quorum}%</bdi>
+            </p>
+            <p>
+              {t("yourWeight")} ·{" "}
+              <bdi dir="ltr">
+                {score.mine} / {score.total}
+              </bdi>
+            </p>
+            <p>
+              {t("forVote")} {score.yes} · {t("againstVote")} {score.no} ·{" "}
+              {t("support")} {score.support}%
+            </p>
+            <div
+              className="support-bar"
+              aria-hidden="true"
+              style={{ "--support": score.support + "%" } as CSSProperties}
+            />
+            <p>
+              {t("participants")} {score.participants} · {t("participation")}{" "}
+              {score.participation}%
+            </p>
+            {!vote && score.choice !== null && (
+              <p>
+                {t("yourChoice")} ·{" "}
+                {t(score.choice ? "forVote" : "againstVote")}
+              </p>
             )}
-          {vote && over && (
-            <button onClick={() => run("close_vote", { p: r.id })}>
-              {t("closeVote")}
+          </>
+        )}
+        {r.implementation && (
+          <p>
+            {t(r.implementation)} · {r.implementation_note}
+          </p>
+        )}
+        {changes.map((x) => (
+          <p key={x.area + x.version}>
+            {t("ruleUpdated")} · {t(x.area)} · v{x.version}
+          </p>
+        ))}
+        {discuss &&
+          (topic || ["published", "voting", "closed"].includes(r.state)) && (
+            <button
+              type="button"
+              onClick={() =>
+                discuss(
+                  "forum",
+                  topic
+                    ? { id: topic }
+                    : { about: { area: "proposal", id: r.id, title: r.title } },
+                )
+              }
+            >
+              {t(topic ? "openDiscussion" : "startDiscussion")}
             </button>
           )}
-        </>
-      )}
-      {r.state === "closed" && (
-        <strong>{t(r.passed ? "passed" : "notPassed")}</strong>
-      )}
-      {r.implementation && (
-        <p>
-          {t(r.implementation)} · {r.implementation_note}
-        </p>
-      )}
-      {changes.map((x) => (
-        <p key={x.area + x.version}>
-          {t("ruleUpdated")} · {t(x.area)} · v{x.version}
-        </p>
-      ))}
-      {discuss &&
-        (topic || ["published", "voting", "closed"].includes(r.state)) && (
-          <button
-            type="button"
-            onClick={() =>
-              discuss(
-                "forum",
-                topic
-                  ? { id: topic }
-                  : { about: { area: "proposal", id: r.id, title: r.title } },
-              )
-            }
+        {admin && r.passed && (
+          <select
+            aria-label={t("implementation")}
+            value={r.implementation}
+            onChange={(e) => {
+              const why = prompt(t("explainDecision"));
+              if (why !== null)
+                run("track_decision", { p: r.id, stage: e.target.value, why });
+            }}
           >
-            {t(topic ? "openDiscussion" : "startDiscussion")}
-          </button>
-        )}
-      {admin && r.passed && (
-        <select
-          aria-label={t("implementation")}
-          value={r.implementation}
-          onChange={(e) => {
-            const why = prompt(t("explainDecision"));
-            if (why !== null)
-              run("track_decision", { p: r.id, stage: e.target.value, why });
-          }}
-        >
-          {["awaiting", "planned", "progress", "implemented", "infeasible"].map(
-            (k) => (
+            {[
+              "awaiting",
+              "planned",
+              "progress",
+              "implemented",
+              "infeasible",
+            ].map((k) => (
               <option key={k} value={k}>
                 {t(k)}
               </option>
-            ),
-          )}
-        </select>
+            ))}
+          </select>
+        )}
+      </details>
+      {reviewing && (
+        <>
+          <label>
+            {t("reviewNote")}
+            <textarea value={why} onChange={(e) => note(e.target.value)} />
+          </label>
+          {["published", "clarify", "rejected"].map((decision) => (
+            <button
+              key={decision}
+              className={{ published: "primary", rejected: "danger" }[decision]}
+              onClick={() => {
+                if (confirm(t("sure")))
+                  run("review_proposal", { p: r.id, decision, why });
+              }}
+            >
+              {t(decision === "published" ? "publishProposal" : decision)}
+            </button>
+          ))}
+        </>
       )}
     </article>
   );
@@ -409,8 +468,9 @@ export default function Governance({
   t,
   admin,
   seed,
+  shown,
   discuss,
-}: Panel & { seed?: ProposalSeed }) {
+}: Panel & { seed?: ProposalSeed; shown: boolean }) {
   const [topics, link] = useState<Record<string, string>>();
   const [changes, note] = useState<Change[]>([]);
   const [items, list] = useState<Proposal[]>([]);
@@ -454,14 +514,18 @@ export default function Governance({
           .not("decision", "is", null),
       ),
     ]);
-    link(linked.status === "fulfilled" ? (linked.value ?? undefined) : undefined);
+    link(
+      linked.status === "fulfilled" ? (linked.value ?? undefined) : undefined,
+    );
     note(applied.status === "fulfilled" ? (applied.value ?? []) : []);
   }
   useEffect(() => {
+    // Others submit and vote while this screen is hidden, so it loads when opened.
+    if (!shown) return;
     load();
     window.addEventListener("forum-change", load);
     return () => window.removeEventListener("forum-change", load);
-  }, [admin]);
+  }, [admin, shown]);
   const run: Run = async (op, input, done) => {
     working(true);
     try {
@@ -476,7 +540,24 @@ export default function Governance({
       working(false);
     }
   };
+  const show = (rows: Proposal[]) =>
+    rows.map((item) => (
+      <Item
+        key={item.id + item.state}
+        t={t}
+        admin={admin}
+        owner={owner}
+        item={item}
+        run={run}
+        discuss={topics && discuss}
+        topic={topics?.[item.id]}
+        changes={changes.filter((x) => x.decision === item.id)}
+      />
+    ));
+  const past = ["closed", "rejected"];
   const voting = items.filter((x) => x.state === "voting");
+  const waiting = items.filter((x) => ![...past, "voting"].includes(x.state));
+  const closed = items.filter((x) => past.includes(x.state));
   return (
     <section className="governance">
       <h2>{t("governance")}</h2>
@@ -484,19 +565,6 @@ export default function Governance({
         <button className="refresh" onClick={load}>
           {t("refreshNotices")}
         </button>
-        {!!voting.length && (
-          <button
-            className="refresh"
-            onClick={() =>
-              openRecord(".governance", "proposal-" + voting[0].id)
-            }
-          >
-            {t("activeVotes")} · {voting.length}
-          </button>
-        )}
-        {admin && rule && (
-          <Policy t={t} rule={rule} run={run} key={rule.version} />
-        )}
         {error && <p role="alert">{t("error")}</p>}
         <div className="proposals">
           <Editor
@@ -506,23 +574,22 @@ export default function Governance({
             seed={seed}
           />
           <div className="stage">
-            {[...voting, ...items.filter((x) => x.state !== "voting")].map(
-              (item) => (
-                <Item
-                  key={item.id + item.state}
-                  t={t}
-                  admin={admin}
-                  owner={owner}
-                  item={item}
-                  run={run}
-                  discuss={topics && discuss}
-                  topic={topics?.[item.id]}
-                  changes={changes.filter((x) => x.decision === item.id)}
-                />
-              ),
+            {show(waiting)}
+            {!!voting.length && <h3>{t("openVotes")}</h3>}
+            {show(voting)}
+            {!!closed.length && (
+              <details className="past-votes">
+                <summary>
+                  {t("pastVotes")} · {closed.length}
+                </summary>
+                {show(closed)}
+              </details>
             )}
           </div>
         </div>
+        {admin && rule && (
+          <Policy t={t} rule={rule} run={run} key={rule.version} />
+        )}
       </fieldset>
     </section>
   );

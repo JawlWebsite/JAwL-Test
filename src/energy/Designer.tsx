@@ -1,6 +1,6 @@
 import { CatalogRewards } from "./CatalogRewards";
 import { Promotion, type Origin } from "./Promotion";
-import { Limits, type RewardLimits } from "./RewardLimits";
+import { Limits, limitNotes, withLimit, type RewardLimits } from "./RewardLimits";
 import { SourceEditor, SourceList, type Sources } from "./Sources";
 import {
   photoOptions,
@@ -18,6 +18,7 @@ import {
 } from "./Questions";
 import firstActions from "./catalog.json";
 import templates from "./templates.json";
+import { Credit, type Person } from "../founder/Credit";
 import { Amounts, Evidence, reportSharing } from "./Reports";
 import { figure } from "../core/number";
 import { useEffect, useRef, useState } from "react";
@@ -57,7 +58,7 @@ type Definition = Sources &
     active: boolean;
     assumptions: string;
   };
-type Action = {
+export type Action = {
   action_id: string;
   version: number;
   definition: Definition;
@@ -96,6 +97,10 @@ type Template = Partial<Omit<Definition, "formula">> & {
   sample: Answers;
 };
 const starters = { ...templates, ...firstActions } as Record<string, Template>;
+const suggested = (action: Action): Action => ({
+  ...action,
+  definition: withLimit(action.definition),
+});
 function fromTemplate(key: string): Action {
   const base = newAction();
   const { sample, formula, ...definition } = structuredClone(starters[key]);
@@ -238,7 +243,7 @@ const units: Record<string, Record<string, number>> = {
   W: { W: 1, kW: 1000 },
 };
 
-function Quantity({
+export function Quantity({
   t,
   field,
   values,
@@ -343,7 +348,7 @@ function Quantity({
   );
 }
 
-function Inputs({
+export function Inputs({
   t,
   action,
   values,
@@ -395,7 +400,7 @@ function QuoteResult({ t, quote }: Screen & { quote: Quote }) {
   );
 }
 
-function quoteError(e: unknown) {
+export function quoteError(e: unknown) {
   const reason = String(
     (e as { message?: string })?.message ?? "",
   ).toLowerCase();
@@ -421,7 +426,7 @@ function quoteError(e: unknown) {
   }
 }
 
-async function catalog(publishedOnly: boolean) {
+export async function catalog(publishedOnly: boolean) {
   let query = sb
     .from("action_versions")
     .select("action_id,definition,published,sample,version")
@@ -453,7 +458,7 @@ export function Designer({ t }: Screen) {
   const lang = t("languageCode") as Language;
   const [origin, link] = useState<Origin>();
   const [actions, list] = useState<Action[]>([]);
-  const [action, edit] = useState<Action>(newAction);
+  const [action, edit] = useState<Action>(() => suggested(newAction()));
   const [quote, show] = useState<Quote | null>(null);
   const [error, fail] = useState(false);
   const [unitIssue, explain] = useState("");
@@ -467,6 +472,7 @@ export function Designer({ t }: Screen) {
   ];
 
   const d = action.definition;
+  const notes = quote ? limitNotes(t, d, quote.points) : [];
   const change = (patch: Partial<Definition>) => {
     edit({ ...action, definition: { ...d, ...patch } });
     show(null);
@@ -481,7 +487,9 @@ export function Designer({ t }: Screen) {
       .catch(() => fail(true));
   }, []);
   async function run(publish?: boolean) {
-    if (publish && !confirm(t("confirmPublish"))) return;
+    const warnings = notes.filter((x) => x.low).map((x) => x.text);
+    if (publish && !confirm([t("confirmPublish"), ...warnings].join("\n\n")))
+      return;
     working(true);
     fail(false);
     explain("");
@@ -558,8 +566,10 @@ export function Designer({ t }: Screen) {
             value={action.version ? action.action_id : ""}
             onChange={(e) => {
               edit(
-                actions.find((x) => x.action_id === e.target.value) ??
-                  newAction(),
+                suggested(
+                  actions.find((x) => x.action_id === e.target.value) ??
+                    newAction(),
+                ),
               );
               show(null);
               fail(false);
@@ -602,7 +612,7 @@ export function Designer({ t }: Screen) {
               onChange={(e) => {
                 const key = e.target.value;
                 if (!key || !confirm(t("templateConfirm"))) return;
-                edit(fromTemplate(key));
+                edit(suggested(fromTemplate(key)));
                 show(null);
                 fail(false);
               }}
@@ -964,6 +974,11 @@ export function Designer({ t }: Screen) {
           )}
           {error && <p role="alert">{t(unitIssue || "formulaError")}</p>}
           {quote && <QuoteResult t={t} quote={quote} />}
+          {notes.map(({ low, text }) => (
+            <p key={text} role={low ? "alert" : undefined}>
+              {text}
+            </p>
+          ))}
           <div className="row">
             <button
               disabled={
@@ -1041,7 +1056,12 @@ function Calculation({ t, d }: Screen & { d: Definition }) {
 export function Estimates({
   t,
   primary = false,
-}: Screen & { primary?: boolean }) {
+  credit,
+}: Screen & {
+  primary?: boolean;
+  /** The Founder credits one of these members instead of reporting. */
+  credit?: Person[];
+}) {
   const lang = t("languageCode") as Language;
   const [category, filter] = useState("");
   const categoryId = (guide?: Guide) =>
@@ -1055,6 +1075,7 @@ export function Estimates({
   const [quote, show] = useState<Quote | null>(null);
   const [error, fail] = useState("");
   const [sharing, share] = useState(reportSharing);
+  const [round, next] = useState(0);
   // Another action keeps an opt-out but asks again about guests.
   const withoutGuests = () => share((s) => ({ ...s, guests: false }));
   const [busy, working] = useState(false);
@@ -1085,8 +1106,12 @@ export function Estimates({
   const action = visible.find((x) => x.action_id === id);
   if (!actions.length) return error ? <p role="alert">{t("error")}</p> : null;
   return (
-    <details className="catalog-estimate" open={primary}>
-      <summary>{t("calculator")}</summary>
+    <details
+      className={credit ? "credit-member" : "catalog-estimate"}
+      open={primary}
+    >
+      <summary>{t(credit ? "creditTitle" : "calculator")}</summary>
+      {credit && <p>{t("creditHelp")}</p>}
       <fieldset disabled={busy}>
         {!!categories.size && (
           <label>
@@ -1177,7 +1202,20 @@ export function Estimates({
             )}
             {quote && <QuoteResult t={t} quote={quote} />}
             <Calculation t={t} d={action.definition} />
-            {quote && (
+            {quote && credit && (
+              <Credit
+                key={round}
+                t={t}
+                people={credit}
+                action={id}
+                name={action.definition.name[lang]}
+                version={action.version}
+                inputs={values}
+                quote={quote}
+                again={() => next(round + 1)}
+              />
+            )}
+            {quote && !credit && (
               <Evidence
                 t={t}
                 photoChecks={action.definition.photoChecks}

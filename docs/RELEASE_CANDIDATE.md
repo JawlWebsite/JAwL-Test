@@ -1,4 +1,4 @@
-# JAwL rehearsal candidate · migrations 0001–0061
+# JAwL rehearsal candidate · migrations 0001–0066
 For a synthetic test project see the [Windows owner checklist](OWNER_UPGRADE.md). For real data require a documented freeze plan for Auth, REST, RPC, Storage, Edge and scheduled workers. Verify blocked writes with controlled probes and drained requests in logs. There is no single hosted switch. Stop if any channel remains writable.
 
 
@@ -83,22 +83,27 @@ psql -X -v ON_ERROR_STOP=1 'service=jawl_rehearsal' -f UPGRADE_FROM_0006.sql
 | 0059 | Recovery help. A member without codes sees the reminder. A request code cannot be used before approval. After approval the member sets a new password in the same browser, and the old password and sessions stop working. |
 | 0060 | Studio choices. The Founder changes the points name, moves the menu and uploads a picture, then publishes. A guest sees all three. A guest and a member cannot save a picture or read an unpublished one. Balances and history are unchanged. Restoring the earlier version restores its name, menu and logo |
 | 0061 | Trust permissions. Without one, a report waits as before. With approval and points, a report on an action with a daily or weekly limit is approved and credited once. The same report again, a report over the limit and one without a permission wait. With approval alone the points wait for the Founder. Without consent no photo is published. Removing a permission or suspending the member applies to the next report, and earlier credits stay |
+| 0062 | Founder credit. The Founder credits an active member once for a published action, with and without a photo. A member, a Founder without the code, the Founder as recipient, a wrong sum, a similar report and a reached limit are refused. The member is told, sees who reported and may open the photo. No one else can. |
+| 0063 | Short report. A report without a quantity shows no saving and no points and cannot be approved. The Founder enters the quantity, sees the calculated sum and approves it once. The limits hold. |
+| 0064 | Credit photo. A member sees the photo of a credit in the Spiral without a name. A guest does not. After the credited member agrees the name appears, and removing the photo keeps the points. |
+| 0065 | Simple forms. A member sends a proposal with a title only. The Founder corrects the quantity of a pending report that already has one, sees the new sum and approves it once. After the decision a correction is refused. |
+| 0066 | Fixed reward. The Founder publishes one jAwL for each approved report and a daily limit. A new report shows its energy and one jAwL and is paid one. A report sent before keeps its sum. The report after the limit is refused with an explanation. |
 
 After the single commit, run `ops/postflight.sql` and repeat `ops/reconcile.sql` and `ops/snapshot_0006.sql` using the same command pattern. Then run `ops/additions.sql` once. Require versions 1–54, intact guards, private bucket policy, a clean ledger and identical pre/post reconciliation output before reopening. Compare protected history and Storage inventory separately. Review the grant inventory from `tests/privileges_snapshot.sql` under an owner connection in the authorized rehearsal. Separate provider-managed objects from JAwL objects. Inspect all differences, default ACLs, RLS, column grants, sequences and actual API responses. Never run fixture or mutation scripts against a hosted database.
 
 ## 4. Update Edge Functions before the client
 
-Keep traffic paused. Deploy in the [reopening order](MAINTENANCE.md#4-reopen-in-this-order), with register last. Use the exact package revision for all four functions and shared modules. Verify the installed Supabase CLI supports the flags and check the **isolated** project ref again. Provision secrets through a protected secret manager. Keep SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY in the Edge runtime. Set ALLOWED_ORIGIN to the exact site origin without path or trailing slash and TURNSTILE_SECRET to the matching site secret. If a verified proxy is used, set a private JAWL_PROXY_KEY of at least 32 characters and have that proxy overwrite both trusted headers. Otherwise verify the shared fallback limits. Never trust a browser-supplied IP.
+Keep traffic paused. Deploy in the [reopening order](MAINTENANCE.md#4-reopen-in-this-order), with register last. Use the exact package revision for all four functions and shared modules. Verify the installed Supabase CLI supports the flags and check the **isolated** project ref again. Provision secrets through a protected secret manager. Supabase supplies SUPABASE_URL and the keys in the Edge runtime; see [New Supabase keys](SECURITY.md#new-supabase-keys). Set ALLOWED_ORIGIN to the exact site origin without path or trailing slash and TURNSTILE_SECRET to the matching site secret. If a verified proxy is used, set a private JAWL_PROXY_KEY of at least 32 characters and have that proxy overwrite both trusted headers. Otherwise verify the shared fallback limits. Never trust a browser-supplied IP.
 
 ```sh
 npx supabase functions deploy recover  --project-ref "$REHEARSAL_REF" --no-verify-jwt
 npx supabase functions deploy photo    --project-ref "$REHEARSAL_REF" --no-verify-jwt
-npx supabase functions deploy verify-proof --project-ref "$REHEARSAL_REF"
+npx supabase functions deploy verify-proof --project-ref "$REHEARSAL_REF" --no-verify-jwt
 # Last, after the Data API and client checks
 npx supabase functions deploy register --project-ref "$REHEARSAL_REF" --no-verify-jwt
 ```
 
-Keep JWT verification enabled on verify-proof. Test a valid session and reject anonymous access before reopening submissions. The access table and limits are in [SECURITY](SECURITY.md#edge-function-access). Register, recover and photo serve signed-out users. The gateway setting is specific to them. Registration and recovery validate Turnstile and apply quotas. Photo checks the calling identity and visibility both before and after processing, with privileged lookup isolated from the caller. Verify that the deployed bundles include register/request.js, register/serve.ts, the handlers, the shared community ID and photo renderer. Check origins, OPTIONS, failure behavior, revocation and no-store responses. Keep email and Google disabled until the namespace, provider redirects, mail routing and readiness checks pass. Never enable public signup on the strength of a Studio setting alone.
+verify-proof checks the login itself. Test a valid session and reject anonymous access before reopening submissions. The access table and limits are in [SECURITY](SECURITY.md#edge-function-access). Register, recover and photo serve signed-out users. Registration and recovery validate Turnstile and apply quotas. Photo checks the calling identity and visibility both before and after processing, with privileged lookup isolated from the caller. Verify that the deployed bundles include register/request.js, register/serve.ts, the handlers, the shared community ID and photo renderer. Check origins, OPTIONS, failure behavior, revocation and no-store responses. Keep email and Google disabled until the namespace, provider redirects, mail routing and readiness checks pass. Never enable public signup on the strength of a Studio setting alone.
 
 ## 5. Build and acceptance
 

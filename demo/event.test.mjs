@@ -1,10 +1,11 @@
+import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium, expect } from "@playwright/test";
 import { createServer } from "vite";
-import { initialState } from "./seed.mjs";
+import { initialState, people } from "./seed.mjs";
 import { demoConfig } from "./vite.config.mjs";
 
 // The journey in docs/EVENT_WALKTHROUGH_HE.md, in Hebrew and with its numbers.
@@ -63,15 +64,12 @@ test("the birthday walkthrough works from the Spiral to the vote", async (t) => 
   const balance = page.locator(".wallet .balance");
   const before = parseFloat(await balance.innerText());
   await tab("report");
-  const form = page.locator(".catalog-estimate");
+  const form = page.locator(".quick-report");
   await form
     .getByLabel("פעולה", { exact: true })
     .selectOption({ label: "מנורת לד בסדנה" });
-  await form.getByLabel(/שעות/).first().fill("2");
-  await form.getByRole("button", { name: "חישוב אומדן" }).click();
-  await expect(form.locator(".quote dd")).toHaveText(["72,000 J", /^72 /]);
   await form
-    .getByLabel("תמונת הוכחה חובה")
+    .locator("input[type=file]")
     .setInputFiles(resolve("demo/photos/seedling-water.jpg"));
   await form.getByRole("button", { name: "שליחה לבדיקה" }).click();
   await expect(form.getByText("נשלח לבדיקה", { exact: true })).toBeVisible();
@@ -80,8 +78,17 @@ test("the birthday walkthrough works from the Spiral to the vote", async (t) => 
   await as("noa");
   await page.locator('[data-queue="pendingReports"] a').first().click();
   const report = page.locator(".report-queue [data-record]").first();
+  const approve = report.getByRole("button", { name: "אושר", exact: true });
+  await expect(report.locator(".amounts dd")).toHaveText(["36,000 J", /^36 /]);
+  // One action counts as one. The Founder can correct the quantity before deciding.
+  await report.locator(".update-quantity > summary").click();
+  const quantity = report.locator(".evaluate input[type=number]").first();
+  await expect(quantity).toHaveValue("1");
+  await quantity.fill("2");
+  await report.locator(".evaluate").getByRole("button").click();
+  await expect(report.locator(".amounts dd")).toHaveText(["72,000 J", /^72 /]);
   await report.getByLabel("אישור פרסום התמונה").check();
-  await report.getByRole("button", { name: "אושר", exact: true }).click();
+  await approve.click();
   await expect(page.locator('[data-queue="pendingReports"] h4 b')).toHaveText(
     "0",
   );
@@ -98,4 +105,25 @@ test("the birthday walkthrough works from the Spiral to the vote", async (t) => 
   await expect(page.locator(".governance").first()).toContainText(
     "בעד 45 · נגד 30",
   );
+
+  // 5. A proposal sent meanwhile is there when the tab opens again, without a refresh.
+  await tab("wallet");
+  const sent = await page.request.post(origin + "/rest/v1/rpc/propose", {
+    headers: {
+      Origin: origin,
+      Authorization: "Bearer " + people.find((p) => p.id === "yael").token,
+    },
+    data: {
+      c: "00000000-0000-0000-0000-000000000001",
+      proposal_id: randomUUID(),
+      title: "ספסל בצל",
+      category: "",
+      description: "",
+      rationale: "",
+      submit: true,
+    },
+  });
+  assert.ok(sent.ok(), await sent.text());
+  await tab("governance");
+  await expect(page.locator(".governance")).toContainText("ספסל בצל");
 });

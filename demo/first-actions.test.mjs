@@ -79,7 +79,7 @@ test("the Founder publishes a first action from Studio and only then members see
   await page.locator(".locale").click();
   const identity = page.locator("aside select");
   const name = "Walking or cycling instead of driving";
-  const catalog = page.locator(".catalog-estimate");
+  const catalog = page.locator(".quick-report");
   const choices = catalog.getByLabel("Action", { exact: true });
   const member = async () => {
     await identity.selectOption("yael");
@@ -97,6 +97,8 @@ test("the Founder publishes a first action from Studio and only then members see
     .getByRole("combobox", { name: "New action from template" })
     .selectOption("walkOrCycleTrip");
   await expect(editor.getByLabel("Action · en")).toHaveValue(name);
+  // It opens with a daily limit equal to the cap per report.
+  await expect(editor.getByLabel("Daily jAwL limit")).toHaveValue("20000");
   await editor.getByRole("button", { name: "Calculate estimate" }).click();
   await expect(editor.locator(".quote dd")).toHaveText([
     "10,000,000 J",
@@ -109,50 +111,81 @@ test("the Founder publishes a first action from Studio and only then members see
 
   await member();
   await choices.selectOption({ label: "🚲 " + name });
-  await catalog.getByLabel("Distance of the avoided car trip · km").fill("4");
-  const estimate = catalog.getByRole("button", { name: "Calculate estimate" });
-  await expect(estimate).toBeDisabled();
-  await catalog
-    .getByLabel(/petrol or diesel car, not a hybrid or electric one/)
-    .check();
-  await estimate.click();
-  await expect(catalog.locator(".quote dd")).toHaveText([
-    "8,000,000 J",
-    "8,000 jAwL",
-  ]);
-
-  // Two photos travel as one numbered picture. A wide pair is stacked.
-  const pick = (file) => resolve("demo/photos", file);
-  const [first, second] = [
-    catalog.getByLabel("Required proof photo"),
-    catalog.getByLabel("Second photo, optional"),
-  ];
-  const seen = catalog.getByLabel("The action or result is visible");
-  await expect(second).toBeDisabled();
-  await first.setInputFiles(pick("cycle-parking.jpg"));
-  await seen.check();
-  await second.setInputFiles({
+  // A photo can be seen, replaced and removed before it is sent.
+  const file = catalog.locator("input[type=file]");
+  const send = catalog.getByRole("button", { name: "Submit for review" });
+  const pick = (name) => resolve("demo/photos", name);
+  await file.setInputFiles({
     name: "b.heic",
     mimeType: "image/heic",
     buffer: Buffer.from("x"),
   });
   await expect(catalog.getByRole("alert")).toContainText("JPEG, PNG or WebP");
-  await expect(second).toHaveValue("");
-  await second.setInputFiles(pick("tool-shelf.jpg"));
-  // A changed picture has to be confirmed again.
-  await expect(seen).not.toBeChecked();
-  await seen.check();
-  await catalog.getByRole("button", { name: "Submit for review" }).click();
+  await expect(send).toBeDisabled();
+  await file.setInputFiles(pick("cycle-parking.jpg"));
+  await expect(catalog.getByRole("alert")).toHaveCount(0);
+  const preview = catalog.locator(".chosen-photo img");
+  const shown = await preview.getAttribute("src");
+  await catalog.getByRole("button", { name: "Remove" }).click();
+  await expect(preview).toHaveCount(0);
+  await expect(send).toBeDisabled();
+  await file.setInputFiles(pick("cycle-parking.jpg"));
+  const chooser = page.waitForEvent("filechooser");
+  await catalog.getByRole("button", { name: "Replace" }).click();
+  await (await chooser).setFiles(pick("tool-shelf.jpg"));
+  await expect(preview).toBeVisible();
+  assert.notEqual(await preview.getAttribute("src"), shown);
+  await catalog.getByLabel("Notes (optional)").fill("To the market");
+  // Only the approved parts are on the form.
+  await expect(catalog.locator("select, textarea, input")).toHaveCount(7);
+  // The distance is asked, within the range of the action.
+  const distance = catalog.getByLabel("Distance of the avoided car trip · km");
+  await expect(distance).toHaveValue("");
+  await expect(send).toBeDisabled();
+  await distance.fill("11");
+  await expect(send).toBeDisabled();
+  await distance.fill("4");
+  // The member reads what is stated before sending.
+  const counted = catalog.locator(".counted");
+  await expect(counted.locator("li")).toHaveText([
+    /petrol or diesel car, not a hybrid or electric one/,
+    "The action or result is visible",
+  ]);
+  // A photo that was sent before is named as the reason, and nothing typed is lost.
+  await page.route(
+    "**/rpc/submit_report",
+    (route) => route.fulfill({ status: 400, json: { message: "proof unavailable" } }),
+    { times: 1 },
+  );
+  await send.click();
+  await expect(catalog.getByRole("alert")).toContainText("not sent before");
+  await expect(distance).toHaveValue("4");
+  await file.setInputFiles(pick("tool-shelf.jpg"));
+  if (process.env.SHOTS)
+    await catalog.screenshot({ path: process.env.SHOTS + "/distance.png" });
+  await send.click();
   await expect(
     catalog.getByText("Submitted for review", { exact: true }),
   ).toBeVisible();
   const state = JSON.parse(await readFile(resolve(directory, "state.json")));
-  const body = Buffer.from(
-    state.uploads[state.reports.at(0).proof].jpeg,
-    "base64",
-  );
-  const joined = await size(page, body);
-  const alone = await size(page, await readFile(pick("tool-shelf.jpg")));
-  assert.equal(Math.max(...joined), 1800);
-  assert.ok(joined[0] / joined[1] < (alone[0] / alone[1]) * 0.75, joined);
+  const row = state.reports.at(0);
+  assert.equal(row.description, "To the market");
+  assert.equal(row.estimate.points, "8000");
+  assert.deepEqual(row.inputs, { x1: 4, q1: true, _photoActivity: true });
+  const sent = Buffer.from(state.uploads[row.proof].jpeg, "base64");
+  const own = await readFile(pick("tool-shelf.jpg"));
+  assert.deepEqual(await size(page, sent), await size(page, own));
+
+  // The Founder approves the exact sum.
+  await identity.selectOption("noa");
+  await page.locator('.founder-jump a[href="#founder-review"]').click();
+  const report = page.locator(".report-queue article").first();
+  if (!(await report.isVisible()))
+    await page.locator(".report-queue > summary").click();
+  await expect(report.locator(".amounts dd")).toHaveText([
+    "8,000,000 J",
+    "8,000 jAwL",
+  ]);
+  await report.getByRole("button", { name: "Approved", exact: true }).click();
+  await expect(page.locator(".report-queue article")).toHaveCount(0);
 });

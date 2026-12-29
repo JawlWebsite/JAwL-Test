@@ -17,7 +17,7 @@ type Terms = {
   weekly: string;
 };
 type Item = {
-  currency_rates?: { rate: string } | null;
+  currency_rates?: { rate: string; fixed: string | null } | null;
   id: string;
   photo_key: string;
   proof: string;
@@ -209,11 +209,15 @@ function Decide({
                 <p>
                   {t("rewardTerms")} · v{rule.version} ·{" "}
                   {item.currency_rates &&
-                    item.currency_rates.rate +
-                      " J / " +
-                      t("pointsName") +
-                      " ·"}{" "}
-                  {t("cap")} {rule.cap}
+                    (item.currency_rates.fixed
+                      ? t("rewardFixed") + " · " + item.currency_rates.fixed
+                      : item.currency_rates.rate +
+                        " J / " +
+                        t("pointsName") +
+                        " · " +
+                        t("cap") +
+                        " " +
+                        rule.cap)}
                 </p>
               )}
               <label>
@@ -326,7 +330,7 @@ export function EnergyReview({ t }: Screen) {
             .limit(1),
         );
         const columns =
-          "id,photo_key,proof,description,submitted_at,details,currency_rates(rate::text),memberships(profiles(display_name))";
+          "id,photo_key,proof,description,submitted_at,details,currency_rates(rate::text,fixed::text),memberships(profiles(display_name))";
         const items = await readPage<Item>(
           (archive ? waiting.decided : waiting.energy)(columns),
           page * queueSize,

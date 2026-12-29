@@ -1,14 +1,58 @@
 # JAwL handover
 
-**Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0060 with all four Edge Functions deployed; see the current state below. The website is not deployed. PR review and live approval remain separate.
+**Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0066 with all four Edge Functions deployed; see the current state below. The website is not deployed. PR review and live approval remain separate.
+
+## New Supabase keys · RC-J
+
+Prepared locally on 2026-12-29 at the Founder's request, **nothing deployed and no key changed**. The function code of 2026-12-28 is unchanged. `tests/acceptance.mjs` now also shows that verify-proof refuses unauthorised callers without the platform's JWT check, and passes with the old and the new keys. JAwLive already uses a publishable key. Order and reasons: docs/SECURITY.md. Next: the Founder's approval to deploy the four functions to JAwL-Test.
+
+## Fixed-reward · based on c266376
+
+Migration 0066, **on JAwL-Test since 2026-12-29** with the Founder's direct approval. The nine functions and their grants equal the local build, every other function and all reports, ledger rows, balances, votes, actions and settings are unchanged, and the whole of ops/postflight.sql passed at 66. No fixed rule is published: version 1 still pays by energy. One jAwL for each approved report and an optional daily number of reports, chosen in Currency Policy. `currency_points` in 0066 is the only place that chooses between the fixed reward and the energy. Checks on 2026-12-29: six SQL suites with `tests/fixed_reward.sql` and a race of eight reports, `npm test` 33/33, browser 54/54, demo 32/32, type check, build, PWA, acceptance on the local Supabase, backup and restore with 9 checks. Screens seen in Hebrew and English, no overflow at 320 px. Not run: Deno tests, Safari, Firefox, real phones. Waiting for the Founder: publishing the rule and a live test. Recommended to publish the rule only after the vote that ends on 2027-01-05.
+
+## Simplify · based on 19d5af5
+
+Migration 0065, **on JAwL-Test since 2026-12-29** with the Founder's approval. Another session applied it seconds before a second run, which stopped on the version key and changed nothing. evaluate_report, its grants and the proposal constraints equal a local build, and existing rows are unchanged. The maintenance session then ran the whole of ops/postflight.sql at 65 and it passed. Tested on hosted by the Founder on 2026-12-29 and read back: a quantity corrected from 1 to 5 km, approved and paid once (10,000), with the original in the audit log; a proposal with a title only; and votes of ben for and tair against. Open on hosted: publishing a photo, a duplicate photo, a report from another account and withdrawing sharing. The Founder's local copy may be updated to the branch tip. Member tabs: `src/governance`, `src/community`, `src/wallet`, `src/member`, `src/spiral`; the Founder's correction is `Evaluate` in `src/energy/Reports.tsx`. Checks: the six SQL suites with tests/quick.sql extended, `npm test` 33/33, browser 54/54, demo 31/31, type check, build, PWA, tests/acceptance.mjs on local Supabase with real sign-in and authenticator, and backup and restore at 65. Viewed in Hebrew and English at 390 and 1280 px, and no overflow at 320 px. Not run: Deno checks (no Edge Function changed), Safari, Firefox, real phones. Labels that are not the Founder's own words and wait for review: אפשרויות נוספות, הצבעות קודמות, פרטי ההצעה, עדכון כמות, and the English texts. Next: the Founder reviews the screens. The first hosted vote opened on 2026-12-29 and ends on 2027-01-05 at 10:21 UTC, with frozen weights ben 1,500 and tair 500.
+
+## Report-distance · based on 19c1844
+
+Branch `design/report-distance`, client only. **Approved by the Founder and merged into dev/reconciliation on 2026-12-29.** The short form asks for the distance when the action's unit is km (`asked` in `src/energy/QuickReport.tsx`). On hosted, two reports by ben failed on 2026-12-29: the first used an action version replaced a minute earlier, the second a photo that had already been sent. The form now names a used photo with the existing text storePhotoUsed, and loads the published version after such a failure. Checks: `npm test` 33/33, browser 54/54, build, PWA, type check, demo 31/31. The trust test had failed twice under load because it did not wait for the page to load after switching person. It now waits. Not tested on hosted or on a real phone.
+
+## Auto-limit · based on 19d5af5
+
+Branch `design/auto-limit`, client only. **Approved by the Founder and merged into dev/reconciliation on 2026-12-29.** The Founder asked for an automatic limit. `withLimit` in `src/energy/RewardLimits.tsx` fills the daily limit with the cap per report when Studio opens an action without limits. Nothing applies until the Founder publishes that action, and the field can be changed or cleared. Published actions keep their terms. Checks: `npm test` 33/33, demo 31/31, type check, build, PWA. Browser 53/54 in a parallel run: "Founder counts cover more than 20 waiting records" once clicked under the floating menu, and then passed 14 of 14 repeats with the change and 9 of 9 without it. After merging Simplify the full run again gave 53/54 while other suites ran: the first test, the welcome screen, timed out once and then passed 6 of 6.
+
+## Limit-hints · based on d974d5a
+
+Branch `design/limit-hints`, no migration. **Texts approved by the Founder and merged into dev/reconciliation on 2026-12-29.** On hosted the Founder published limits of 7 and none, so two reports by a trusted member waited. `limitNotes` in `src/energy/RewardLimits.tsx` compares the limits with the previewed example, `Designer` shows it and repeats a warning in the publish question, and `src/founder/Trust.tsx` lists actions without a limit. The per-report cap has a clearer label. Local checks for both parts: `npm test` 33/33, browser 54/54, demo 31/31, type check, build, PWA, 320 and 390 px in Hebrew. Not run: SQL suites and Deno (nothing there changed), Safari, Firefox, real phones.
+
+**One per report**, Founder decision 2026-12-29, same branch, client only. `counted` in `src/energy/QuickReport.tsx` sends one, or the report default from Studio, with the action's required statements, so automatic approval works from the short form. Reports that cannot count one still go without a quantity and need 0063.
+
+## Quick-report · based on fa15a1d
+
+Migrations 0063 and 0064, local only. Client: `src/energy/QuickReport.tsx` on the report page, `Evaluate` in `src/energy/Reports.tsx` in the review queue, `name_photo` in the member's history. `Estimates` stays for Founder credit. Local checks: SQL suites with tests/quick.sql, `npm test` 33/33, browser 54/54, demo 30/30, type check, build, PWA, and tests/acceptance.mjs on local Supabase. Checked in Hebrew and English at 390 and 1280 px. Not tested on a real phone. The form needs 0063, so the hosted acceptance run stays on 509f3de.
+
+## Founder-credit · based on df31806
+
+Migration 0062, approved by the Founder on 2026-12-29. **Applied to JAwL-Test the same day** with the Founder's direct approval. Only that file ran, through the SQL connector. The changed functions, columns, constraints and triggers equal a local build, and the postflight of 34c6465 passed at 62. Members, settings, discoveries and the empty ledger are unchanged. Not tested on hosted: a credit. Do not update the Founder's local copy past 34c6465 until 0063 and 0064 are applied, each needing approval. Server: `supabase/migrations/0062_founder_credit.sql`. Client: `src/founder/Credit.tsx` inside the ordinary calculator (`Estimates` with `credit`), shown under Members. Rules: docs/proposals/founder-credit.md.
+
+Local checks: the six SQL suites with tests/credit.sql and one reviewed privilege addition, `npm test` 33/33, browser 54/54, demo with demo/credit.test.mjs, type check, build and PWA. On local Supabase with real sign-in and authenticator, tests/acceptance.mjs passes with refusals and three simultaneous requests that pay once. Backup and restore pass with a credit that has no photo. 0061 and 0062 were applied to JAwL-Test on 2026-12-29.
 
 ## Walkthrough-trust · based on 509f3de
 
-Branch `design/trust`, migration 0061. **Texts and decisions approved by the Founder and merged into dev/reconciliation on 2026-12-28.** Nothing hosted changed and JAwL-Test stays at 0060. Server: `supabase/migrations/0061_member_trust.sql`. Client: `src/founder/Trust.tsx` on the member card, `src/energy/trust.ts` with the one list of permissions, `src/founder/queues.ts`, `src/energy/Reports.tsx`, small edits in Discovery and Spiral. Demo: `demo/trust.mjs`.
+Branch `design/trust`, migration 0061. **Texts and decisions approved by the Founder and merged into dev/reconciliation on 2026-12-28. 0061 was applied to JAwL-Test on 2026-12-29.** Only that file ran, through the SQL connector, with the Founder's direct approval. Changed functions, columns, constraints, triggers, policies, indexes and grants equal a local build of the same migrations, ops/postflight.sql passed at 61, and no permission is granted. Every existing table kept its fingerprint, apart from the new empty column on discovery_publications and one rate counter that live use updates. No backup exists. On hosted the Founder granted approve and issue to two test members on 2026-12-29. One report then waited for review as designed, because its action has no daily or weekly limit. An automatic approval was not seen on hosted yet. Server: `supabase/migrations/0061_member_trust.sql`. Client: `src/founder/Trust.tsx` on the member card, `src/energy/trust.ts` with the one list of permissions, `src/founder/queues.ts`, `src/energy/Reports.tsx`, small edits in Discovery and Spiral. Demo: `demo/trust.mjs`.
 
 Verification, local and synthetic: the six SQL suites with the new tests/trust.sql and a race of six similar reports, three reviewed privilege additions, `npm test` 33/33, build, PWA check, mocked Chromium 52/52, demo 30/30, no overflow at 320, 390 and 1280 px. The queue filters and finish_report also ran through PostgREST 12.2.12 on a disposable local cluster, and ops/postflight.sql passed there with automatic approvals. After those runs only the spacing of the permission labels changed; the type check, build, trust demo test and Founder browser tests ran again. In the shared browser test mock, the photo filter is now also recognised in its new `or` form. Not run: Deno (no Edge Function changed), Safari, Firefox, real phones, hosted Supabase.
 
-Order: 0061 on JAwL-Test with separate approval, and only then the Founder's local copy is updated. The new review queue does not load on a project at 0060.
+The review queue needs 0061. This is done on JAwL-Test.
+
+## Event accounts and password change · based on 54e9e21
+
+Website and one local tool: no migration, Edge Function, dependency or hosted change. `src/auth/ChangePassword.tsx`, the first entry in `Finish` (src/auth/Forms.tsx) and `ops/accounts.mjs`. Steps: docs/EVENT_ACCOUNTS_HE.md.
+
+The server accepts a new password from an open session without the old one, so the form checks the current password with a separate sign-in and robot check. The first-password mark is in user metadata, which the member could remove without the form.
+
+Local checks: `npm test` 33 of 33, browser 54 of 54, demo 30 of 30, type check, build and PWA pass. On local Supabase the tool opened two accounts, a rerun changed nothing, an existing name was refused, the first password stopped working after the change and another device was signed out. Not tested: Windows, and Supabase's sign-in limit for many people on one Wi-Fi.
 
 ## Release readiness · based on f0347df
 
@@ -68,7 +112,7 @@ Order: 0060 is applied to a project, with separate approval, before a website co
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0061 and the next free number is 0062. JAwL-Test is at 0060. Follow the open RC items in TASKS.md. Assisted recovery v1 and v2 are replaced by 0059. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0066 and the next free number is 0067. JAwL-Test is at 0066. Follow the open RC items in TASKS.md. Assisted recovery v1 and v2 are replaced by 0059. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
 
 ### Ownership and handover verification · 2026-12-23
 
@@ -90,7 +134,7 @@ For the second Claude:
 - Keep existing behavior, texts in both languages, RTL and accessibility. Run `npm test`, `npm run build` and `npm run test:browser`.
 - Recovery screens only after reading `supabase/functions/recover/handler.js` and `src/auth/Forms.tsx` here. The current contract is username, new password, single-use code and CAPTCHA. Assisted recovery is the 0059 flow in src/auth/Assisted.tsx: do not add other screens for it or merge its wip branches.
 
-State: JAwL-Test is at 0060, and all four Edge Functions are deployed. main is unchanged at `f41ac94`. The controlled test passed on 2026-12-27, see below. Waiting on the Founder: a look at the Community tab, header and password switch from the local site.
+State: JAwL-Test is at 0066, and all four Edge Functions are deployed. main is unchanged at `f41ac94`. The controlled test passed on 2026-12-27, see below. Waiting on the Founder: a look at the Community tab, header and password switch from the local site.
 
 ### Recovery help checkpoint · 2026-12-27
 

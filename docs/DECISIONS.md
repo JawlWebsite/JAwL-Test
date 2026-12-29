@@ -145,10 +145,9 @@ Purpose: let Claude and Claude Code move JAwL development forward on their own, 
 9. Updating documentation, work plans and records of decisions already approved.
 10. Choosing task order by dependencies, risk and efficiency.
 
-**Current limits (Founder, 2026-12-26).** These override the list above until the Founder lifts them:
+**Current limits (Founder, 2026-12-26, confirmed 2026-12-29).** These override the list above until the Founder lifts them:
 - Leave JAwLive alone.
 - On JAwL-Test keep the Data API and registration off. Turning either on, and any other step of reopening, needs the Founder's explicit approval. Deploying photo, verify-proof and recover after the Founder enters the settings is already approved.
-- Applying migration 0053 to a hosted project needs the Founder's explicit approval.
 
 **Always needs the Founder's explicit approval:**
 - Changing the vision, core principles or approved product requirements.
@@ -211,3 +210,41 @@ These fill gaps in the decisions of 2026-12-20 and 2026-12-27. The Founder appro
 
 - The new site's address is https://jawlwebsite.github.io/JAwL-Test/ on GitHub Pages. The current app under /JAwLive/ stays as it is.
 - This settles the address only. The Supabase project for real members, 0061, the merge to main and each publication still need separate approval. Ordered steps: docs/HOSTING_HE.md.
+
+## Accounts opened in advance and minimum age · 2026-12-29
+
+- The Founder wants accounts for event guests opened in advance, and approved building the tool and a password change form locally. Running the tool on any hosted project needs separate approval.
+- Any age may join, with a parent's consent for minors. This settles the minimum age left open above. The site cannot record a parent's consent, so how it is given is still open, as are the other privacy questions and the legal review.
+- The Founder wants to credit an action to a member from the Founder dashboard. Decided below.
+
+## Founder credit · 2026-12-29 · Founder decision
+
+- The Founder may record a published action for an active member. The photo is optional, the Founder confirms having asked the member what they would have done otherwise, and the points weigh the same in votes. A person can be credited right after the first entry, not before it.
+- Approved for local work only. Installing 0062 needs separate approval.
+- Added while building, not a Founder decision: an identical report within 24 hours blocks the credit, the Founder writes what was seen or told, and a photo added this way is never published, because only the member can consent.
+
+## Short report form and credit photo · 2026-12-29 · Founder decision
+
+- The report form keeps only the action, optional notes, one proof photo with replace and remove, the two sharing choices and the send button. No saving is made up. Without a quantity it stays not yet estimated. This replaces the second photo of 2026-12-28 in the form.
+- A photo the Founder uploads for a member is published in the Spiral without the member's approval and is linked to the member only after they approve. This replaces the private photo described above.
+- Implementation, not a Founder decision: the Founder enters the quantity in the review queue, members' sharing stays preselected as decided on 2026-12-26, the credit photo is for members only, and the member may remove it.
+- Approved for local work. Installing 0063 and 0064 needs separate approval.
+
+## Every report counts as one · 2026-12-29 · Founder decision
+
+- The quantity is one in every report, so the member does not fill it in. This replaces "Without a quantity it stays not yet estimated" above wherever one can be counted.
+- Later that day the Founder asked for the distance field back. A distance in km is entered by the member, starting from the report default if one is set. Everything else still counts as one.
+- Implementation, not a Founder decision: one means one of the action's own unit. A report default set in Studio replaces the one. The form shows what is counted and the action's required statements, which the member confirms by sending. Meter readings, actions with several quantities and questions that need a written or chosen answer still wait for the Founder. The duplicate rule is unchanged, so a second report of the same action version within 24 hours is never approved automatically.
+
+## Simple member screens · 2026-12-29 · Founder request
+
+- Every member tab follows the short report form: one main action, few fields, and the rest one click away. No function or stored data is removed, and issuing, voting, permissions and privacy do not change.
+- The Founder may correct the quantity of a report, such as the kilometres of a bicycle ride, in the review queue. This replaces the rule of 0063 that a member's quantity is not changed. The member's original stays in the audit log.
+- Implementation, not a Founder decision: a text written in one field gets its first line as the title. Category and type start as the first ones in the Founder's lists, under More options. The condition of a given object stays visible, because an assumed condition could be false. Messages, safety and logout appear only under Account.
+- Local work only. The Founder approved installing 0065 on JAwL-Test on 2026-12-29. Publishing the website needs separate approval.
+
+## One jAwL for each approved report · 2026-12-29 · Founder decision
+
+- Each approved report earns one jAwL, whatever it saved. The quantity saved still appears in the personal account and in the community's shared total. A daily limit is set by the Founder. The Founder approved installing 0066 on JAwL-Test on 2026-12-29. The rule itself is not published.
+- Implementation, not a Founder decision: the rule is a version of the currency policy, so the Founder can return to a reward by energy, and earlier reports keep their rule. The limit counts sent reports in all actions, so nothing waits that could never be approved. An open discovery follows the same rule and keeps its own limits. A report that saved nothing is not approved automatically. No amount or limit is active until the Founder publishes it.
+- Open: balances earned by energy, such as 11,500, stay beside rewards of one and keep their voting weight.

@@ -2,7 +2,11 @@ import { RecoveryCodes } from "./RecoveryCodes";
 import { CodesReminder } from "./CodesReminder";
 import { Bell } from "./Bell";
 import { createPortal } from "react-dom";
-import { Tabs, defaultNavigation, withCommunity } from "../configuration/Navigation";
+import {
+  Tabs,
+  defaultNavigation,
+  withCommunity,
+} from "../configuration/Navigation";
 import type { ModuleId, Language, Settings } from "../core/types";
 import { lazy, Suspense } from "react";
 const Governance = lazy(() => import("../governance/Governance"));
@@ -14,13 +18,14 @@ import { Spiral } from "../spiral/Spiral";
 import { Wallet } from "../wallet/Wallet";
 import { Discoveries } from "../energy/Discovery";
 import { Reports } from "../energy/Reports";
-import { Estimates } from "../energy/Designer";
+import { QuickReport } from "../energy/QuickReport";
 import { ReportSummary } from "./ReportSummary";
 import { Overview } from "./Overview";
 import type { Place } from "./notices";
 import { openRecord } from "../core/records";
 import { useEffect, useState } from "react";
 import { Welcome } from "./Welcome";
+import { ChangePassword } from "../auth/ChangePassword";
 import { Finish } from "../auth/Forms";
 import { Founder, Mfa } from "../founder/Founder";
 import { sb, C, here, must } from "../api";
@@ -40,7 +45,10 @@ export function Home({
     [msg, setMsg] = useState(""),
     [aal, setAal] = useState("");
   const fail = () => setMsg(t("error"));
-  const [name, setName] = useState<{ username: string; display_name: string }>();
+  const [name, setName] = useState<{
+    username: string;
+    display_name: string;
+  }>();
   const load = async () => {
     const id = await must(sb.rpc("me"));
     if (!id) {
@@ -209,13 +217,12 @@ export function Home({
                     />
                   </svg>
                   <h2>{t("reportActivity")}</h2>
-                  <p>{t("reportIntro")}</p>
                 </header>
                 {tab === "report" && <ReportSummary t={t} />}
               </div>
               <div className="report-columns stage">
                 <div className="report-primary">
-                  <Estimates t={t} primary />
+                  <QuickReport t={t} />
                 </div>
                 <div className="report-secondary">
                   <Discoveries t={t} />
@@ -236,6 +243,7 @@ export function Home({
                   t={t}
                   admin={m.role === "founder" && aal === "aal2"}
                   seed={seed}
+                  shown={tab === "governance"}
                   discuss={visible("community") ? discuss : undefined}
                 />
               </Suspense>
@@ -275,27 +283,38 @@ export function Home({
       {m?.status === "active" &&
         tab === "account" &&
         (m.role !== "founder" || aal === "aal2") && (
-          <Overview
-            t={t}
-            name={name}
-            unread={counts?.unread}
-            requests={counts?.requests}
-            can={visible}
-            go={selectTab}
-          >
+          <Overview t={t} name={name} can={visible} go={selectTab}>
             <Reports t={t} />
             <Discoveries t={t} historyOnly />
           </Overview>
         )}
-      {m && bell && createPortal(<Bell t={t} unread={counts?.unread} />, bell)}
+      {m &&
+        bell &&
+        createPortal(
+          <Bell
+            t={t}
+            unread={counts?.unread}
+            open={() => {
+              if (m.status === "active") selectTab("account");
+              openRecord(".notices");
+            }}
+          />,
+          bell,
+        )}
+      {/* It keeps counting notices while another tab is shown. */}
       {m && (
-        <Safety
-          t={t}
-          active={m.status === "active"}
-          admin={m.role === "founder" && aal === "aal2"}
-          follow={follow}
-          counted={(unread, requests) => count({ unread, requests })}
-        />
+        <div
+          className="inbox"
+          hidden={m.status === "active" && tab !== "account"}
+        >
+          <Safety
+            t={t}
+            active={m.status === "active"}
+            admin={m.role === "founder" && aal === "aal2"}
+            follow={follow}
+            counted={(unread, requests) => count({ unread, requests })}
+          />
+        </div>
       )}
       {m?.status === "active" && settings.members?.announcement && (
         <p className="card announcement">
@@ -308,7 +327,14 @@ export function Home({
       {m &&
         (m.status !== "active" || tab === "account") &&
         (m.role !== "founder" || aal === "aal2") && (
-          <>
+          <details
+            className="account-settings"
+            open={m.status !== "active" || undefined}
+          >
+            <summary>{t("accountSettings")}</summary>
+            {user.email && user.app_metadata?.provider === "email" && (
+              <ChangePassword t={t} email={user.email} />
+            )}
             <RecoveryCodes key={user.id} t={t} />
             {settings.methods?.google && (
               <button
@@ -324,10 +350,10 @@ export function Home({
                 {t("link")}
               </button>
             )}
-          </>
+          </details>
         )}
       <p role="status">{msg}</p>
-      {out}
+      {(m?.status !== "active" || tab === "account") && out}
     </>
   );
 }

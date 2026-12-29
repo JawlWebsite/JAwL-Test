@@ -100,6 +100,10 @@ export function rewardPoints(d, joules, rate = demoCurrency.rate) {
   );
 }
 
+/** 0066: one fixed reward for each approved report, or the points of the energy. */
+export const currencyPoints = (rule, d, joules) =>
+  rule.fixed ?? rewardPoints(d, joules, rule.rate);
+
 export function actionQuote(d, inputs, currency) {
   if (
     !d ||
@@ -160,10 +164,11 @@ export function actionQuote(d, inputs, currency) {
   if (joules < 0) throw Error("Energy savings must be nonnegative");
   return {
     joules: String(joules),
-    points: String(rewardPoints(d, joules, currency.rate)),
+    points: String(currencyPoints(currency, d, joules)),
     boundary: d.boundary,
     currencyRate: currency.rate,
     currencyVersion: currency.version,
+    ...(currency.fixed == null ? {} : { fixedReward: currency.fixed }),
   };
 }
 
@@ -291,10 +296,10 @@ export function catalogApi({
       Number(body.joules) > 1e18
     )
       throw Error("Invalid sample energy");
-    const points = rewardPoints(
+    const points = currencyPoints(
+      currentCurrency(state),
       body.terms,
       Number(body.joules),
-      currentCurrency(state).rate,
     );
     if (rpc("preview_catalog_reward")) return json(String(points));
     const latest = policies(state)[0]?.version ?? 0;
@@ -316,20 +321,37 @@ export function catalogApi({
         currentCurrency(state),
       ),
     );
-  if (rpc("publish_currency") && founder) {
+  if ((rpc("publish_currency") || rpc("set_reward_rule")) && founder) {
     const rate = Number(body.new_rate);
     const history = currencies(state);
+    const whole = rpc("set_reward_rule");
+    const old = history[0];
+    const fixed = whole
+      ? body.new_fixed && Number(body.new_fixed)
+      : (old.fixed ?? null);
+    const per_day = whole ? body.new_per_day : (old.per_day ?? null);
     if (
       body.confirmed !== true ||
       body.expected !== history[0].version ||
       !/^\d{1,13}(\.\d{1,3})?$/.test(String(body.new_rate)) ||
       rate < 0.001 ||
       rate > 1e12 ||
-      rate === history[0].rate
+      (fixed !== null && !(fixed >= 0.001 && fixed <= 1e6)) ||
+      (per_day !== null &&
+        !(Number.isInteger(per_day) && per_day >= 1 && per_day <= 1000)) ||
+      (rate === old.rate &&
+        fixed === (old.fixed ?? null) &&
+        per_day === (old.per_day ?? null))
     )
       throw Error("Invalid rate or stale currency version");
     const version = body.expected + 1;
-    history.unshift({ version, rate, created_at: new Date().toISOString() });
+    history.unshift({
+      version,
+      rate,
+      fixed,
+      per_day,
+      created_at: new Date().toISOString(),
+    });
     save(state);
     return json(version);
   }

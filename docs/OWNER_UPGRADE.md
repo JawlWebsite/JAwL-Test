@@ -23,7 +23,7 @@ In the verified project's SQL Editor open a new query for each file below. Open 
 |---|---|
 | Supabase Auth | TOTP enabled, JWT lifetime 900 seconds, public signup off, email confirmation on. Site URL and redirects match the exact Pages path. Keep untested email and Google options disabled. |
 | Cloudflare and Auth CAPTCHA | Widget allows the Pages hostname. Turnstile secret configured in Auth and as TURNSTILE_SECRET in Edge. Test a challenge and a rejection. |
-| Edge secrets | ALLOWED_ORIGIN is the site origin without path or trailing slash. Verify platform-provided SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY belong to this project. Never copy private values into GitHub or a browser. |
+| Edge secrets | ALLOWED_ORIGIN is the site origin without path or trailing slash. Verify platform-provided SUPABASE_URL, SUPABASE_PUBLISHABLE_KEYS and SUPABASE_SECRET_KEYS belong to this project. Never copy private values into GitHub or a browser. |
 | Proxy | JAWL_PROXY_KEY only for a trusted proxy that strips caller headers. Otherwise leave unset and verify fallback throttling. |
 | Storage | jawl-proof is private, JPEG only, 5 MiB maximum. Check signed-out direct download fails. |
 | GitHub Actions variables | VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY and VITE_TURNSTILE_SITE_KEY match the test target. Only public values. |
@@ -41,7 +41,7 @@ npx supabase functions deploy verify-proof --project-ref REF
 npx supabase functions deploy register --project-ref REF --no-verify-jwt
 ```
 
-Keep JWT verification enabled for verify-proof. Confirm all four update times in Edge Functions. Verify CAPTCHA, denied requests and photo access per the [runbook](RELEASE_CANDIDATE.md). Only then consider a separately approved site release using the [Pages gate](RELEASE_CANDIDATE.md#pages-release-gate). Do not push to main to publish.
+Deploy all four with the JWT check off; verify-proof checks the login itself. Confirm all four update times in Edge Functions. Verify CAPTCHA, denied requests and photo access per the [runbook](RELEASE_CANDIDATE.md). Only then consider a separately approved site release using the [Pages gate](RELEASE_CANDIDATE.md#pages-release-gate). Do not push to main to publish.
 
 ## Quick check with invented accounts
 

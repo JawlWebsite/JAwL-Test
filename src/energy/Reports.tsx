@@ -3,7 +3,13 @@ import { Limits, type RewardLimits } from "./RewardLimits";
 import { SourceList, type Sources } from "./Sources";
 import { describe, type Expression } from "./expression";
 import { type PhotoCheck, Guidance, type Guide } from "./Guide";
-import { Questions, type Answers, type Question } from "./Questions";
+import {
+  Questions,
+  missingAnswer,
+  type Answers,
+  type Question,
+} from "./Questions";
+import { Inputs, quoteError, type Action } from "./Designer";
 import { useEffect, useState } from "react";
 import { C, must, sb } from "../api";
 import { acceptsPhoto, sendPhoto } from "../core/photo";
@@ -25,6 +31,18 @@ export type Sharing = { members: boolean; guests: boolean };
 // Founder decisions 2026-12-20 and 2026-12-26: new reports and discoveries start
 // shared with members, never with guests.
 export const reportSharing: Sharing = { members: true, guests: false };
+
+/** What the server decided about a report that was just sent, as a message key. */
+export async function decided(id: string) {
+  // The report is sent either way, so a failed read only shows less.
+  const { data } = await sb
+    .from("reports")
+    .select("status,points")
+    .eq("id", id)
+    .maybeSingle();
+  if (data?.status !== "approved") return "submitted";
+  return data.points === null ? "approvedWaiting" : "approvedAtOnce";
+}
 
 type EvidenceProps = Screen &
   (
@@ -113,14 +131,7 @@ export function Evidence({
       );
       let result = "submitted";
       if (!discovery && trusted.includes("approve")) {
-        // The report is sent either way, so a failed read only shows less.
-        const { data } = await sb
-          .from("reports")
-          .select("status,points")
-          .eq("id", id)
-          .maybeSingle();
-        if (data?.status === "approved")
-          result = data.points === null ? "approvedWaiting" : "approvedAtOnce";
+        result = await decided(id);
       }
       message(result);
       choice.share?.(reportSharing);
@@ -251,7 +262,16 @@ export function Amounts({
   t,
   joules,
   points,
-}: Screen & { joules: string; points: string }) {
+}: Screen & { joules?: string; points?: string }) {
+  if (joules === undefined || points === undefined)
+    return (
+      <dl className="amounts">
+        <div>
+          <dt>{t("estimatedSaving")}</dt>
+          <dd>{t("notEvaluated")}</dd>
+        </div>
+      </dl>
+    );
   return (
     <dl className="amounts">
       <div>
@@ -279,7 +299,9 @@ type Report = {
   /** Set when the server approved the report under the member's permissions. */
   trust_version?: number | null;
   awaiting?: ("issue" | "photo")[];
-  proof: string;
+  /** Empty only when the Founder recorded the action without a photo. */
+  proof: string | null;
+  recorded_by?: string | null;
   description: string;
   submitted_at: string;
   reviewed_at?: string | null;
@@ -290,7 +312,17 @@ type Report = {
   share_guests: boolean;
   photo_approved: boolean;
   inputs: Answers;
-  estimate: { currencyRate?: number; joules: string; points: string };
+  /** Empty until the Founder enters the quantity of a quick report. */
+  estimate: {
+    currencyRate?: number;
+    /** Points for each approved report, under the rule of the day it was sent. */
+    fixedReward?: number;
+    joules: string;
+    points: string;
+  } | null;
+  evaluated_by?: string | null;
+  /** False while a photo the Founder added waits for the member's agreement. */
+  named?: boolean;
   approved_j: number;
   points: number | null;
   profiles: { display_name: string };
@@ -315,6 +347,50 @@ type Report = {
       };
   };
 };
+/** The Founder enters or corrects the quantity and answers of a report. */
+function Evaluate({ t, r }: Screen & { r: Report }) {
+  const [values, change] = useState<Answers>(
+    // Without what the member confirmed about the photo, which the server keeps.
+    Object.fromEntries(
+      Object.entries(r.estimate ? r.inputs : {}).filter(([k]) => k[0] !== "_"),
+    ),
+  );
+  const [error, fail] = useState("");
+  const d = r.action_versions.definition;
+  return (
+    <fieldset className="evaluate">
+      {!r.estimate && <legend>{t("estimate")}</legend>}
+      <Inputs
+        t={t}
+        action={
+          { action_id: r.id, version: r.version, definition: d } as Action
+        }
+        values={values}
+        change={change}
+      />
+      <button
+        disabled={
+          d.fields.some((f) => values[f.key] === undefined) ||
+          missingAnswer(d.questions, values)
+        }
+        onClick={async () => {
+          fail("");
+          try {
+            await must(
+              sb.rpc("evaluate_report", { report_id: r.id, inputs: values }),
+            );
+            refresh();
+          } catch (e) {
+            fail(quoteError(e));
+          }
+        }}
+      >
+        {t(r.estimate ? "updateQuantity" : "estimate")}
+      </button>
+      {error && <p role="alert">{t(error)}</p>}
+    </fieldset>
+  );
+}
 function Review({
   r,
   t,
@@ -377,7 +453,7 @@ function Review({
     ];
     if (decision === "approved")
       summary.push(
-        figure(energy ?? r.estimate.joules) +
+        figure(energy ?? r.estimate!.joules) +
           " J · " +
           figure(amount) +
           " " +
@@ -399,7 +475,7 @@ function Review({
   }
   /** The part of an automatic approval that was left to the Founder. */
   async function finish(part: "issue" | "photo", accept: boolean) {
-    const amount = figure(r.estimate.points) + " " + t("pointsName");
+    const amount = figure(r.estimate!.points) + " " + t("pointsName");
     const chosen = t(
       part === "issue"
         ? accept
@@ -422,7 +498,7 @@ function Review({
         report_id: r.id,
         part,
         accept,
-        expected_points: part === "issue" ? r.estimate.points : null,
+        expected_points: part === "issue" ? r.estimate!.points : null,
         reason: reason.trim() || null,
       }),
     );
@@ -441,6 +517,14 @@ function Review({
         {r.profiles.display_name} · v{r.version}
         {r.trust_version && " · " + t("approvedAutomatically")}
       </p>
+      {r.recorded_by && (
+        <p>
+          <strong>
+            {t("recordedForYou")}
+            {!r.proof && " · " + t("withoutPhoto")}
+          </strong>
+        </p>
+      )}
       <Dates
         t={t}
         steps={[
@@ -460,20 +544,16 @@ function Review({
           {t("repeatCheck")}
         </p>
       )}
-      <Guidance t={t} guide={d.guide} />
-      {!!d.photoChecks?.length && (
-        <section className="proofChecks">
-          <strong>{t("photoReview")}</strong>
-          {d.photoChecks.map((k) => (
-            <p key={k}>
-              {t(k)} · {t(r.inputs["_" + k] === true ? "checked" : "unchecked")}
-            </p>
-          ))}
-        </section>
-      )}
-      <Limits data={d} t={t} />
+      {/* What was not confirmed stays in sight. The rest waits under the details. */}
+      {d.photoChecks
+        ?.filter((k) => "_" + k in r.inputs && r.inputs["_" + k] !== true)
+        .map((k) => (
+          <p key={k} role="alert">
+            {t(k)} · {t("unchecked")}
+          </p>
+        ))}
       <p>{r.description}</p>
-      {d.fields.map((f) => (
+      {(r.estimate ? d.fields : []).map((f) => (
         <p key={f.key}>
           {f.label[lang]} ·{" "}
           <bdi dir="ltr">
@@ -488,16 +568,48 @@ function Review({
           )}
         </p>
       ))}
-      <Questions t={t} questions={d.questions} values={r.inputs} />
-      <details>
-        <summary>{t("expression")}</summary>
+      {r.estimate && (
+        <Questions
+          t={t}
+          questions={d.questions?.filter(
+            (q) => q.kind !== "checkbox" || r.inputs[q.key] !== true,
+          )}
+          values={r.inputs}
+        />
+      )}
+      <details className="report-details">
+        <summary>{t("actionStepBasics")}</summary>
+        <Guidance t={t} guide={d.guide} />
+        {!!d.photoChecks?.some((k) => "_" + k in r.inputs) && (
+          <section className="proofChecks">
+            <strong>{t("photoReview")}</strong>
+            {d.photoChecks!.map((k) => (
+              <p key={k}>
+                {t(k)} ·{" "}
+                {t(r.inputs["_" + k] === true ? "checked" : "unchecked")}
+              </p>
+            ))}
+          </section>
+        )}
+        {r.estimate && (
+          <Questions t={t} questions={d.questions} values={r.inputs} />
+        )}
+        <Limits data={d} t={t} />
+        <strong>{t("expression")}</strong>
         <p>{d.assumptions}</p>
         <SourceList t={t} data={d} />
         <p className="formulaSummary" dir="ltr">
           {describe(d.formula, [...d.fields, ...(d.coefficients ?? [])], lang)}
         </p>
+        {r.estimate?.fixedReward ? (
+          <p>
+            {t("rewardFixed")} · {figure(r.estimate.fixedReward)}{" "}
+            {t("pointsName")}
+          </p>
+        ) : (
+          <>
         <p>
-          {t("rate")} · {figure(r.estimate.currencyRate ?? d.rate)}
+          {t("rate")} · {figure(r.estimate?.currencyRate ?? d.rate)}
         </p>
         <p>
           {t("cap")} · {figure(d.cap)}
@@ -506,8 +618,10 @@ function Review({
           {t("rounding")} ·{" "}
           {t(d.rounding === "down" ? "floorPoint" : "nearestPoint")}
         </p>
+          </>
+        )}
       </details>
-      <Amounts t={t} joules={r.estimate.joules} points={r.estimate.points} />
+      <Amounts t={t} joules={r.estimate?.joules} points={r.estimate?.points} />
       {r.status === "approved" && (
         <strong>
           {t("approved")} ·{" "}
@@ -522,15 +636,30 @@ function Review({
       {r.note && <p>{r.note}</p>}
       {r.reply && <p>{r.reply}</p>}
       <fieldset disabled={busy}>
-        <button onClick={() => show(true)}>{t("viewProof")}</button>
-        {viewing && (
+        {r.proof && (
+          <button onClick={() => show(true)}>{t("viewProof")}</button>
+        )}
+        {viewing && r.proof && (
           <ProofViewer t={t} path={r.proof} close={() => show(false)} />
         )}
         {!r.share_members && <p>{t("proofOnly")}</p>}
-        {r.share_members && (
+        {r.share_members && r.named !== false && (
           <p>
             {t("shareMembers")} {r.share_guests && t("shareGuests")}
           </p>
+        )}
+        {!admin && r.share_members && r.named === false && (
+          <button
+            className="primary"
+            onClick={() =>
+              act(async () => {
+                await must(sb.rpc("name_photo", { report_id: r.id }));
+                refresh();
+              })
+            }
+          >
+            {t("namePhoto")}
+          </button>
         )}
         {!admin && r.share_members && (
           <button
@@ -545,6 +674,16 @@ function Review({
             {t("withdraw")}
           </button>
         )}
+        {admin &&
+          r.status === "pending" &&
+          (r.estimate ? (
+            <details className="update-quantity">
+              <summary>{t("updateQuantity")}</summary>
+              <Evaluate t={t} r={r} />
+            </details>
+          ) : (
+            <Evaluate t={t} r={r} />
+          ))}
         {admin && r.status === "pending" && (
           <>
             <label>
@@ -579,7 +718,11 @@ function Review({
               <button
                 key={k}
                 className={{ approved: "primary", rejected: "danger" }[k]}
-                disabled={!reason.trim() && (k !== "approved" || !!correction)}
+                disabled={
+                  k === "approved" && !r.estimate
+                    ? true
+                    : !reason.trim() && (k !== "approved" || !!correction)
+                }
                 onClick={() => act(() => decide(k))}
               >
                 {t(k)}
@@ -873,7 +1016,9 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
       {(admin || !loading) &&
         rows.map((r) => (
           <Review
-            key={r.id + r.status + (r.awaiting ?? "")}
+            key={
+              r.id + r.status + (r.awaiting ?? "") + (r.estimate?.joules ?? "")
+            }
             share={r.share_members && sharing.includes(r.contributor)}
             t={t}
             admin={admin}

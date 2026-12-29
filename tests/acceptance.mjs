@@ -160,6 +160,36 @@ const send = async (km, share) => {
       .from("jawl-proof")
       .upload(path, photo(), { contentType: "image/jpeg" }),
   );
+  // The function decides alone who is asking, without the platform's JWT check (RC-J).
+  const forged = [
+    { alg: "none" },
+    { sub: person.maya, role: "authenticated" },
+    {},
+  ]
+    .map((part) => Buffer.from(JSON.stringify(part)).toString("base64url"))
+    .join(".");
+  for (const bearer of [null, "", process.env.API_KEY, "x", forged]) {
+    const answer = await fetch(functions["verify-proof"], {
+      method: "POST",
+      headers: {
+        apikey: process.env.API_KEY,
+        "Content-Type": "application/json",
+        ...(bearer === null ? {} : { Authorization: "Bearer " + bearer }),
+      },
+      body: JSON.stringify({ request_id: id }),
+    });
+    assert.equal(answer.status, 400);
+    assert.deepEqual(await answer.json(), { verified: false });
+  }
+  for (const session of [guest, founder])
+    assert.ok(
+      (
+        await session.functions.invoke("verify-proof", {
+          body: { request_id: id },
+        })
+      ).error,
+      "only the owner has a photo checked",
+    );
   const checked = await must(
     maya.functions.invoke("verify-proof", { body: { request_id: id } }),
   );
@@ -282,9 +312,10 @@ await must(
     c,
     proposal_id: proposal,
     title: "Synthetic proposal",
-    category: "Garden",
-    description: "Test",
-    rationale: "Test",
+    // The simple form sends one text.
+    category: "",
+    description: "",
+    rationale: "",
     submit: true,
   }),
 );
@@ -307,3 +338,116 @@ assert.ok(
   String(kinds),
 );
 step("proposal, frozen weights, votes and notices: " + [...new Set(kinds)]);
+
+// 6. The Founder records an action for a member
+const credit = (session, points, extra = {}) =>
+  session.rpc("credit_action", {
+    c,
+    p: person.omer,
+    a: action,
+    v: 1,
+    inputs: { x1: points / 2000, q1: true },
+    description: "Told me about the walk",
+    request_id: randomUUID(),
+    asked: true,
+    with_photo: false,
+    expected_points: points,
+    ...extra,
+  });
+const oneStep = await signIn("founder1", process.env.FOUNDER_PASSWORD);
+for (const [session, extra] of [
+  [guest],
+  [maya],
+  [oneStep],
+  [founder, { asked: false }],
+  [founder, { p: await must(founder.rpc("me")) }],
+  [founder, { expected_points: 5999 }],
+  [founder, { with_photo: true }],
+])
+  assert.ok((await credit(session, 6000, extra)).error, "credit refused");
+const again = { request_id: randomUUID() };
+await Promise.all(
+  [1, 2, 3].map(async () => must(credit(founder, 6000, again))),
+);
+assert.match((await credit(founder, 6000)).error.message, /similar report/);
+const shown = randomUUID();
+await must(
+  founder.storage
+    .from("jawl-proof")
+    .upload(`${c}/${shown}.jpg`, photo(), { contentType: "image/jpeg" }),
+);
+await must(
+  founder.functions.invoke("verify-proof", { body: { request_id: shown } }),
+);
+await must(credit(founder, 2000, { request_id: shown, with_photo: true }));
+assert.match(await balance(member), /9000(\.0+)?\b/);
+const recorded = await must(
+  member.from("reports").select("id,proof,recorded_by,status"),
+);
+assert.equal(recorded.length, 2);
+assert.ok(recorded.every((r) => r.recorded_by && r.status === "approved"));
+assert.equal(recorded.find((r) => r.id !== shown).proof, null);
+const path = `${c}/${shown}.jpg`;
+assert.ok(!(await member.storage.from("jawl-proof").download(path)).error);
+await refused(maya.storage.from("jawl-proof").download(path), "private");
+const { photo_key: seen } = await must(
+  founder.from("reports").select("photo_key").eq("id", shown).single(),
+);
+const inSpiral = async (session) =>
+  (await must(session.rpc("spiral", { c }))).photos.find((x) => x.key === seen);
+const file = (session) =>
+  session.functions.invoke("photo", { body: { key: seen } });
+assert.equal((await inSpiral(maya)).name, null);
+assert.ok(!(await file(maya)).error && (await file(guest)).error);
+assert.equal(await inSpiral(guest), undefined);
+assert.ok((await maya.rpc("name_photo", { report_id: shown })).error);
+await must(member.rpc("name_photo", { report_id: shown }));
+assert.equal((await inSpiral(maya)).name, names[1]);
+const told = await must(
+  member.from("notifications").select("kind").eq("kind", "credited"),
+);
+assert.equal(told.length, 2);
+step("Founder credit: refusals, one payment for three requests, notice");
+
+// 7. A report without a quantity
+const quick = randomUUID();
+await must(
+  maya.storage
+    .from("jawl-proof")
+    .upload(`${c}/${quick}.jpg`, photo(), { contentType: "image/jpeg" }),
+);
+await must(
+  maya.functions.invoke("verify-proof", { body: { request_id: quick } }),
+);
+await must(
+  maya.rpc("submit_report", {
+    c,
+    a: action,
+    v: 1,
+    inputs: null,
+    description: "",
+    request_id: quick,
+    share_members: true,
+    share_guests: false,
+  }),
+);
+const row = () =>
+  must(maya.from("reports").select("*").eq("id", quick).single());
+assert.equal((await row()).estimate, null);
+assert.ok((await decide(quick, null, false)).error, "no estimate, no approval");
+const evaluation = { report_id: quick, inputs: { x1: 1, q1: true } };
+assert.ok((await maya.rpc("evaluate_report", evaluation)).error);
+assert.ok((await oneStep.rpc("evaluate_report", evaluation)).error);
+await must(
+  founder.rpc("evaluate_report", {
+    ...evaluation,
+    inputs: { x1: 2, q1: true },
+  }),
+);
+// The Founder corrects the quantity before deciding.
+await must(founder.rpc("evaluate_report", evaluation));
+await must(decide(quick, 2000, true));
+assert.equal(Number((await row()).points), 2000);
+step(
+  "report without a quantity: unestimated, evaluated, corrected, approved once",
+);

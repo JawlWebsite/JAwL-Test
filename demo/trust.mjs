@@ -40,6 +40,18 @@ export function trustApi({ path, person, body, state, save, json }) {
   return json(body.expected + 1);
 }
 
+/** The same measurements on the same action version within 24 hours. */
+export const similarReport = (row, others) =>
+  others.some(
+    (r) =>
+      r.estimate &&
+      r.version === row.version &&
+      Date.parse(row.submitted_at) - Date.parse(r.submitted_at) < day &&
+      Object.entries(row.inputs).every(
+        ([key, value]) => typeof value !== "number" || r.inputs[key] === value,
+      ),
+  );
+
 /** Approves a new report when the member may, and otherwise leaves it as it is. */
 export function decideTrusted(state, row, others) {
   const may = (key) => trusted(state, row.contributor, key);
@@ -51,15 +63,7 @@ export function decideTrusted(state, row, others) {
       r.action_id === row.action_id &&
       r.status !== "rejected",
   );
-  const similar = mine.some(
-    (r) =>
-      r.version === row.version &&
-      Date.parse(row.submitted_at) - Date.parse(r.submitted_at) < day &&
-      Object.entries(row.inputs).every(
-        ([key, value]) => typeof value !== "number" || r.inputs[key] === value,
-      ),
-  );
-  if (!may("approve") || !(dailyCap || weeklyCap) || !(points > 0) || similar)
+  if (!may("approve") || !(dailyCap || weeklyCap) || !(points > 0) || !(Number(row.estimate.joules) > 0) || similarReport(row, mine))
     return false;
   try {
     checkRewardWindows(

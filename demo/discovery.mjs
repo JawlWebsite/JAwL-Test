@@ -142,7 +142,7 @@ function quote(row, policy, body, person) {
   return String(
     row.contributor === person.id
       ? 0
-      : Math.min(
+      : row.currency_rates.fixed ?? Math.min(
           policy.cap,
           (policy.rounding === "down" ? Math.floor(value) : Math.round(value)) /
             1000,
@@ -287,6 +287,11 @@ export function discoveryApi({
       if (filter === "is.null") result = result.filter((item) => !item[key]);
       if (filter === "not.is.null") result = result.filter((item) => item[key]);
     }
+    const outcome = query.get("discovery_energy.outcome");
+    if (outcome)
+      result = result.filter(
+        (item) => outcome === "eq." + item.discovery_energy?.outcome,
+      );
     if (query.get("order")?.startsWith("submitted_at.asc")) result.reverse();
     return json(page(result, query));
   }

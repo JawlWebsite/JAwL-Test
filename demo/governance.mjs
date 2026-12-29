@@ -176,7 +176,7 @@ export function governanceApi({
     })) {
       if (
         typeof body[name] !== "string" ||
-        !body[name].trim() ||
+        (name === "title" && !body[name].trim()) ||
         body[name].length > max
       )
         return reject("Complete the proposal fields");

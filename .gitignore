@@ -17,3 +17,7 @@ backups/
 
 # Encrypted backups stay outside the repository
 *.jawlbackup
+
+# Usernames and first passwords stay on the Founder's computer
+*.passwords.txt
+people*.txt

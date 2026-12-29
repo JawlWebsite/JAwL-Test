@@ -577,7 +577,6 @@ test("founder builds two input formula and publishes after preview", async ({
   await expect(editor.getByRole("status")).toContainText("2,000 J");
   await publish.click();
   await page.getByRole("button", { name: "Report", exact: true }).click();
-  if (!await page.locator(".catalog-estimate").evaluate(element => element.open)) await page.getByText("Energy savings estimate").click();
   expect(rows[0].definition.formula).toEqual(["*", "x1", "x2"]);
   expect(rows[0].sample).toEqual({ x1: 2, x2: 1000 });
 });
@@ -605,14 +604,16 @@ test("wallet retains transfer key across a lost receipt", async ({ page }) => {
       },
     }),
   );
-  await page.route("**/rpc/find_recipient", (r) =>
-    r.fulfill({
+  const searches: string[] = [];
+  await page.route("**/rpc/find_recipient", (r) => {
+    searches.push(r.request().postDataJSON().username_query);
+    return r.fulfill({
       json: [
         { username: "dana", display_name: "Dana", profile_id: "member" },
         { username: "maya", display_name: "Maya", profile_id: "other" },
       ],
-    }),
-  );
+    });
+  });
   await page.route("**/rpc/transfer", (r) => {
     attempts.push(r.request().postDataJSON().request_id);
     return attempts.length === 1
@@ -621,16 +622,21 @@ test("wallet retains transfer key across a lost receipt", async ({ page }) => {
   });
   await page.getByRole("button", { name: "Wallet", exact: true }).click();
   await page.getByText("Refresh balance").click();
-  await page.getByLabel("Recipient username or name").fill("dan");
-  await page.getByText("Find recipient").click();
+  await page.getByLabel("To", { exact: true }).fill("da");
+  await page.waitForTimeout(700);
+  expect(searches).toEqual([]);
+  await page.getByLabel("To", { exact: true }).pressSequentially("na");
   await expect(page.getByRole("group", { name: "Matching recipients" }).getByRole("button")).toHaveCount(2);
-  await expect(page.getByLabel("Amount", { exact: true })).toHaveCount(0);
+  // Typing on while a search waits asks the server once.
+  expect(searches).toEqual(["dana"]);
+  await expect(page.getByLabel("Amount to transfer", { exact: true })).toHaveCount(0);
   await page.getByRole("group", { name: "Matching recipients" }).getByRole("button", { name: /Dana/ }).click();
   await expect(page.getByText(/Selected recipient.*Dana/)).toBeVisible();
-  await page.getByLabel("Amount", { exact: true }).fill("1.001");
-  await page.getByText("Confirm transfer").click();
+  await page.getByLabel("Amount to transfer", { exact: true }).fill("1.001");
+  const send = page.getByRole("button", { name: "Transfer", exact: true });
+  await send.click();
   await expect(page.getByText(/Outcome unknown/)).toBeVisible();
-  await page.getByText("Confirm transfer").click();
+  await send.click();
   await expect(page.getByText("Receipt #21")).toBeVisible();
   expect(attempts).toHaveLength(2);
   expect(attempts[0]).toBe(attempts[1]);
@@ -703,6 +709,7 @@ test("founder previews and publishes bilingual tabs and gallery, then restores W
     "sky",
   );
   await expect(page.locator(".spiral .gallery")).toHaveCSS("gap", "16px");
+  await page.locator(".spiral-tools > summary").click();
   await page
     .locator(".spiral")
     .getByRole("button", { name: "Energy Spiral" })
@@ -712,6 +719,7 @@ test("founder previews and publishes bilingual tabs and gallery, then restores W
     "140px",
   );
   await nav.getByRole("button", { name: "Account" }).click();
+  await page.locator(".account-settings > summary").click();
   await expect(
     page.getByRole("button", { name: /Create recovery codes/ }),
   ).toBeVisible();
@@ -773,8 +781,10 @@ test("guest gallery supports grid and anonymous photo dialog", async ({
   await gallery(page);
   await page.goto("/");
   await page.locator(".locale").click();
-  const energy = page.locator(".metrics span").last();
+  await page.locator(".spiral-tools > summary").click();
+  const energy = page.locator(".spiral-tools p").last();
   await expect(energy).toHaveText("2500 J");
+  await expect(page.locator(".metrics")).toContainText("< 0.01kWh saved");
   await page.locator(".locale").click();
   await expect(energy).toHaveText("2500 J");
   await page.locator(".locale").click();
@@ -839,11 +849,8 @@ test("submit proposal and review frozen voting figures", async ({ page }) => {
     }),
   );
   await page.getByRole("button", { name: "Votes", exact: true }).click();
-  await page.getByLabel("Title", { exact: true }).fill("Garden");
-  await page.getByLabel("Category", { exact: true }).fill("Local");
-  await page.getByLabel("Proposal description").fill("Plant trees");
-  await page.getByLabel("Rationale").fill("Shade");
-  await page.getByText("Submit proposal").click();
+  await page.getByLabel("What do I propose?").fill("Garden");
+  await page.getByRole("button", { name: "Send proposal" }).click();
   await page.getByRole("button", { name: "Publish proposal" }).click();
   await expect(page.getByText(/Voting has not opened yet/)).toBeVisible();
   await expect(page.getByText(/Your weight/)).toHaveCount(0);
@@ -1093,27 +1100,36 @@ test("founder publishes report questions and reviews private responses with a pr
       .postDataJSON();
     expect(uploaded).toBeTruthy();
     expect([share_members, share_guests]).toEqual([false, false]);
-    expect(inputs).toEqual({
-      _photoActivity: true,
-      x1: 1,
-      q1: "Private answer",
-      q2: true,
-      q3: "1",
-    });
+    expect(inputs).toBeNull();
     reports.push({
       id: request_id,
       proof: "fixture.jpg",
       share_members,
       share_guests,
       status: "pending",
-      inputs,
-      estimate: quote,
+      inputs: {},
+      estimate: null,
       version: 1,
       profiles: { display_name: "Tester" },
       action_versions: catalog[0],
       submitted_at: new Date().toISOString(),
     });
     return r.fulfill({ json: request_id });
+  });
+  await page.route("**/rpc/evaluate_report", (r) => {
+    const { inputs } = r.request().postDataJSON();
+    expect(inputs).toEqual({
+      x1: 1,
+      q1: "Private answer",
+      q2: true,
+      q3: "1",
+    });
+    Object.assign(reports[0], {
+      inputs: { ...inputs, _photoActivity: true },
+      estimate: quote,
+      evaluated_by: "owner",
+    });
+    return r.fulfill({ json: quote });
   });
   const editor = page.locator(".designer");
   await editor.locator(":scope > summary").click();
@@ -1168,50 +1184,27 @@ test("founder publishes report questions and reviews private responses with a pr
       .fill(["פרט", "אישור", "מיקום", "בית", "משרד"][i]);
   }
   await builder.getByLabel("Must be checked").check();
+  // An answer only the member can give, so the report is sent without a quantity.
+  await builder.getByLabel("Required", { exact: true }).first().check();
+  await editor.getByLabel("Detail").last().fill("Example");
   await editor.getByLabel("Confirmed").check();
   await editor.getByRole("button", { name: "Calculate estimate" }).click();
   await editor.getByRole("button", { name: "Publish", exact: true }).click();
   await page.getByRole("button", { name: "Report", exact: true }).click();
-  const calculator = page.locator("details").filter({
-    has: page.locator("summary", { hasText: "Energy savings estimate" }),
-  });
-  if (!await calculator.evaluate(element => element.open)) await calculator.locator("summary").click();
-  const choices = calculator
+  const form = page.locator(".quick-report");
+  const choices = form
     .getByRole("combobox", { name: "Action", exact: true })
     .locator("option");
   await expect(choices.nth(1)).toHaveText("Walking");
-  await calculator
-    .getByRole("combobox", { name: "Category", exact: true })
-    .selectOption({ label: "Household" });
-  await expect(choices).toHaveCount(2);
-  await calculator
+  await form
     .getByRole("combobox", { name: "Action", exact: true })
-    .selectOption({ index: 1 });
-  await expect(calculator.locator(".guidance")).toContainText(
-    "Show the drying rack",
-  );
-  await expect(calculator.getByLabel("Cycles avoided", { exact: true })).toHaveValue(
-    "2",
-  );
-  await calculator.locator(".entry-unit > summary").click();
-  await calculator
-    .getByLabel("Entry unit · Cycles avoided")
-    .selectOption({ label: "Pair" });
-  await expect(calculator.getByLabel("Cycles avoided · Pair")).toHaveValue("1");
-  await calculator.getByLabel("Cycles avoided · Pair").fill("0.5");
-  await expect(calculator.getByText("1 count", { exact: true })).toBeVisible();
-  await expect(calculator.locator(".sources")).toContainText(
-    "Lab protocol 2025",
-  );
-  await expect(calculator.locator(".sources")).toContainText("5,040,000 J/cycle");
-  await calculator.getByLabel("Detail").fill("Private answer");
-  await expect(
-    calculator.getByRole("button", { name: "Calculate estimate" }),
-  ).toBeDisabled();
-  await calculator.getByLabel("Confirmed").check();
-  await calculator.getByLabel("Location").selectOption({ label: "Office" });
-  await calculator.getByRole("button", { name: "Calculate estimate" }).click();
-  await calculator.getByLabel("Required proof photo").setInputFiles({
+    .selectOption({ index: 2 });
+  // No guidance, quantity, question or estimate is asked of the member.
+  await expect(form).not.toContainText("Show the drying rack");
+  await expect(form.locator("select, textarea, input")).toHaveCount(5);
+  const send = form.getByRole("button", { name: "Submit for review" });
+  await expect(send).toBeDisabled();
+  await form.locator("input[type=file]").setInputFiles({
     name: "proof.png",
     mimeType: "image/png",
     buffer: Buffer.from(
@@ -1221,23 +1214,15 @@ test("founder publishes report questions and reviews private responses with a pr
       "base64",
     ),
   });
-  const required = calculator.getByLabel("The action or result is visible");
-  const send = calculator.getByRole("button", { name: "Submit for review" });
-  await expect(send).toBeDisabled();
-  await required.check();
   await expect(send).toBeEnabled();
-  await calculator.getByLabel("Required proof photo").dispatchEvent("change");
-  await expect(required).not.toBeChecked();
-  await expect(send).toBeDisabled();
-  await required.check();
   // New reports preselect members. Opting out keeps the proof private below.
-  const members = calculator.getByLabel("Allow sharing with members");
+  const members = form.getByLabel("Allow sharing with community members");
   await expect(members).toBeChecked();
-  await expect(calculator.getByLabel("Also allow guest viewing")).not.toBeChecked();
+  await expect(form.getByLabel("Allow sharing with guests")).not.toBeChecked();
   await members.uncheck();
-  await calculator.getByRole("button", { name: "Submit for review" }).click();
+  await send.click();
   await expect(
-    calculator.getByText("Submitted for review", { exact: true }),
+    form.getByText("Submitted for review", { exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Founder workspace" }).click();
   await section(page, "review");
@@ -1248,11 +1233,34 @@ test("founder publishes report questions and reviews private responses with a pr
   await expect(queue.locator(".guidance")).toContainText(
     "Show the drying rack",
   );
+  // The Founder enters what the member was not asked, before any approval.
+  await expect(queue).toContainText("Not yet estimated");
+  const evaluate = queue.locator(".evaluate");
+  const estimate = evaluate.getByRole("button", { name: "Calculate estimate" });
+  await expect(
+    queue.getByRole("button", { name: "Approved", exact: true }),
+  ).toBeDisabled();
+  await evaluate.locator(".entry-unit > summary").click();
+  await evaluate
+    .getByLabel("Entry unit · Cycles avoided")
+    .selectOption({ label: "Pair" });
+  await evaluate.getByLabel("Cycles avoided · Pair").fill("0.5");
+  await evaluate.getByLabel("Detail").fill("Private answer");
+  await expect(estimate).toBeDisabled();
+  await evaluate.getByLabel("Confirmed").check();
+  await evaluate.getByLabel("Location").selectOption({ label: "Office" });
+  await estimate.click();
   await expect(queue.locator(".proofChecks")).toContainText(
     "The action or result is visible",
   );
   await expect(queue).toContainText("1 Pair = 2 count");
-  await queue.getByText("Energy formula in joules").click();
+  // A written answer stays in sight. A confirmed statement waits under the details.
+  const answers = queue.locator(".card > .questions");
+  await expect(answers).toContainText("Private answer");
+  await expect(answers).not.toContainText("Confirmed");
+  await expect(queue.locator(".proofChecks")).not.toBeVisible();
+  await queue.locator(".report-details > summary").click();
+  await expect(queue.locator(".proofChecks")).toBeVisible();
   await expect(queue.locator(".formulaSummary")).toContainText(
     "Cycles avoided [count] × Dryer saving [J/cycle]",
   );
@@ -1260,7 +1268,7 @@ test("founder publishes report questions and reviews private responses with a pr
   await expect(queue.getByText(/Reward rounding/)).toContainText(
     "Nearest 0.001 jAwL",
   );
-  await expect(queue.locator(".questions")).toContainText("Private answer");
+  await expect(queue.locator(".report-details .questions")).toContainText("Confirmed · Checked");
   await expect(queue.locator(".rewardLimits")).toContainText(
     "Weekly jAwL limit · 12,000",
   );
@@ -1303,7 +1311,7 @@ test("founder publishes report questions and reviews private responses with a pr
   await queue.getByRole("button", { name: "Approved", exact: true }).click();
   await expect(queue.getByText(/Possible repeat claims/)).toBeVisible();
   await expect(queue.getByText(/Daily limit exceeded/)).toBeVisible();
-  await expect(queue.locator(".questions")).toContainText("Location · Office");
+  await expect(queue.locator(".report-details .questions")).toContainText("Location · Office");
 });
 
 test("consent follows reading order and unavailable login methods stay hidden", async ({
@@ -1508,6 +1516,7 @@ test("recovery codes clear on hide and late results cannot reappear after naviga
   });
   const account = page.getByRole("button", { name: "Account", exact: true });
   await account.click();
+  await page.locator(".account-settings > summary").click();
   const create = page.getByRole("button", { name: /Create recovery codes/ });
   await create.click();
   const secret = page.getByText("synthetic-recovery-fixture");
@@ -1522,6 +1531,7 @@ test("recovery codes clear on hide and late results cannot reappear after naviga
   resolve();
   await done;
   await account.click();
+  await page.locator(".account-settings > summary").click();
   await expect(secret).toHaveCount(0);
   await create.click();
   await expect(secret).toBeVisible();
@@ -1540,6 +1550,7 @@ test("refused recovery code rotation explains the limit and shows no codes", asy
     }),
   );
   await page.getByRole("button", { name: "Account", exact: true }).click();
+  await page.locator(".account-settings > summary").click();
   await page.getByRole("button", { name: /Create recovery codes/ }).click();
   await expect(
     page.getByText(/Too many code changes in the last hour/),
@@ -2192,7 +2203,7 @@ test("Founder combines estimates, revises the calculation and confirms exact cre
   const review = page.locator(".energyReview");
   await review.locator(":scope > summary").click();
   await review.getByText("Discovery reward policy · v0").click();
-  await review.getByLabel("jAwL cap per action").fill("5");
+  await review.getByLabel("jAwL cap per report").fill("5");
   await review.getByLabel("Daily jAwL limit").fill("10");
   await review.getByLabel("Weekly jAwL limit").fill("30");
   await review.getByText("Publish reward policy").click();
@@ -2463,7 +2474,7 @@ test("Catalog policies preview and save independently before explicit action bin
     .getByRole("combobox", { name: "New action from template" })
     .selectOption("quantityCoeff");
   await policy.locator("summary").click();
-  await policy.getByLabel("jAwL cap per action").fill("2");
+  await policy.getByLabel("jAwL cap per report").fill("2");
   await policy.getByLabel("Daily jAwL limit").fill("3");
   await policy.getByLabel("Weekly jAwL limit").fill("1");
   await policy.getByLabel("Reward rounding").selectOption("down");
@@ -2504,24 +2515,40 @@ test("Currency Policy previews, confirms and reloads global versions in both lan
   page,
 }) => {
   await founder(page, "energy");
-  const rows = [{ version: 1, rate: 1000, created_at: "2026-12-19T00:00:00Z" }];
+  const rows: any[] = [
+    {
+      version: 1,
+      rate: 1000,
+      fixed: null,
+      per_day: null,
+      created_at: "2026-12-19T00:00:00Z",
+    },
+  ];
+  const sent = [
+    { expected: 1, new_rate: "1000000", new_fixed: null, new_per_day: null },
+    { expected: 2, new_rate: "1000000", new_fixed: "1", new_per_day: 5 },
+  ];
   await page.route("**/rest/v1/currency_rates?*", (r) =>
     r.fulfill({ json: rows }),
   );
-  await page.route("**/rpc/publish_currency", (r) => {
-    expect(r.request().postDataJSON()).toMatchObject({
-      expected: 1,
-      new_rate: "1000000",
-      confirmed: true,
+  await page.route("**/rpc/set_reward_rule", (r) => {
+    const body = r.request().postDataJSON();
+    const version = body.expected + 1;
+    expect(body).toMatchObject({ ...sent[body.expected - 1], confirmed: true });
+    rows.unshift({
+      ...rows[0],
+      version,
+      rate: 1000000,
+      fixed: body.new_fixed && Number(body.new_fixed),
+      per_day: body.new_per_day,
     });
-    rows.unshift({ ...rows[0], version: 2, rate: 1000000 });
-    return r.fulfill({ json: 2 });
+    return r.fulfill({ json: version });
   });
   const box = page.locator(".currencyPolicy");
   await box.getByText("Currency Policy", { exact: true }).click();
-  await expect(box.getByText(/Current rate/)).toContainText("1,000 J");
+  await expect(box.getByText(/Current rule/)).toContainText("1,000 J");
   const field = box.getByLabel("Joules per jAwL"),
-    save = box.getByText("Publish new rate");
+    save = box.getByRole("button", { name: "Publish", exact: true });
   for (const value of ["0", "-1", "0.0001", "1000000000001", "1000"]) {
     await field.fill(value);
     await expect(save).toBeDisabled();
@@ -2534,8 +2561,21 @@ test("Currency Policy previews, confirms and reloads global versions in both lan
   expect(rows).toHaveLength(1);
   page.once("dialog", (d) => d.accept());
   await save.click();
-  await expect(box.getByText(/Current rate/)).toContainText(
+  await expect(box.getByText(/Current rule/)).toContainText(
     "v2 · 1 jAwL = 1,000,000 J",
+  );
+  await box.getByLabel("Reward method").selectOption("fixed");
+  await expect(box.getByLabel("jAwL for each report")).toHaveValue("1");
+  const most = box.getByLabel(/Most reports per member per day/);
+  for (const value of ["0", "1001", "1.5"]) {
+    await most.fill(value);
+    await expect(save).toBeDisabled();
+  }
+  await most.fill("5");
+  page.once("dialog", (d) => d.accept());
+  await save.click();
+  await expect(box.getByText(/Current rule/)).toContainText(
+    "v3 · Fixed per approved report · 1 jAwL · Most reports per member per day · 5",
   );
   await page.locator(".locale").click();
   await expect(box.locator("summary").first()).toHaveText("מדיניות המטבע");
@@ -2682,6 +2722,7 @@ test("a notice links to a record only on an exact match and skips hidden tabs", 
   );
   await page.evaluate(() => window.dispatchEvent(new Event("reports-change")));
   await page.reload();
+  await page.locator("button[data-tab=account]").click();
   await page.locator(".notices > summary").click();
   const rows = page.locator(".notice");
   await expect(rows).toHaveCount(4);
@@ -3058,4 +3099,147 @@ test("an unusable photo is explained as soon as it is chosen", async ({
   });
   await expect(form.getByRole("alert")).toHaveCount(0);
   await expect(send).toBeEnabled();
+});
+
+test("a member changes the password and other devices are signed out", async ({
+  page,
+}) => {
+  await founder(page);
+  await page.addInitScript(() => {
+    const key = "sb-127-auth-token";
+    const saved = JSON.parse(localStorage.getItem(key)!);
+    saved.user.email = "dana@users.jawl.invalid";
+    saved.user.app_metadata = { provider: "email" };
+    localStorage.setItem(key, JSON.stringify(saved));
+  });
+  const calls: string[] = [];
+  let right = false;
+  await page.route("**/auth/v1/token?grant_type=password", (r) => {
+    const body = r.request().postDataJSON();
+    calls.push("check " + body.password);
+    expect(body.gotrue_meta_security.captcha_token).toBe("good");
+    return right
+      ? r.fulfill({
+          json: {
+            access_token: "e30.eyJhYWwiOiJhYWwxIn0.e30",
+            refresh_token: "probe",
+            token_type: "bearer",
+            expires_in: 3600,
+            user: { id: "owner" },
+          },
+        })
+      : r.fulfill({
+          status: 400,
+          json: { error_code: "invalid_credentials", msg: "Invalid" },
+        });
+  });
+  await page.route("**/auth/v1/user", (r) => {
+    if (r.request().method() === "PUT")
+      calls.push("change " + r.request().postDataJSON().password);
+    return r.fulfill({
+      json: {
+        id: "owner",
+        email: "dana@users.jawl.invalid",
+        app_metadata: { provider: "email" },
+        factors: [],
+      },
+    });
+  });
+  await page.route("**/auth/v1/logout**", (r) => {
+    calls.push(new URL(r.request().url()).searchParams.get("scope")!);
+    return r.fulfill({ status: 204 });
+  });
+  await page.route("https://challenges.cloudflare.com/**", (r) =>
+    r.fulfill({
+      contentType: "text/javascript",
+      body: "window.turnstile={render:(_,o)=>{setTimeout(()=>o.callback('good'));return 'w'},remove(){}}",
+    }),
+  );
+  await page.reload();
+  await page.locator('button[data-tab="account"]').click();
+  await page.locator(".account-settings > summary").click();
+  await page.getByRole("button", { name: "Change password" }).click();
+  const save = page.getByRole("button", { name: "Save new password" });
+  const now = page.getByLabel("Current password");
+  const next = page.getByLabel("New password (10+ characters)");
+  const again = page.getByLabel("Confirm password");
+  await now.fill("old-example-password");
+  await next.fill("new-example-password");
+  await again.fill("new-example-passwrod");
+  await save.click();
+  await expect(page.getByText("Passwords do not match")).toBeVisible();
+  expect(calls).toEqual([]);
+  await again.fill("new-example-password");
+  await save.click();
+  await expect(page.getByText("The current password is wrong")).toBeVisible();
+  // A wrong password never reaches the change itself.
+  expect(calls).toEqual(["check old-example-password"]);
+  right = true;
+  await save.click();
+  await expect(page.getByText("Password changed. Other devices")).toBeVisible();
+  expect(calls.slice(1)).toEqual([
+    "check old-example-password",
+    "local",
+    "change new-example-password",
+    "others",
+  ]);
+  await expect(now).toHaveCount(0);
+  expect(
+    await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+  ).toBeTruthy();
+});
+
+test("an account opened in advance needs a new password before joining", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "sb-127-auth-token",
+      JSON.stringify({
+        access_token: "fixture",
+        refresh_token: "fixture",
+        expires_at: Math.floor(Date.now() / 1000) + 3600,
+        user: {
+          id: "fixture",
+          email: "guest_1@users.jawl.invalid",
+          user_metadata: { first_password: true },
+        },
+      }),
+    ),
+  );
+  const calls: any[] = [];
+  await page.route("**/rest/v1/**", (r) => {
+    const name = new URL(r.request().url()).pathname.split("/").pop();
+    if (name === "read_config") return r.fulfill({ json: { version: 3 } });
+    if (name === "complete_registration") {
+      calls.push(r.request().postDataJSON());
+      return r.fulfill({ json: "pending" });
+    }
+    return r.fulfill({ json: name === "me" ? null : [] });
+  });
+  await page.route("**/rest/v1/memberships**", (r) =>
+    r.fulfill({ json: null }),
+  );
+  await page.route("**/auth/v1/user", (r) => {
+    calls.push(r.request().postDataJSON());
+    return r.fulfill({
+      json: { id: "fixture", email: "guest_1@users.jawl.invalid" },
+    });
+  });
+  await page.goto("/");
+  await page.getByText("English").click();
+  await expect(page.getByText("opened for you with a first")).toBeVisible();
+  const finish = page.getByRole("button", { name: "Finish registration" });
+  await page.getByLabel("Display name").fill("Synthetic guest");
+  await page.getByRole("checkbox", { name: /I accept/ }).check();
+  await expect(finish).toBeDisabled();
+  await page.getByLabel("Password (10+ characters)").fill("my-own-password");
+  await page.getByLabel("Confirm password").fill("my-own-password");
+  await finish.click();
+  await expect.poll(() => calls.length).toBe(2);
+  expect(calls[0]).toMatchObject({
+    password: "my-own-password",
+    data: { first_password: null },
+  });
+  expect(calls[1]).toMatchObject({ uname: "guest_1", accepted: true });
 });

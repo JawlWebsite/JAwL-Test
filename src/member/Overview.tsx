@@ -4,6 +4,8 @@ import type { Copy, Language, ModuleId, Screen } from "../core/types";
 import { openRecord } from "../core/records";
 import { Thumb } from "../core/photo";
 import { SAVED_NAME } from "../core/name";
+import { kwh } from "../core/number";
+import { total } from "../core/total";
 
 type Entry = {
   id: string;
@@ -18,22 +20,20 @@ type Entry = {
 export function Overview({
   t,
   name,
-  unread,
-  requests,
   go,
   can,
   children,
 }: Screen & {
   name?: { username: string; display_name: string };
-  unread?: number;
-  requests?: number;
   go: (tab: ModuleId) => void;
   can: (tab: ModuleId) => boolean;
   children: ReactNode;
 }) {
   const lang = t("languageCode") as Language;
   const [balance, hold] = useState<string>();
+  const [energy, save] = useState<string>();
   const [waiting, count] = useState<number>();
+  const [actions, sum] = useState<number>();
   const [recent, show] = useState<Entry[]>([]);
   const [failed, fail] = useState(false);
   useEffect(() => {
@@ -48,38 +48,53 @@ export function Overview({
             .select(columns)
             .eq("community_id", C)
             .eq("contributor", me);
-        const [wallet, pending, undecided, reports, discoveries] =
-          await Promise.all([
-            must(sb.rpc("my_wallet", { c: C, before_id: null })),
-            must(own("reports", "id").eq("status", "pending").limit(100)),
-            must(
-              own("discoveries", "id,discovery_energy()")
-                .is("discovery_energy", null)
-                .limit(100),
-            ),
-            must(
-              own(
-                "reports",
-                "id,proof,status,submitted_at,share_members,photo_approved,action_versions(definition)",
-              )
-                .order("submitted_at", { ascending: false })
-                .limit(6),
-            ),
-            must(
-              own(
-                "discoveries",
-                "id,proof,description,submitted_at,discovery_energy(outcome),discovery_publications(approved),discovery_withdrawals(withdrawn_at)",
-              )
-                .order("submitted_at", { ascending: false })
-                .limit(6),
-            ),
-          ]);
+        const [
+          wallet,
+          pending,
+          undecided,
+          approved,
+          saved,
+          reports,
+          discoveries,
+        ] = await Promise.all([
+          must(sb.rpc("my_wallet", { c: C, before_id: null })),
+          must(own("reports", "id").eq("status", "pending").limit(100)),
+          must(
+            own("discoveries", "id,discovery_energy()")
+              .is("discovery_energy", null)
+              .limit(100),
+          ),
+          must(own("reports", "id").eq("status", "approved").limit(1000)),
+          must(
+            own("discoveries", "id,discovery_energy!inner(outcome)")
+              .eq("discovery_energy.outcome", "approved")
+              .limit(1000),
+          ),
+          must(
+            own(
+              "reports",
+              "id,proof,status,submitted_at,share_members,photo_approved,action_versions(definition)",
+            )
+              .order("submitted_at", { ascending: false })
+              .limit(6),
+          ),
+          must(
+            own(
+              "discoveries",
+              "id,proof,description,submitted_at,discovery_energy(outcome),discovery_publications(approved),discovery_withdrawals(withdrawn_at)",
+            )
+              .order("submitted_at", { ascending: false })
+              .limit(6),
+          ),
+        ]);
         if (current !== revision) return;
         hold(
           wallet?.assets?.find(
             (asset: { symbol: string }) => asset.symbol === SAVED_NAME,
           )?.balance,
         );
+        save(total(Object.values(wallet?.savings ?? {}) as string[]));
+        sum((approved?.length ?? 0) + (saved?.length ?? 0));
         count((pending?.length ?? 0) + (undecided?.length ?? 0));
         const entries: Entry[] = [
           ...((reports ?? []) as any[]).map((r) => ({
@@ -143,12 +158,20 @@ export function Overview({
   const figures: [string, ReactNode, (() => void) | undefined][] = [
     [
       "balance",
-      balance === undefined ? undefined : <bdi>{balance} {t("pointsName")}</bdi>,
+      balance === undefined ? undefined : (
+        <bdi>
+          {balance} {t("pointsName")}
+        </bdi>
+      ),
       can("wallet") ? () => go("wallet") : undefined,
     ],
-    ["unread", unread, () => openRecord(".notices")],
-    ["openRequests", requests, () => openRecord(".safety")],
-    ["pendingMine", waiting, () => openRecord(".personal-photos .my-reports")],
+    [
+      "kwhSaved",
+      energy === undefined ? undefined : <bdi dir="ltr">{kwh(energy)}</bdi>,
+      can("wallet") ? () => go("wallet") : undefined,
+    ],
+    ["myActions", actions, () => openRecord(".personal-photos .my-reports")],
+    ["myWaiting", waiting, () => openRecord(".personal-photos .my-reports")],
   ];
   return (
     <section className="personal-photos overview" aria-label={t("overview")}>

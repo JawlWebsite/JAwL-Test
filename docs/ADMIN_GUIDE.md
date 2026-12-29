@@ -65,6 +65,12 @@ Open Review queue with founder MFA. Use **Older reports** and **Newer reports** 
 
 On the card of an active member under **Members**, **Trust permissions** lets the site decide for you: approve catalog reports, add their points, and publish photos the member chose to share. Tick any of the three and press Save permissions. They apply to new reports only, and clearing them applies to the next one. Automatic approval needs an action with a daily or weekly limit. A similar report within 24 hours, a reached limit and a report without points still wait for you. Points or a photo that you did not permit stay in the review queue, where declining needs a note. Open discoveries always wait for your energy decision. Suspending a member ends their permissions.
 
+Under **Members**, **Credit a member for an action** records an action the member told you about or that you saw. Choose the action and quantity, calculate, choose the member, write what you saw or were told and confirm that you asked what they would have done otherwise. A photo is optional. Members see it in the Spiral at once without a name, guests do not. The name appears after the member agrees in their history, and the member may remove the photo. The member is told and sees that you reported for them. The calculation and limits are those of an ordinary report. An identical report of the member within 24 hours blocks the credit. A person can be credited only after entering for the first time and accepting the rules. Correct a mistake under **Reward corrections**.
+
+The report form asks for an action, a photo and sharing, with optional notes. Every report counts as one of the action's unit, or as the **Report default** you set for the field in Studio. For an action in km the member enters the distance. When one cannot be counted, such as a meter reading or several quantities, the report shows **Not yet estimated** in the review queue. Enter the quantity and answers there and press Calculate estimate, then approve the exact sum as before. If you do not know the quantity, ask for clarification. Automatic approval does not apply to a report without a quantity.
+
+While a report waits for a decision you can correct its quantity: open **Update quantity** (עדכון כמות) on the report in the review queue, enter it and press the button. The saving and points are calculated again with the same formula, and only your approval pays them. The original stays in the audit log. Needs migration 0065.
+
 ## Wallet
 
 An active member can review each asset separately, see earned JAwL and pending estimates and check approved savings by accounting boundary. Estimated linear voting power is the current eligible balance. A later voting snapshot may differ.
@@ -213,10 +219,11 @@ An open discovery uses the separate discovery reward settings. No multiplier or 
 
 ## Currency Policy · מדיניות המטבע
 
-1. Sign in as Founder with MFA and open **Currency Policy**. Check the current version and joules per JAwL. The starting rate is 1,000.
-2. Enter a positive number from 0.001 through 1,000,000,000,000 with up to three decimal places. Use a decimal point and omit thousands separators. For example, enter **1000000** to convert one million physical joules into one JAwL.
-3. Check the sample before rounding and limits. Choose **Publish new rate** and confirm the change, or cancel. Refresh after an error and check the current version before retrying. The latest 20 versions appear below.
-4. New submissions in both workflows use the published rate immediately. No action edits are required. A preview can change before submission. Pending items keep their saved conversion. Approval, limits, physical measurements and earlier rewards stay intact.
+1. Sign in as Founder with MFA and open **Currency Policy** (מדיניות המטבע). Check the current rule.
+2. Choose the **Reward method** (אופן התגמול). **Fixed per approved report** (קבוע לכל דיווח שאושר) pays the same for every report, for example 1. **By the energy saved** (לפי האנרגיה שנחסכה) pays by the joules per JAwL, 1,000 at the start. Use a decimal point and omit thousands separators.
+3. If you wish, set the most reports a member may send in a day. It counts all actions together, from midnight to midnight UTC, which is 02:00 in Israel in winter and 03:00 in summer. Rejected reports and actions you recorded for a member do not count. Leave it empty for no limit.
+4. Choose **Publish** and confirm. Refresh after an error and check the current rule before retrying. The latest 20 versions appear below.
+5. The rule applies at once to new reports and open discoveries, without editing any action. Waiting reports keep the rule of the day they were sent. Balances and earlier rewards do not change, and the quantity and energy are recorded either way. The daily and weekly limits of an action are in JAwL, so with a fixed reward of 1 a daily limit of 3 means three reports of that action.
 
 ## Schedule Studio publication · תזמון פרסום
 
