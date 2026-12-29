@@ -17,7 +17,7 @@ Do not add `SUPABASE_URL`, `SUPABASE_ANON_KEY` or `SUPABASE_SERVICE_ROLE_KEY`; S
 
 ## Deployment (done 2026-12-26)
 
-photo and recover: JWT check off, because signed-out people use them. verify-proof: JWT check **on**. register was added on 2026-12-27, JWT check off. The next deployment turns it off on verify-proof too, see [New Supabase keys](SECURITY.md#new-supabase-keys).
+photo and recover: JWT check off, because signed-out people use them. verify-proof: JWT check **on**. register was added on 2026-12-27, JWT check off. Since 2026-12-29 it is off on verify-proof too, see [New Supabase keys](SECURITY.md#new-supabase-keys).
 
 ## Checks with the Data API still off
 

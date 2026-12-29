@@ -13,7 +13,7 @@ From the source, not from hosted tests. CORS allows only ALLOWED_ORIGIN and resp
 | register | off | No account exists yet | Input checks, Turnstile bound to the site hostname, then a service-role user creation and register_username, where the database applies mode, invitation and approval | 5 per hour per address |
 | recover | off | The caller cannot sign in | Turnstile, a single-use code checked in the database, then a service-role password change and session revocation | 5 per hour per address and 5 per hour per username |
 | photo | off | Guests may see consented photos | visible_photo runs with the caller's own token before and after processing. Denials are an identical 404 | 240 per minute per member or proxied address, 600 per minute shared by all other guests, then 429. 5 MiB and 4 megapixels |
-| verify-proof | on in the version deployed on 2026-12-26, off from the next one | Members only | Bearer header, proof_ticket for the owner's own upload, exact path, service-role record_proof | 12 unverified tickets per minute per member, plus the daily upload quota |
+| verify-proof | off since 2026-12-29 | Members only | Bearer header, proof_ticket for the owner's own upload, exact path, service-role record_proof | 12 unverified tickets per minute per member, plus the daily upload quota |
 
 Addresses come only from a trusted proxy that holds JAWL_PROXY_KEY. Without one, all registrations share 60 per hour and all recoveries share another 60, so one person who keeps passing Turnstile can block everyone. That is acceptable for synthetic testing only. **Set up and verify a trusted proxy before inviting real members.** The photo limit is charged after visibility passes, so the token's account ID has already been verified by the database API, and a limited guest bucket never affects signed-in members. Anyone passing Turnstile can still use up one username's recovery attempts for an hour.
 
@@ -25,11 +25,11 @@ A gathering on one Wi-Fi shares one address. With a proxy only five people an ho
 
 Supabase plans to retire the anon and service_role keys in early 2027, without an exact date. Its [guide](https://supabase.com/docs/guides/getting-started/migrating-to-new-api-keys) keeps both kinds working side by side until the old ones are disabled in the dashboard.
 
-State on 2026-12-29, read only. JAwL-Test: both kinds are active, the deployed functions read the old ones, and the test website sends the old anon key. JAwLive: the website in its repository already uses the publishable key, and the project has no functions, so nothing there needs to change for this.
+State on 2026-12-29, read only. JAwL-Test: both kinds are active, the functions deployed that day prefer the new ones, and the test website sends the old anon key. JAwLive: the website in its repository already uses the publishable key, and the project has no functions, so nothing there needs to change for this.
 
-`supabase/functions/_shared/keys.ts` prefers the publishable and secret keys and falls back to the old ones, so the functions work before and after the change. The website needs a new value in `VITE_SUPABASE_ANON_KEY`, not new code. All four functions passed `tests/acceptance.mjs` locally with each kind. Not deployed.
+`supabase/functions/_shared/keys.ts` prefers the publishable and secret keys and falls back to the old ones, so the functions work before and after the change. The website needs a new value in `VITE_SUPABASE_ANON_KEY`, not new code. All four functions passed `tests/acceptance.mjs` locally with each kind. Deployed to JAwL-Test on 2026-12-29.
 
-From the next deployment verify-proof runs with the platform's JWT check off, like the others. That check understands only the old keys and accepts a bare key without a person, so it is not what protects the function. The function asks the database, with the caller's own login, for a ticket that only the active owner of the photo receives. The acceptance run sends no login, an empty one, a publishable key, a forged token, a guest and another member, without the platform's check, and all are refused.
+Since 2026-12-29 verify-proof runs with the platform's JWT check off, like the others. That check understands only the old keys and accepts a bare key without a person, so it is not what protects the function. The function asks the database, with the caller's own login, for a ticket that only the active owner of the photo receives. The acceptance run sends no login, an empty one, a publishable key, a forged token, a guest and another member, without the platform's check, and all are refused.
 
 Order for a project, each step with the Founder's approval:
 
@@ -38,7 +38,7 @@ Order for a project, each step with the Founder's approval:
 3. Check sign-in, registration, recovery, sending a photo, and opening a photo as a member and as a guest.
 4. Check in the API logs that no request still carries the old key, then disable the old keys in Settings, API Keys. This can wait until after the event and can be undone there. Do not revoke the JWT signing keys: that is another setting and signs people out.
 
-Never do step 2 before step 1: the deployed photo function would pass the publishable key on as a login, and guests would not see photos.
+Never do step 2 before step 1: the earlier photo function would pass the publishable key on as a login, and guests would not see photos.
 
 ## Photos and minors
 

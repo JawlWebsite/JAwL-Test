@@ -4,7 +4,7 @@
 
 ## New Supabase keys · RC-J
 
-Prepared locally on 2026-12-29 at the Founder's request, **nothing deployed and no key changed**. The function code of 2026-12-28 is unchanged. `tests/acceptance.mjs` now also shows that verify-proof refuses unauthorised callers without the platform's JWT check, and passes with the old and the new keys. JAwLive already uses a publishable key. Order and reasons: docs/SECURITY.md. Next: the Founder's approval to deploy the four functions to JAwL-Test.
+**The four functions were deployed to JAwL-Test on 2026-12-29** with the Founder's approval: photo, verify-proof and register version 2, recover version 3, platform JWT check off on all, source read back equal to the repository. Not yet exercised on hosted. No key is changed and the website still sends the old anon key. The function code of 2026-12-28 is unchanged. `tests/acceptance.mjs` now also shows that verify-proof refuses unauthorised callers without the platform's JWT check, and passes with the old and the new keys. JAwLive already uses a publishable key. Order and reasons: docs/SECURITY.md. Next: a hosted check with the old key, then the Founder puts the publishable key in .env.local.
 
 ## Fixed-reward · based on c266376
 
