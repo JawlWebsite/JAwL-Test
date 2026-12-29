@@ -49,7 +49,12 @@ test("the Founder gives and ends permissions, and only new reports change", asyn
   page.on("dialog", (d) => (dialogs.push(d.message()), d.accept()));
   await page.goto(origin);
   await page.locator(".locale").click();
-  const as = (id) => page.locator("aside select").selectOption(id);
+  // Another person loads the page again, so what follows waits for the new page.
+  const as = (id) =>
+    Promise.all([
+      page.waitForEvent("load"),
+      page.locator("aside select").selectOption(id),
+    ]);
   const balance = async () => {
     await page.locator("button[data-tab=wallet]").click();
     return parseFloat(
