@@ -1,10 +1,10 @@
 # JAwL handover
 
-**Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0064 with all four Edge Functions deployed; see the current state below. The website is not deployed. PR review and live approval remain separate.
+**Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0065 with all four Edge Functions deployed; see the current state below. The website is not deployed. PR review and live approval remain separate.
 
 ## Simplify · based on 19d5af5
 
-Migration 0065, **local only, not applied to JAwL-Test**. The website of this commit needs it for short proposals and for correcting a quantity, so do not update the Founder's local copy past `bdc2ea0` before 0065 is approved and applied. Member tabs: `src/governance`, `src/community`, `src/wallet`, `src/member`, `src/spiral`; the Founder's correction is `Evaluate` in `src/energy/Reports.tsx`. Checks: the six SQL suites with tests/quick.sql extended, `npm test` 33/33, browser 54/54, demo 31/31, type check, build, PWA, tests/acceptance.mjs on local Supabase with real sign-in and authenticator, and backup and restore at 65. Viewed in Hebrew and English at 390 and 1280 px, and no overflow at 320 px. Not run: Deno checks (no Edge Function changed), Safari, Firefox, real phones. Labels that are not the Founder's own words and wait for review: אפשרויות נוספות, הצבעות קודמות, פרטי ההצעה, עדכון כמות, and the English texts. Next: the Founder reviews the before and after pictures, then decides on 0065.
+Migration 0065, **on JAwL-Test since 2026-12-29** with the Founder's approval. Another session applied it seconds before a second run, which stopped on the version key and changed nothing. evaluate_report, its grants and the proposal constraints equal a local build, and existing rows are unchanged. The second session did not run ops/postflight.sql at 65. The Founder's local copy may be updated to the branch tip. Member tabs: `src/governance`, `src/community`, `src/wallet`, `src/member`, `src/spiral`; the Founder's correction is `Evaluate` in `src/energy/Reports.tsx`. Checks: the six SQL suites with tests/quick.sql extended, `npm test` 33/33, browser 54/54, demo 31/31, type check, build, PWA, tests/acceptance.mjs on local Supabase with real sign-in and authenticator, and backup and restore at 65. Viewed in Hebrew and English at 390 and 1280 px, and no overflow at 320 px. Not run: Deno checks (no Edge Function changed), Safari, Firefox, real phones. Labels that are not the Founder's own words and wait for review: אפשרויות נוספות, הצבעות קודמות, פרטי ההצעה, עדכון כמות, and the English texts. Next: the Founder reviews the before and after pictures, then decides on 0065.
 
 ## Auto-limit · based on 19d5af5
 
@@ -100,7 +100,7 @@ Order: 0060 is applied to a project, with separate approval, before a website co
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0064 and the next free number is 0066 (0065 is claimed by Simplify). JAwL-Test is at 0064. Follow the open RC items in TASKS.md. Assisted recovery v1 and v2 are replaced by 0059. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0065 and the next free number is 0066. JAwL-Test is at 0065. Follow the open RC items in TASKS.md. Assisted recovery v1 and v2 are replaced by 0059. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
 
 ### Ownership and handover verification · 2026-12-23
 
@@ -122,7 +122,7 @@ For the second Claude:
 - Keep existing behavior, texts in both languages, RTL and accessibility. Run `npm test`, `npm run build` and `npm run test:browser`.
 - Recovery screens only after reading `supabase/functions/recover/handler.js` and `src/auth/Forms.tsx` here. The current contract is username, new password, single-use code and CAPTCHA. Assisted recovery is the 0059 flow in src/auth/Assisted.tsx: do not add other screens for it or merge its wip branches.
 
-State: JAwL-Test is at 0064, and all four Edge Functions are deployed. main is unchanged at `f41ac94`. The controlled test passed on 2026-12-27, see below. Waiting on the Founder: a look at the Community tab, header and password switch from the local site.
+State: JAwL-Test is at 0065, and all four Edge Functions are deployed. main is unchanged at `f41ac94`. The controlled test passed on 2026-12-27, see below. Waiting on the Founder: a look at the Community tab, header and password switch from the local site.
 
 ### Recovery help checkpoint · 2026-12-27
 
