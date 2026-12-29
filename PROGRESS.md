@@ -1,6 +1,6 @@
 # JAwL handover
 
-**Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0061 with all four Edge Functions deployed; see the current state below. The website is not deployed. PR review and live approval remain separate.
+**Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0062 with all four Edge Functions deployed; see the current state below. The website is not deployed. PR review and live approval remain separate.
 
 ## Quick-report · based on fa15a1d
 
@@ -8,13 +8,13 @@ Migrations 0063 and 0064, local only. Client: `src/energy/QuickReport.tsx` on th
 
 ## Founder-credit · based on df31806
 
-Migration 0062, approved by the Founder on 2026-12-29 for local work only. Nothing hosted changed. Server: `supabase/migrations/0062_founder_credit.sql`. Client: `src/founder/Credit.tsx` inside the ordinary calculator (`Estimates` with `credit`), shown under Members. Rules: docs/proposals/founder-credit.md.
+Migration 0062, approved by the Founder on 2026-12-29. **Applied to JAwL-Test the same day** with the Founder's direct approval. Only that file ran, through the SQL connector. The changed functions, columns, constraints and triggers equal a local build, and the postflight of 34c6465 passed at 62. Members, settings, discoveries and the empty ledger are unchanged. Not tested on hosted: a credit. Do not update the Founder's local copy past 34c6465 until 0063 and 0064 are applied, each needing approval. Server: `supabase/migrations/0062_founder_credit.sql`. Client: `src/founder/Credit.tsx` inside the ordinary calculator (`Estimates` with `credit`), shown under Members. Rules: docs/proposals/founder-credit.md.
 
-Local checks: the six SQL suites with tests/credit.sql and one reviewed privilege addition, `npm test` 33/33, browser 54/54, demo with demo/credit.test.mjs, type check, build and PWA. On local Supabase with real sign-in and authenticator, tests/acceptance.mjs passes with refusals and three simultaneous requests that pay once. Backup and restore pass with a credit that has no photo. Order: 0061, applied on 2026-12-29, then 0062, on JAwL-Test, with separate approval.
+Local checks: the six SQL suites with tests/credit.sql and one reviewed privilege addition, `npm test` 33/33, browser 54/54, demo with demo/credit.test.mjs, type check, build and PWA. On local Supabase with real sign-in and authenticator, tests/acceptance.mjs passes with refusals and three simultaneous requests that pay once. Backup and restore pass with a credit that has no photo. 0061 and 0062 were applied to JAwL-Test on 2026-12-29.
 
 ## Walkthrough-trust · based on 509f3de
 
-Branch `design/trust`, migration 0061. **Texts and decisions approved by the Founder and merged into dev/reconciliation on 2026-12-28. 0061 was applied to JAwL-Test on 2026-12-29.** Only that file ran, through the SQL connector, with the Founder's direct approval. Changed functions, columns, constraints, triggers, policies, indexes and grants equal a local build of the same migrations, ops/postflight.sql passed at 61, and no permission is granted. Every existing table kept its fingerprint, apart from the new empty column on discovery_publications and one rate counter that live use updates. No backup exists. Not tested on hosted: granting a permission or an automatic approval. Server: `supabase/migrations/0061_member_trust.sql`. Client: `src/founder/Trust.tsx` on the member card, `src/energy/trust.ts` with the one list of permissions, `src/founder/queues.ts`, `src/energy/Reports.tsx`, small edits in Discovery and Spiral. Demo: `demo/trust.mjs`.
+Branch `design/trust`, migration 0061. **Texts and decisions approved by the Founder and merged into dev/reconciliation on 2026-12-28. 0061 was applied to JAwL-Test on 2026-12-29.** Only that file ran, through the SQL connector, with the Founder's direct approval. Changed functions, columns, constraints, triggers, policies, indexes and grants equal a local build of the same migrations, ops/postflight.sql passed at 61, and no permission is granted. Every existing table kept its fingerprint, apart from the new empty column on discovery_publications and one rate counter that live use updates. No backup exists. On hosted the Founder granted approve and issue to two test members on 2026-12-29. One report then waited for review as designed, because its action has no daily or weekly limit. An automatic approval was not seen on hosted yet. Server: `supabase/migrations/0061_member_trust.sql`. Client: `src/founder/Trust.tsx` on the member card, `src/energy/trust.ts` with the one list of permissions, `src/founder/queues.ts`, `src/energy/Reports.tsx`, small edits in Discovery and Spiral. Demo: `demo/trust.mjs`.
 
 Verification, local and synthetic: the six SQL suites with the new tests/trust.sql and a race of six similar reports, three reviewed privilege additions, `npm test` 33/33, build, PWA check, mocked Chromium 52/52, demo 30/30, no overflow at 320, 390 and 1280 px. The queue filters and finish_report also ran through PostgREST 12.2.12 on a disposable local cluster, and ops/postflight.sql passed there with automatic approvals. After those runs only the spacing of the permission labels changed; the type check, build, trust demo test and Founder browser tests ran again. In the shared browser test mock, the photo filter is now also recognised in its new `or` form. Not run: Deno (no Edge Function changed), Safari, Firefox, real phones, hosted Supabase.
 
@@ -86,7 +86,7 @@ Order: 0060 is applied to a project, with separate approval, before a website co
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0064 and the next free number is 0065. JAwL-Test is at 0061. Follow the open RC items in TASKS.md. Assisted recovery v1 and v2 are replaced by 0059. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0064 and the next free number is 0065. JAwL-Test is at 0062. Follow the open RC items in TASKS.md. Assisted recovery v1 and v2 are replaced by 0059. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
 
 ### Ownership and handover verification · 2026-12-23
 
@@ -108,7 +108,7 @@ For the second Claude:
 - Keep existing behavior, texts in both languages, RTL and accessibility. Run `npm test`, `npm run build` and `npm run test:browser`.
 - Recovery screens only after reading `supabase/functions/recover/handler.js` and `src/auth/Forms.tsx` here. The current contract is username, new password, single-use code and CAPTCHA. Assisted recovery is the 0059 flow in src/auth/Assisted.tsx: do not add other screens for it or merge its wip branches.
 
-State: JAwL-Test is at 0061, and all four Edge Functions are deployed. main is unchanged at `f41ac94`. The controlled test passed on 2026-12-27, see below. Waiting on the Founder: a look at the Community tab, header and password switch from the local site.
+State: JAwL-Test is at 0062, and all four Edge Functions are deployed. main is unchanged at `f41ac94`. The controlled test passed on 2026-12-27, see below. Waiting on the Founder: a look at the Community tab, header and password switch from the local site.
 
 ### Recovery help checkpoint · 2026-12-27
 
