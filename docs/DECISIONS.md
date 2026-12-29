@@ -191,4 +191,4 @@ These fill gaps in the decisions of 2026-12-20 and 2026-12-27. The Founder appro
 - Every member tab follows the short report form: one main action, few fields, and the rest one click away. No function or stored data is removed, and issuing, voting, permissions and privacy do not change.
 - The Founder may correct the quantity of a report, such as the kilometres of a bicycle ride, in the review queue. This replaces the rule of 0063 that a member's quantity is not changed. The member's original stays in the audit log.
 - Implementation, not a Founder decision: a text written in one field gets its first line as the title. Category and type start as the first ones in the Founder's lists, under More options. The condition of a given object stays visible, because an assumed condition could be false. Messages, safety and logout appear only under Account.
-- Local work only. Installing 0065 and publishing the website need separate approval.
+- Local work only. The Founder approved installing 0065 on JAwL-Test on 2026-12-29. Publishing the website needs separate approval.
