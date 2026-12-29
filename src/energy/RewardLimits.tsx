@@ -16,6 +16,11 @@ const limits = [
 export const unlimited = (data: RewardLimits) =>
   !limits.some(({ key }) => data[key]);
 
+/** Opens an action without limits with a daily one, equal to its cap per report. The
+    Founder sees it in the form, may change or clear it, and nothing applies unpublished. */
+export const withLimit = <D extends RewardLimits & { cap: number }>(data: D): D =>
+  unlimited(data) && !data.rewardPolicy ? { ...data, dailyCap: data.cap } : data;
+
 /** What the limits mean for a report worth these points, in thousandths as the server counts. */
 export function limitNotes(
   t: Screen["t"],

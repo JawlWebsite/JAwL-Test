@@ -97,6 +97,8 @@ test("the Founder publishes a first action from Studio and only then members see
     .getByRole("combobox", { name: "New action from template" })
     .selectOption("walkOrCycleTrip");
   await expect(editor.getByLabel("Action · en")).toHaveValue(name);
+  // It opens with a daily limit equal to the cap per report.
+  await expect(editor.getByLabel("Daily jAwL limit")).toHaveValue("20000");
   await editor.getByRole("button", { name: "Calculate estimate" }).click();
   await expect(editor.locator(".quote dd")).toHaveText([
     "10,000,000 J",

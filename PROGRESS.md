@@ -2,6 +2,10 @@
 
 **Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0062 with all four Edge Functions deployed; see the current state below. The website is not deployed. PR review and live approval remain separate.
 
+## Auto-limit · based on 19d5af5
+
+Branch `design/auto-limit`, client only, not merged. The Founder asked for an automatic limit. `withLimit` in `src/energy/RewardLimits.tsx` fills the daily limit with the cap per report when Studio opens an action without limits. Nothing applies until the Founder publishes that action, and the field can be changed or cleared. Published actions keep their terms. Checks: `npm test` 33/33, demo 31/31, type check, build, PWA. Browser 53/54 in a parallel run: "Founder counts cover more than 20 waiting records" once clicked under the floating menu, and then passed 14 of 14 repeats with the change and 9 of 9 without it.
+
 ## Limit-hints · based on d974d5a
 
 Branch `design/limit-hints`, no migration. **Texts approved by the Founder and merged into dev/reconciliation on 2026-12-29.** On hosted the Founder published limits of 7 and none, so two reports by a trusted member waited. `limitNotes` in `src/energy/RewardLimits.tsx` compares the limits with the previewed example, `Designer` shows it and repeats a warning in the publish question, and `src/founder/Trust.tsx` lists actions without a limit. The per-report cap has a clearer label. Local checks for both parts: `npm test` 33/33, browser 54/54, demo 31/31, type check, build, PWA, 320 and 390 px in Hebrew. Not run: SQL suites and Deno (nothing there changed), Safari, Firefox, real phones.

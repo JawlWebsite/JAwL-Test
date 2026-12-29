@@ -1,6 +1,6 @@
 import { CatalogRewards } from "./CatalogRewards";
 import { Promotion, type Origin } from "./Promotion";
-import { Limits, limitNotes, type RewardLimits } from "./RewardLimits";
+import { Limits, limitNotes, withLimit, type RewardLimits } from "./RewardLimits";
 import { SourceEditor, SourceList, type Sources } from "./Sources";
 import {
   photoOptions,
@@ -97,6 +97,10 @@ type Template = Partial<Omit<Definition, "formula">> & {
   sample: Answers;
 };
 const starters = { ...templates, ...firstActions } as Record<string, Template>;
+const suggested = (action: Action): Action => ({
+  ...action,
+  definition: withLimit(action.definition),
+});
 function fromTemplate(key: string): Action {
   const base = newAction();
   const { sample, formula, ...definition } = structuredClone(starters[key]);
@@ -454,7 +458,7 @@ export function Designer({ t }: Screen) {
   const lang = t("languageCode") as Language;
   const [origin, link] = useState<Origin>();
   const [actions, list] = useState<Action[]>([]);
-  const [action, edit] = useState<Action>(newAction);
+  const [action, edit] = useState<Action>(() => suggested(newAction()));
   const [quote, show] = useState<Quote | null>(null);
   const [error, fail] = useState(false);
   const [unitIssue, explain] = useState("");
@@ -562,8 +566,10 @@ export function Designer({ t }: Screen) {
             value={action.version ? action.action_id : ""}
             onChange={(e) => {
               edit(
-                actions.find((x) => x.action_id === e.target.value) ??
-                  newAction(),
+                suggested(
+                  actions.find((x) => x.action_id === e.target.value) ??
+                    newAction(),
+                ),
               );
               show(null);
               fail(false);
@@ -606,7 +612,7 @@ export function Designer({ t }: Screen) {
               onChange={(e) => {
                 const key = e.target.value;
                 if (!key || !confirm(t("templateConfirm"))) return;
-                edit(fromTemplate(key));
+                edit(suggested(fromTemplate(key)));
                 show(null);
                 fail(false);
               }}
@@ -969,7 +975,7 @@ export function Designer({ t }: Screen) {
           {error && <p role="alert">{t(unitIssue || "formulaError")}</p>}
           {quote && <QuoteResult t={t} quote={quote} />}
           {notes.map(({ low, text }) => (
-            <p key={text} role={low ? "alert" : "status"}>
+            <p key={text} role={low ? "alert" : undefined}>
               {text}
             </p>
           ))}
