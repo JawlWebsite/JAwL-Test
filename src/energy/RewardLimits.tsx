@@ -7,6 +7,35 @@ export type RewardLimits = {
   weeklyCap?: number;
 };
 
+const limits = [
+  { key: "dailyCap", enough: "dailyEnough", low: "dailyLow" },
+  { key: "weeklyCap", enough: "weeklyEnough", low: "weeklyLow" },
+] as const;
+
+/** Without a daily or weekly limit the server never approves a report by itself. */
+export const unlimited = (data: RewardLimits) =>
+  !limits.some(({ key }) => data[key]);
+
+/** What the limits mean for a report worth these points, in thousandths as the server counts. */
+export function limitNotes(
+  t: Screen["t"],
+  data: RewardLimits,
+  points: string | number,
+) {
+  if (unlimited(data)) return [{ low: true, text: t("noLimits") }];
+  const one = Math.round(Number(points) * 1000);
+  if (!(one > 0)) return [];
+  return limits.flatMap(({ key, enough, low }) => {
+    if (!data[key]) return [];
+    const times = Math.floor(Math.round(data[key] * 1000) / one);
+    return [
+      times
+        ? { low: false, text: t(enough) + " " + figure(times) }
+        : { low: true, text: t(low) },
+    ];
+  });
+}
+
 export function Limits({
   t,
   data,
@@ -15,7 +44,7 @@ export function Limits({
   data: RewardLimits;
   change?: (patch: RewardLimits) => void;
 }) {
-  if (!change && !data.dailyCap && !data.weeklyCap) return null;
+  if (!change && unlimited(data)) return null;
   return (
     <section className="rewardLimits">
       {data.rewardPolicy && (
@@ -24,7 +53,7 @@ export function Limits({
         </strong>
       )}
       <p>{t("limitScope")}</p>
-      {(["dailyCap", "weeklyCap"] as const).map((key) =>
+      {limits.map(({ key }) =>
         change ? (
           <label key={key}>
             {t(key)}
@@ -50,6 +79,7 @@ export function Limits({
           )
         ),
       )}
+      {change && unlimited(data) && <p>{t("noLimits")}</p>}
     </section>
   );
 }

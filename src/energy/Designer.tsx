@@ -1,6 +1,6 @@
 import { CatalogRewards } from "./CatalogRewards";
 import { Promotion, type Origin } from "./Promotion";
-import { Limits, type RewardLimits } from "./RewardLimits";
+import { Limits, limitNotes, type RewardLimits } from "./RewardLimits";
 import { SourceEditor, SourceList, type Sources } from "./Sources";
 import {
   photoOptions,
@@ -468,6 +468,7 @@ export function Designer({ t }: Screen) {
   ];
 
   const d = action.definition;
+  const notes = quote ? limitNotes(t, d, quote.points) : [];
   const change = (patch: Partial<Definition>) => {
     edit({ ...action, definition: { ...d, ...patch } });
     show(null);
@@ -482,7 +483,9 @@ export function Designer({ t }: Screen) {
       .catch(() => fail(true));
   }, []);
   async function run(publish?: boolean) {
-    if (publish && !confirm(t("confirmPublish"))) return;
+    const warnings = notes.filter((x) => x.low).map((x) => x.text);
+    if (publish && !confirm([t("confirmPublish"), ...warnings].join("\n\n")))
+      return;
     working(true);
     fail(false);
     explain("");
@@ -965,6 +968,11 @@ export function Designer({ t }: Screen) {
           )}
           {error && <p role="alert">{t(unitIssue || "formulaError")}</p>}
           {quote && <QuoteResult t={t} quote={quote} />}
+          {notes.map(({ low, text }) => (
+            <p key={text} role={low ? "alert" : "status"}>
+              {text}
+            </p>
+          ))}
           <div className="row">
             <button
               disabled={

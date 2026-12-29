@@ -416,8 +416,12 @@ const rows = {
     "Approve catalog reports automatically",
   ],
   trustApproveHelp: [
-    "דיווח דומה, חריגה מתקרה ופעולה בלי תקרה יומית או שבועית עדיין יגיעו אליכם.",
-    "A similar report, a reached limit and an action without a daily or weekly limit still come to you.",
+    "דיווח בלי כמות, דיווח דומה, חריגה מתקרה ופעולה בלי תקרה יומית או שבועית עדיין יגיעו אליכם.",
+    "A report without a quantity, a similar report, a reached limit and an action without a daily or weekly limit still come to you.",
+  ],
+  trustUnlimited: [
+    "עדיין בלי תקרה ליום או לשבוע, ולכן תמיד יגיעו אליכם:",
+    "Still without a daily or weekly limit, so they always come to you:",
   ],
   trustIssue: ["זיכוי אוטומטי בנקודות", "Add points automatically"],
   trustIssueHelp: [
@@ -760,6 +764,26 @@ const rows = {
     "התקרות חלות באישור, לכל חבר ופעולה בכל הגרסאות. היום מתחיל בחצות UTC והשבוע ביום שני. שדה ריק משאיר את התקופה ללא תקרה.",
     "Limits apply at approval per member and action across versions. Days start at midnight UTC and weeks on Monday. A blank limit leaves that period uncapped.",
   ],
+  noLimits: [
+    "אין תקרה ליום או לשבוע. כל דיווח על הפעולה ימתין לאישור שלכם, גם של חברים עם אישור אוטומטי.",
+    "There is no daily or weekly limit. Every report of this action waits for your approval, also from members with automatic approval.",
+  ],
+  dailyEnough: [
+    "דיווחים כמו הדוגמה שאפשר לאשר ביום:",
+    "Reports like the example that can be approved in a day:",
+  ],
+  weeklyEnough: [
+    "דיווחים כמו הדוגמה שאפשר לאשר בשבוע:",
+    "Reports like the example that can be approved in a week:",
+  ],
+  dailyLow: [
+    "תקרת {points} ליום נמוכה מדיווח אחד כמו הדוגמה. אי אפשר יהיה לאשר אותו.",
+    "The daily {points} limit is lower than one report like the example. It cannot be approved.",
+  ],
+  weeklyLow: [
+    "תקרת {points} לשבוע נמוכה מדיווח אחד כמו הדוגמה. אי אפשר יהיה לאשר אותו.",
+    "The weekly {points} limit is lower than one report like the example. It cannot be approved.",
+  ],
   dailyBlocked: [
     "חריגה מהתקרה היומית. הדיווח נותר בהמתנה ולא ניתן תגמול.",
     "Daily limit exceeded. The report remains pending and no reward was issued.",
@@ -772,7 +796,7 @@ const rows = {
     "החברות אינה פעילה. בדקו את מצב החברות לפני אישור או דחו את הדיווח עם נימוק.",
     "Membership is inactive. Review membership before approval or reject the report with a reason.",
   ],
-  cap: ["תקרת נקודות לפעולה", "{points} cap per action"],
+  cap: ["תקרת {points} לדיווח אחד", "{points} cap per report"],
   enabled: ["הצגה לחברים", "Available to members"],
   sample: ["ערכי בדיקה", "Test inputs"],
   calculating: ["מחשב אומדן…", "Calculating estimate…"],

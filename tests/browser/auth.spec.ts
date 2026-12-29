@@ -2183,7 +2183,7 @@ test("Founder combines estimates, revises the calculation and confirms exact cre
   const review = page.locator(".energyReview");
   await review.locator(":scope > summary").click();
   await review.getByText("Discovery reward policy · v0").click();
-  await review.getByLabel("jAwL cap per action").fill("5");
+  await review.getByLabel("jAwL cap per report").fill("5");
   await review.getByLabel("Daily jAwL limit").fill("10");
   await review.getByLabel("Weekly jAwL limit").fill("30");
   await review.getByText("Publish reward policy").click();
@@ -2454,7 +2454,7 @@ test("Catalog policies preview and save independently before explicit action bin
     .getByRole("combobox", { name: "New action from template" })
     .selectOption("quantityCoeff");
   await policy.locator("summary").click();
-  await policy.getByLabel("jAwL cap per action").fill("2");
+  await policy.getByLabel("jAwL cap per report").fill("2");
   await policy.getByLabel("Daily jAwL limit").fill("3");
   await policy.getByLabel("Weekly jAwL limit").fill("1");
   await policy.getByLabel("Reward rounding").selectOption("down");

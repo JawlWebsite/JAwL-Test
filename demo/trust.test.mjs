@@ -163,3 +163,55 @@ test("the Founder gives and ends permissions, and only new reports change", asyn
   assert.equal(sent.status, "pending");
   assert.equal(await balance(), later);
 });
+
+test("the Founder sees what an action's limits allow before publishing", async (t) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  t.after(() => page.close());
+  page.setDefaultTimeout(5000);
+  const dialogs = [];
+  page.on("dialog", (d) => (dialogs.push(d.message()), d.accept()));
+  await page.goto(origin);
+  await page.locator(".locale").click();
+  await page.locator("aside select").selectOption("noa");
+  await page.locator('.founder-jump a[href="#founder-energy"]').click();
+  const editor = page.locator(".designer");
+  await editor.locator(":scope > summary").click();
+  await editor
+    .getByRole("combobox", { name: "Action", exact: true })
+    .selectOption(starterAction.action_id);
+  const terms = editor.getByRole("group", { name: "Action reward terms" });
+  const missing = "There is no daily or weekly limit.";
+  const check = async (daily, weekly) => {
+    await terms.getByLabel("Daily jAwL limit").fill(daily);
+    await terms.getByLabel("Weekly jAwL limit").fill(weekly);
+    await editor.getByRole("button", { name: "Calculate estimate" }).click();
+    await expect(editor.locator(".quote")).toBeVisible();
+  };
+  // The example is worth 36.
+  await check("72", "35");
+  await expect(editor).toContainText("can be approved in a day: 2");
+  await expect(editor.getByRole("alert")).toHaveText(
+    "The weekly jAwL limit is lower than one report like the example. It cannot be approved.",
+  );
+  await expect(terms).not.toContainText(missing);
+  await check("", "");
+  await expect(terms).toContainText(missing);
+  await expect(editor.getByRole("alert")).toContainText(missing);
+  if (process.env.SHOTS)
+    await editor
+      .getByRole("alert")
+      .screenshot({ path: process.env.SHOTS + "/en.png" });
+  await editor.getByRole("button", { name: "Publish", exact: true }).click();
+  await expect(editor).toContainText("published · v2", { ignoreCase: true });
+  assert.ok(dialogs.at(-1).includes(missing));
+
+  // The member's card names the actions that automatic approval cannot cover.
+  await page.locator('.founder-jump a[href="#founder-members"]').click();
+  const card = page.locator("#member-yael .trust");
+  await card.locator("summary").click();
+  const names = "so they always come to you: Workshop LED";
+  await expect(card.getByLabel("Approve catalog reports")).not.toBeChecked();
+  await expect(card).not.toContainText(names);
+  await card.getByLabel("Approve catalog reports").click();
+  await expect(card).toContainText(names);
+});

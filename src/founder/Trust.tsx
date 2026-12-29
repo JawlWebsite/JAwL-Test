@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { C, must, sb } from "../api";
-import type { Screen } from "../core/types";
+import type { Language, Screen } from "../core/types";
+import { catalog, type Action } from "../energy/Designer";
+import { unlimited } from "../energy/RewardLimits";
 import {
   latest,
   permissions,
@@ -22,6 +24,9 @@ export function Trust({
   const draft = edited ?? given;
   const [busy, working] = useState(false);
   const [msg, message] = useState("");
+  // Read at each opening, because limits change in another part of this screen.
+  const [actions, list] = useState<Action[]>([]);
+  const open = actions.filter((x) => unlimited(x.definition));
   const changed =
     draft.length !== given.length || draft.some((k) => !given.includes(k));
   const label = (list: Permission[]) =>
@@ -52,7 +57,15 @@ export function Trust({
     working(false);
   }
   return (
-    <details className="trust">
+    <details
+      className="trust"
+      onToggle={(e) => {
+        if (e.currentTarget.open)
+          catalog(true)
+            .then(list)
+            .catch(() => message("error"));
+      }}
+    >
       <summary>
         {t("trust")} · {given.length || t("trustNone")}
       </summary>
@@ -77,6 +90,14 @@ export function Trust({
             </span>
           </label>
         ))}
+        {draft.includes("approve") && !!open.length && (
+          <p>
+            {t("trustUnlimited")}{" "}
+            {open
+              .map((x) => x.definition.name[t("languageCode") as Language])
+              .join(" · ")}
+          </p>
+        )}
         <button className="primary" disabled={!changed} onClick={save}>
           {t("saveTrust")}
         </button>
