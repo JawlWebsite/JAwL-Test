@@ -2,6 +2,10 @@
 
 **Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0066 with all four Edge Functions deployed; see the current state below. The website is not deployed. PR review and live approval remain separate.
 
+## Proposal-clarify · based on c3b18fd
+
+Branch `design/proposal-clarify`, client only, not merged. The Founder asked for a clarification on JAwL-Test without a note; review_proposal refused with "reason required" and the form showed only "Action failed". Now "clarify" and "rejected" are disabled until a note is written, and the label (`proposalNote`) says so. The Founder approved editing the two files under the Simplify claim, and the maintenance session was told. Checks: type check, build, `npm test` 33/33, demo 32/32, Chromium 54/54 with the new steps in "submit proposal and review frozen voting figures". SQL suites not run, no server change. Not tested on hosted, Safari, Firefox or a real phone.
+
 ## New project for the launch · 2026-12-29
 
 Founder decisions, passed on by another session with the Founder's yes: January 7 is a closed launch for invited guests with accounts opened in advance; real users go to a new clean project; a check on January 3. JAwLive is paused by that session. The new project JAwL, ref sxtrjjycfzxgosvpefad, was read only here: empty, no functions, wide default privileges. **Nothing was changed in it.**

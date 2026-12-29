@@ -474,6 +474,10 @@ const rows = {
   ],
   viewProof: ["הצגת תמונה", "View proof"],
   withdraw: ["ביטול שיתוף", "Withdraw sharing"],
+  proposalNote: [
+    "הערה (חובה לבקשת הבהרה או דחייה)",
+    "Note (required for a clarification request or rejection)",
+  ],
   reviewNote: [
     "הערה (חובה לשינוי או דחייה)",
     "Note (required for overrides or rejection)",

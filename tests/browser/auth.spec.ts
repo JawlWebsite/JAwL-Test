@@ -851,6 +851,17 @@ test("submit proposal and review frozen voting figures", async ({ page }) => {
   await page.getByRole("button", { name: "Votes", exact: true }).click();
   await page.getByLabel("What do I propose?").fill("Garden");
   await page.getByRole("button", { name: "Send proposal" }).click();
+  // The server refuses these two without a note, so the form asks for it first.
+  const answers = ["Clarification requested", "Rejected"].map((name) =>
+    page.getByRole("button", { name, exact: true }),
+  );
+  const note = page.getByLabel(/^Note \(required for a clarification/);
+  for (const answer of answers) await expect(answer).toBeDisabled();
+  await note.fill("  ");
+  for (const answer of answers) await expect(answer).toBeDisabled();
+  await note.fill("Which garden?");
+  for (const answer of answers) await expect(answer).toBeEnabled();
+  await note.fill("");
   await page.getByRole("button", { name: "Publish proposal" }).click();
   await expect(page.getByText(/Voting has not opened yet/)).toBeVisible();
   await expect(page.getByText(/Your weight/)).toHaveCount(0);

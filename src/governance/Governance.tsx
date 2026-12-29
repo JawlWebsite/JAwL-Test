@@ -443,13 +443,14 @@ function Item({
       {reviewing && (
         <>
           <label>
-            {t("reviewNote")}
+            {t("proposalNote")}
             <textarea value={why} onChange={(e) => note(e.target.value)} />
           </label>
           {["published", "clarify", "rejected"].map((decision) => (
             <button
               key={decision}
               className={{ published: "primary", rejected: "danger" }[decision]}
+              disabled={decision !== "published" && !why.trim()}
               onClick={() => {
                 if (confirm(t("sure")))
                   run("review_proposal", { p: r.id, decision, why });
