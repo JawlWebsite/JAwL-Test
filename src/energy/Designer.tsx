@@ -243,7 +243,7 @@ const units: Record<string, Record<string, number>> = {
   W: { W: 1, kW: 1000 },
 };
 
-function Quantity({
+export function Quantity({
   t,
   field,
   values,

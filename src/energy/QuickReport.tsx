@@ -3,7 +3,7 @@ import { C, must, sb } from "../api";
 import { figure } from "../core/number";
 import { PhotoPicker, sendPhoto } from "../core/photo";
 import type { Language, Screen } from "../core/types";
-import { catalog, type Action } from "./Designer";
+import { catalog, Quantity, type Action } from "./Designer";
 import type { Answers } from "./Questions";
 import { decided, reportSharing } from "./Reports";
 
@@ -12,37 +12,46 @@ const reasons: Record<string, string> = {
   "Demo upload exceeds size limit": "photoTooLarge",
   "Action changed. Reload the catalog.": "quoteVersion",
   "definition changed": "quoteVersion",
+  "proof unavailable": "storePhotoUsed",
   photoInput: "photoInput",
   photoDecode: "photoDecode",
   photoTooLarge: "photoTooLarge",
 };
 
+const within = (f: { min: number; max: number; integer: boolean }, n: number) =>
+  n >= f.min && n <= f.max && (!f.integer || Number.isInteger(n));
 const done = ["submitted", "approvedWaiting", "approvedAtOnce"];
 // One of these would be an invented reading, not one action.
 const measured = ["J", "kWh", "W"];
 
-/** Every report counts as one, or as the report default the Founder set in Studio
-    (Founder decision 2026-12-29). Undefined when one cannot describe the action: a
+// A distance differs each time, so the member enters it.
+const asked = ["km"];
+
+/** A report counts as one, or as the report default the Founder set in Studio. For a
+    distance it counts what the member entered, which starts with that default
+    (Founder decisions 2026-12-29). Undefined when one cannot describe the action: a
     measurement, several quantities, or an answer only the member can give. */
-function counted({ definition: d }: Action) {
+function counted({ definition: d }: Action, entered?: Answers) {
   const [field, ...more] = d.fields;
   const set = d.defaults?.[field?.key];
-  const amount = set ?? 1;
+  const ask = asked.includes(field?.unit);
+  const value = ask && entered ? entered[field.key] : (set ?? (ask ? undefined : 1));
+  const amount = typeof value === "number" ? value : undefined;
   const statements = (d.questions ?? []).filter((q) => q.required);
   if (
     !field ||
     more.length ||
     (set === undefined && measured.includes(field.unit)) ||
-    amount < field.min ||
-    amount > field.max ||
+    (!ask && (amount === undefined || !within(field, amount))) ||
     statements.some((q) => q.kind !== "checkbox")
   )
     return;
   const checks = d.photoChecks ?? [];
-  const inputs: Answers = { [field.key]: amount };
+  const inputs: Answers = amount === undefined ? {} : { [field.key]: amount };
+  const complete = amount !== undefined && within(field, amount);
   for (const q of statements) inputs[q.key] = true;
   for (const key of checks) inputs["_" + key] = true;
-  return { field, amount, statements, checks, inputs };
+  return { field, ask, amount, complete, statements, checks, inputs };
 }
 
 /** A report with an action and a photo. The member reads what is counted and stated,
@@ -60,7 +69,8 @@ export function QuickReport({ t }: Screen) {
   const [busy, working] = useState(false);
   const [msg, message] = useState("");
   const action = actions.find((x) => x.action_id === id);
-  const count = action && counted(action);
+  const [entered, enter] = useState<Answers>();
+  const count = action && counted(action, entered);
   useEffect(() => {
     const load = () =>
       catalog(true)
@@ -76,7 +86,7 @@ export function QuickReport({ t }: Screen) {
     message("");
   }
   async function submit() {
-    if (!action || !file || busy) return;
+    if (!action || !file || busy || count?.complete === false) return;
     working(true);
     message("");
     let stage = "photoDecode";
@@ -100,13 +110,17 @@ export function QuickReport({ t }: Screen) {
         }),
       );
       choose("");
+      enter(undefined);
       write("");
       keep();
       share(reportSharing);
       message(await decided(report));
       window.dispatchEvent(new Event("reports-change"));
     } catch (e) {
-      message(reasons[(e as { message?: string })?.message ?? ""] ?? stage);
+      const reason = reasons[(e as { message?: string })?.message ?? ""];
+      message(reason ?? stage);
+      // The next attempt uses the version that is published now.
+      if (reason === "quoteVersion") catalog(true).then(list, () => undefined);
     } finally {
       working(false);
     }
@@ -121,6 +135,7 @@ export function QuickReport({ t }: Screen) {
             aria-label={t("action")}
             onChange={(e) => {
               choose(e.target.value);
+              enter(undefined);
               // Another action asks again about guests.
               share({ ...sharing, guests: false });
               message("");
@@ -134,6 +149,18 @@ export function QuickReport({ t }: Screen) {
             ))}
           </select>
         </label>
+        {action && count?.ask && (
+          <Quantity
+            key={action.action_id + action.version}
+            t={t}
+            field={count.field}
+            values={count.inputs}
+            change={(values) => {
+              enter(values);
+              message("");
+            }}
+          />
+        )}
         <label>
           {t("reportNotes")}
           <textarea
@@ -174,13 +201,15 @@ export function QuickReport({ t }: Screen) {
         </label>
         {count && (
           <div className="counted">
-            <p>
-              {t("countedAs")} {count.field.label[lang]} ·{" "}
-              <bdi>
-                {figure(count.amount)}
-                {count.field.unit !== "count" && " " + count.field.unit}
-              </bdi>
-            </p>
+            {count.amount !== undefined && !count.ask && (
+              <p>
+                {t("countedAs")} {count.field.label[lang]} ·{" "}
+                <bdi>
+                  {figure(count.amount)}
+                  {count.field.unit !== "count" && " " + count.field.unit}
+                </bdi>
+              </p>
+            )}
             {!!(count.statements.length + count.checks.length) && (
               <>
                 <p>{t("sendingStates")}</p>
@@ -198,7 +227,7 @@ export function QuickReport({ t }: Screen) {
         )}
         <button
           className="primary"
-          disabled={!action || !file}
+          disabled={!action || !file || count?.complete === false}
           onClick={submit}
         >
           {t("report")}

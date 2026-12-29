@@ -184,7 +184,8 @@ These fill gaps in the decisions of 2026-12-20 and 2026-12-27. The Founder appro
 ## Every report counts as one · 2026-12-29 · Founder decision
 
 - The quantity is one in every report, so the member does not fill it in. This replaces "Without a quantity it stays not yet estimated" above wherever one can be counted.
-- Implementation, not a Founder decision: one means one of the action's own unit, such as one kilometre. A report default set in Studio replaces the one. The form shows what is counted and the action's required statements, which the member confirms by sending. Meter readings, actions with several quantities and questions that need a written or chosen answer still wait for the Founder. The duplicate rule is unchanged, so a second report of the same action version within 24 hours is never approved automatically.
+- Later that day the Founder asked for the distance field back. A distance in km is entered by the member, starting from the report default if one is set. Everything else still counts as one.
+- Implementation, not a Founder decision: one means one of the action's own unit. A report default set in Studio replaces the one. The form shows what is counted and the action's required statements, which the member confirms by sending. Meter readings, actions with several quantities and questions that need a written or chosen answer still wait for the Founder. The duplicate rule is unchanged, so a second report of the same action version within 24 hours is never approved automatically.
 
 ## Simple member screens · 2026-12-29 · Founder request
 
