@@ -8,7 +8,7 @@ Migration 0065, **on JAwL-Test since 2026-12-29** with the Founder's approval. A
 
 ## Report-distance · based on 19c1844
 
-Branch `design/report-distance`, client only, not merged. The short form asks for the distance when the action's unit is km (`asked` in `src/energy/QuickReport.tsx`). On hosted, two reports by ben failed on 2026-12-29: the first used an action version replaced a minute earlier, the second a photo that had already been sent. The form now names a used photo with the existing text storePhotoUsed, and loads the published version after such a failure. Checks: `npm test` 33/33, browser 54/54, build, PWA, type check, demo 30/31. The trust test stopped once at page.evaluate while other suites ran and then passed 4 of 4 alone. Not tested on hosted or on a real phone.
+Branch `design/report-distance`, client only. **Approved by the Founder and merged into dev/reconciliation on 2026-12-29.** The short form asks for the distance when the action's unit is km (`asked` in `src/energy/QuickReport.tsx`). On hosted, two reports by ben failed on 2026-12-29: the first used an action version replaced a minute earlier, the second a photo that had already been sent. The form now names a used photo with the existing text storePhotoUsed, and loads the published version after such a failure. Checks: `npm test` 33/33, browser 54/54, build, PWA, type check, demo 30/31. The trust test stopped once at page.evaluate while other suites ran and then passed 4 of 4 alone. Not tested on hosted or on a real phone.
 
 ## Auto-limit · based on 19d5af5
 
