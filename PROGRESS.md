@@ -8,6 +8,8 @@ Founder decisions, passed on by another session with the Founder's yes: January 
 
 The ordered plan is docs/NEW_PROJECT_HE.md. Rehearsed on a clean local stack: FRESH_INSTALL.sql to 0066, postflight, privileges, a refused second run, opening accounts with ops/accounts.mjs, first entry and bootstrap_founder, without the register function. The installer now narrows the default privileges first; function and table grants then equal JAwL-Test for the API roles.
 
+Decided the same day: a parent consents in writing by email or phone message, photos with people need the Founder's approval, 40 guests. Draft rules, privacy text and action wording are in docs/proposals/launch-texts.md. The Founder may supply a rules text instead.
+
 Next: the Founder's step 1, then approval of the database installation.
 
 ## New Supabase keys · RC-J
