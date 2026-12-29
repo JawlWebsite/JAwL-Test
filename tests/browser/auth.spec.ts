@@ -3059,3 +3059,145 @@ test("an unusable photo is explained as soon as it is chosen", async ({
   await expect(form.getByRole("alert")).toHaveCount(0);
   await expect(send).toBeEnabled();
 });
+
+test("a member changes the password and other devices are signed out", async ({
+  page,
+}) => {
+  await founder(page);
+  await page.addInitScript(() => {
+    const key = "sb-127-auth-token";
+    const saved = JSON.parse(localStorage.getItem(key)!);
+    saved.user.email = "dana@users.jawl.invalid";
+    saved.user.app_metadata = { provider: "email" };
+    localStorage.setItem(key, JSON.stringify(saved));
+  });
+  const calls: string[] = [];
+  let right = false;
+  await page.route("**/auth/v1/token?grant_type=password", (r) => {
+    const body = r.request().postDataJSON();
+    calls.push("check " + body.password);
+    expect(body.gotrue_meta_security.captcha_token).toBe("good");
+    return right
+      ? r.fulfill({
+          json: {
+            access_token: "e30.eyJhYWwiOiJhYWwxIn0.e30",
+            refresh_token: "probe",
+            token_type: "bearer",
+            expires_in: 3600,
+            user: { id: "owner" },
+          },
+        })
+      : r.fulfill({
+          status: 400,
+          json: { error_code: "invalid_credentials", msg: "Invalid" },
+        });
+  });
+  await page.route("**/auth/v1/user", (r) => {
+    if (r.request().method() === "PUT")
+      calls.push("change " + r.request().postDataJSON().password);
+    return r.fulfill({
+      json: {
+        id: "owner",
+        email: "dana@users.jawl.invalid",
+        app_metadata: { provider: "email" },
+        factors: [],
+      },
+    });
+  });
+  await page.route("**/auth/v1/logout**", (r) => {
+    calls.push(new URL(r.request().url()).searchParams.get("scope")!);
+    return r.fulfill({ status: 204 });
+  });
+  await page.route("https://challenges.cloudflare.com/**", (r) =>
+    r.fulfill({
+      contentType: "text/javascript",
+      body: "window.turnstile={render:(_,o)=>{setTimeout(()=>o.callback('good'));return 'w'},remove(){}}",
+    }),
+  );
+  await page.reload();
+  await page.locator('button[data-tab="account"]').click();
+  await page.getByRole("button", { name: "Change password" }).click();
+  const save = page.getByRole("button", { name: "Save new password" });
+  const now = page.getByLabel("Current password");
+  const next = page.getByLabel("New password (10+ characters)");
+  const again = page.getByLabel("Confirm password");
+  await now.fill("old-example-password");
+  await next.fill("new-example-password");
+  await again.fill("new-example-passwrod");
+  await save.click();
+  await expect(page.getByText("Passwords do not match")).toBeVisible();
+  expect(calls).toEqual([]);
+  await again.fill("new-example-password");
+  await save.click();
+  await expect(page.getByText("The current password is wrong")).toBeVisible();
+  // A wrong password never reaches the change itself.
+  expect(calls).toEqual(["check old-example-password"]);
+  right = true;
+  await save.click();
+  await expect(page.getByText("Password changed. Other devices")).toBeVisible();
+  expect(calls.slice(1)).toEqual([
+    "check old-example-password",
+    "local",
+    "change new-example-password",
+    "others",
+  ]);
+  await expect(now).toHaveCount(0);
+  expect(
+    await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+  ).toBeTruthy();
+});
+
+test("an account opened in advance needs a new password before joining", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "sb-127-auth-token",
+      JSON.stringify({
+        access_token: "fixture",
+        refresh_token: "fixture",
+        expires_at: Math.floor(Date.now() / 1000) + 3600,
+        user: {
+          id: "fixture",
+          email: "guest_1@users.jawl.invalid",
+          user_metadata: { first_password: true },
+        },
+      }),
+    ),
+  );
+  const calls: any[] = [];
+  await page.route("**/rest/v1/**", (r) => {
+    const name = new URL(r.request().url()).pathname.split("/").pop();
+    if (name === "read_config") return r.fulfill({ json: { version: 3 } });
+    if (name === "complete_registration") {
+      calls.push(r.request().postDataJSON());
+      return r.fulfill({ json: "pending" });
+    }
+    return r.fulfill({ json: name === "me" ? null : [] });
+  });
+  await page.route("**/rest/v1/memberships**", (r) =>
+    r.fulfill({ json: null }),
+  );
+  await page.route("**/auth/v1/user", (r) => {
+    calls.push(r.request().postDataJSON());
+    return r.fulfill({
+      json: { id: "fixture", email: "guest_1@users.jawl.invalid" },
+    });
+  });
+  await page.goto("/");
+  await page.getByText("English").click();
+  await expect(page.getByText("opened for you with a first")).toBeVisible();
+  const finish = page.getByRole("button", { name: "Finish registration" });
+  await page.getByLabel("Display name").fill("Synthetic guest");
+  await page.getByRole("checkbox", { name: /I accept/ }).check();
+  await expect(finish).toBeDisabled();
+  await page.getByLabel("Password (10+ characters)").fill("my-own-password");
+  await page.getByLabel("Confirm password").fill("my-own-password");
+  await finish.click();
+  await expect.poll(() => calls.length).toBe(2);
+  expect(calls[0]).toMatchObject({
+    password: "my-own-password",
+    data: { first_password: null },
+  });
+  expect(calls[1]).toMatchObject({ uname: "guest_1", accepted: true });
+});

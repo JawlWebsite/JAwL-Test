@@ -21,6 +21,7 @@ import type { Place } from "./notices";
 import { openRecord } from "../core/records";
 import { useEffect, useState } from "react";
 import { Welcome } from "./Welcome";
+import { ChangePassword } from "../auth/ChangePassword";
 import { Finish } from "../auth/Forms";
 import { Founder, Mfa } from "../founder/Founder";
 import { sb, C, here, must } from "../api";
@@ -309,6 +310,9 @@ export function Home({
         (m.status !== "active" || tab === "account") &&
         (m.role !== "founder" || aal === "aal2") && (
           <>
+            {user.email && user.app_metadata?.provider === "email" && (
+              <ChangePassword t={t} email={user.email} />
+            )}
             <RecoveryCodes key={user.id} t={t} />
             {settings.methods?.google && (
               <button

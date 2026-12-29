@@ -10,6 +10,14 @@ Verification, local and synthetic: the six SQL suites with the new tests/trust.s
 
 Order: 0061 on JAwL-Test with separate approval, and only then the Founder's local copy is updated. The new review queue does not load on a project at 0060.
 
+## Event accounts and password change · based on 54e9e21
+
+Website and one local tool: no migration, Edge Function, dependency or hosted change. `src/auth/ChangePassword.tsx`, the first entry in `Finish` (src/auth/Forms.tsx) and `ops/accounts.mjs`. Steps: docs/EVENT_ACCOUNTS_HE.md.
+
+The server accepts a new password from an open session without the old one, so the form checks the current password with a separate sign-in and robot check. The first-password mark is in user metadata, which the member could remove without the form.
+
+Local checks: `npm test` 33 of 33, browser 54 of 54, demo 30 of 30, type check, build and PWA pass. On local Supabase the tool opened two accounts, a rerun changed nothing, an existing name was refused, the first password stopped working after the change and another device was signed out. Not tested: Windows, and Supabase's sign-in limit for many people on one Wi-Fi.
+
 ## Release readiness · based on f0347df
 
 Assessment: docs/LAUNCH_READINESS_HE.md. Nothing hosted changed: no migration, deployment, publication or setting.

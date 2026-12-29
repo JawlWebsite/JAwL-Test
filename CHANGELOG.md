@@ -9,6 +9,11 @@
 - The report form tells the member when a photo is published at once, and whether the points were added or wait.
 - Removing a permission applies to the next report. Suspending a member ends all their permissions.
 
+## 2026-12-29 · Accounts for the event
+
+- A signed-in member can change the password in Account. The current password is checked first, and other devices are signed out.
+- `ops/accounts.mjs` opens sign-ins in advance from a list of usernames, with random first passwords. At the first entry the person must choose a new password, then a display name, and accept the rules.
+
 ## 2026-12-28 · Launch preparation
 
 - `ops/backup.mjs` saves and restores an encrypted copy of a project with logins and photos. Rehearsed locally only.

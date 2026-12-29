@@ -287,8 +287,10 @@ export function Finish({ t, done, user }: ActionScreen & AccountScreen) {
   }, []);
   const [f, setF] = useState<Fields>({}),
     [msg, setMsg] = useState("");
-  const field = (k: string) => (
+  const secret = usePasswordDisplay({ t });
+  const field = (k: string, type = "text") => (
     <input
+      type={type}
       aria-label={t(k)}
       placeholder={t(k)}
       onChange={(e) => setF({ ...f, [k]: e.target.value })}
@@ -296,8 +298,53 @@ export function Finish({ t, done, user }: ActionScreen & AccountScreen) {
   );
   if (!cfg) return <p role="status">{msg}</p>;
   const internal = user.email?.endsWith("@users.jawl.invalid");
+  // Set by ops/accounts.mjs. Whoever opened the account knows this password.
+  const first = user.user_metadata?.first_password === true;
+  const next = String(f.password ?? "");
+  const finish = async () => {
+    try {
+      if (first) {
+        if (next !== f.confirm) return setMsg(t("mismatch"));
+        await must(
+          sb.auth.updateUser({
+            password: next,
+            data: { first_password: null },
+          }),
+        );
+      }
+      await must(
+        sb.rpc("complete_registration", {
+          c: C,
+          uname: internal ? user.email!.split("@")[0] : f.username,
+          dname: f.display,
+          invite: f.invite ?? null,
+          accepted: f.rules,
+          accepted_version: cfg.version ?? 0,
+          reason: f.reason ?? null,
+        }),
+      );
+      done();
+    } catch (e) {
+      const key = await errorKey(e);
+      setMsg(
+        t(
+          ["same_password", "weak_password"].includes(key)
+            ? key
+            : "registration_failed",
+        ),
+      );
+    }
+  };
   return (
     <section className="auth">
+      {first && (
+        <>
+          <p>{t("firstPassword")}</p>
+          <div>{field("password", secret.type)}</div>
+          <div>{field("confirm", secret.type)}</div>
+          {secret.toggle}
+        </>
+      )}
       {(internal
         ? ["display", "invite"]
         : ["username", "display", "invite"]
@@ -307,22 +354,8 @@ export function Finish({ t, done, user }: ActionScreen & AccountScreen) {
       <Consent t={t} f={f} setF={setF} cfg={cfg ?? {}} />
       <button
         className="primary"
-        disabled={!f.rules}
-        onClick={() =>
-          must(
-            sb.rpc("complete_registration", {
-              c: C,
-              uname: internal ? user.email!.split("@")[0] : f.username,
-              dname: f.display,
-              invite: f.invite ?? null,
-              accepted: f.rules,
-              accepted_version: cfg.version ?? 0,
-              reason: f.reason ?? null,
-            }),
-          )
-            .then(done)
-            .catch(() => setMsg(t("registration_failed")))
-        }
+        disabled={!f.rules || (first && next.length < 10)}
+        onClick={finish}
       >
         {t("finish")}
       </button>

@@ -161,3 +161,9 @@ These fill gaps in the decisions of 2026-12-20 and 2026-12-27. The Founder appro
 
 - The new site's address is https://jawlwebsite.github.io/JAwL-Test/ on GitHub Pages. The current app under /JAwLive/ stays as it is.
 - This settles the address only. The Supabase project for real members, 0061, the merge to main and each publication still need separate approval. Ordered steps: docs/HOSTING_HE.md.
+
+## Accounts opened in advance and minimum age · 2026-12-29
+
+- The Founder wants accounts for event guests opened in advance, and approved building the tool and a password change form locally. Running the tool on any hosted project needs separate approval.
+- Any age may join, with a parent's consent for minors. This settles the minimum age left open above. The site cannot record a parent's consent, so how it is given is still open, as are the other privacy questions and the legal review.
+- Open: the Founder wants to credit an action to a member from the Founder dashboard. It changes who reports and declares, so docs/proposals/founder-credit.md waits for a decision. Nothing is built.

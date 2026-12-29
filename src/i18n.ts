@@ -1065,6 +1065,29 @@ const rows = {
   languageCode: ["he", "en"],
   confirm: ["אישור סיסמה", "Confirm password"],
   mismatch: ["הסיסמאות אינן זהות", "Passwords do not match"],
+  changePassword: ["שינוי סיסמה", "Change password"],
+  currentPassword: ["הסיסמה הנוכחית", "Current password"],
+  newPassword: [
+    "סיסמה חדשה (10 תווים לפחות)",
+    "New password (10+ characters)",
+  ],
+  wrongPassword: ["הסיסמה הנוכחית שגויה", "The current password is wrong"],
+  same_password: [
+    "בחרו סיסמה שונה מהנוכחית",
+    "Choose a password that differs from the current one",
+  ],
+  passwordChanged: [
+    "הסיסמה שונתה. מכשירים אחרים נותקו מהחשבון.",
+    "Password changed. Other devices are signed out.",
+  ],
+  othersStay: [
+    "הסיסמה שונתה, אבל ייתכן שמכשירים אחרים עדיין מחוברים.",
+    "Password changed, but other devices may still be signed in.",
+  ],
+  firstPassword: [
+    "החשבון נפתח עבורך עם סיסמה ראשונה. בחרו סיסמה חדשה שרק אתם יודעים.",
+    "This account was opened for you with a first password. Choose a new one that only you know.",
+  ],
   overMonth: ["מתוכן מעל 30 יום", "Of these, older than 30 days"],
   unfinished: [
     "הרשמות בשם משתמש שלא הושלמו מעל שעה",
