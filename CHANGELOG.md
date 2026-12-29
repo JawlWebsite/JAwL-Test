@@ -1,5 +1,10 @@
 # JAwL development history
 
+## 2026-12-29 · One per report, limit hints
+
+- Every report counts as one of the action's unit, or as the report default from Studio. The form shows what is counted and what the member confirms by sending, so automatic approval works from it. Meter readings, several quantities and open questions still wait for the Founder.
+- Studio says how many reports like the example the daily and weekly limits allow, and warns before publishing when a limit is missing or too low. The trust permissions list the actions without a limit.
+
 ## 2026-12-29 · Votes tab loads when opened
 
 - The Votes tab read its list once, when the site loaded. A proposal sent later was missing until a refresh. The list now loads whenever the tab is opened. Found in the live test on JAwL-Test.

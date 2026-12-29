@@ -79,9 +79,9 @@ test("a new report preselects members, keeps an opt-out and never preselects gue
   await expect(members).not.toBeChecked();
   assert.deepEqual(await send(), [false, false, false]);
   const [first] = await saved();
-  // No quantity was asked, so none is made up.
-  assert.equal(first.estimate, null);
-  assert.deepEqual(first.inputs, {});
+  // Every report counts as one.
+  assert.equal(first.estimate.points, "36");
+  assert.deepEqual(first.inputs, { x1: 1 });
 
   // The next report starts from the default again, without guests.
   await expect(members).toBeChecked();

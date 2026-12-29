@@ -136,6 +136,13 @@ test("the Founder publishes a first action from Studio and only then members see
   await catalog.getByLabel("Notes (optional)").fill("To the market");
   // Only the approved parts are on the form.
   await expect(catalog.locator("select, textarea, input")).toHaveCount(5);
+  // The member reads what is counted and stated before sending.
+  const counted = catalog.locator(".counted");
+  await expect(counted).toContainText("Distance of the avoided car trip · 1 km");
+  await expect(counted.locator("li")).toHaveText([
+    /petrol or diesel car, not a hybrid or electric one/,
+    "The action or result is visible",
+  ]);
   await send.click();
   await expect(
     catalog.getByText("Submitted for review", { exact: true }),
@@ -143,28 +150,21 @@ test("the Founder publishes a first action from Studio and only then members see
   const state = JSON.parse(await readFile(resolve(directory, "state.json")));
   const row = state.reports.at(0);
   assert.equal(row.description, "To the market");
-  assert.equal(row.estimate, null);
+  assert.equal(row.estimate.points, "2000");
+  assert.deepEqual(row.inputs, { x1: 1, q1: true, _photoActivity: true });
   const sent = Buffer.from(state.uploads[row.proof].jpeg, "base64");
   const own = await readFile(pick("tool-shelf.jpg"));
   assert.deepEqual(await size(page, sent), await size(page, own));
 
-  // The Founder enters the quantity and the answer, then approves the exact sum.
+  // The Founder approves the exact sum.
   await identity.selectOption("noa");
   await page.locator('.founder-jump a[href="#founder-review"]').click();
   const report = page.locator(".report-queue article").first();
   if (!(await report.isVisible()))
     await page.locator(".report-queue > summary").click();
-  await expect(report).toContainText("Not yet estimated");
-  await report.getByLabel("Distance of the avoided car trip · km").fill("4");
-  const estimate = report.getByRole("button", { name: "Calculate estimate" });
-  await expect(estimate).toBeDisabled();
-  await report
-    .getByLabel(/petrol or diesel car, not a hybrid or electric one/)
-    .check();
-  await estimate.click();
   await expect(report.locator(".amounts dd")).toHaveText([
-    "8,000,000 J",
-    "8,000 jAwL",
+    "2,000,000 J",
+    "2,000 jAwL",
   ]);
   await report.getByRole("button", { name: "Approved", exact: true }).click();
   await expect(page.locator(".report-queue article")).toHaveCount(0);

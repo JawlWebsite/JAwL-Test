@@ -78,12 +78,8 @@ test("the birthday walkthrough works from the Spiral to the vote", async (t) => 
   await as("noa");
   await page.locator('[data-queue="pendingReports"] a').first().click();
   const report = page.locator(".report-queue [data-record]").first();
-  await expect(report).toContainText("טרם הוערך");
   const approve = report.getByRole("button", { name: "אושר", exact: true });
-  await expect(approve).toBeDisabled();
-  await report.getByLabel(/שעות/).first().fill("2");
-  await report.getByRole("button", { name: "חישוב אומדן" }).click();
-  await expect(report.locator(".amounts dd")).toHaveText(["72,000 J", /^72 /]);
+  await expect(report.locator(".amounts dd")).toHaveText(["36,000 J", /^36 /]);
   await report.getByLabel("אישור פרסום התמונה").check();
   await approve.click();
   await expect(page.locator('[data-queue="pendingReports"] h4 b')).toHaveText(
@@ -95,7 +91,7 @@ test("the birthday walkthrough works from the Spiral to the vote", async (t) => 
   await tab("wallet");
   await expect
     .poll(async () => parseFloat(await balance.innerText()))
-    .toBe(before + 72);
+    .toBe(before + 36);
   assert.ok(before > 0);
   await tab("governance");
   await expect(page.locator(".governance").first()).toBeVisible();

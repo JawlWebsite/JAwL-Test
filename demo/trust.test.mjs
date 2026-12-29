@@ -118,7 +118,7 @@ test("the Founder gives and ends permissions, and only new reports change", asyn
   await grant("Approve catalog reports automatically");
   await as("yael");
   const before = await balance();
-  let sent = await send(1);
+  let sent = await send(1.25);
   assert.deepEqual([sent.status, sent.points], ["approved", null]);
   assert.equal(await balance(), before);
 
@@ -147,10 +147,27 @@ test("the Founder gives and ends permissions, and only new reports change", asyn
   const later = await balance();
   assert.ok(later > paid, "issued with the report");
 
+  // The form counts one, and the member sees the credit at once.
+  await page.locator("[data-tab=report]").click();
+  const form = page.locator(".quick-report");
+  const sendForm = async (result) => {
+    await form
+      .getByLabel("Action", { exact: true })
+      .selectOption(starterAction.action_id);
+    await form
+      .locator("input[type=file]")
+      .setInputFiles("demo/photos/seedling-water.jpg");
+    await form.getByRole("button", { name: "Submit for review" }).click();
+    await expect(form.getByRole("status")).toHaveText(result);
+  };
+  await sendForm("The report is approved and the points were added");
+  const once = await balance();
+  assert.equal(once, later + 36);
+
   // The same amounts again come to the Founder.
   sent = await send(2);
   assert.equal(sent.status, "pending");
-  assert.equal(await balance(), later);
+  assert.equal(await balance(), once);
 
   const card = await grant(
     "Approve catalog reports automatically",
@@ -161,7 +178,7 @@ test("the Founder gives and ends permissions, and only new reports change", asyn
   await as("yael");
   sent = await send(1.5);
   assert.equal(sent.status, "pending");
-  assert.equal(await balance(), later);
+  assert.equal(await balance(), once);
 });
 
 test("the Founder sees what an action's limits allow before publishing", async (t) => {

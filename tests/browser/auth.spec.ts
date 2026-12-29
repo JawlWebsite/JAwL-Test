@@ -1176,6 +1176,9 @@ test("founder publishes report questions and reviews private responses with a pr
       .fill(["פרט", "אישור", "מיקום", "בית", "משרד"][i]);
   }
   await builder.getByLabel("Must be checked").check();
+  // An answer only the member can give, so the report is sent without a quantity.
+  await builder.getByLabel("Required", { exact: true }).first().check();
+  await editor.getByLabel("Detail").last().fill("Example");
   await editor.getByLabel("Confirmed").check();
   await editor.getByRole("button", { name: "Calculate estimate" }).click();
   await editor.getByRole("button", { name: "Publish", exact: true }).click();

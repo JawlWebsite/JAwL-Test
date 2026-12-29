@@ -4,9 +4,9 @@
 
 ## Limit-hints · based on d974d5a
 
-Branch `design/limit-hints`, no migration. Texts wait for the Founder. On hosted the Founder published limits of 7 and none, so two reports by a trusted member waited. `limitNotes` in `src/energy/RewardLimits.tsx` compares the limits with the previewed example, `Designer` shows it and repeats a warning in the publish question, and `src/founder/Trust.tsx` lists actions without a limit. The per-report cap has a clearer label. Local checks: `npm test` 33/33, browser 54/54, demo 31/31, type check, build, PWA, 390 px in Hebrew. Not run: SQL suites and Deno (nothing there changed), Safari, Firefox, real phones.
+Branch `design/limit-hints`, no migration. Texts wait for the Founder. On hosted the Founder published limits of 7 and none, so two reports by a trusted member waited. `limitNotes` in `src/energy/RewardLimits.tsx` compares the limits with the previewed example, `Designer` shows it and repeats a warning in the publish question, and `src/founder/Trust.tsx` lists actions without a limit. The per-report cap has a clearer label. Local checks for both parts: `npm test` 33/33, browser 54/54, demo 31/31, type check, build, PWA, 320 and 390 px in Hebrew. Not run: SQL suites and Deno (nothing there changed), Safari, Firefox, real phones.
 
-Open question for the Founder: the short report form (0063) sends no quantity, so automatic approval never applies to it.
+**One per report**, Founder decision 2026-12-29, same branch, client only. `counted` in `src/energy/QuickReport.tsx` sends one, or the report default from Studio, with the action's required statements, so automatic approval works from the short form. Reports that cannot count one still go without a quantity and need 0063. Two texts, countedAs and sendingStates, wait for the Founder.
 
 ## Quick-report · based on fa15a1d
 

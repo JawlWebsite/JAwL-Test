@@ -180,3 +180,8 @@ These fill gaps in the decisions of 2026-12-20 and 2026-12-27. The Founder appro
 - A photo the Founder uploads for a member is published in the Spiral without the member's approval and is linked to the member only after they approve. This replaces the private photo described above.
 - Implementation, not a Founder decision: the Founder enters the quantity in the review queue, members' sharing stays preselected as decided on 2026-12-26, the credit photo is for members only, and the member may remove it.
 - Approved for local work. Installing 0063 and 0064 needs separate approval.
+
+## Every report counts as one · 2026-12-29 · Founder decision
+
+- The quantity is one in every report, so the member does not fill it in. This replaces "Without a quantity it stays not yet estimated" above wherever one can be counted.
+- Implementation, not a Founder decision: one means one of the action's own unit, such as one kilometre. A report default set in Studio replaces the one. The form shows what is counted and the action's required statements, which the member confirms by sending. Meter readings, actions with several quantities and questions that need a written or chosen answer still wait for the Founder. The duplicate rule is unchanged, so a second report of the same action version within 24 hours is never approved automatically.

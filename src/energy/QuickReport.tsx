@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { C, must, sb } from "../api";
+import { figure } from "../core/number";
 import { acceptsPhoto, sendPhoto } from "../core/photo";
 import type { Language, Screen } from "../core/types";
 import { catalog, type Action } from "./Designer";
-import { reportSharing } from "./Reports";
+import type { Answers } from "./Questions";
+import { decided, reportSharing } from "./Reports";
 
 const reasons: Record<string, string> = {
   "Demo photo limit": "photoQuota",
@@ -15,8 +17,37 @@ const reasons: Record<string, string> = {
   photoTooLarge: "photoTooLarge",
 };
 
-/** A report with an action and a photo. It carries no quantity, so its saving has
-    no estimate until the Founder enters one. See 0063_quick_report.sql. */
+const done = ["submitted", "approvedWaiting", "approvedAtOnce"];
+// One of these would be an invented reading, not one action.
+const measured = ["J", "kWh", "W"];
+
+/** Every report counts as one, or as the report default the Founder set in Studio
+    (Founder decision 2026-12-29). Undefined when one cannot describe the action: a
+    measurement, several quantities, or an answer only the member can give. */
+function counted({ definition: d }: Action) {
+  const [field, ...more] = d.fields;
+  const set = d.defaults?.[field?.key];
+  const amount = set ?? 1;
+  const statements = (d.questions ?? []).filter((q) => q.required);
+  if (
+    !field ||
+    more.length ||
+    (set === undefined && measured.includes(field.unit)) ||
+    amount < field.min ||
+    amount > field.max ||
+    statements.some((q) => q.kind !== "checkbox")
+  )
+    return;
+  const checks = d.photoChecks ?? [];
+  const inputs: Answers = { [field.key]: amount };
+  for (const q of statements) inputs[q.key] = true;
+  for (const key of checks) inputs["_" + key] = true;
+  return { field, amount, statements, checks, inputs };
+}
+
+/** A report with an action and a photo. The member reads what is counted and stated,
+    and sends it. Without a count the saving has no estimate until the Founder enters
+    the quantity. See 0063_quick_report.sql. */
 export function QuickReport({ t }: Screen) {
   const lang = t("languageCode") as Language;
   const [actions, list] = useState<Action[]>([]);
@@ -31,6 +62,7 @@ export function QuickReport({ t }: Screen) {
   const [msg, message] = useState("");
   const picker = useRef<HTMLInputElement>(null);
   const action = actions.find((x) => x.action_id === id);
+  const count = action && counted(action);
   useEffect(() => {
     const load = () =>
       catalog(true)
@@ -68,7 +100,7 @@ export function QuickReport({ t }: Screen) {
           c: C,
           a: action.action_id,
           v: action.version,
-          inputs: null,
+          inputs: count?.inputs ?? null,
           description: notes.trim(),
           request_id: report,
           share_members: sharing.members,
@@ -79,7 +111,7 @@ export function QuickReport({ t }: Screen) {
       write("");
       keep();
       share(reportSharing);
-      message("submitted");
+      message(await decided(report));
       window.dispatchEvent(new Event("reports-change"));
     } catch (e) {
       message(reasons[(e as { message?: string })?.message ?? ""] ?? stage);
@@ -195,6 +227,30 @@ export function QuickReport({ t }: Screen) {
           />
           {t("reportGuests")}
         </label>
+        {count && (
+          <div className="counted">
+            <p>
+              {t("countedAs")} {count.field.label[lang]} ·{" "}
+              <bdi>
+                {figure(count.amount)}
+                {count.field.unit !== "count" && " " + count.field.unit}
+              </bdi>
+            </p>
+            {!!(count.statements.length + count.checks.length) && (
+              <>
+                <p>{t("sendingStates")}</p>
+                <ul>
+                  {count.statements.map((q) => (
+                    <li key={q.key}>{q.label[lang]}</li>
+                  ))}
+                  {count.checks.map((key) => (
+                    <li key={key}>{t(key)}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+        )}
         <button
           className="primary"
           disabled={!action || !file}
@@ -204,7 +260,7 @@ export function QuickReport({ t }: Screen) {
         </button>
       </fieldset>
       {(busy || msg) && (
-        <p role={busy || msg === "submitted" ? "status" : "alert"}>
+        <p role={busy || done.includes(msg) ? "status" : "alert"}>
           {t(busy ? "photoSending" : msg)}
         </p>
       )}

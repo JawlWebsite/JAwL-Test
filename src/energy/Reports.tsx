@@ -32,6 +32,18 @@ export type Sharing = { members: boolean; guests: boolean };
 // shared with members, never with guests.
 export const reportSharing: Sharing = { members: true, guests: false };
 
+/** What the server decided about a report that was just sent, as a message key. */
+export async function decided(id: string) {
+  // The report is sent either way, so a failed read only shows less.
+  const { data } = await sb
+    .from("reports")
+    .select("status,points")
+    .eq("id", id)
+    .maybeSingle();
+  if (data?.status !== "approved") return "submitted";
+  return data.points === null ? "approvedWaiting" : "approvedAtOnce";
+}
+
 type EvidenceProps = Screen &
   (
     | {
@@ -119,14 +131,7 @@ export function Evidence({
       );
       let result = "submitted";
       if (!discovery && trusted.includes("approve")) {
-        // The report is sent either way, so a failed read only shows less.
-        const { data } = await sb
-          .from("reports")
-          .select("status,points")
-          .eq("id", id)
-          .maybeSingle();
-        if (data?.status === "approved")
-          result = data.points === null ? "approvedWaiting" : "approvedAtOnce";
+        result = await decided(id);
       }
       message(result);
       choice.share?.(reportSharing);

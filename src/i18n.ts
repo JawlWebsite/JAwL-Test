@@ -337,6 +337,8 @@ const rows = {
   shareMembers: ["אישור שיתוף עם חברים", "Allow sharing with members"],
   shareGuests: ["אישור שיתוף גם עם אורחים", "Also allow guest viewing"],
   submitted: ["נשלח לבדיקה", "Submitted for review"],
+  countedAs: ["הדיווח נספר כך:", "The report counts as:"],
+  sendingStates: ["בשליחה אתם מאשרים:", "By sending you confirm:"],
   approvedAtOnce: [
     "הדיווח אושר והנקודות נזקפו",
     "The report is approved and the points were added",
