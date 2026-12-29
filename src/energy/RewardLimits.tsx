@@ -1,4 +1,5 @@
 import type { Screen } from "../core/types";
+import { figure } from "../core/number";
 
 export type RewardLimits = {
   rewardPolicy?: number;
@@ -44,7 +45,7 @@ export function Limits({
         ) : (
           data[key] !== undefined && (
             <p key={key}>
-              {t(key)} · {data[key]}
+              {t(key)} · {figure(data[key])}
             </p>
           )
         ),

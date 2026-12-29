@@ -1,3 +1,4 @@
+import { trusted } from "./trust.mjs";
 import { notify } from "./notifications.mjs";
 import { currentCurrency, promoteDraft } from "./catalog.mjs";
 import { isDeepStrictEqual } from "node:util";
@@ -325,6 +326,21 @@ export function discoveryApi({
       details: {},
       currency_rates: { ...currentCurrency(state) },
     });
+    if (body.share_members && trusted(state, person.id, "photo")) {
+      rows[0].discovery_publications = {
+        approved: true,
+        reason: "automatic",
+        trust_version: 1,
+        decided_at: rows[0].submitted_at,
+      };
+      notify(
+        state,
+        person.id,
+        "discoveryShared",
+        body.request_id,
+        rows[0].submitted_at,
+      );
+    }
     return persist(body.request_id);
   }
   if (rpc("review_discovery_photo")) {
@@ -337,12 +353,17 @@ export function discoveryApi({
       return deny();
     if (!hasText(body.why, 500) || typeof body.approve !== "boolean")
       throw Error("Photo review reason required");
-    row.discovery_publications = { approved: body.approve, reason: body.why };
+    row.discovery_publications = {
+      approved: body.approve,
+      reason: body.why,
+      decided_at: now(),
+    };
     notify(
       state,
       row.contributor,
       body.approve ? "discoveryShared" : "discoveryDeclined",
       row.id,
+      row.discovery_publications.decided_at,
     );
     return persist(null);
   }
@@ -447,8 +468,8 @@ export function discoveryApi({
     if (data.participation.notices) {
       const kindLabel = kind === "estimate" ? "newAssessment" : "newQuestion";
       if (item.contributor !== person.id)
-        notify(state, item.contributor, kindLabel, entry.id);
-      if (!founder) notify(state, "noa", kindLabel, entry.id);
+        notify(state, item.contributor, kindLabel, entry.id, entry.created_at);
+      if (!founder) notify(state, "noa", kindLabel, entry.id, entry.created_at);
     }
     return persist(entry.id);
   }
@@ -482,9 +503,15 @@ export function discoveryApi({
       !hasText(body.body)
     )
       return deny();
-    entry.assessment_answers = { answer: body.body };
+    entry.assessment_answers = { answer: body.body, created_at: now() };
     if (data.participation.notices)
-      notify(state, entry.assessor, "assessmentAnswered", entry.id);
+      notify(
+        state,
+        entry.assessor,
+        "assessmentAnswered",
+        entry.id,
+        entry.assessment_answers.created_at,
+      );
     return persist(null);
   }
   if (rpc("discovery_quote") || rpc("decide_energy")) {
@@ -562,7 +589,13 @@ export function discoveryApi({
     }
     row.decision = decision;
     row.discovery_energy = energy;
-    notify(state, row.contributor, "energyDecision", row.id);
+    notify(
+      state,
+      row.contributor,
+      "energyDecision",
+      row.id,
+      energy.reviewed_at,
+    );
     return persist(energy.points);
   }
   return false;

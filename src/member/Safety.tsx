@@ -1,7 +1,8 @@
 import { ProofViewer } from "../energy/ProofViewer";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { sb, C, must } from "../api";
-import type { Screen } from "../core/types";
+import type { Language, Screen } from "../core/types";
+import { loadRecords, locate, type Notice, type Place } from "./notices";
 
 type Request = {
   id: string;
@@ -13,7 +14,6 @@ type Request = {
   reason: string;
   created_at: string;
 };
-type Notice = { id: string; kind: string; read_at: string; created_at: string };
 
 export function RequestReview({
   t,
@@ -49,7 +49,11 @@ export function RequestReview({
         maxLength={1000}
         onChange={(e) => edit(e.target.value)}
       />
-      <button disabled={!text.trim()} onClick={send}>
+      <button
+        className={kind === "deletion" ? "danger" : "primary"}
+        disabled={!text.trim()}
+        onClick={send}
+      >
         {t("send")}
       </button>
       <p role="status">{msg && t(msg)}</p>
@@ -61,12 +65,24 @@ export function Safety({
   t,
   admin,
   active,
-}: Screen & { admin: boolean; active: boolean }) {
+  follow,
+  counted,
+}: Screen & {
+  admin: boolean;
+  active: boolean;
+  /** Returns nothing when the place is not available in this navigation. */
+  follow: (place: Place) => (() => void) | undefined;
+  counted: (unread: number, requests: number) => void;
+}) {
+  const lang = t("languageCode") as Language;
+  const [records, know] = useState<Awaited<ReturnType<typeof loadRecords>>>();
+  const [reading, read] = useState(false);
+  const revision = useRef(0);
   const [notices, set] = useState<Notice[]>([]);
   const [requests, list] = useState<Request[]>([]);
   const [failed, fail] = useState(false);
   const [url, display] = useState("");
-  async function load() {
+  async function load(quiet?: boolean) {
     try {
       set(
         await must(
@@ -88,14 +104,49 @@ export function Safety({
       );
       fail(false);
     } catch {
-      fail(true);
+      // The next automatic refresh tries again.
+      if (!quiet) fail(true);
     }
   }
   useEffect(() => {
-    load();
-    window.addEventListener("reports-change", load);
-    return () => window.removeEventListener("reports-change", load);
+    const again = () => void load();
+    // New notices arrive while the page is open and in view.
+    const refresh = () => {
+      if (!document.hidden) void load(true);
+    };
+    again();
+    const timer = setInterval(refresh, 60000);
+    window.addEventListener("reports-change", again);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("reports-change", again);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, [admin]);
+  useEffect(() => {
+    counted(
+      notices.filter((n) => !n.read_at).length,
+      requests.filter((r) => !r.decision).length,
+    );
+  }, [notices, requests]);
+  // Look records up only while the list is open. Until then notices link to nothing.
+  useEffect(() => {
+    if (!reading || !active || !notices.length) return;
+    const current = ++revision.current;
+    loadRecords(admin, t)
+      .catch(() => [])
+      .then((found) => {
+        if (current === revision.current) know(found);
+      });
+    return () => {
+      revision.current++;
+    };
+  }, [reading, active, admin, lang, notices.length]);
+  const markRead = (n: Notice) =>
+    must(sb.rpc("read_notice", { n: n.id }))
+      .then(() => load())
+      .catch(() => fail(true));
   async function resolve(r: Request, hide: boolean) {
     const why = prompt(t("explainDecision"));
     if (!why?.trim()) return;
@@ -127,36 +178,60 @@ export function Safety({
   }
   return (
     <>
-      <details>
+      <details
+        className="notices"
+        onToggle={(e) => {
+          if (e.target === e.currentTarget) read(e.currentTarget.open);
+        }}
+      >
         <summary>
           {t("notifications")} · {notices.filter((n) => !n.read_at).length}
         </summary>
-        <button onClick={load}>{t("refreshNotices")}</button>
-        {notices.map((n) => (
-          <p key={n.id}>
-            {new Date(n.created_at).toLocaleString()} · {t(n.kind)}
-            {!n.read_at && (
-              <button
-                onClick={() =>
-                  must(sb.rpc("read_notice", { n: n.id }))
-                    .then(load)
-                    .catch(() => fail(true))
-                }
-              >
-                {t("markRead")}
-              </button>
-            )}
-          </p>
-        ))}
+        <button onClick={() => load()}>{t("refreshNotices")}</button>
+        {notices.map((n) => {
+          const place = records && locate(n, records, admin);
+          const open = place && follow(place);
+          return (
+            <p
+              key={n.id}
+              className="notice"
+              data-unread={!n.read_at || undefined}
+            >
+              <span>
+                <strong>{t(n.kind)}</strong>{" "}
+                <time dateTime={n.created_at}>
+                  {new Date(n.created_at).toLocaleString(
+                    lang === "he" ? "he-IL" : "en-GB",
+                    { dateStyle: "medium", timeStyle: "short" },
+                  )}
+                </time>
+              </span>
+              {open && (
+                <button
+                  className="notice-link"
+                  onClick={() => {
+                    if (!n.read_at) void markRead(n);
+                    open();
+                  }}
+                >
+                  <bdi>{place.name || t(place.section)}</bdi>
+                </button>
+              )}
+              {!n.read_at && (
+                <button onClick={() => markRead(n)}>{t("markRead")}</button>
+              )}
+            </p>
+          );
+        })}
       </details>
-      <details>
+      <details className="safety">
         <summary>
           {t("safety")} · {requests.filter((r) => !r.decision).length}
         </summary>
         {active && <RequestReview t={t} kind="concern" />}
         <RequestReview t={t} kind="deletion" />
         {requests.map((r) => (
-          <article key={r.id} className="card">
+          <article key={r.id} data-record={"request-" + r.id} className="card">
             <strong>
               {t(r.kind)} · {new Date(r.created_at).toLocaleDateString()}
             </strong>
@@ -173,7 +248,10 @@ export function Safety({
                       <button onClick={() => inspect(r)}>
                         {t("viewProof")}
                       </button>
-                      <button onClick={() => resolve(r, true)}>
+                      <button
+                        className="danger"
+                        onClick={() => resolve(r, true)}
+                      >
                         {t("hidePhoto")}
                       </button>
                     </>

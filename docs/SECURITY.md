@@ -19,6 +19,16 @@ Addresses come only from a trusted proxy that holds JAWL_PROXY_KEY. Without one,
 
 If register_username fails twice, the Auth user remains without a profile. The person can sign in and resume, and nothing is deleted automatically.
 
+A gathering on one Wi-Fi shares one address. With a proxy only five people an hour could register there. Decide on that limit before an event.
+
+## New Supabase keys
+
+Supabase plans to retire the anon and service_role keys in early 2027. `supabase/functions/_shared/keys.ts` prefers the publishable and secret keys and falls back to the old ones. All four functions passed `tests/acceptance.mjs` locally with each kind. Not deployed. Order for a project, each step with approval: deploy the four functions, put the publishable key in the site's `VITE_SUPABASE_ANON_KEY`, repeat the checks, and only then disable the old keys.
+
+## Photos and minors
+
+A photo can show a home, a face, a route or a daily routine. The server re-encodes a photo before showing it, and members choose sharing, but the Founder sees the original. Minimum age, parental consent and the privacy-law review are undecided. Do not admit minors, or real members at all, before they are decided.
+
 ## Rotation and response
 
 1. Identify the affected credential and scope. For any live change obtain explicit founder approval. Preserve relevant audit evidence without copying secrets.

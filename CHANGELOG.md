@@ -1,5 +1,143 @@
 # JAwL development history
 
+## 2026-12-28 · Trust permissions · 0061
+
+- The Founder can let the server decide for one member: approve catalog reports, add their points, publish photos the member shares. The three are separate, off by default, and changed on the member's card with the authenticator. Every change is kept.
+- An automatic approval happens while the report is sent. A similar report within 24 hours, a reached daily or weekly limit, an action without such a limit and a report without points wait for the Founder as before.
+- What a permission does not cover stays in the Founder's review queue: the points or the photo of a report that was already approved.
+- With the photo permission, shared photos of open discoveries are published at once too. Their energy still needs the Founder's decision.
+- The report form tells the member when a photo is published at once, and whether the points were added or wait.
+- Removing a permission applies to the next report. Suspending a member ends all their permissions.
+
+## 2026-12-28 · Launch preparation
+
+- `ops/backup.mjs` saves and restores an encrypted copy of a project with logins and photos. Rehearsed locally only.
+- The four Edge Functions accept Supabase's new keys as well as the old ones. Not deployed.
+- `tests/acceptance.mjs` runs the member journey on a local Supabase stack, and `demo/event.test.mjs` runs the event walkthrough.
+
+## 2026-12-28 · Pre-launch usability
+
+- The Founder's overview counts everything that waits. Before, each queue stopped at 20 records, and clarification replies were found only among the first 20 discoveries. Older records are reached with "Show more" and with pages in the photo queue. A link opens its record on any page of the list.
+- The Founder workspace shows one section at a time: daily management (overview, reviews, members) and advanced settings (content, catalog and policies). Unsaved edits stay when moving between them, and Studio returns to its section after saving. On a phone a button always leads back to the overview.
+- A member's history opens the record of a notice on any page.
+- The estimate shows the action, the quantity, the result and the photo first. Sources, assumptions, limits and the formula are in one closed part, and so is the choice of entry unit. Saved energy in J and the reward in points each have their own name.
+- Amounts in reports are written in groups, 19,440,000. The text of the number is formatted, so no digit is rounded.
+- A photo of an unsupported type or size is refused when it is chosen, not after submission.
+- Walking and cycling are one template, which asks for the distance of the avoided car trip. Photo instructions for air drying, cold wash and walking or cycling require no GPS or home photo. Air drying asks for a second photo, of the dryer, in the first report.
+- A catalog report can hold a second, optional photo. The browser joins the two into one numbered picture, and the form says that sharing shows both.
+- The six tabs keep whole words on a 320 px phone.
+
+## 2026-12-28 · First screen for guests
+
+- On a phone the logo and language share the top row, then come Log in and Register, then the Spiral. Pressing one of them opens its form in place without scrolling, and pressing it again closes it. Password recovery appears once a form is open.
+- On that screen the Spiral's heading, numbers and buttons are centered, with members, actions and points in one row and the energy total below them.
+- The Spiral shows one energy total in J, without the kind of energy. The wallet and the Founder's reports still show totals by kind.
+- On a computer the Spiral is on the left and the form on the right, in both languages.
+
+## 2026-12-28 · Notification bell
+
+- Members see a bell in the header with the number of unread notices. It opens the list of notices.
+- Notices refresh every minute while the page is in view, and when the member returns to it. The site sends nothing while it is closed.
+
+## 2026-12-28 · Studio choices · 0060
+
+- Founder Studio has three new choices under branding: the name of the points, the main menu on a computer (by default at the top for members and at the side for the Founder), and an uploaded picture as the logo. They are drafted, reviewed, published and restored like every other setting.
+- Members start from the report screen instead of the Spiral, unless settings saved in Studio name another default tab. The Founder still starts from the workspace.
+- The transfer form is headed "העברת jAwL", with the current points name.
+- The points name is only what is shown. Balances, history and the saved currency symbol do not change. Texts in src/i18n.ts take the names from {points} and {app}.
+- An uploaded picture is redrawn as a PNG of at most 256 pixels. The phone app icon stays the coin. Exported settings name the picture but do not contain it, so they work only in the same community.
+
+## 2026-12-27 · Menus swapped
+
+- On wide screens the app's menu is at the side and stays in view while the page scrolls. The Founder's sections menu is above the workspace and stays in view too.
+- On tablets the app's menu stays at the top. The phone menu is unchanged. A screen chosen from the menu opens at its top.
+
+## 2026-12-27 · Name written jAwL
+
+- The site writes the name as jAwL everywhere, as the Founder asked. The spelling is defined once in src/core/name.ts. The currency symbol saved in the database stays "JAwL", because rewards and balances are found by it. Texts the Founder wrote are not changed.
+- The default community rules shown at registration are now only "כבדו את הקהילה" ("Respect the community"). Text saved in Studio replaces them.
+
+## 2026-12-27 · Wallet heading
+
+- The transfer form in the wallet is headed "העברת הג׳אול" ("Transfer JAwL" in English), as the Founder asked, without a dot and symbol after it.
+
+## 2026-12-27 · Password confirmation in recovery
+
+- Both recovery screens ask for the new password twice. A mismatch is reported before the recovery code or the Founder's approval is spent.
+
+## 2026-12-27 · Password recovery help · 0059
+
+- Members without an unused recovery code see a reminder after each page load until they create codes. It can be postponed.
+- A member without codes can ask the Founder for help: the member's browser keeps the key, the Founder identifies the member by a request code and approves, and the member chooses a new password.
+- When Auth's reply to a password change is lost, recovery now says that the result is uncertain instead of saying that the password was not changed.
+
+## 2026-12-27 · Logo
+
+- The Founder's gold coin replaces the interim wordmark in the header, the browser tab and the app icons. The leaf and the sun stay available in Studio.
+- All logo files are drawn by `ops/logo.mjs`.
+
+## 2026-12-27 · Author note · 0058
+
+- The Founder can leave a note for the author of a forum topic or library item, together with the approval or later. Only the two of them see it, and the author gets a notice.
+
+## 2026-12-27 · Reuse · 0057
+
+- The Community tab has a third part, the reuse store ("מאגר הזבל"): objects with a photo, receipt, borrowing or keeping, a line, returns, late marks and history.
+- Only the Founder sees who holds an object. Photos are shown to active members only.
+- The Founder can turn on automatic approval and change limits without code.
+
+## 2026-12-27 · RC-N, RC-O
+
+- "Show password" in sign-in, registration, recovery and password reset.
+- The member's name is centered in the header. An interim JAwL wordmark in connected letters replaces the spiral beside the name.
+
+## 2026-12-27 · Knowledge · 0056
+
+- The Community tab has a second part, the knowledge library: articles, guides, links and workshops, with search and categories.
+- Workshops have seats, registration, a waiting list, an optional JAwL balance that is not charged, and meeting details shown only to participants.
+- An item can open a linked forum discussion.
+- The settings of each part are described once, as data. The Founder's form, the members' list and the server check read that description.
+- Member cards for the Founder label the display name and the username.
+
+## 2026-12-27 · Forum · 0055
+
+- A Community tab with a forum: topics by category, replies, editing, removal and content reports.
+- The Founder changes the forum rules without code, restores earlier versions, approves, hides and closes posts.
+- A discussion can become a linked proposal, and a published proposal can open a discussion. A rule change can cite the decision it carries out.
+- Notices about replies and decisions open the discussion.
+
+## 2026-12-27 · Catalog-templates
+
+- The Action designer offers the six approved first actions with names, numbers, conditions, photo instructions, sources and a 20,000 cap. The Founder reviews and publishes each one. Members see nothing before that.
+- Every report on them requires confirming the condition, for example that the trip replaced a petrol or diesel car.
+
+## 2026-12-27 · RC-I, RC-K, RC-L, RC-M · 0053, 0054
+
+- Username registration works with real Auth. The reserved-name guard now checks the finished account at commit (0053).
+- After the password, the Founder sees only the authenticator code until it is accepted. The server also refuses the Founder's transfers without it (0054).
+- The header shows the member's display name, and Account shows the display name and username.
+- "Dashboard and reports" opens once. The Founder menu and its section share one name, "Content and settings".
+- Discovery, upload, participation, discovery reward and voting settings cannot be published again with unchanged values.
+
+## 2026-12-26 · Walkthrough-sharing
+
+- New reports and environmental discoveries start shared with members. The member can switch this off, and a line above the send button shows the choice.
+- An opt-out stays when the estimate is recalculated or the action changes. Guest sharing always starts off.
+- Saved reports and discoveries are unchanged.
+
+## 2026-12-26 · Walkthrough-operations
+
+- Account opens on an overview: balance, unread notices, open requests, waiting reports and the latest six photos with their statuses.
+- Notices name their event and open the exact record. When the record is not certain, they open its section.
+- Wallet opens on the balance and Votes on a new proposal, with a button to the active votes.
+- Submission, photo publication and energy decisions show their own dates. Report filters start collapsed. Mixed numbers and units read correctly in Hebrew.
+
+## 2026-12-26 · VR-1
+
+- Visual redesign on design/visual-redesign: one design system, a true spiral arm for photos, three button levels, clearer sections, a Founder side menu, a wide guest layout and a self-hosted Rubik typeface. Fixed oversized icons in the Studio preview. No text, data or server change. Approved by the Founder and merged.
+- At the Founder's request, gave Report, Wallet, Votes, Account photos, the Founder queue and Welcome the look of the Spiral screen: figures at the side where they fit and content on the same softly lit panel.
+- At the Founder's request, the dark green look of the Spiral screen is now the default where neither the visitor nor the published settings choose a mode. Light and Device settings stay available. A mode the Founder already published is kept. Two assertions about the default mode in tests/browser/auth.spec.ts were updated.
+
 ## 2026-12-23 · RC-D and RC-A
 
 - Added read-only before and after comparison for the 0006 upgrade and a test with 27 deliberate changes.

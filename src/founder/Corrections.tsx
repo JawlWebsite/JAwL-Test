@@ -64,8 +64,8 @@ export function Corrections({ t }: Screen) {
         [
           t("correctionConfirm"),
           selected.username + " · #" + selected.receipt,
-          selected.points + " → " + amount + " JAwL",
-          t("debit") + " " + exact + " JAwL",
+          selected.points + " → " + amount + " " + t("pointsName"),
+          t("debit") + " " + exact + " " + t("pointsName"),
           reason.trim(),
         ].join("\n"),
       )
@@ -123,8 +123,8 @@ export function Corrections({ t }: Screen) {
               {new Date(row.approved).toLocaleString()}
             </p>
             <p dir="ltr">
-              {row.points} JAwL{" "}
-              {row.corrected !== null && <>→ {row.corrected} JAwL</>}
+              {row.points} {t("pointsName")}{" "}
+              {row.corrected !== null && <>→ {row.corrected} {t("pointsName")}</>}
             </p>
             {row.corrected === null && (
               <button
@@ -161,12 +161,12 @@ export function Corrections({ t }: Screen) {
                 </label>
                 {debit !== null ? (
                   <p>
-                    {t("debit")} · <bdi>{exact} JAwL</bdi>
+                    {t("debit")} · <bdi>{exact} {t("pointsName")}</bdi>
                   </p>
                 ) : (
                   amount && <p>{t("invalidAmount")}</p>
                 )}
-                <button disabled={!debit || !reason.trim()} onClick={correct}>
+                <button className="danger" disabled={!debit || !reason.trim()} onClick={correct}>
                   {t("confirmCorrection")}
                 </button>
               </>

@@ -1,4 +1,4 @@
-export function notify(state, recipient, kind, event) {
+export function notify(state, recipient, kind, event, at) {
   const notices = (state.notices ??= []);
   const id = [event, kind, recipient].join(":");
   if (!notices.some((row) => row.id === id))
@@ -6,7 +6,8 @@ export function notify(state, recipient, kind, event) {
       id,
       recipient,
       kind,
-      created_at: new Date().toISOString(),
+      // The server stamps a notice and its event in one transaction.
+      created_at: at ?? new Date().toISOString(),
       read_at: null,
     });
 }

@@ -27,6 +27,43 @@ test("expired link is removed and explained in both directions", async ({
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
 });
 
+test("one switch shows every typed password and resets between forms", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByText("English").click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(
+    "jAwL",
+  );
+  // On a phone the Spiral is seen first and the form opens on request.
+  const login = page.getByRole("button", { name: "Log in" });
+  const show = page.getByLabel("Show password");
+  const password = page.getByPlaceholder("Password (");
+  await expect(login).toBeInViewport({ ratio: 1 });
+  await expect(password).toHaveCount(0);
+  await login.click();
+  await expect(login).toHaveAttribute("aria-expanded", "true");
+  await expect(password).toBeInViewport({ ratio: 1 });
+  await login.click();
+  await expect(password).toHaveCount(0);
+  await login.click();
+  await password.fill("example-password");
+  await expect(password).toHaveAttribute("type", "password");
+  await show.check();
+  await expect(password).toHaveAttribute("type", "text");
+  await expect(password).toHaveValue("example-password");
+  await page.getByRole("button", { name: "Register" }).click();
+  const confirm = page.getByPlaceholder("Confirm password");
+  await expect(show).not.toBeChecked();
+  await expect(password).toHaveAttribute("type", "password");
+  await expect(confirm).toHaveAttribute("type", "password");
+  await show.check();
+  await expect(password).toHaveAttribute("type", "text");
+  await expect(confirm).toHaveAttribute("type", "text");
+  await show.uncheck();
+  await expect(confirm).toHaveAttribute("type", "password");
+});
+
 test("application shows policy, checks passwords and sends accepted version", async ({
   page,
 }) => {
@@ -44,7 +81,7 @@ test("application shows policy, checks passwords and sends accepted version", as
   await page.getByPlaceholder("Display name").fill("Dana");
   await page.locator("summary").click();
   await expect(page.locator("details")).toContainText("v3");
-  await page.getByRole("checkbox").check();
+  await page.getByRole("checkbox", { name: "I accept" }).check();
   const request = page.waitForRequest("**/functions/v1/register");
   await page.getByRole("button", { name: "Submit" }).click();
   expect((await request).postDataJSON()).toMatchObject({
@@ -72,6 +109,7 @@ test("active member sees welcome only until acknowledgement", async ({
     );
   });
   let welcomed = false;
+  let name = "דנה כהן";
   await page.route("**/rpc/read_config", (r) =>
     r.fulfill({
       json: {
@@ -88,6 +126,7 @@ test("active member sees welcome only until acknowledgement", async ({
         status: "active",
         role: "member",
         welcomed_at: welcomed ? "2026-01-01" : null,
+        profiles: { username: "dana", display_name: name },
       },
     }),
   );
@@ -107,9 +146,116 @@ test("active member sees welcome only until acknowledgement", async ({
     page.getByRole("heading", { name: "Active member" }),
   ).toBeVisible();
   await expect(page.locator(".welcome")).toHaveCount(0);
+  await expect(page.locator(".member-status bdi")).toHaveText("דנה כהן");
+  await page.getByRole("button", { name: "Account" }).click();
+  const identity = page.locator(".identity bdi");
+  await expect(identity).toHaveText(["דנה כהן", "@dana"]);
+  // The longest allowed name must not widen a narrow phone.
+  name = "שם".repeat(30);
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.reload();
+  await expect(page.locator(".member-status bdi")).toHaveText(name);
+  await expect(page.locator(".member-status span")).toBeInViewport({ ratio: 1 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBeTruthy();
 });
 
-async function founder(page: Page) {
+test("Founder sees nothing but the code until it is accepted", async ({
+  page,
+}) => {
+  const token = (aal: string) =>
+    ["e30", Buffer.from(JSON.stringify({ aal })).toString("base64url"), "e30"].join(
+      ".",
+    );
+  const user = {
+    id: "owner",
+    factors: [{ id: "totp", factor_type: "totp", status: "verified" }],
+  };
+  await page.addInitScript(
+    ([access_token, user]) => {
+      if (localStorage.getItem("sb-127-auth-token")) return;
+      localStorage.setItem(
+        "sb-127-auth-token",
+        JSON.stringify({
+          access_token,
+          refresh_token: "fixture",
+          expires_at: Math.floor(Date.now() / 1000) + 3600,
+          user,
+        }),
+      );
+    },
+    [token("aal1"), user] as const,
+  );
+  const asked: string[] = [];
+  await page.route("**/rest/v1/**", (route) => {
+    const url = new URL(route.request().url());
+    const resource = url.pathname.split("/").pop()!;
+    asked.push(resource);
+    if (resource === "read_config") return route.fulfill({ json: {} });
+    if (resource === "me") return route.fulfill({ json: "owner" });
+    if (resource === "memberships" && url.searchParams.has("profile_id"))
+      return route.fulfill({
+        json: {
+          status: "active",
+          role: "founder",
+          welcomed_at: null,
+          profiles: { username: "founder_test", display_name: "Noa" },
+        },
+      });
+    return route.fulfill({ json: [] });
+  });
+  await page.route("**/auth/v1/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith("/user")) return route.fulfill({ json: user });
+    if (path.endsWith("/challenge"))
+      return route.fulfill({ json: { id: "challenge", type: "totp" } });
+    if (path.endsWith("/verify")) {
+      if (route.request().postDataJSON().code !== "123456")
+        return route.fulfill({ status: 422, json: { message: "invalid" } });
+      return route.fulfill({
+        json: {
+          access_token: token("aal2"),
+          refresh_token: "fixture",
+          token_type: "bearer",
+          expires_in: 3600,
+          user,
+        },
+      });
+    }
+    return route.fulfill({ json: {} });
+  });
+  await page.goto("/");
+  await page.getByText("English").click();
+  const code = page.getByLabel("Authenticator app code");
+  await expect(code).toBeFocused();
+  await expect(page.locator(".welcome, .tabs, .member-status")).toHaveCount(0);
+  await expect(page.getByText("Noa")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Log out" })).toBeVisible();
+  // Only the sign-in state has been read; no content was requested.
+  expect([...new Set(asked)].sort()).toEqual([
+    "me",
+    "memberships",
+    "read_config",
+  ]);
+  await code.fill("000000");
+  await code.press("Enter");
+  await expect(page.getByRole("status").first()).not.toBeEmpty();
+  await expect(page.locator(".welcome")).toHaveCount(0);
+  await code.fill("123456");
+  await page.getByRole("button", { name: "Submit" }).click();
+  await expect(page.locator(".welcome")).toBeVisible();
+  await expect(code).toHaveCount(0);
+});
+
+type Section = "overview" | "review" | "members" | "content" | "energy";
+/** The Founder workspace shows one section at a time. */
+async function section(page: Page, name: Section) {
+  await page.locator(`.founder-jump a[href="#founder-${name}"]`).click();
+}
+async function founder(page: Page, first?: Section) {
   await page.addInitScript(() => {
     localStorage.setItem(
       "sb-127-auth-token",
@@ -173,15 +319,17 @@ async function founder(page: Page) {
   page.on("dialog", (d) => d.accept());
   await page.goto("/");
   await page.locator(".locale").click();
+  if (first) await section(page, first);
   return () => versions.find((v) => v.state === "published")?.data;
 }
 test("founder saves, resumes and publishes a branded draft", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "members");
   await expect(
     page.getByText("Of these, older than 30 days", { exact: false }),
   ).toContainText("· 1");
+  await section(page, "content");
   await page.getByText("What can I change without code?").click();
   await expect(page.getByText(/New calculation operators/)).toBeVisible();
   await page.getByLabel("Application name").fill("Garden");
@@ -191,7 +339,7 @@ test("founder saves, resumes and publishes a branded draft", async ({
   await expect(page.locator(".preview h1")).toContainText("Garden");
   await page.locator(".studio").getByText("Save draft").click();
   await expect(page.getByText("Draft · v1", { exact: true })).toBeVisible();
-  await expect(page.locator("main > header h1")).toContainText("JAwL");
+  await expect(page.locator("main > header h1")).toHaveAccessibleName("jAwL");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByLabel("Application name")).toHaveValue("Garden");
   await page.getByRole("button", { name: "Publish", exact: true }).click();
@@ -202,7 +350,7 @@ test("founder saves, resumes and publishes a branded draft", async ({
 test("founder compares settings and confirms an audited restore", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "content");
   const studio = page.locator(".studio");
   const review = studio.locator(".changes");
   const name = studio.getByLabel("Application name");
@@ -254,7 +402,7 @@ test("founder compares settings and confirms an audited restore", async ({
 test("concurrent version conflict keeps edits for export and stops stale publication", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "content");
   const studio = page.locator(".studio");
   await page.route("**/rpc/publish_config", (r) =>
     r.fulfill({
@@ -281,7 +429,7 @@ test("bilingual content reaches guests with working internal links and plain tex
   page,
   browser,
 }) => {
-  const published = await founder(page);
+  const published = await founder(page, "content");
   const studio = page.locator(".studio");
   const preview = studio.locator(".preview");
   await studio.getByText("Bilingual content", { exact: true }).click();
@@ -292,6 +440,7 @@ test("bilingual content reaches guests with working internal links and plain tex
   };
   await pair("Introduction", "פעולה ירוקה", "Green action");
   await pair("Welcome heading", "ברוכים הבאים לגינה", "Welcome to the garden");
+  await pair("Community rules", "כבדו את הגינה", "Respect the garden");
   const add = async (kind: string) => {
     await studio.getByRole("button", { name: "Add content block" }).click();
     await studio
@@ -318,7 +467,7 @@ test("bilingual content reaches guests with working internal links and plain tex
   await studio
     .getByText("Information and instructions", { exact: true })
     .click();
-  await pair("How JAwL works", "תעדו פעולה", "Document an action");
+  await pair("How jAwL works", "תעדו פעולה", "Document an action");
   await pair("Login instructions", "היכנסו לחשבון", "Use your account");
   await pair("Registration instructions", "הצטרפו", "Join our garden");
   await pair("Footer", "הגינה שלנו", "Our community garden");
@@ -365,9 +514,14 @@ test("bilingual content reaches guests with working internal links and plain tex
     await expect(
       guest.getByText("Document an action", { exact: true }),
     ).toBeVisible();
+    await guest.getByRole("button", { name: "Log in" }).click();
     await expect(guest.locator(".instructions")).toHaveText("Use your account");
     await guest.getByRole("button", { name: "Register", exact: true }).click();
     await expect(guest.locator(".instructions")).toHaveText("Join our garden");
+    await guest.getByText(/^Community rules and privacy policy/).click();
+    await expect(
+      guest.getByText("Respect the garden", { exact: true }),
+    ).toBeVisible();
     await expect(guest.locator("footer")).toContainText("Our community garden");
   } finally {
     await guest.close();
@@ -377,7 +531,7 @@ test("bilingual content reaches guests with working internal links and plain tex
 test("founder builds two input formula and publishes after preview", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "energy");
   const rows: any[] = [];
   await page.route("**/rest/v1/action_versions?*", (r) =>
     r.fulfill({ json: rows }),
@@ -415,12 +569,12 @@ test("founder builds two input formula and publishes after preview", async ({
   await editor.getByLabel("Maximum").nth(1).fill("1000");
   await editor.getByRole("combobox", { name: "Unit" }).nth(1).selectOption("J");
   await editor.getByLabel("Energy formula in joules").nth(2).selectOption("x2");
-  await editor.getByLabel("Quantity · count").fill("2");
+  await editor.getByLabel("Quantity", { exact: true }).fill("2");
   await editor.getByLabel("Joules · J").fill("1000");
   const publish = editor.getByText("Publish", { exact: true });
   await expect(publish).toBeDisabled();
   await editor.getByText("Calculate estimate").click();
-  await expect(editor.getByRole("status")).toContainText("2000 J");
+  await expect(editor.getByRole("status")).toContainText("2,000 J");
   await publish.click();
   await page.getByRole("button", { name: "Report", exact: true }).click();
   if (!await page.locator(".catalog-estimate").evaluate(element => element.open)) await page.getByText("Energy savings estimate").click();
@@ -466,7 +620,6 @@ test("wallet retains transfer key across a lost receipt", async ({ page }) => {
       : r.fulfill({ json: 21 });
   });
   await page.getByRole("button", { name: "Wallet", exact: true }).click();
-  await page.getByText("My wallet").click();
   await page.getByText("Refresh balance").click();
   await page.getByLabel("Recipient username or name").fill("dan");
   await page.getByText("Find recipient").click();
@@ -491,7 +644,7 @@ async function gallery(page: Page) {
         members: 3,
         actions: 1,
         issued: "2",
-        energy: { electricity: "2000" },
+        energy: { electricity: "2000", fuel: "500" },
       },
     }),
   );
@@ -509,10 +662,10 @@ async function gallery(page: Page) {
 test("founder previews and publishes bilingual tabs and gallery, then restores Wallet", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "content");
   await gallery(page);
   const studio = page.locator(".studio");
-  const nav = page.locator("main > nav.tabs");
+  const nav = page.locator(".app-menu > nav.tabs");
   const edit = studio.getByText("Navigation and Spiral", { exact: true });
   await edit.click();
   const group = (name: string) =>
@@ -524,10 +677,10 @@ test("founder previews and publishes bilingual tabs and gallery, then restores W
   await report.getByLabel("עברית").fill("הוספת פעולה");
   await report.getByRole("combobox").selectOption("★");
   await report.getByRole("button", { name: "Move up" }).click();
-  await select("Default tab", "report");
+  await select("Default tab", "governance");
   await group("Wallet").getByRole("checkbox").uncheck();
   await expect(group("Account").getByRole("checkbox")).toBeDisabled();
-  await expect(report.getByRole("checkbox")).toBeDisabled();
+  await expect(group("Votes").getByRole("checkbox")).toBeDisabled();
   await select("Photo layout", "grid");
   await select("Initial Spiral zoom", "2");
   await select("Thumbnail size", "70");
@@ -540,7 +693,7 @@ test("founder previews and publishes bilingual tabs and gallery, then restores W
   await expect(nav.getByRole("button", { name: "Wallet" })).toBeVisible();
   const publish = studio.getByRole("button", { name: "Publish", exact: true });
   await publish.click();
-  await expect(nav.locator("[aria-current]")).toHaveText("★Record action");
+  await expect(nav.locator("[aria-current]")).toHaveText("Votes");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(nav.locator("button").first()).toHaveText("★Record action");
   await expect(nav.getByRole("button", { name: "Wallet" })).toHaveCount(0);
@@ -563,12 +716,55 @@ test("founder previews and publishes bilingual tabs and gallery, then restores W
     page.getByRole("button", { name: /Create recovery codes/ }),
   ).toBeVisible();
   await page.getByRole("button", {name:"Founder workspace"}).click();
+  await section(page, "content");
   await edit.click();
   await group("Wallet").getByRole("checkbox").check();
   await publish.click();
-  await expect(nav.locator("button")).toHaveCount(5);
+  await expect(nav.locator("button")).toHaveCount(6);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(nav.getByRole("button", { name: "Wallet" })).toBeVisible();
+});
+
+test("the app menu stays beside the page and the Founder's sections stay above", async ({
+  page,
+}) => {
+  await founder(page);
+  const menu = page.locator(".app-menu > nav.tabs");
+  const sections = page.locator(".founder-jump");
+  for (const width of [1280, 1000]) {
+    await page.setViewportSize({ width, height: 700 });
+    await sections.getByRole("link").last().click();
+    await expect(page.locator("#founder-energy")).toBeInViewport();
+    await expect(menu).toBeInViewport({ ratio: 1 });
+    await expect(sections).toBeInViewport({ ratio: 1 });
+    const side = (await menu.boundingBox())!;
+    const top = (await sections.boundingBox())!;
+    const heading = (await page.locator("#founder-energy").boundingBox())!;
+    // English reads from the left, so the menu is on that side.
+    expect(side.x + side.width).toBeLessThan(top.x);
+    expect(top.y + top.height).toBeLessThanOrEqual(heading.y);
+  }
+  // A screen opened from far down the page starts at its top.
+  await menu.getByRole("button", { name: "Account" }).click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+});
+
+test("a guest sees the Spiral on the left and the form on the right", async ({
+  page,
+}) => {
+  await gallery(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const form = page.locator(".auth");
+  for (const dir of ["rtl", "ltr"]) {
+    await expect(page.locator("html")).toHaveAttribute("dir", dir);
+    await expect(form.locator("input").first()).toBeVisible();
+    const spiral = (await page.locator(".spiral").boundingBox())!;
+    const side = (await form.boundingBox())!;
+    expect(spiral.x + spiral.width).toBeLessThan(side.x);
+    expect(side.y).toBe(spiral.y);
+    await page.locator(".locale").click();
+  }
 });
 
 test("guest gallery supports grid and anonymous photo dialog", async ({
@@ -577,7 +773,11 @@ test("guest gallery supports grid and anonymous photo dialog", async ({
   await gallery(page);
   await page.goto("/");
   await page.locator(".locale").click();
-  await expect(page.locator(".metrics")).toContainText("2000 J");
+  const energy = page.locator(".metrics span").last();
+  await expect(energy).toHaveText("2500 J");
+  await page.locator(".locale").click();
+  await expect(energy).toHaveText("2500 J");
+  await page.locator(".locale").click();
   await page.getByRole("button", { name: "Grid", exact: true }).click();
   await page.getByRole("button", { name: "Shared photo 1" }).click();
   await expect(page.getByRole("dialog").locator("img")).toBeVisible();
@@ -639,8 +839,6 @@ test("submit proposal and review frozen voting figures", async ({ page }) => {
     }),
   );
   await page.getByRole("button", { name: "Votes", exact: true }).click();
-  await page.getByText("Governance", { exact: true }).click();
-  await page.getByText("New proposal", { exact: true }).click();
   await page.getByLabel("Title", { exact: true }).fill("Garden");
   await page.getByLabel("Category", { exact: true }).fill("Local");
   await page.getByLabel("Proposal description").fill("Plant trees");
@@ -660,7 +858,7 @@ test("appearance presets maintain text contrast and publish on mobile", async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "light" });
-  await founder(page);
+  await founder(page, "content");
   const studio = page.locator(".studio");
   const preview = studio.locator(".preview");
   const select = (name: string, value: string) =>
@@ -668,7 +866,7 @@ test("appearance presets maintain text contrast and publish on mobile", async ({
   await select("Text size", "extraLarge");
   await select("Typeface", "serif");
   await select("Logo", "leaf");
-  for (const scheme of ["light", "dark"]) {
+  for (const scheme of ["dark", "light"]) {
     await select("Color mode", scheme);
     for (const palette of ["forest", "earth", "ocean"]) {
       await select("Palette", palette);
@@ -703,11 +901,11 @@ test("appearance presets maintain text contrast and publish on mobile", async ({
       }
     }
   }
-  await expect(preview).toHaveCSS("color-scheme", "dark");
-  await expect(page.locator("main")).toHaveAttribute("data-scheme", "device");
+  await expect(preview).toHaveCSS("color-scheme", "light");
+  await expect(page.locator("main")).toHaveAttribute("data-scheme", "dark");
   await studio.getByRole("button", { name: "Publish", exact: true }).click();
   const main = page.locator("main");
-  await expect(main).toHaveCSS("color-scheme", "dark");
+  await expect(main).toHaveCSS("color-scheme", "light");
   await expect(main).toHaveCSS("font-family", /Georgia/);
   await expect(main).toHaveCSS("font-size", "22.1px");
   await expect(main.locator("> header h1")).toContainText("🌿");
@@ -720,15 +918,15 @@ test("appearance presets maintain text contrast and publish on mobile", async ({
   await page.locator(".locale").click();
   await expect.poll(fits).toBeTruthy();
   await studio.getByRole("button", { name: "שחזור מיתוג בסיסי" }).click();
-  await expect(preview).toHaveAttribute("data-scheme", "device");
+  await expect(preview).toHaveAttribute("data-scheme", "dark");
   await expect(preview).toHaveCSS("font-size", "17px");
-  await expect(main).toHaveCSS("color-scheme", "dark");
+  await expect(main).toHaveCSS("color-scheme", "light");
 });
 
 test("a template becomes a new action and coefficient edits require a fresh preview", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "energy");
   const editor = page.locator(".designer");
   await editor.locator(":scope > summary").click();
   const template = editor.getByRole("combobox", {
@@ -779,9 +977,10 @@ test("a template becomes a new action and coefficient edits require a fresh prev
   const calculate = editor.getByRole("button", { name: "Calculate estimate" });
   const publish = editor.getByRole("button", { name: "Publish", exact: true });
   await calculate.click();
-  await expect(editor.getByRole("status")).toContainText(
-    "5040000 J · 5040 JAwL",
-  );
+  await expect(editor.locator(".quote dd")).toHaveText([
+    "5,040,000 J",
+    "5,040 jAwL",
+  ]);
   await publish.click();
   await expect(
     editor.getByRole("combobox", { name: "Action", exact: true }),
@@ -789,13 +988,14 @@ test("a template becomes a new action and coefficient edits require a fresh prev
   await editor
     .getByRole("spinbutton", { name: "Constant", exact: true })
     .fill("4000000");
-  await expect(editor.getByLabel("Joules per JAwL")).toHaveCount(0);
+  await expect(editor.getByLabel("Joules per jAwL")).toHaveCount(0);
   await editor.getByLabel("Reward rounding").selectOption("down");
   await expect(publish).toBeDisabled();
   await calculate.click();
-  await expect(editor.getByRole("status")).toContainText(
-    "4000000 J · 4000 JAwL",
-  );
+  await expect(editor.locator(".quote dd")).toHaveText([
+    "4,000,000 J",
+    "4,000 jAwL",
+  ]);
   await publish.click();
   await expect.poll(() => versions.length).toBe(2);
   expect(versions[0].action_id).toBe(versions[1].action_id);
@@ -830,7 +1030,7 @@ test("a template becomes a new action and coefficient edits require a fresh prev
 test("founder publishes report questions and reviews private responses with a proof upload", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "energy");
   const catalog: any[] = [];
   const reports: any[] = [];
   await page.route("**/rpc/report_matches", (r) =>
@@ -927,8 +1127,8 @@ test("founder publishes report questions and reviews private responses with a pr
   await editor.getByLabel("Entry unit name · he").fill("זוג");
   await editor.getByLabel("Formula units per entry unit").fill("2");
   await editor.getByLabel("Report default").fill("2");
-  await editor.getByLabel("Daily JAwL limit").fill("6000");
-  await editor.getByLabel("Weekly JAwL limit").fill("12000");
+  await editor.getByLabel("Daily jAwL limit").fill("6000");
+  await editor.getByLabel("Weekly jAwL limit").fill("12000");
   await editor.getByLabel("Additional references").fill("Lab protocol 2025");
   await editor.getByRole("button", { name: "Add coefficient" }).click();
   await editor.getByLabel("Coefficient name · en").fill("Dryer saving");
@@ -990,9 +1190,10 @@ test("founder publishes report questions and reviews private responses with a pr
   await expect(calculator.locator(".guidance")).toContainText(
     "Show the drying rack",
   );
-  await expect(calculator.getByLabel("Cycles avoided · count")).toHaveValue(
+  await expect(calculator.getByLabel("Cycles avoided", { exact: true })).toHaveValue(
     "2",
   );
+  await calculator.locator(".entry-unit > summary").click();
   await calculator
     .getByLabel("Entry unit · Cycles avoided")
     .selectOption({ label: "Pair" });
@@ -1002,7 +1203,7 @@ test("founder publishes report questions and reviews private responses with a pr
   await expect(calculator.locator(".sources")).toContainText(
     "Lab protocol 2025",
   );
-  await expect(calculator.locator(".sources")).toContainText("5040000 J/cycle");
+  await expect(calculator.locator(".sources")).toContainText("5,040,000 J/cycle");
   await calculator.getByLabel("Detail").fill("Private answer");
   await expect(
     calculator.getByRole("button", { name: "Calculate estimate" }),
@@ -1029,11 +1230,17 @@ test("founder publishes report questions and reviews private responses with a pr
   await expect(required).not.toBeChecked();
   await expect(send).toBeDisabled();
   await required.check();
+  // New reports preselect members. Opting out keeps the proof private below.
+  const members = calculator.getByLabel("Allow sharing with members");
+  await expect(members).toBeChecked();
+  await expect(calculator.getByLabel("Also allow guest viewing")).not.toBeChecked();
+  await members.uncheck();
   await calculator.getByRole("button", { name: "Submit for review" }).click();
   await expect(
     calculator.getByText("Submitted for review", { exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Founder workspace" }).click();
+  await section(page, "review");
   const queue = page
     .locator("details")
     .filter({ has: page.locator("summary", { hasText: "Review queue · 1" }) });
@@ -1051,11 +1258,11 @@ test("founder publishes report questions and reviews private responses with a pr
   );
   await expect(queue.locator(".sources")).toContainText("Fixture table 3");
   await expect(queue.getByText(/Reward rounding/)).toContainText(
-    "Nearest 0.001 JAwL",
+    "Nearest 0.001 jAwL",
   );
   await expect(queue.locator(".questions")).toContainText("Private answer");
   await expect(queue.locator(".rewardLimits")).toContainText(
-    "Weekly JAwL limit · 12000",
+    "Weekly jAwL limit · 12,000",
   );
   const jpeg = await page.evaluate(
     () =>
@@ -1105,7 +1312,7 @@ test("consent follows reading order and unavailable login methods stay hidden", 
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");
   await page.getByRole("button", { name: "הרשמה", exact: true }).click();
-  const checkbox = page.getByRole("checkbox");
+  const checkbox = page.getByRole("checkbox", { name: /אני מסכים|I accept/ });
   const atStart = () =>
     checkbox.evaluate((input) => {
       const label = input.closest("label")!;
@@ -1136,7 +1343,7 @@ test("consent follows reading order and unavailable login methods stay hidden", 
 test("unconfigured email and Google are off for a new community", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "content");
   const studio = page.locator(".studio");
   await studio.getByText("Registration mode", { exact: true }).click();
   for (const name of ["Email", "Continue with Google"]) {
@@ -1153,12 +1360,14 @@ test("unconfigured email and Google are off for a new community", async ({
 test("duration and power entry units preserve the formula quantities", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "energy");
   const editor = page.locator(".designer");
   await editor.locator(":scope > summary").click();
   await editor
     .getByRole("combobox", { name: "New action from template" })
     .selectOption("powerHours");
+  for (const units of await editor.locator(".entry-unit > summary").all())
+    await units.click();
   const duration = editor.getByLabel("Entry unit · Duration");
   await duration.selectOption("min");
   await expect(editor.getByLabel("Duration · min")).toHaveValue("120");
@@ -1175,9 +1384,9 @@ test("duration and power entry units preserve the formula quantities", async ({
     return r.fulfill({ json: { joules: "405000", points: "405" } });
   });
   await editor.getByRole("button", { name: "Calculate estimate" }).click();
-  await expect(editor.getByRole("status")).toContainText("405000 J");
+  await expect(editor.getByRole("status")).toContainText("405,000 J");
   await duration.selectOption("min");
-  await expect(editor.getByRole("status")).toContainText("405000 J");
+  await expect(editor.getByRole("status")).toContainText("405,000 J");
   await editor.getByLabel("Duration · min").fill("");
   await expect(
     editor.getByRole("button", { name: "Publish", exact: true }),
@@ -1187,7 +1396,7 @@ test("duration and power entry units preserve the formula quantities", async ({
 test("Founder confirms an exact one-time debit and retains the receipt", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "review");
   const region = page.locator(".corrections");
   await page.route("**/rpc/reward_history", (r) =>
     r.fulfill({
@@ -1219,13 +1428,13 @@ test("Founder confirms an exact one-time debit and retains the receipt", async (
   await region.getByText("Load reward history").click();
   await region.getByText("Reduce reward", { exact: true }).click();
   const submit = region.getByText("Review correction");
-  const value = region.getByLabel("Final corrected JAwL");
+  const value = region.getByLabel("Final corrected jAwL");
   await value.fill("12000.001");
   await expect(submit).toBeDisabled();
   await value.fill("11000.125");
   await expect(submit).toBeDisabled();
   await region.getByLabel("Reason for correction").fill("Duplicate portion");
-  await expect(region).toContainText("999.875 JAwL");
+  await expect(region).toContainText("999.875 jAwL");
   await submit.click();
   await expect(region.getByRole("status")).toContainText("#9007199254740994");
   await expect(region.getByText("Reduce reward", { exact: true })).toHaveCount(
@@ -1386,6 +1595,7 @@ test("personal gallery scopes date, category and consent before paging", async (
   await page.getByRole("button", { name: "Report", exact: true }).click();
   await page.getByText("My reports · 25", { exact: true }).click();
   await page.getByText("Older reports").click();
+  await page.getByText("Filter photos and reports", { exact: true }).click();
   await expect(
     page.getByText("Private proof number 25", { exact: true }),
   ).toBeVisible();
@@ -1451,7 +1661,6 @@ test("Founder publishes only voting policy arguments and validates strict thresh
     return r.fulfill({ json: 3 });
   });
   await page.getByRole("button", { name: "Votes", exact: true }).click();
-  await page.getByText("Governance", { exact: true }).click();
   await page.getByText("Voting policy · v2").click();
   const panel = page
     .locator("details")
@@ -1538,7 +1747,7 @@ test("Spiral discovery separates pending energy from zero and updates the same p
   await expect(entry).toHaveCount(1);
   await entry.click();
   await expect(modal).toContainText("Energy assessment pending");
-  await expect(modal).not.toContainText("JAwL");
+  await expect(modal).not.toContainText("jAwL");
   await page.keyboard.press("Escape");
   await page.locator(".locale").click();
   await entry.click();
@@ -1548,7 +1757,7 @@ test("Spiral discovery separates pending energy from zero and updates the same p
   for (const [next, label] of [
     ["rejected", "Energy assessment rejected"],
     ["undetermined", "Energy savings could not be established"],
-    ["approved", "2100 J · 0 JAwL"],
+    ["approved", "2100 J · 0 jAwL"],
   ]) {
     state = next;
     const refreshed = page.waitForResponse("**/rpc/spiral");
@@ -1559,7 +1768,7 @@ test("Spiral discovery separates pending energy from zero and updates the same p
     await expect(entry).toHaveCount(1);
     await entry.click();
     await expect(modal).toContainText(label);
-    if (next !== "approved") await expect(modal).not.toContainText("JAwL");
+    if (next !== "approved") await expect(modal).not.toContainText("jAwL");
     await page.keyboard.press("Escape");
   }
 });
@@ -1567,7 +1776,7 @@ test("Spiral discovery separates pending energy from zero and updates the same p
 test("Founder enables discovery and a description plus photo suffices without a catalog", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "energy");
   let policy: any;
   let original: any;
   let uploads = 0;
@@ -1618,11 +1827,19 @@ test("Founder enables discovery and a description plus photo suffices without a 
   });
   const settings = page.locator(".discoveryPolicy");
   await settings.locator("summary").click();
+  const publish = settings.getByText("Publish discovery settings");
   await expect(settings.getByRole("checkbox")).not.toBeChecked();
+  await expect(publish).toBeDisabled();
   await settings.getByRole("checkbox").check();
   await settings.getByRole("spinbutton").fill("2");
-  await settings.getByText("Publish discovery settings").click();
+  await publish.click();
   await expect(settings.locator("summary")).toContainText("v1");
+  // The same values cannot be published twice; changing back disables it again.
+  await expect(publish).toBeDisabled();
+  await settings.getByRole("spinbutton").fill("3");
+  await expect(publish).toBeEnabled();
+  await settings.getByRole("spinbutton").fill("2");
+  await expect(publish).toBeDisabled();
   await page.getByRole("button", { name: "Report", exact: true }).click();
   const form = page.locator(".discoveries");
   await form.locator("summary").click();
@@ -1639,9 +1856,14 @@ test("Founder enables discovery and a description plus photo suffices without a 
   });
   await expect(send).toBeDisabled();
   await form.getByLabel("Action description").fill("Collected garden waste");
-  await expect(form.getByLabel("Allow sharing with members")).not.toBeChecked();
-  await expect(form.getByLabel("Also allow guest viewing")).toBeDisabled();
-  await form.getByLabel("Allow sharing with members").check();
+  const members = form.getByLabel("Allow sharing with members");
+  const guests = form.getByLabel("Also allow guest viewing");
+  await expect(members).toBeChecked();
+  await expect(guests).not.toBeChecked();
+  await members.uncheck();
+  await expect(guests).toBeDisabled();
+  await members.check();
+  await expect(guests).not.toBeChecked();
   await send.click();
   await expect(form.locator("article")).toContainText(
     "Energy assessment pending",
@@ -1687,7 +1909,7 @@ test("Founder enables discovery and a description plus photo suffices without a 
 test("Founder must inspect a discovery before approving photo alone", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "review");
   let approved = false;
   const jpeg = await page.evaluate(
     () =>
@@ -1749,7 +1971,7 @@ test("Founder must inspect a discovery before approving photo alone", async ({
 test("community estimates and requests use a pending photo and never issue rewards", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "energy");
   await gallery(page);
   let rule: any;
   const entries: any[] = [];
@@ -1870,7 +2092,7 @@ test("community estimates and requests use a pending photo and never issue rewar
 test("Founder combines estimates, revises the calculation and confirms exact credit", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "review");
   let terms: any;
   let decision: any;
   const jpeg = await page.evaluate(
@@ -1970,9 +2192,9 @@ test("Founder combines estimates, revises the calculation and confirms exact cre
   const review = page.locator(".energyReview");
   await review.locator(":scope > summary").click();
   await review.getByText("Discovery reward policy · v0").click();
-  await review.getByLabel("JAwL cap per action").fill("5");
-  await review.getByLabel("Daily JAwL limit").fill("10");
-  await review.getByLabel("Weekly JAwL limit").fill("30");
+  await review.getByLabel("jAwL cap per action").fill("5");
+  await review.getByLabel("Daily jAwL limit").fill("10");
+  await review.getByLabel("Weekly jAwL limit").fill("30");
   await review.getByText("Publish reward policy").click();
   await expect(review).toContainText("Discovery reward policy · v1");
   await review.getByText("View proof").click();
@@ -2008,7 +2230,7 @@ test("Founder combines estimates, revises the calculation and confirms exact cre
   page.on("dialog", (d) => dialogs.push(d.message()));
   await review.getByText("Review and confirm decision").click();
   await expect(review.locator("article")).toHaveCount(0);
-  expect(dialogs.join(" ")).toContain("2750 J · 2.750 JAwL");
+  expect(dialogs.join(" ")).toContain("2,750 J · 2.75 jAwL");
   expect(decision).toEqual({
     decision: "approved",
     energy: "2750",
@@ -2023,14 +2245,14 @@ test("Founder combines estimates, revises the calculation and confirms exact cre
   await page.getByRole("button", { name: "Report", exact: true }).click();
   await page.locator(".discoveries > summary").click();
   await expect(page.locator(".discoveries article")).toContainText(
-    "2750 J · 2.750 JAwL",
+    "2,750 J · 2.75 jAwL",
   );
 });
 
 test("discovery promotion keeps private notes out of the draft and requires an exact preview", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "energy");
   const editor = page.locator(".designer");
   const discovery = "42000000-0000-0000-0000-000000000005";
   await page.route("**/rest/v1/discovery_energy?*", (r) => {
@@ -2081,7 +2303,7 @@ test("discovery promotion keeps private notes out of the draft and requires an e
   const preview = editor.getByRole("button", { name: "Calculate estimate" });
   const save = editor.getByRole("button", { name: "Save draft", exact: true });
   await preview.click();
-  await expect(editor.getByRole("status")).toContainText("5039999 J");
+  await expect(editor.getByRole("status")).toContainText("5,039,999 J");
   await expect(save).toBeDisabled();
   match = true;
   await preview.click();
@@ -2100,7 +2322,7 @@ test("discovery promotion keeps private notes out of the draft and requires an e
 test("Founder changes the shared photo quota with the current version", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "energy");
   await page.route("**/rest/v1/upload_limits?*", (r) =>
     r.fulfill({ json: [{ version: 3, daily: 17 }] }),
   );
@@ -2111,16 +2333,19 @@ test("Founder changes the shared photo quota with the current version", async ({
   await page.getByText("Photo upload limit").click();
   const daily = page.getByLabel("Photos per account per day");
   await expect(daily).toHaveValue("17");
+  const save = page.getByRole("button", { name: "Save upload limit" });
+  await expect(save).toBeDisabled();
   await daily.fill("7");
-  await page.getByRole("button", { name: "Save upload limit" }).click();
+  await save.click();
   await expect(page.getByText(/Photo upload limit.*v4/)).toBeVisible();
   await expect(daily).toHaveValue("7");
+  await expect(save).toBeDisabled();
 });
 
 test("Founder adds a conditional result, changes the threshold and previews again", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "energy");
   const editor = page.locator(".designer");
   await editor.locator(":scope > summary").click();
   await editor
@@ -2160,7 +2385,10 @@ test("Founder adds a conditional result, changes the threshold and previews agai
   await expect(publish).toBeDisabled();
   await expect(editor.locator(".formulaSummary")).toContainText("≥ 2 then");
   await preview.click();
-  await expect(editor.getByRole("status")).toContainText("0 J · 0 JAwL");
+  await expect(editor.locator(".quote dd")).toHaveText([
+    "0 J",
+    "0 jAwL",
+  ]);
   await operator.selectOption("if_gt");
   await expect(publish).toBeDisabled();
   await expect(editor.locator(".formulaSummary")).toContainText("> 2 then");
@@ -2170,7 +2398,7 @@ test("Founder adds a conditional result, changes the threshold and previews agai
 test("Designer explains incompatible units and missing conversions", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "energy");
   const editor = page.locator(".designer");
   await editor.locator(":scope > summary").click();
   await editor
@@ -2198,7 +2426,7 @@ test("Designer explains incompatible units and missing conversions", async ({
 test("Catalog policies preview and save independently before explicit action binding", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "energy");
   const editor = page.locator(".designer"),
     policy = editor.locator(".catalogRewards");
   const terms = {
@@ -2235,14 +2463,14 @@ test("Catalog policies preview and save independently before explicit action bin
     .getByRole("combobox", { name: "New action from template" })
     .selectOption("quantityCoeff");
   await policy.locator("summary").click();
-  await policy.getByLabel("JAwL cap per action").fill("2");
-  await policy.getByLabel("Daily JAwL limit").fill("3");
-  await policy.getByLabel("Weekly JAwL limit").fill("1");
+  await policy.getByLabel("jAwL cap per action").fill("2");
+  await policy.getByLabel("Daily jAwL limit").fill("3");
+  await policy.getByLabel("Weekly jAwL limit").fill("1");
   await policy.getByLabel("Reward rounding").selectOption("down");
   const preview = policy.getByText("Preview policy reward"),
     save = policy.getByText("Save new policy version");
   await expect(preview).toBeDisabled();
-  await policy.getByLabel("Weekly JAwL limit").fill("7");
+  await policy.getByLabel("Weekly jAwL limit").fill("7");
   await preview.click();
   await expect(save).toBeEnabled();
   await policy.getByLabel("Sample savings in joules").fill("1234.9");
@@ -2260,7 +2488,10 @@ test("Catalog policies preview and save independently before explicit action bin
   await expect(actionTerms.getByLabel("Reward rounding")).toBeDisabled();
   await policy.locator("summary").click();
   await editor.getByText("Calculate estimate", { exact: true }).click();
-  await expect(editor.getByRole("status")).toContainText("5040000 J · 2 JAwL");
+  await expect(editor.locator(".quote dd")).toHaveText([
+    "5,040,000 J",
+    "2 jAwL",
+  ]);
   await editor.getByText(/Use individual action terms/).click();
   await expect(
     editor.getByRole("button", { name: "Publish", exact: true }),
@@ -2272,7 +2503,7 @@ test("Catalog policies preview and save independently before explicit action bin
 test("Currency Policy previews, confirms and reloads global versions in both languages", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "energy");
   const rows = [{ version: 1, rate: 1000, created_at: "2026-12-19T00:00:00Z" }];
   await page.route("**/rest/v1/currency_rates?*", (r) =>
     r.fulfill({ json: rows }),
@@ -2289,14 +2520,14 @@ test("Currency Policy previews, confirms and reloads global versions in both lan
   const box = page.locator(".currencyPolicy");
   await box.getByText("Currency Policy", { exact: true }).click();
   await expect(box.getByText(/Current rate/)).toContainText("1,000 J");
-  const field = box.getByLabel("Joules per JAwL"),
+  const field = box.getByLabel("Joules per jAwL"),
     save = box.getByText("Publish new rate");
   for (const value of ["0", "-1", "0.0001", "1000000000001", "1000"]) {
     await field.fill(value);
     await expect(save).toBeDisabled();
   }
   await field.fill("1000000");
-  await expect(box.getByRole("status")).toContainText("≈ 1 JAwL");
+  await expect(box.getByRole("status")).toContainText("≈ 1 jAwL");
   page.removeAllListeners("dialog");
   page.once("dialog", (d) => d.dismiss());
   await save.click();
@@ -2304,7 +2535,7 @@ test("Currency Policy previews, confirms and reloads global versions in both lan
   page.once("dialog", (d) => d.accept());
   await save.click();
   await expect(box.getByText(/Current rate/)).toContainText(
-    "v2 · 1 JAwL = 1,000,000 J",
+    "v2 · 1 jAwL = 1,000,000 J",
   );
   await page.locator(".locale").click();
   await expect(box.locator("summary").first()).toHaveText("מדיניות המטבע");
@@ -2313,7 +2544,7 @@ test("Currency Policy previews, confirms and reloads global versions in both lan
 test("Studio schedules only the previewed saved draft and cancels in Hebrew", async ({
   page,
 }) => {
-  await founder(page);
+  await founder(page, "content");
   const studio = page.locator(".studio"),
     panel = studio.locator(".schedule");
   let history: any[] = [];
@@ -2351,14 +2582,14 @@ test("Studio schedules only the previewed saved draft and cancels in Hebrew", as
   await page.locator(".locale").click();
   await page.getByLabel("Application name").fill("Unsaved");
   await expect(schedule).toHaveCount(0);
-  await expect(page.locator("main > header h1")).toContainText("JAwL");
+  await expect(page.locator("main > header h1")).toHaveAccessibleName("jAwL");
 });
 
 test("Founder can switch between guided and advanced editing without losing inputs", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  await founder(page);
+  await founder(page, "energy");
   await page.route("**/rpc/preview_action", (route) =>
     route.fulfill({
       json: { joules: "5040000", points: "5040", boundary: "electricity" },
@@ -2376,9 +2607,10 @@ test("Founder can switch between guided and advanced editing without losing inpu
   ).toHaveAttribute("aria-current", "step");
   await editor.getByRole("button", { name: "Next step" }).click();
   await editor.getByRole("button", { name: "Calculate estimate" }).click();
-  await expect(editor.getByRole("status")).toContainText(
-    "5040000 J · 5040 JAwL",
-  );
+  await expect(editor.locator(".quote dd")).toHaveText([
+    "5,040,000 J",
+    "5,040 jAwL",
+  ]);
   await page.locator(".locale").click();
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(
@@ -2388,5 +2620,442 @@ test("Founder can switch between guided and advanced editing without losing inpu
   await expect(
     editor.getByRole("button", { name: "חישוב אומדן", exact: true }),
   ).toBeVisible();
-  await expect(editor.getByRole("status")).toContainText("5040000 J");
+  await expect(editor.getByRole("status")).toContainText("5,040,000 J");
+});
+
+test("a notice links to a record only on an exact match and skips hidden tabs", async ({
+  page,
+}) => {
+  await founder(page);
+  const at = "2026-12-20T10:00:00.123456+00:00";
+  const nearby = "2026-12-20T10:00:00.123457+00:00";
+  await page.route("**/rpc/read_config", (r) =>
+    r.fulfill({
+      json: {
+        public: {
+          navigation: {
+            home: "spiral",
+            layout: "spiral",
+            scale: 1,
+            tabs: ["spiral", "governance", "account", "wallet"].map((id) => ({
+              id,
+              icon: "x",
+              label: { en: id, he: id },
+              visible: id !== "wallet",
+            })),
+          },
+        },
+      },
+    }),
+  );
+  const notice = (id: string, kind: string, created_at: string) => ({
+    id,
+    kind,
+    created_at,
+    read_at: at,
+  });
+  await page.route("**/rest/v1/notifications?*", (r) =>
+    r.fulfill({
+      json: [
+        notice("exact", "voting", at),
+        notice("near", "published", nearby),
+        notice("hidden", "transfer", at),
+        notice("plain", "active", at),
+      ],
+    }),
+  );
+  await page.route("**/rest/v1/proposals?*", (r) =>
+    r.fulfill({
+      json: [
+        {
+          id: "p1",
+          title: "Shade cloth",
+          category: "Garden",
+          state: "published",
+          author: "owner",
+          published_at: at,
+          opened_at: at,
+          voting_policies: { version: 1, model: "linear" },
+        },
+      ],
+    }),
+  );
+  await page.evaluate(() => window.dispatchEvent(new Event("reports-change")));
+  await page.reload();
+  await page.locator(".notices > summary").click();
+  const rows = page.locator(".notice");
+  await expect(rows).toHaveCount(4);
+  await expect(rows.nth(0).getByRole("button")).toHaveText("Shade cloth");
+  // One microsecond apart is a different event, so only the section is offered.
+  await expect(rows.nth(1).getByRole("button")).toHaveText("Governance");
+  await expect(rows.nth(2).getByRole("button")).toHaveCount(0);
+  await expect(rows.nth(3).getByRole("button")).toHaveCount(0);
+  await rows.nth(0).getByRole("button").click();
+  await expect(page.locator("#proposal-p1")).toBeInViewport();
+});
+
+test("a member without codes asks the Founder and finishes in the same browser", async ({
+  page,
+}) => {
+  const sent: any[] = [];
+  let approved = false;
+  await page.route("**/functions/v1/recover", (r) => {
+    const body = r.request().postDataJSON();
+    sent.push(body);
+    if (body.step === "request")
+      return r.fulfill({ json: { result: "ABCD2345" } });
+    return approved
+      ? r.fulfill({ json: { result: "password_changed" } })
+      : r.fulfill({ status: 400, json: { result: "recovery_waiting" } });
+  });
+  await page.goto("/");
+  await page.getByText("English").click();
+  await page.getByRole("button", { name: "Log in" }).click();
+  await page.getByRole("button", { name: "Recover password" }).click();
+  await page.getByRole("button", { name: "I have no recovery code" }).click();
+  await page.getByPlaceholder("Username").fill("Dana");
+  await page.getByRole("button", { name: "Get a request code" }).click();
+  await expect(page.getByText("ABCD-2345")).toBeVisible();
+  expect(sent[0].key).toMatch(/^[a-f0-9]{64}$/);
+  // Closing the page keeps the request, and the key is never shown.
+  await page.reload();
+  await expect(page.getByText("ABCD-2345")).toBeVisible();
+  await expect(page.locator("body")).not.toContainText(sent[0].key);
+  await page.getByPlaceholder("Password (").fill("new-example-password");
+  const save = page.getByRole("button", { name: "Save new password" });
+  const confirm = page.getByPlaceholder("Confirm password");
+  await confirm.fill("new-example-passwrod");
+  await save.click();
+  await expect(page.getByRole("status")).toContainText("do not match");
+  expect(sent).toHaveLength(1);
+  await confirm.fill("new-example-password");
+  await save.click();
+  await expect(page.getByRole("status")).toContainText("not approved yet");
+  approved = true;
+  await save.click();
+  await expect(page.getByPlaceholder("Username")).toHaveValue("dana");
+  expect(sent[2]).toMatchObject({ step: "finish", key: sent[0].key });
+  expect(
+    await page.evaluate(() => Object.keys(localStorage).join()),
+  ).not.toContain("recovery");
+  expect(
+    await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+  ).toBeTruthy();
+});
+
+test("the reminder leads to the codes and ends once they exist", async ({
+  page,
+}) => {
+  await founder(page);
+  let has = false;
+  await page.route("**/rpc/has_recovery_codes", (r) =>
+    r.fulfill({ json: has }),
+  );
+  await page.route("**/rpc/new_recovery_codes", (r) => {
+    has = true;
+    return r.fulfill({ json: ["synthetic-recovery-fixture"] });
+  });
+  const reminder = page.locator(".codes-reminder");
+  await page.reload();
+  await expect(reminder).toBeVisible();
+  await reminder.getByRole("button", { name: "Later" }).click();
+  await expect(reminder).toHaveCount(0);
+  await page.reload();
+  await reminder.getByRole("button", { name: "Go to recovery codes" }).click();
+  await page.getByRole("button", { name: /Create recovery codes/ }).click();
+  await expect(page.getByText("synthetic-recovery-fixture")).toBeVisible();
+  await expect(reminder).toHaveCount(0);
+});
+
+test("the Founder checks a typed code and must say how the member was identified", async ({
+  page,
+}) => {
+  await founder(page, "members");
+  let approved = false;
+  await page.route("**/rpc/read_recovery", (r) =>
+    r.fulfill({
+      json:
+        r.request().postDataJSON().request_code === "ABCD-2345"
+          ? {
+              username: "dana",
+              display_name: "Dana Cohen",
+              created_at: "2026-12-27T10:00:00Z",
+              approved,
+            }
+          : null,
+    }),
+  );
+  await page.route("**/rpc/approve_recovery", (r) => {
+    expect(r.request().postDataJSON()).toMatchObject({
+      request_code: "ABCD-2345",
+      why: "Phone call",
+    });
+    approved = true;
+    return r.fulfill({ json: null });
+  });
+  const box = page.locator(".founder-recovery");
+  await box.getByLabel("Request code").fill("WRONG");
+  await box.getByRole("button", { name: "Check request" }).click();
+  await expect(box.getByRole("status")).toContainText("no active request");
+  await box.getByLabel("Request code").fill("ABCD-2345");
+  await box.getByRole("button", { name: "Check request" }).click();
+  await expect(box).toContainText("Dana Cohen");
+  const approve = box.getByRole("button", { name: "Approve a new password" });
+  await expect(approve).toBeDisabled();
+  await box.getByLabel("How did you identify").fill("Phone call");
+  await approve.click();
+  await expect(box.getByRole("status")).toContainText("two hours");
+  await expect(approve).toHaveCount(0);
+});
+
+test("a recovery code is not sent until both passwords match", async ({
+  page,
+}) => {
+  const sent: any[] = [];
+  await page.route("**/functions/v1/recover", (r) => {
+    sent.push(r.request().postDataJSON());
+    return r.fulfill({ json: { result: "password_changed" } });
+  });
+  await page.goto("/");
+  await page.getByText("English").click();
+  await page.getByRole("button", { name: "Log in" }).click();
+  await page.getByRole("button", { name: "Recover password" }).click();
+  await page.getByPlaceholder("Username").fill("dana");
+  await page.getByPlaceholder("Password (").fill("new-example-password");
+  await page.getByPlaceholder("Code", { exact: true }).fill("fixture-code");
+  const submit = page.getByRole("button", { name: "Submit" });
+  await submit.click();
+  await expect(page.getByRole("status")).toContainText("do not match");
+  expect(sent).toHaveLength(0);
+  await page.getByPlaceholder("Confirm password").fill("new-example-password");
+  await submit.click();
+  await expect(page.getByRole("status")).toContainText("Done");
+  expect(sent).toHaveLength(1);
+  expect(sent[0]).toMatchObject({ code: "fixture-code", username: "dana" });
+});
+
+test("the bell shows new notices without a reload and opens the list", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await founder(page);
+  const notices = [
+    {
+      id: "n1",
+      kind: "forumReply",
+      read_at: null as string | null,
+      created_at: "2026-12-28T08:40:44Z",
+    },
+  ];
+  let shown = 0;
+  let broken = false;
+  await page.route("**/rest/v1/notifications**", (r) =>
+    broken
+      ? r.fulfill({ status: 500, json: {} })
+      : r.fulfill({ json: notices.slice(0, shown) }),
+  );
+  await page.reload();
+  const bell = page.locator(".bell");
+  await expect(bell).toHaveAccessibleName("Unread notices: 0");
+  await expect(bell.locator(".bell-count")).toHaveCount(0);
+  shown = 1;
+  await page.clock.runFor(61000);
+  await expect(bell).toHaveAccessibleName("Unread notices: 1");
+  broken = true;
+  await page.clock.runFor(61000);
+  await expect(bell).toHaveAccessibleName("Unread notices: 1");
+  broken = false;
+  await page.getByRole("button", { name: "Wallet", exact: true }).click();
+  await bell.click();
+  await page.clock.runFor(200);
+  await expect(page.locator(".notices")).toHaveAttribute("open", "");
+  await expect(
+    page.getByText("New reply in your discussion"),
+  ).toBeInViewport();
+  // Returning to the page refreshes at once.
+  notices[0].read_at = "2026-12-28T09:00:00Z";
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event("visibilitychange")),
+  );
+  await expect(bell).toHaveAccessibleName("Unread notices: 0");
+});
+
+/** Answers like PostgREST: filters by id, then order, range and the exact count. */
+async function queue(page: Page, table: string, all: any[]) {
+  await page.route(`**/rest/v1/${table}?*`, (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    let rows = all;
+    const older = query.getAll("or").join().match(/submitted_at\.(lt|gt)\."([^"]+)"/);
+    if (query.has("id")) rows = rows.filter((r) => "eq." + r.id === query.get("id"));
+    if (
+      query.get("share_members") === "eq.true" ||
+      query.getAll("or").join().includes("share_members")
+    )
+      rows = rows.filter((r) => r.share_members);
+    if (older)
+      rows = rows.filter((r) =>
+        older[1] === "lt" ? r.submitted_at < older[2] : r.submitted_at > older[2],
+      );
+    if (query.get("order")?.startsWith("submitted_at.desc"))
+      rows = [...rows].reverse();
+    const from = Number(query.get("offset") ?? 0);
+    const part = rows.slice(from, from + Number(query.get("limit") ?? 1000));
+    return route.fulfill({
+      json: part,
+      headers: {
+        "content-range": `${part.length ? `${from}-${from + part.length - 1}` : "*"}/${rows.length}`,
+        "access-control-expose-headers": "content-range",
+      },
+    });
+  });
+}
+
+test("Founder counts cover more than 20 waiting records and each one opens", async ({
+  page,
+}) => {
+  const at = (i: number) => new Date(Date.UTC(2026, 10, i)).toISOString();
+  const id = (n: number, i: number) =>
+    `${n}0000000-0000-4000-8000-${String(i).padStart(12, "0")}`;
+  const rows = (n: number, count: number, row: (i: number) => object) =>
+    Array.from({ length: count }, (_, i) => ({
+      id: id(n, i + 1),
+      submitted_at: at(i + 1),
+      ...row(i + 1),
+    }));
+  const definition = {
+    name: { en: "Drying", he: "ייבוש" },
+    fields: [],
+    formula: 1,
+    rate: 1000,
+    cap: 20000,
+    assumptions: "",
+  };
+  const discoveries = rows(2, 45, (i) => ({
+    description: "Discovery " + i,
+    photo_key: id(3, i),
+    details: {},
+    proof: "proof",
+    share_members: true,
+    share_guests: false,
+    memberships: { profiles: { display_name: "Dana" } },
+    energy_assessments: [
+      { assessment_answers: { answer: "Answer " + i, created_at: at(i) } },
+    ],
+  }));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await founder(page);
+  await queue(
+    page,
+    "reports",
+    rows(1, 60, (i) => ({
+      description: "Report " + i,
+      status: "pending",
+      version: 1,
+      inputs: {},
+      share_members: i % 2 === 0,
+      estimate: { joules: "19440000", points: "19440.000" },
+      profiles: { display_name: "Dana" },
+      action_versions: { definition },
+    })),
+  );
+  await queue(page, "discoveries", discoveries);
+  await page.reload();
+  const card = (key: string) => page.locator(`[data-queue="${key}"]`);
+  for (const [key, count] of [
+    ["pendingReports", "60"],
+    ["pendingPhotos", "75"],
+    ["pendingEnergy", "45"],
+    ["clarificationReplies", "45"],
+  ])
+    await expect(card(key).locator("h4 b")).toHaveText(count);
+
+  // The oldest report is on the last page of the review list, newest first.
+  await card("pendingReports").getByRole("link", { name: "Report 1" }).click();
+  const report = page.locator("#report-" + id(1, 1));
+  await expect(report).toBeInViewport();
+  await expect(report).toContainText("19,440,000 J");
+  await expect(page.locator("#founder-overview")).toBeHidden();
+  await expect(page.locator(".report-queue > .row")).toContainText("49–60 / 60");
+  // The browser's back button and the link both return to the overview.
+  await page.goBack();
+  await expect(card("pendingReports")).toBeVisible();
+
+  // Later records are added on request and open on their own page.
+  const energy = card("pendingEnergy");
+  await energy.getByRole("button", { name: "Show more" }).click();
+  await energy.getByRole("link", { name: "Discovery 22", exact: true }).click();
+  const item = page.locator("#energy-" + id(2, 22));
+  await expect(item).toBeInViewport();
+  await expect(page.locator(".energyReview > .row")).toContainText("21–30 / 45");
+  await page.locator(".to-overview:visible").click();
+  await expect(energy).toBeInViewport();
+
+  const photos = card("pendingPhotos");
+  await photos.getByRole("button", { name: "Show more" }).click();
+  await photos.getByRole("link", { name: "Discovery 14", exact: true }).click();
+  await expect(page.locator("#photo-" + id(2, 14))).toBeInViewport();
+  await page.locator(".discoveryQueue > .row button").click();
+  await expect(page.locator(".discoveryQueue > .row")).toContainText(
+    "21–40 / 45",
+  );
+});
+
+test("a failed queue shows no count and keeps the others", async ({ page }) => {
+  await founder(page);
+  await page.route("**/rest/v1/proposals?*", (r) =>
+    r.fulfill({ status: 500, json: {} }),
+  );
+  await page.reload();
+  const card = (key: string) =>
+    page.locator(`[data-queue="${key}"] h4 b`);
+  await expect(card("pendingProposals")).toHaveText("–");
+  await expect(card("pendingReports")).toHaveText("0");
+  await expect(page.locator(".operations [role=alert]")).toBeVisible();
+});
+
+test("Founder sections keep unsaved edits and work from the keyboard", async ({
+  page,
+}) => {
+  await founder(page, "content");
+  const name = page.locator(".studio").getByLabel("Application name");
+  await name.fill("Unsaved");
+  const review = page.locator('.founder-jump a[href="#founder-review"]');
+  await review.focus();
+  await page.keyboard.press("Enter");
+  await expect(review).toHaveAttribute("aria-current", "true");
+  await expect(page.locator(".report-queue")).toBeVisible();
+  await expect(name).toBeHidden();
+  await section(page, "content");
+  await expect(name).toHaveValue("Unsaved");
+});
+
+test("an unusable photo is explained as soon as it is chosen", async ({
+  page,
+}) => {
+  await founder(page);
+  await page.route("**/rest/v1/discovery_policies?*", (r) =>
+    r.fulfill({ json: [{ version: 1, enabled: true, daily_limit: 5 }] }),
+  );
+  await page.reload();
+  await page.getByRole("button", { name: "Report", exact: true }).click();
+  const form = page.locator(".report-secondary .discoveries");
+  await form.locator(":scope > summary").click();
+  await form.locator("textarea").fill("Laundry");
+  const file = form.locator("input[type=file]");
+  const send = form.getByRole("button", { name: "Submit for review" });
+  await file.setInputFiles({
+    name: "IMG_1.heic",
+    mimeType: "image/heic",
+    buffer: Buffer.from("x"),
+  });
+  await expect(form.getByRole("alert")).toContainText("JPEG, PNG or WebP");
+  await expect(file).toHaveValue("");
+  await expect(send).toBeDisabled();
+  await file.setInputFiles({
+    name: "a.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("x"),
+  });
+  await expect(form.getByRole("alert")).toHaveCount(0);
+  await expect(send).toBeEnabled();
 });

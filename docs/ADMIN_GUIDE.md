@@ -21,7 +21,9 @@ Choose **Add content block** on the landing page. For **FAQ entry**, fill in bot
 
 ## Navigation and Spiral
 
-Open **Navigation and Spiral**. Give each tab a short Hebrew and English label, pick an icon and move it up or down. Choose a visible default before hiding the previous default. Account stays available. Clear a module’s checkbox to hide its member tab or select it again to restore it. This affects presentation only. Sign out, safety and Founder Studio remain reachable. The guest gallery remains independent of member tab visibility.
+Open **Brand and language** to change the name of the points, choose where the main menu is on a computer (by default at the top for members and at the side for the Founder), and choose a picture as the logo. The points name changes only what is shown, not balances or history. The picture appears in the header after publication, while the phone app icon stays the coin. **Reset branding** returns all three to their defaults in the draft.
+
+Open **Navigation and Spiral**. Give each tab a short Hebrew and English label, pick an icon and move it up or down. Choose a visible default before hiding the previous default. Members start from the default tab. While it is Report or the Spiral, the Founder starts from the workspace. Account stays available. Clear a module’s checkbox to hide its member tab or select it again to restore it. This affects presentation only. Sign out, safety and Founder Studio remain reachable. The guest gallery remains independent of member tab visibility.
 
 Choose Spiral or Grid, the starting Spiral zoom, thumbnail size, spacing and background. Numbers in the preview stand in for photos. Review both languages and widths. **Reset navigation** restores the five original tabs and gallery settings in the editor. Save a draft or publish to persist your changes. Publishing applies to subsequent page loads. Members can still switch gallery views and zoom locally.
 
@@ -57,9 +59,11 @@ The editor supports required numeric inputs and six arithmetic operations. The a
 
 ## Reports and proof
 
-After a founder publishes an active action, open the energy calculator, choose the action, enter values and calculate an estimate. Attach a proof photo (JPEG, PNG or WebP up to 12 MB). The browser recompresses it to a JPEG no larger than 5 MiB. Both sharing choices default off. Submission creates a pending review. Use My reports to check decisions, reply to a clarification or withdraw consent.
+After a founder publishes an active action, open the energy calculator, choose the action, enter values and calculate an estimate. Attach a proof photo (JPEG, PNG or WebP up to 12 MB). The browser recompresses it to a JPEG no larger than 5 MiB. Sharing with members starts on and can be switched off before sending. Guest sharing starts off. The line above the send button names who may see the photo once it is approved. Submission creates a pending review. Use My reports to check decisions, reply to a clarification or withdraw consent.
 
-Open Review queue with founder MFA. Use Older reports for earlier pages. Choose View proof and Enlarge proof to inspect details, then Close or press Escape. Inspect the original inputs, assumptions, proof and consent. Add a reason for a correction, rejection or clarification. Approval requests an exact reward quote before confirmation. The database credits a given report once, even on a repeated approval. A founder's own report earns zero. The Spiral requires action approval, separate photo approval and member sharing consent. Guests additionally require explicit guest consent. Review faces and identifying details before approval. Active viewers see the display name and action details. Guests see only the processed photograph. Withdrawal leaves rewards intact. The proof viewer downloads privately on demand. Previously downloaded copies cannot be recalled.
+Open Review queue with founder MFA. Use **Older reports** and **Newer reports** for other pages. Choose View proof and Enlarge proof to inspect details, then Close or press Escape. Inspect the original inputs, assumptions, proof and consent. Add a reason for a correction, rejection or clarification. Approval requests an exact reward quote before confirmation. The database credits a given report once, even on a repeated approval. A founder's own report earns zero. The Spiral requires action approval, separate photo approval and member sharing consent. Guests additionally require explicit guest consent. Review faces and identifying details before approval. Active viewers see the display name and action details. Guests see only the processed photograph. Withdrawal leaves rewards intact. The proof viewer downloads privately on demand. Previously downloaded copies cannot be recalled.
+
+On the card of an active member under **Members**, **Trust permissions** lets the site decide for you: approve catalog reports, add their points, and publish photos the member chose to share. Tick any of the three and press Save permissions. They apply to new reports only, and clearing them applies to the next one. Automatic approval needs an action with a daily or weekly limit. A similar report within 24 hours, a reached limit and a report without points still wait for you. Points or a photo that you did not permit stay in the review queue, where declining needs a note. Open discoveries always wait for your energy decision. Suspending a member ends their permissions.
 
 ## Wallet
 
@@ -81,9 +85,43 @@ The first policy uses linear JAwL weight, seven days, 20% quorum and strictly mo
 
 A voter may change their choice if the frozen policy permits. Use Refresh to get new totals. Any active member can finalize after the server deadline. An approved proposal enters implementation review. Record progress and explain infeasible decisions. Results never execute code or transfer points.
 
+## Forum
+
+Members discuss in the **Community** tab. Guests see nothing. Display names are shown to active members.
+
+Open **Forum settings** there to decide whether the forum is open, who starts topics and who replies, a required JAwL balance (nothing is charged), prior approval, daily limits, categories and guidance text. Publishing creates a version. **Restore version** loads an earlier one for editing, and you publish it again. Changes apply from then on. Existing discussions stay.
+
+Reports and posts that wait for approval appear under **Needs attention**. Hiding, declining, closing and restoring need a reason, which the author sees. Actions are audited without the text. A member can remove their own post. You can still read it.
+
+**Turn into a proposal** opens a proposal linked to the discussion. It follows the usual review. When a vote changes a forum rule, choose the decision while publishing the settings, and the proposal shows the update. A vote never changes settings by itself.
+
+## Knowledge library
+
+The second part of the **Community** tab holds articles, guides, links and workshops. Members suggest and you approve under **Needs attention**. An approved item is edited only by you, unless you turn approval off.
+
+A workshop can have a number of seats and a required JAwL balance. Nothing is charged. When it is full, members join a waiting list, and a freed or added seat goes to the first in line with a notice. A member whose balance has since dropped keeps their place. Meeting details appear only to registered members, the host and you. You and the host see the participants. Changing the time, place or meeting details, or cancelling, notifies everyone registered and waiting.
+
+**Knowledge library settings** decide who suggests content and workshops, approval, the waiting list, the daily limit, categories and content types, with versions and restoration as in the forum.
+
+## Note to the author
+
+Open a forum topic or a library item that someone else wrote. Under **Note to the author** write up to 1,000 characters. While the content waits, **Approve and send note** does both at once. **Send note** sends only the note, at any time. Only you and the author see it, and the author gets a notice. A sent note cannot be changed or deleted, and the author cannot answer it privately. Use the forum for a conversation.
+
+## Help with password recovery
+
+A member who forgot the password and has no recovery code chooses **Recover password**, then **I have no recovery code**, and gets a request code. Under **Members**, type the code they give you and press **Check request**. Make sure in a call or in person that it is really them, write how you identified them, and approve. They then have two hours to choose a new password in the same browser. You never see a password or a key. Anyone can start a request with a username, so a code alone proves nothing. Do not approve if you are unsure. Your own Founder login, suspended members and members of more than one community cannot be recovered this way.
+
+## Reuse store
+
+The third part of the **Community** tab holds objects only, never money. A member offers an object with a photo. After you receive it, press **Confirm receipt** and active members see it. Members request to borrow it for a number of days or to keep it. The days count from the moment you press **Approve and hand over**.
+
+At the top you see offers, requests and loans, with late loans marked. Only you see who holds an object. The borrower sees their own late mark. Press **Confirm return** when it is back. **Lost or broken** closes the loan and takes the object out of the store. Every request stays in the object's history.
+
+In **Reuse store settings** you can turn off your approval. A request is then approved at once, and after each return the object passes to the first in line. You can also set who offers and requests, borrowing or keeping, the line, the longest loan, limits, categories and conditions. A member who is suspended keeps an open loan until you close it.
+
 ## Dashboard and reports
 
-The founder dashboard refreshes counts on request. It displays membership queues, pending reviews, proposals, safety requests, transfers, issued JAwL and branch status. Monthly totals use UTC and separate action versions and accounting boundaries. CSV contains monthly energy rows with stable action identifiers. JSON also contains summary counts and branch metadata. Neither file is a backup. Audit history is available in pages of 20 entries. Protect exports as community records.
+The Founder workspace shows one section at a time. **Daily management** holds the overview, reviews and members. **Advanced settings** holds content, the catalog and energy policies. Moving between sections keeps unsaved edits. Each overview card counts everything that waits, shows the oldest records first and adds more with **Show more**. A dash instead of a number means that the queue could not be read. The founder dashboard refreshes counts on request. It displays membership queues, pending reviews, proposals, safety requests, transfers, issued JAwL and branch status. Monthly totals use UTC and separate action versions and accounting boundaries. CSV contains monthly energy rows with stable action identifiers. JSON also contains summary counts and branch metadata. Neither file is a backup. Audit history is available in pages of 20 entries. Protect exports as community records.
 
 Do not import historical balances through configuration or manually update balances. A future one-time opening-balance tool must validate source identities, resolve duplicates, reconcile totals, preview errors, require authorization and write idempotent audited entries.
 
@@ -105,7 +143,7 @@ Insufficient funds block the operation. Never edit balances or rewrite approved 
 
 Discovery settings in the Founder area are independent of catalog definitions. Submission is off initially. In an authorized isolated test, choose a daily submission limit per member (UTC), allow discovery submissions and publish. Check the new version number before leaving. A new policy affects future submissions. Keep this off on hosted systems pending photo, moderation and abuse checks.
 
-Under Report, choose Environmental discovery. Describe the activity and attach a photo. No calculator or catalog selection is needed. Member sharing is optional and guest sharing requires it. The choices are permission to review for publication. Submission alone publishes nothing and awards nothing. View evidence and withdraw sharing in the same section. Previously downloaded images cannot be recalled.
+Under Report, choose Environmental discovery. Describe the activity and attach a photo. No calculator or catalog selection is needed. Member sharing starts on and can be switched off before sending. Guest sharing starts off and requires member sharing. The choices are permission to review for publication. Submission alone publishes nothing and awards nothing. View evidence and withdraw sharing in the same section. Previously downloaded images cannot be recalled.
 
 ### Discovery photo review
 
@@ -122,6 +160,10 @@ Open Discovery energy review. Publish a separate reward policy first. Choose the
 Check the original activity and proof for duplicates, including earlier catalog reports. Review estimates and questions. Copy a proposed calculation into the editor or write your own. Select additional estimates only when used as sources. Reconcile the assumptions, measurements, formula and scientific references manually. The software does not validate the science or evaluate free text. Enter the final physical joules and boundary. Read the exact reward in the confirmation before accepting. A Founder receives zero for their own activity. Decisions are final, so refresh after an uncertain response. Discovery reward adjustments are not yet supported.
 
 Rejection or insufficient evidence leaves energy unknown. Photo review remains separate. An approved private measurement counts in totals without making its image visible.
+
+### Publish a ready-made first action
+
+In the Action designer open **New action from template** and choose one under **Catalog actions**. Read the names, condition, photo instructions, coefficient and source. Choose **Calculate estimate**, then **Publish**. Repeat for each action you want. Choosing a template twice creates two separate actions. Daily and weekly limits are empty, so set them if needed.
 
 ### Turn an approved calculation into a catalog action
 

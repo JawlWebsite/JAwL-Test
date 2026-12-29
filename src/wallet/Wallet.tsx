@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Copy, Language, Screen } from "../core/types";
 import { sb, must, C } from "../api";
+import { SAVED_NAME, named } from "../core/name";
 
 type Asset = {
   id: string;
@@ -56,9 +57,16 @@ function Send({
     showResults([]);
     select(undefined);
     try {
-      const response = await sb.rpc("find_recipient", { c: C, username_query: query });
+      const response = await sb.rpc("find_recipient", {
+        c: C,
+        username_query: query,
+      });
       if (response.error) {
-        message(response.error.message.includes("recipient search limit") ? "recipientSearchLimit" : "error");
+        message(
+          response.error.message.includes("recipient search limit")
+            ? "recipientSearchLimit"
+            : "error",
+        );
         return;
       }
       const result = response.data as Recipient[];
@@ -96,7 +104,7 @@ function Send({
             "\n" +
             amount +
             " " +
-            asset.symbol +
+            named(t, asset.symbol) +
             " → @" +
             to.username,
         )
@@ -133,7 +141,9 @@ function Send({
   return (
     <fieldset disabled={busy}>
       <legend>
-        {t("sendPoints")} · {asset.symbol}
+        {asset.symbol === SAVED_NAME
+          ? t("sendJawl")
+          : t("transfer") + " " + named(t, asset.symbol)}
       </legend>
       <label>
         {t("recipient")}
@@ -147,11 +157,18 @@ function Send({
           }}
         />
       </label>
-      <button disabled={query.trim().length < 3 || query.trim().length > 40} onClick={find}>
+      <button
+        disabled={query.trim().length < 3 || query.trim().length > 40}
+        onClick={find}
+      >
         {t("find")}
       </button>
       {results.length > 0 && (
-        <div className="recipient-results" role="group" aria-label={t("recipientResults")}>
+        <div
+          className="recipient-results"
+          role="group"
+          aria-label={t("recipientResults")}
+        >
           {results.map((person) => (
             <button
               type="button"
@@ -167,7 +184,8 @@ function Send({
       {to && (
         <>
           <p>
-            {t("recipientSelected")} · <bdi>{to.display_name}</bdi> · <bdi>@{to.username}</bdi>
+            {t("recipientSelected")} · <bdi>{to.display_name}</bdi> ·{" "}
+            <bdi>@{to.username}</bdi>
           </p>
           <label>
             {t("amount")}
@@ -178,7 +196,7 @@ function Send({
               onChange={(e) => change(e.target.value)}
             />
           </label>
-          <button disabled={!amount} onClick={send}>
+          <button className="primary" disabled={!amount} onClick={send}>
             {t("confirmTransfer")}
           </button>
         </>
@@ -239,72 +257,93 @@ export function Wallet({ t, sender }: Screen & { sender: string }) {
     return () => window.removeEventListener("reports-change", refresh);
   }, []);
   return (
-    <details>
-      <summary>{t("wallet")}</summary>
-      <button disabled={busy} onClick={() => load()}>
+    <section className="wallet">
+      <h2>{t("wallet")}</h2>
+      <button className="refresh" disabled={busy} onClick={() => load()}>
         {t("refreshWallet")}
       </button>
       {error && <p role="alert">{t("error")}</p>}
       {data && (
-        <>
+        <div className="split">
           {data.assets.map((asset) => (
             <section key={asset.id}>
-              <h3>
-                {asset.balance} {asset.symbol}
-              </h3>
-              <p>
-                {t("earned")} · {asset.earned} {asset.symbol}
-              </p>
-              {asset.symbol === "JAwL" && asset.eligible && (
+              <div className="side">
+                <h3 className="balance">
+                  <bdi>
+                    {asset.balance} {named(t, asset.symbol)}
+                  </bdi>
+                </h3>
                 <p>
-                  {t("power")} · {asset.balance}
+                  {t("earned")} ·{" "}
+                  <bdi>
+                    {asset.earned} {named(t, asset.symbol)}
+                  </bdi>
                 </p>
-              )}
+                {asset.symbol === SAVED_NAME && asset.eligible && (
+                  <p>
+                    {t("power")} · {asset.balance}
+                  </p>
+                )}
+              </div>
               {asset.transferable && (
-                <Send
-                  t={t}
-                  sender={sender}
-                  asset={asset}
-                  refresh={() => load()}
-                />
+                <div className="stage">
+                  <Send
+                    t={t}
+                    sender={sender}
+                    asset={asset}
+                    refresh={() => load()}
+                  />
+                </div>
               )}
             </section>
           ))}
-          <p>
-            {t("waiting")} · {data.pending} JAwL
-          </p>
-          {Object.entries(data.savings).map(([k, v]) => (
-            <p key={k}>
-              {t(k)} · {v} J
+          <div className="side">
+            <p>
+              {t("waiting")} · <bdi>{data.pending} {t("pointsName")}</bdi>
             </p>
-          ))}
-          <h3>{t("transactions")}</h3>
-          {data.activity.map((x) => (
-            <p key={x.id}>
-              #{x.id} · {new Date(x.created_at).toLocaleDateString()} ·{" "}
-              {t(x.type === "correction" ? "rewardCorrected" : x.type)}{" "}
-              <bdi>
-                {x.incoming ? "+" : "−"}
-                {x.amount} {x.symbol}
-              </bdi>
-              {x.counterparty && (
-                <>
-                  {" "}
-                  · <bdi>{x.counterparty[t("languageCode") as Language]}</bdi>
-                </>
-              )}
-            </p>
-          ))}
-          {!!data.activity.length && data.activity.length % 25 === 0 && (
-            <button
-              disabled={busy}
-              onClick={() => load(data.activity.at(-1)?.id)}
-            >
-              {t("more")}
-            </button>
-          )}
-        </>
+            {Object.entries(data.savings).map(([k, v]) => (
+              <p key={k}>
+                {t(k)} · <bdi dir="ltr">{v} J</bdi>
+              </p>
+            ))}
+          </div>
+          <div className="stage">
+            <h3>{t("transactions")}</h3>
+            {data.activity.map((x) => (
+              <p
+                key={x.id}
+                className="transaction"
+                data-record={"transaction-" + x.id}
+              >
+                <bdi dir="ltr">#{x.id}</bdi> ·{" "}
+                <bdi>{new Date(x.created_at).toLocaleDateString()}</bdi> ·{" "}
+                {t(x.type === "correction" ? "rewardCorrected" : x.type)}{" "}
+                <bdi>
+                  <bdi dir="ltr">
+                    {x.incoming ? "+" : "−"}
+                    {x.amount}
+                  </bdi>{" "}
+                  {named(t, x.symbol)}
+                </bdi>
+                {x.counterparty && (
+                  <>
+                    {" "}
+                    · <bdi>{x.counterparty[t("languageCode") as Language]}</bdi>
+                  </>
+                )}
+              </p>
+            ))}
+            {!!data.activity.length && data.activity.length % 25 === 0 && (
+              <button
+                disabled={busy}
+                onClick={() => load(data.activity.at(-1)?.id)}
+              >
+                {t("more")}
+              </button>
+            )}
+          </div>
+        </div>
       )}
-    </details>
+    </section>
   );
 }

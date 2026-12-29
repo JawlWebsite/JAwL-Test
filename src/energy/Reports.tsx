@@ -6,44 +6,32 @@ import { type PhotoCheck, Guidance, type Guide } from "./Guide";
 import { Questions, type Answers, type Question } from "./Questions";
 import { useEffect, useState } from "react";
 import { C, must, sb } from "../api";
+import { acceptsPhoto, sendPhoto } from "../core/photo";
+import { figure } from "../core/number";
+import { Pager } from "../core/Pager";
+import {
+  mine,
+  openReport,
+  pageOf,
+  useReveal,
+  waiting,
+} from "../founder/queues";
 import type { Screen, Language, Copy } from "../core/types";
+import { Dates } from "../member/Dates";
+import { latest, readTrust, type Permission } from "./trust";
 
-const bucket = "jawl-proof";
 const refresh = () => window.dispatchEvent(new Event("reports-change"));
-async function normalize(file: File) {
-  if (
-    file.size > 12000000 ||
-    !["image/jpeg", "image/png", "image/webp"].includes(file.type)
-  )
-    throw Error("photoInput");
-  const bitmap = await createImageBitmap(file);
-  try {
-    const ratio = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * ratio);
-    canvas.height = Math.round(bitmap.height * ratio);
-    const context = canvas.getContext("2d");
-    if (!context) throw Error();
-    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    return await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob(
-        (blob) => {
-          if (blob && blob.size <= 5242880) resolve(blob);
-          else reject(Error(blob ? "photoTooLarge" : "photoDecode"));
-        },
-        "image/jpeg",
-        0.86,
-      ),
-    );
-  } finally {
-    bitmap.close();
-  }
-}
+export type Sharing = { members: boolean; guests: boolean };
+// Founder decisions 2026-12-20 and 2026-12-26: new reports and discoveries start
+// shared with members, never with guests.
+export const reportSharing: Sharing = { members: true, guests: false };
 
 type EvidenceProps = Screen &
   (
     | {
         discovery: () => void;
+        sharing?: never;
+        share?: never;
         photoChecks?: never;
         action?: never;
         version?: never;
@@ -51,6 +39,9 @@ type EvidenceProps = Screen &
       }
     | {
         discovery?: never;
+        // Held by the calculator, so a new estimate keeps the member's choice.
+        sharing: Sharing;
+        share: (choice: Sharing) => void;
         photoChecks?: PhotoCheck[];
         action: string;
         version: number;
@@ -64,16 +55,31 @@ export function Evidence({
   version,
   inputs,
   photoChecks = [],
+  ...choice
 }: EvidenceProps) {
   const [confirmed, confirmPhoto] = useState<Record<string, boolean>>({});
   const complete = photoChecks.every((k) => confirmed["_" + k]);
   const [description, describe] = useState("");
-  const [members, share] = useState(false),
-    [guests, guest] = useState(false);
+  const [own, keep] = useState(reportSharing);
+  const { members, guests } = choice.sharing ?? own;
+  const share = choice.share ?? keep;
   const [file, select] = useState<File>();
+  const [second, add] = useState<File>();
   const [request, uploaded] = useState("");
   const [busy, working] = useState(false),
     [msg, message] = useState("");
+  // What the server decides for this member at once. See 0061_member_trust.sql.
+  const [trusted, trust] = useState<Permission[]>([]);
+  useEffect(() => {
+    readTrust().then(
+      (grants) => trust(grants[0]?.permissions ?? []),
+      () => undefined,
+    );
+  }, []);
+  const photoAtOnce =
+    members &&
+    trusted.includes("photo") &&
+    (!!discovery || trusted.includes("approve"));
   const missing = !file
     ? "photoRequired"
     : discovery && !description.trim()
@@ -88,23 +94,10 @@ export function Evidence({
     let stage = "photoDecode";
     try {
       const id = request || crypto.randomUUID();
-      if (!request) {
-        const photo = await normalize(file);
-        stage = "photoUpload";
-        await must(
-          sb.storage.from(bucket).upload(C + "/" + id + ".jpg", photo, {
-            contentType: "image/jpeg",
-            cacheControl: "0",
-            upsert: false,
-          }),
-        );
-        uploaded(id);
-      }
-      stage = "photoVerify";
-      const verification = await must(
-        sb.functions.invoke("verify-proof", { body: { request_id: id } }),
-      );
-      if (verification?.verified !== true) throw Error("verification failed");
+      await sendPhoto([file, second], id, !!request, (next) => {
+        if (next === "photoVerify") uploaded(id);
+        stage = next;
+      });
       stage = "photoSubmit";
       await must(
         sb.rpc(discovery ? "submit_discovery" : "submit_report", {
@@ -118,7 +111,19 @@ export function Evidence({
           share_guests: guests,
         }),
       );
-      message("submitted");
+      let result = "submitted";
+      if (!discovery && trusted.includes("approve")) {
+        // The report is sent either way, so a failed read only shows less.
+        const { data } = await sb
+          .from("reports")
+          .select("status,points")
+          .eq("id", id)
+          .maybeSingle();
+        if (data?.status === "approved")
+          result = data.points === null ? "approvedWaiting" : "approvedAtOnce";
+      }
+      message(result);
+      choice.share?.(reportSharing);
       refresh();
     } catch (e) {
       const reason = (e as { message?: string })?.message;
@@ -138,7 +143,17 @@ export function Evidence({
       working(false);
     }
   }
-  if (msg === "submitted")
+  function choose(input: HTMLInputElement, keep: (file?: File) => void) {
+    const chosen = input.files?.[0];
+    // Say at once that a file cannot be used, not after the form is sent.
+    const usable = !chosen || acceptsPhoto(chosen);
+    if (!usable) input.value = "";
+    confirmPhoto({});
+    message(usable ? "" : "photoInput");
+    keep(usable ? chosen : undefined);
+    uploaded("");
+  }
+  if (["submitted", "approvedWaiting", "approvedAtOnce"].includes(msg))
     return (
       <>
         <p role="status">{t(msg)}</p>
@@ -164,14 +179,21 @@ export function Evidence({
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          onChange={(e) => {
-            confirmPhoto({});
-            message("");
-            select(e.target.files?.[0]);
-            uploaded("");
-          }}
+          onChange={(e) => choose(e.target, select)}
         />
       </label>
+      {!discovery && (
+        <label>
+          {t("proofSecond")}
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            disabled={!file}
+            onChange={(e) => choose(e.target, add)}
+          />
+          <small>{t("proofSecondHelp")}</small>
+        </label>
+      )}
       {!!photoChecks.length && (
         <fieldset disabled={!file}>
           <legend>{t("photoConfirm")}</legend>
@@ -194,10 +216,7 @@ export function Evidence({
         <input
           type="checkbox"
           checked={members}
-          onChange={(e) => {
-            share(e.target.checked);
-            guest(false);
-          }}
+          onChange={(e) => share({ members: e.target.checked, guests: false })}
         />
         {t("shareMembers")}
       </label>
@@ -206,13 +225,20 @@ export function Evidence({
           type="checkbox"
           disabled={!members}
           checked={guests}
-          onChange={(e) => guest(e.target.checked)}
+          onChange={(e) => share({ members, guests: e.target.checked })}
         />
         {t("shareGuests")}
       </label>
+      <p className="audience" aria-live="polite">
+        {t("shareChoice")} ·{" "}
+        <strong>
+          {t(guests ? "guestConsent" : members ? "membersOnly" : "proofOnly")}
+        </strong>
+      </p>
+      {photoAtOnce && <p>{t("photoAtOnce")}</p>}
       {missing && <p>{t(missing)}</p>}
       {busy && <p role="status">{t("photoSending")}</p>}
-      <button disabled={!!missing} onClick={submit}>
+      <button className="primary" disabled={!!missing} onClick={submit}>
         {t("report")}
       </button>
       {msg && <p role="alert">{t(msg)}</p>}
@@ -220,12 +246,43 @@ export function Evidence({
   );
 }
 
+/** Physical energy and the community's points, each under its own name. */
+export function Amounts({
+  t,
+  joules,
+  points,
+}: Screen & { joules: string; points: string }) {
+  return (
+    <dl className="amounts">
+      <div>
+        <dt>{t("estimatedSaving")}</dt>
+        <dd>
+          <bdi dir="ltr">{figure(joules)} J</bdi>
+        </dd>
+      </div>
+      <div>
+        <dt>{t("estimatedReward")}</dt>
+        <dd>
+          <bdi>
+            {figure(points)} {t("pointsName")}
+          </bdi>
+        </dd>
+      </div>
+    </dl>
+  );
+}
+
 type Report = {
   id: string;
+  contributor: string;
   status: string;
+  /** Set when the server approved the report under the member's permissions. */
+  trust_version?: number | null;
+  awaiting?: ("issue" | "photo")[];
   proof: string;
   description: string;
   submitted_at: string;
+  reviewed_at?: string | null;
   version: number;
   note: string;
   reply: string;
@@ -235,7 +292,7 @@ type Report = {
   inputs: Answers;
   estimate: { currencyRate?: number; joules: string; points: string };
   approved_j: number;
-  points: number;
+  points: number | null;
   profiles: { display_name: string };
   action_versions: {
     definition: Sources &
@@ -263,11 +320,18 @@ function Review({
   t,
   admin,
   matches,
-}: Screen & { r: Report; admin: boolean; matches?: number }) {
+  share = false,
+}: Screen & {
+  r: Report;
+  admin: boolean;
+  matches?: number;
+  /** The member's photos are shared unless the Founder unticks one. */
+  share?: boolean;
+}) {
   const [viewing, show] = useState(false);
   const [reason, note] = useState(""),
     [correction, joules] = useState(""),
-    [allow, photo] = useState(false);
+    [allow, photo] = useState(share);
   const [busy, working] = useState(false),
     [error, fail] = useState("");
   const lang = t("languageCode") as Language,
@@ -313,7 +377,11 @@ function Review({
     ];
     if (decision === "approved")
       summary.push(
-        (energy ?? r.estimate.joules) + " J · " + amount + " JAwL",
+        figure(energy ?? r.estimate.joules) +
+          " J · " +
+          figure(amount) +
+          " " +
+          t("pointsName"),
         t(audience),
       );
     if (!confirm(summary.join("\n"))) return;
@@ -329,15 +397,61 @@ function Review({
     );
     refresh();
   }
+  /** The part of an automatic approval that was left to the Founder. */
+  async function finish(part: "issue" | "photo", accept: boolean) {
+    const amount = figure(r.estimate.points) + " " + t("pointsName");
+    const chosen = t(
+      part === "issue"
+        ? accept
+          ? "issuePoints"
+          : "declinePoints"
+        : accept
+          ? "approvePhoto"
+          : "declinePhoto",
+    );
+    const audience =
+      part === "photo" && accept
+        ? t(r.share_guests ? "guestConsent" : "membersOnly")
+        : part === "issue"
+          ? amount
+          : "";
+    const who = d.name[lang] + " · " + r.profiles.display_name;
+    if (!confirm([who, chosen, audience].filter(Boolean).join("\n"))) return;
+    await must(
+      sb.rpc("finish_report", {
+        report_id: r.id,
+        part,
+        accept,
+        expected_points: part === "issue" ? r.estimate.points : null,
+        reason: reason.trim() || null,
+      }),
+    );
+    refresh();
+  }
   return (
-    <article id={admin ? "report-" + r.id : undefined} className="card">
+    <article
+      id={admin ? "report-" + r.id : undefined}
+      data-record={r.id}
+      className="card"
+    >
       <strong>
         {d.name[lang]} · {t(r.status)}
       </strong>
       <p>
-        {r.profiles.display_name} · {new Date(r.submitted_at).toLocaleString()}{" "}
-        · v{r.version}
+        {r.profiles.display_name} · v{r.version}
+        {r.trust_version && " · " + t("approvedAutomatically")}
       </p>
+      <Dates
+        t={t}
+        steps={[
+          ["submittedOn", r.submitted_at],
+          ["discoveryShared", r.photo_approved && r.reviewed_at],
+          [
+            r.status === "approved" ? "energyApproved" : r.status,
+            r.status !== "pending" && r.reviewed_at,
+          ],
+        ]}
+      />
       {!!matches && (
         <p role="alert">
           <strong>
@@ -361,7 +475,11 @@ function Review({
       <p>{r.description}</p>
       {d.fields.map((f) => (
         <p key={f.key}>
-          {f.label[lang]} · {r.inputs[f.key]} {f.unit}
+          {f.label[lang]} ·{" "}
+          <bdi dir="ltr">
+            {figure(r.inputs[f.key] as number)}
+            {f.unit !== "count" && " " + f.unit}
+          </bdi>
           {f.entryUnit && (
             <small>
               {" "}
@@ -379,22 +497,26 @@ function Review({
           {describe(d.formula, [...d.fields, ...(d.coefficients ?? [])], lang)}
         </p>
         <p>
-          {t("rate")} · {r.estimate.currencyRate ?? d.rate}
+          {t("rate")} · {figure(r.estimate.currencyRate ?? d.rate)}
         </p>
         <p>
-          {t("cap")} · {d.cap}
+          {t("cap")} · {figure(d.cap)}
         </p>
         <p>
           {t("rounding")} ·{" "}
           {t(d.rounding === "down" ? "floorPoint" : "nearestPoint")}
         </p>
       </details>
-      <p dir="ltr">
-        {r.estimate.joules} J · {r.estimate.points} JAwL
-      </p>
+      <Amounts t={t} joules={r.estimate.joules} points={r.estimate.points} />
       {r.status === "approved" && (
         <strong>
-          {t("approved")} · {r.approved_j} J · {r.points} JAwL
+          {t("approved")} ·{" "}
+          <bdi dir="ltr">
+            {figure(r.approved_j)} J
+            {r.points !== null &&
+              " · " + figure(r.points) + " " + t("pointsName")}
+          </bdi>
+          {r.points === null && " · " + t("pointsWaiting")}
         </strong>
       )}
       {r.note && <p>{r.note}</p>}
@@ -412,6 +534,7 @@ function Review({
         )}
         {!admin && r.share_members && (
           <button
+            className="danger"
             onClick={() =>
               act(async () => {
                 await must(sb.rpc("withdraw_photo", { report_id: r.id }));
@@ -455,11 +578,41 @@ function Review({
             {["approved", "clarify", "rejected"].map((k) => (
               <button
                 key={k}
+                className={{ approved: "primary", rejected: "danger" }[k]}
                 disabled={!reason.trim() && (k !== "approved" || !!correction)}
                 onClick={() => act(() => decide(k))}
               >
                 {t(k)}
               </button>
+            ))}
+          </>
+        )}
+        {admin && !!r.awaiting?.length && (
+          <>
+            <label>
+              {t("declineNote")}
+              <textarea
+                maxLength={1000}
+                value={reason}
+                onChange={(e) => note(e.target.value)}
+              />
+            </label>
+            {r.awaiting.map((part) => (
+              <p key={part}>
+                <button
+                  className="primary"
+                  onClick={() => act(() => finish(part, true))}
+                >
+                  {t(part === "issue" ? "issuePoints" : "approvePhoto")}
+                </button>
+                <button
+                  className="danger"
+                  disabled={!reason.trim()}
+                  onClick={() => act(() => finish(part, false))}
+                >
+                  {t(part === "issue" ? "declinePoints" : "declinePhoto")}
+                </button>
+              </p>
             ))}
           </>
         )}
@@ -472,6 +625,7 @@ function Review({
               onChange={(e) => note(e.target.value)}
             />
             <button
+              className="primary"
               onClick={() =>
                 act(async () => {
                   await must(
@@ -514,7 +668,6 @@ function GalleryFilters({
       }}
     >
       <fieldset>
-        <legend>{t("galleryFilter")}</legend>
         <label>
           {t("reportState")}
           <select
@@ -583,8 +736,16 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
   const [total, count] = useState(0);
   const [loading, wait] = useState(true);
   const [matches, mark] = useState<Record<string, number> | null>({});
+  const [sharing, trust] = useState<string[]>([]);
   const [rows, set] = useState<Report[]>([]),
     [failed, fail] = useState(false);
+  const panel = useReveal(admin ? "report-" : "", async (id) => {
+    const list = admin ? waiting.reports : await mine("reports");
+    const found = await pageOf(list, id, pageSize, false);
+    if (found === undefined) return;
+    filter(emptyFilters);
+    go(found);
+  });
   useEffect(() => {
     let generation = 0;
     const load = async () => {
@@ -626,7 +787,7 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
             end.setDate(end.getDate() + 1);
             query = query.lt("submitted_at", end.toISOString());
           }
-        } else query = query.eq("status", "pending");
+        } else query = query.or(openReport);
         const result = await query
           .range(page * pageSize, (page + 1) * pageSize - 1)
           .order("submitted_at", { ascending: false })
@@ -639,6 +800,10 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
           throw result.error;
         }
         const rows = result.data as unknown as Report[];
+        if (!rows.length && page > 0 && current === generation) return go(0);
+        // Without this list a photo only needs the Founder's own tick.
+        const grants =
+          admin && rows.length ? await readTrust().catch(() => []) : [];
         let counts: Record<string, number> | null = {};
         if (admin && rows.length) {
           try {
@@ -652,6 +817,11 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
         if (current !== generation) return;
         count(result.count ?? rows.length);
         mark(counts);
+        trust(
+          rows
+            .map((r) => r.contributor)
+            .filter((id) => latest(grants, id)?.permissions.includes("photo")),
+        );
         set(rows);
         fail(false);
       } catch {
@@ -671,12 +841,13 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
     };
   }, [admin, filters, page, lang]);
   return (
-    <details className={admin ? "report-queue" : undefined}>
+    <details ref={panel} className={admin ? "report-queue" : "my-reports"}>
       <summary>
         {t(admin ? "reviewQueue" : "myReports")} · {total}
       </summary>
       {!admin && (
-        <>
+        <details className="gallery-filters">
+          <summary>{t("galleryFilter")}</summary>
           <GalleryFilters
             t={t}
             apply={(next) => {
@@ -684,32 +855,26 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
               go(0);
             }}
           />
-        </>
+        </details>
       )}
-      <div className="row">
-        {page > 0 && (
-          <button disabled={loading} onClick={() => go(page - 1)}>
-            {t("newerReports")}
-          </button>
-        )}
-        {(!admin || total > pageSize) && !loading && !failed && (
-          <span role="status">
-            {rows.length ? page * pageSize + 1 : 0}–
-            {page * pageSize + rows.length} / {total}
-          </span>
-        )}
-        {(page + 1) * pageSize < total && (
-          <button disabled={loading} onClick={() => go(page + 1)}>
-            {t("olderReports")}
-          </button>
-        )}
-      </div>
+      {!failed && (!admin || total > pageSize) && (
+        <Pager
+          t={t}
+          page={page}
+          size={pageSize}
+          shown={rows.length}
+          total={total}
+          go={go}
+          busy={loading}
+        />
+      )}
       {failed && <p role="alert">{t("error")}</p>}
       {admin && !matches && <p role="alert">{t("repeatUnavailable")}</p>}
       {(admin || !loading) &&
         rows.map((r) => (
           <Review
-            key={r.id + r.status}
+            key={r.id + r.status + (r.awaiting ?? "")}
+            share={r.share_members && sharing.includes(r.contributor)}
             t={t}
             admin={admin}
             r={r}

@@ -62,7 +62,7 @@ export function CurrencyPolicy({ t }: Screen) {
           <p>
             {t("currentRate")}{" "}
             <bdi dir="ltr">
-              v{current.version} · 1 JAwL ={" "}
+              v{current.version} · 1 {t("pointsName")} ={" "}
               {current.rate.toLocaleString("en-US")} J
             </bdi>
           </p>
@@ -80,7 +80,7 @@ export function CurrencyPolicy({ t }: Screen) {
                     current.rate +
                     " → " +
                     draft +
-                    " J / JAwL",
+                    " J / " + t("pointsName"),
                 )
               )
                 void load(true);
@@ -103,7 +103,7 @@ export function CurrencyPolicy({ t }: Screen) {
                 <>
                   {t("conversionPreview")}{" "}
                   <bdi dir="ltr">
-                    1,000,000 J ≈ {Number((1e6 / rate).toPrecision(10))} JAwL
+                    1,000,000 J ≈ {Number((1e6 / rate).toPrecision(10))} {t("pointsName")}
                   </bdi>
                 </>
               ) : (
@@ -120,7 +120,7 @@ export function CurrencyPolicy({ t }: Screen) {
               {rows.map((r) => (
                 <li key={r.version}>
                   <bdi dir="ltr">
-                    v{r.version} · {r.rate} J / JAwL ·{" "}
+                    v{r.version} · {r.rate} J / {t("pointsName")} ·{" "}
                     {new Date(r.created_at).toISOString()}
                   </bdi>
                 </li>

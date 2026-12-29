@@ -95,6 +95,7 @@ export function governanceApi({
   path,
   method,
   person,
+  query,
   body,
   state,
   json,
@@ -141,6 +142,7 @@ export function governanceApi({
         .filter(
           (p) => founder || p.author === person.id || active.includes(p.state),
         )
+        .filter((p) => !query?.has("passed") || p.passed)
         .map(({ weights, ballots, ...p }) => p),
     );
   }
@@ -246,9 +248,13 @@ export function governanceApi({
     }
     row.state = decision;
     row.reason = why ?? row.reason;
+    const at = new Date().toISOString();
+    if (decision === "published") row.published_at = at;
     if (decision === "voting") {
-      for (const member of people) notify(state, member.id, "voting", row.id);
-    } else notify(state, row.author, decision, row.id);
+      row.opened_at = at;
+      for (const member of people)
+        notify(state, member.id, "voting", row.id, at);
+    } else notify(state, row.author, decision, row.id, at);
     return commit(null);
   }
   if (endpoint === "track_decision") {

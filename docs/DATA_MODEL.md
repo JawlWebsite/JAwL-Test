@@ -1,4 +1,4 @@
-# Data model at migration 0052
+# Data model at migration 0061
 
 | Domain | Records and invariants |
 |---|---|
@@ -27,3 +27,17 @@ A discovery reward uses the original discovery ID and frozen discovery_rewards v
 0050 config_schedule references immutable saved Studio drafts. One pending entry per community can become cancelled, superseded, blocked or published. Execution rechecks the active Founder and provider readiness under the community lock. Publication copies the draft into a new published version. Audit entries link the schedule, version and actor without copying configuration contents.
 
 0051 adds recipient_search_windows, private per-account search counters by community, minute and UTC day. They hold counts only, never the search text.
+
+0055 adds community_rules, an append-only version stream per community and area. Version 0 means the built-in defaults. A version may cite the passed proposal it carries out. forum_posts holds topics and their replies. forum_reports keeps the text as it was when reported. forum_links gives each proposal at most one discussion. Removed and hidden posts keep their row and text, which only the author and the MFA Founder can still read.
+
+0056 adds rule_areas, one row per community area with its settings and defaults as data. community_rules, the server check and both screens read it. library_items holds pages and workshops, workshop_signups one row per member and workshop, and topic_records links a record of any area to one discussion. Meeting details are returned only to registered members, the host and the MFA Founder.
+
+0057 adds store_objects and store_requests. An object is offered, available, out, kept, declined, removed or retired. Each request is its own row and is never reused, so the rows are the history. At most one request per object is out or kept. The due date counts from the handover. The photo uses the private jawl-proof bucket, the same server check and proof_claims, so one picture cannot both enter the store and earn points. There is no price or payment.
+
+0058 adds author_notes. Each row is one note from the Founder to the author of a forum topic or library item, named by area and record. Rows are never changed. The text is readable only by its recipient while an active member and by the Founder with MFA. audit_log records that a note was sent, not its text.
+
+0059 adds recovery_requests: profile, login, request code, hash of the browser's key and the times of creation, expiry, approval and use. A request lasts 24 hours, and two hours after approval. Expired requests that were never approved are removed at the member's next request. Approval and use are in audit_log without the code or key.
+
+0060 adds logos: community, PNG of at most 128 KB and 256 by 256 pixels, uploader and time. Rows cannot be changed or deleted, so an older configuration returns with its picture. No role reads the table directly. The points name (public.points), menu position (public.appearance.menu) and chosen picture (public.appearance.logo "own" with logoImage) are part of config_versions. The saved currency symbol stays JAwL.
+
+0061 adds trust_grants: community, member, version, the list of permissions (approve, issue, photo), the Founder who set it and time. Rows are never changed, and the latest applies. reports.trust_version names the row behind an automatic approval, and reviewer is then empty. reports.awaiting lists what the Founder still decides about it: issue, photo or nothing. While issue waits, points is empty and the estimate keeps its place in the daily and weekly limits. discovery_publications.trust_version marks a photo that a permission published.

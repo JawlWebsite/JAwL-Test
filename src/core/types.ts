@@ -22,6 +22,7 @@ export type Settings = {
     Record<"rules" | "privacy" | "intro" | "welcome" | "slogan" | "faq", Copy>
   > & {
     title?: string;
+    points?: string;
     appearance?: Appearance;
     blocks?: Block[];
     pages?: Partial<Record<PageId, Copy>>;
@@ -42,7 +43,9 @@ export type Appearance = {
   scheme?: "device" | "light" | "dark";
   typeface?: "sans" | "serif";
   textSize?: "standard" | "largeText" | "extraLarge";
-  logo?: "spiral" | "leaf" | "sun";
+  menu?: "menuByRole" | "menuSide" | "menuTop";
+  logo?: "spiral" | "leaf" | "sun" | "own";
+  logoImage?: string;
   language?: Language;
 };
 export const infoPages = ["about", "how", "help", "calculations"] as const;
@@ -55,7 +58,7 @@ export type Block =
   | { type: "faqEntry"; text: Copy; answer: Copy }
   | { type: "internalLink" | "pageButton"; text: Copy; target: InfoPage };
 export type ModuleId =
-  "spiral" | "report" | "wallet" | "governance" | "account";
+  "spiral" | "report" | "wallet" | "governance" | "community" | "account";
 export type Tab = { id: ModuleId; icon: string; label: Copy; visible: boolean };
 export type Navigation = {
   tabs: Tab[];

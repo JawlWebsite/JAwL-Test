@@ -1,0 +1,151 @@
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { chromium, expect } from "@playwright/test";
+import { createServer } from "vite";
+import { starterAction } from "./catalog.mjs";
+import { initialState } from "./seed.mjs";
+import { demoConfig } from "./vite.config.mjs";
+
+const port = 4213,
+  origin = "http://127.0.0.1:" + port;
+let directory, server, browser;
+before(async () => {
+  const root = resolve(".jawl-demo");
+  await mkdir(root, { recursive: true });
+  directory = await mkdtemp(resolve(root, "trust-"));
+  const state = initialState();
+  const { definition } = starterAction;
+  // Automatic decisions need a daily or a weekly limit.
+  state.actions = [
+    { ...starterAction, definition: { ...definition, dailyCap: 200 } },
+  ];
+  await writeFile(resolve(directory, "state.json"), JSON.stringify(state));
+  server = await createServer({
+    ...demoConfig({ port, directory }),
+    configFile: false,
+    logLevel: "silent",
+  });
+  await server.listen();
+  browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+  });
+});
+after(async () => {
+  await browser?.close();
+  await server?.close();
+  if (directory) await rm(directory, { recursive: true, force: true });
+});
+
+test("the Founder gives and ends permissions, and only new reports change", async (t) => {
+  const page = await browser.newPage({
+    viewport: { width: 1280, height: 900 },
+  });
+  t.after(() => page.close());
+  page.setDefaultTimeout(5000);
+  const dialogs = [];
+  page.on("dialog", (d) => (dialogs.push(d.message()), d.accept()));
+  await page.goto(origin);
+  await page.locator(".locale").click();
+  const as = (id) => page.locator("aside select").selectOption(id);
+  const balance = async () => {
+    await page.locator("button[data-tab=wallet]").click();
+    return parseFloat(
+      await page.locator(".wallet .balance").first().innerText(),
+    );
+  };
+  async function send(hours) {
+    await page.locator("button[data-tab=report]").click();
+    const form = page.locator(".report-workspace");
+    const action = form.getByLabel("Action", { exact: true });
+    if (!(await action.isVisible()))
+      await form.getByText("Energy savings estimate", { exact: true }).click();
+    // A person cannot choose the same option again, so the test does not either.
+    if ((await action.inputValue()) !== starterAction.action_id)
+      await action.selectOption(starterAction.action_id);
+    await form
+      .getByLabel("Hours of use · h", { exact: true })
+      .fill(String(hours));
+    // The form for the photo starts again with every estimate.
+    const estimated = page.waitForResponse("**/rpc/estimate_action");
+    await form.getByRole("button", { name: "Calculate estimate" }).click();
+    await estimated;
+    await form
+      .locator('input[type="file"]')
+      .first()
+      .setInputFiles("demo/photos/workshop-led.jpg");
+    return form.locator(".catalog-estimate");
+  }
+  const submit = (form) =>
+    form.getByRole("button", { name: "Submit for review" }).click();
+  async function grant(...labels) {
+    await as("noa");
+    await page.locator('.founder-jump a[href="#founder-members"]').click();
+    const card = page.locator("#member-yael .trust");
+    await card.locator("summary").click();
+    for (const label of labels) await card.getByLabel(label).click();
+    await card.getByRole("button", { name: "Save permissions" }).click();
+    await expect(card.getByRole("status")).toContainText("new reports only");
+    return card;
+  }
+  await as("noa");
+  await page.locator('.founder-jump a[href="#founder-members"]').click();
+  await expect(page.locator("#member-noa .trust")).toHaveCount(0);
+  await expect(page.locator("#member-yael .trust summary")).toHaveText(
+    "Trust permissions · None",
+  );
+
+  await grant("Approve catalog reports automatically");
+  await as("yael");
+  const before = await balance();
+  let form = await send(1);
+  await submit(form);
+  await expect(form.getByText("The points wait for the Founder")).toBeVisible();
+  assert.equal(await balance(), before);
+
+  // The remaining decisions are in the usual queue. Refusing needs a note.
+  await as("noa");
+  await page.locator('.founder-jump a[href="#founder-overview"]').click();
+  await page.locator('[data-queue="pendingReports"] a').first().click();
+  const row = page.locator(".report-queue article").first();
+  await expect(row).toContainText("Approved automatically");
+  await expect(row.getByRole("button", { name: "No points" })).toBeDisabled();
+  await row.getByRole("button", { name: "Add the points" }).click();
+  await expect(row.getByRole("button", { name: "Add the points" })).toHaveCount(
+    0,
+  );
+  await row.getByLabel("Note (required to decline)").fill("Shows a face");
+  await row.getByRole("button", { name: "Do not publish the photo" }).click();
+  await expect(page.locator(".report-queue article")).toHaveCount(0);
+  assert.ok(dialogs.some((x) => x.includes("Add the points")));
+
+  await grant("Add points automatically", "Publish photos automatically");
+  await as("yael");
+  const paid = await balance();
+  assert.ok(paid > before, "issued by the Founder");
+  form = await send(2);
+  await expect(form.getByText("published at once")).toBeVisible();
+  await submit(form);
+  await expect(form.getByText("the points were added")).toBeVisible();
+  const later = await balance();
+  assert.ok(later > paid, "issued with the report");
+
+  // The same amounts again come to the Founder.
+  form = await send(2);
+  await submit(form);
+  await expect(form.getByText("Submitted for review")).toBeVisible();
+  assert.equal(await balance(), later);
+
+  const card = await grant(
+    "Approve catalog reports automatically",
+    "Add points automatically",
+    "Publish photos automatically",
+  );
+  await expect(card.locator("summary")).toHaveText("Trust permissions · None");
+  await as("yael");
+  form = await send(1.5);
+  await submit(form);
+  await expect(form.getByText("Submitted for review")).toBeVisible();
+  assert.equal(await balance(), later);
+});

@@ -44,3 +44,37 @@ To bind a version, include rewardPolicy as its integer version and copy all five
 0049 adds authenticated publish_currency(c, expected, new_rate, confirmed) returning the new version. Founder MFA, current version, changed valid rate and true confirmation are mandatory. Read currency_rates with Founder MFA ordered by descending version. New estimates include currencyRate and currencyVersion. Submission pins the server version under a community lock. The legacy rate fields in action definitions, catalog terms and set_discovery_rewards remain required for payload compatibility only. Keep bound policy fields identical. They cannot override conversion. Use server quotes for all rewards.
 
 0050 adds Founder MFA schedule_config(c, expected, due_at) returning the job UUID for the latest saved draft and cancel_config(c, job) for the matching pending job. Send an absolute UTC timestamp. Read config_schedule with Founder MFA. The owner timer calls publish_due_configs() once per minute. No client role can invoke the worker. Scheduled changes use the same settings validator as immediate publication.
+
+## Forum · 0055
+
+All calls need an active membership. The Founder also needs MFA. read_forum returns the rules, what the caller may do and up to 21 topics. read_topic returns up to 51 replies. In both, the extra row means there are more. submit_post repeats safely with the same post_id. Results are `visible` or `pending`. community_rules is readable by active members. The other forum tables are not readable directly.
+
+## Knowledge library · 0056
+
+All calls need an active membership. The Founder also needs MFA. read_library returns the rules, what the caller may do, up to 21 pages and, on the first page, up to 100 workshops. The extra page means there are more. Continue with the last row's `at` and `id`. save_item takes the expected revision, 0 for a new item. join_workshop returns `registered`, `waiting` or `cancelled`. discuss_record opens one forum topic for a record. rule_areas is readable by signed-in users.
+
+## Reuse store · 0057
+
+All calls need an active membership. The Founder also needs MFA. Upload the photo and call verify-proof with the new object's ID, then save_object with the same ID and expected 0. read_store returns the rules, what the caller may do, up to 21 objects and, on the first page, the caller's own. request_object takes a new request ID, `borrow` with days or `keep`, and returns `waiting`, `out` or `kept`. Only the Founder receives `history`, `holder` and store_queue.
+
+## Author notes · 0058
+
+send_note takes a new note ID, `forum` or `knowledge`, the topic or item, the text and optionally approve, which approves and sends in one transaction. It needs Founder MFA and refuses the Founder's own content. A repeated ID with the same text is saved once. read_notes returns the notes to the author and the Founder, and an empty list to anyone else. note_events returns the caller's own notes with the time of each notice.
+
+## Assisted recovery · 0059
+
+The recover function takes `step`. Without it the call uses a recovery code as before. `request` takes a username and a 64-digit hex key made in the browser and returns an 8-character request code, the same way for an unknown username. `finish` takes the key and a new password. It answers `recovery_waiting` for every request that is not approved, unknown or expired. Each step needs CAPTCHA.
+
+read_recovery and approve_recovery take the request code and need Founder MFA. Approval needs a text saying how the member was identified. has_recovery_codes returns whether the caller has an unused code. start_recovery and finish_recovery are for the service role only.
+
+## Trust permissions · 0061
+
+- `set_trust(c, p, expected, allowed)` — Founder MFA. `allowed` is a subset of `approve`, `issue`, `photo`, and replaces the member's permissions. `expected` is the version that was read, 0 when there is none. Returns the new version. Only an active member who is not the Founder can receive permissions.
+- `trust_grants` — read only. A member reads their own rows, the Founder all.
+- `submit_report` and `submit_discovery` keep their form. A trigger decides inside the same transaction, and `reports.status` shows the result.
+- `finish_report(report_id, part, accept, expected_points, reason)` — Founder MFA. Decides `issue` or `photo` when it is listed in `reports.awaiting`. Points need the exact amount, and declining needs a reason. Repeating the same decision changes nothing.
+
+## Studio logo · 0060
+
+- `save_logo(c, p, png)`: Founder with MFA. `p` is a new UUID chosen by the client and makes a retry harmless. `png` is Base64 of a PNG of at most 131,072 bytes and 256 by 256 pixels. 20 pictures a day. Errors: `invalid logo`, `daily logo limit`.
+- `read_logo(c, p)`: anyone. Returns the Base64 PNG while the published configuration shows it, and always to the Founder. Otherwise null.

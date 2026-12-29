@@ -1,26 +1,305 @@
 # JAwL handover
 
-**Release candidate preparation. Claude Code is sole development and integration owner since 2026-12-23.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. No live deployment or hosted database changes. PR review and live approval remain separate.
+**Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0060 with all four Edge Functions deployed; see the current state below. The website is not deployed. PR review and live approval remain separate.
+
+## Walkthrough-trust · based on 509f3de
+
+Branch `design/trust`, migration 0061. **Texts and decisions approved by the Founder and merged into dev/reconciliation on 2026-12-28.** Nothing hosted changed and JAwL-Test stays at 0060. Server: `supabase/migrations/0061_member_trust.sql`. Client: `src/founder/Trust.tsx` on the member card, `src/energy/trust.ts` with the one list of permissions, `src/founder/queues.ts`, `src/energy/Reports.tsx`, small edits in Discovery and Spiral. Demo: `demo/trust.mjs`.
+
+Verification, local and synthetic: the six SQL suites with the new tests/trust.sql and a race of six similar reports, three reviewed privilege additions, `npm test` 33/33, build, PWA check, mocked Chromium 52/52, demo 30/30, no overflow at 320, 390 and 1280 px. The queue filters and finish_report also ran through PostgREST 12.2.12 on a disposable local cluster, and ops/postflight.sql passed there with automatic approvals. After those runs only the spacing of the permission labels changed; the type check, build, trust demo test and Founder browser tests ran again. In the shared browser test mock, the photo filter is now also recognised in its new `or` form. Not run: Deno (no Edge Function changed), Safari, Firefox, real phones, hosted Supabase.
+
+Order: 0061 on JAwL-Test with separate approval, and only then the Founder's local copy is updated. The new review queue does not load on a project at 0060.
+
+## Release readiness · based on f0347df
+
+Assessment: docs/LAUNCH_READINESS_HE.md. Nothing hosted changed: no migration, deployment, publication or setting.
+
+| Work | State |
+|---|---|
+| Evidence | Wording in src/energy/catalog.json and docs/proposals/proof-rules.md waits for the Founder. Numbers unchanged |
+| Second photo | Kept as built. The Founder accepted that publishing shows both photos and that a photo already used alone is not recognised inside a joined one. The form tells the member that both are shown |
+| Acceptance | tests/acceptance.mjs passes on local Supabase with old and new keys. docs/HOSTED_ACCEPTANCE_HE.md waits for approval. Voting takes 7 days |
+| Backup | ops/backup.mjs restored equal between two local stacks. Never run against a hosted project |
+| Keys | Functions read both kinds. Not deployed |
+| Event | docs/EVENT_WALKTHROUGH_HE.md, checked by demo/event.test.mjs |
+
+Local checks: `npm test` 33 of 33, browser 52 of 52, demo 29 of 29, type check, build, PWA and structural privileges pass. ops/postflight.sql stops on the local data with "Report missing proof metadata", on the source as on the copy, because the local test reports were inserted without photos in Storage. The other SQL suites were not run, because no migration changed.
+
+## UX-prelaunch · based on 0f44397
+
+Branch `feature/ux-prelaunch`. The Founder's review of 2026-12-28 (six points, base 0f29754). Website only: no migration, Edge Function, dependency or published setting changed.
+
+| Point | State |
+|---|---|
+| 1 Guest screen | Already delivered by Guest-layout, approved and merged the same day. Not touched |
+| 2 Founder workspace | Done. One section at a time, daily work apart from settings. With the same synthetic load the overview on a 390 px phone is 2,567 px high instead of 12,151 |
+| 3 Pending counts | Done. `src/founder/queues.ts` holds one definition per queue for counts, lists and links |
+| 4 Reporting | Done. See CHANGELOG |
+| 4 Six approved actions | All six previewed and published on a local Supabase stack at 0060. On JAwL-Test one is published, by the Founder on 2026-12-28 (conventional dryer, v1), identical to src/energy/catalog.json. Five wait. Publishing needs the Founder's own signed-in session and separate approval, see docs/DECISIONS.md |
+| 5 Mobile | Done in Chromium at 320, 390 and 1365 px |
+
+Queue counts were checked on a local Supabase stack at 0060 with real Auth and PostgREST: 30 reports, 42 photos, 27 energy decisions, 24 replies and 23 proposals. The earlier client showed 20, 30, 20, 17 and 20. Every record was reachable, and the first and last of each queue opened at 320 px in English and at 390 and 1365 px in Hebrew.
+
+Checks on this revision: `npm test` 33 of 33, browser 52 of 52, demo 28 of 28, type check, build and PWA pass. The SQL suites were not run again, because nothing in supabase/ changed. New browser tests cover more than 20 waiting records, a failed queue, sections with unsaved edits and the keyboard, and an unsupported photo.
+
+Not tested on JAwL-Test: everything in this section. The website on the Founder's computer needs only `git pull`. No migration is waiting.
+
+HEIC stays unsupported by decision. There is no compatibility evidence that it is needed.
+
+## Notification bell and live tests, 2026-12-28
+
+Approved by the Founder and built in `src/member/Bell.tsx`, with small edits in App, Home and Safety. Website only, no migration. The bell shows the unread count on every tab and opens the list. Notices refresh every minute while the page is in view and on returning to it. A failed automatic refresh stays silent and the next one tries again. Checks, mocked and local: `npm test` 31/31, build, PWA check, Chromium 47/47, demo 28/28, no overflow at 320, 390 and 1280 px. Not yet tried by the Founder on JAwL-Test.
+
+Live tests on JAwL-Test that passed on 2026-12-27 and 2026-12-28: recovery through the Founder, the recovery codes reminder, the password confirmation field, the reuse store (hidden until receipt, borrow, handover, return) and the forum (topic, reply, hide, restore).
+
+## Guest-layout · based on 0f29754
+
+Branch `design/guest-layout`. **Approved by the Founder and merged into dev/reconciliation on 2026-12-28.** The first screen as the Founder decided on 2026-12-28, see docs/DECISIONS.md. `src/auth/Forms.tsx`, `src/App.tsx`, `src/spiral/Spiral.tsx`, `src/core/total.ts` and `src/style.css`, no migration or Edge Function.
+
+Verification, local and synthetic: `npm test` 32/32, build, PWA check, mocked Chromium 48/48 (one new, and four tests now press Log in first at phone width), demo 28/28, no overflow from 320 to 1440 px in both languages. Not run: SQL suites and Deno (nothing there changed), Safari, Firefox, real phones, the real CAPTCHA.
+
+## Studio-options · based on d1f5c06
+
+Branch `design/studio-options`. **Texts approved by the Founder and merged into dev/reconciliation on 2026-12-28. 0060 was applied to JAwL-Test the same day.** Only that file ran, with the Founder's direct approval. Before it, 0060 passed on a local Supabase stack from 0059 with real Auth. On hosted, structure, function bodies and grants equal that stack, ops/postflight.sql passed at 60, every existing table kept its fingerprint and all saved configurations stay valid. No backup exists. Not tested on hosted: uploading a logo and publishing a points name or menu position. Built for the Founder's request of 2026-12-28. Migration 0060, `src/configuration/Logo.tsx`, `src/core/name.ts`, `src/configuration/appearance.ts`, Studio, Review, Brand and the wide-screen menu rules in `src/style.css`.
+
+Verification, local and synthetic only: six SQL suites with tests/studio_options.sql, two reviewed privilege additions, `npm test` 31/31, build, PWA check, mocked Chromium 46/46, demo 28/28, no overflow and a menu that stays in view from 320 to 1440 px in both languages with the menu at the top. Not run: Deno (no Edge Function changed), Safari, Firefox, real phones, hosted Supabase.
+
+Order: 0060 is applied to a project, with separate approval, before a website containing it is published there. This is done on JAwL-Test, so the Founder's local copy may be updated. Before that it had to stay at a commit whose schema ends at 0059, `d926ecd` or its documentation-only successors: with the newer client, saving the new Studio choices fails on JAwL-Test. On 2026-12-28 the Founder also asked for the menu above for members, the report screen after sign-in and "העברת jAwL", all built here. A navigation saved earlier in Studio with the Spiral as default tab keeps it until the Founder changes the default tab. The report screen on JAwL-Test offers no catalog action because none is published there, see Catalog-draft in TASKS.md. The Founder reported this as missing.
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0052. Next free number is 0053 after checking claims. Follow RC-A to RC-F in TASKS.md. Assisted recovery is deferred. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0061 and the next free number is 0062. JAwL-Test is at 0060. Follow the open RC items in TASKS.md. Assisted recovery v1 and v2 are replaced by 0059. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
 
 ### Ownership and handover verification · 2026-12-23
 
 Starting at `71cb376`. An independent run of `sh tests/verify.sh` passed on PostgreSQL 17.12 (the hosted version), Node 22.24 and Deno 2.9.10: 26 Node, 38 mocked Chromium, 10 demo and 8 Deno tests, plus build, PWA, all SQL suites and an unchanged privilege snapshot. It used `CHROMIUM_PATH` because the pinned Playwright build was not installed; a first run without it stopped at the PWA step. The regenerated 0006 upgrade SQL matched the handover package byte for byte (SHA-256 `b3448003e914bc0ed8fc5c6a3d45808dd03140c02c70fab2b42427e5243a9203`). That digest is reference only and will change with 0052. On a synthetic 0006 fixture the upgrade changed no existing row and no existing column, constraint, trigger, index or policy definition. Hosted facts in the package were not rechecked.
 
-### Maintenance in progress · JAwL-Test is CLOSED · since 2026-12-24 21:00 UTC
+### Work split and current state · 2026-12-26
 
-The Founder approved maintenance steps 1 and 2 of docs/MAINTENANCE.md, not the upgrade. Done: the deployed register and recover source was read and matches main at f41ac94, both functions were deleted, Auth signups and the Data API are off, logs showed no sign-in or app traffic, and all sessions were revoked. The baseline snapshot was captured afterwards and is held privately. Pending: the encrypted export and tested local restore on the Founder's computer. **Do not run the upgrade or reopen anything without the Founder's separate approval.** To cancel the maintenance instead, turn the Data API on; registration and recovery stay unavailable until functions are deployed.
+The Founder had this split passed on through another session. It overrides the sole-owner line in AGENTS.md for the redesign only.
+
+| Owner | Scope |
+|---|---|
+| Claude Code (this branch's integration owner) | `supabase/`, `ops/`, `tests/` for SQL and functions, all migrations including 0053, `src/api.tsx`, hosted JAwL-Test and merges into dev/reconciliation |
+| Second Claude | Visual redesign, starting from `f1241ed` or later: presentation in `src/`, `src/style.css`, `public/`, design documents and screenshots |
+
+For the second Claude:
+
+- Work on your own branch, for example `design/<topic>`, and hand it over for integration. No migrations, no changes to Edge Functions, and no hosted access or deployment.
+- Read CLAUDE.md, AGENTS.md, docs/SPEC.md, docs/DECISIONS.md, this file and TASKS.md first, then claim VR-1 in TASKS.md.
+- Keep existing behavior, texts in both languages, RTL and accessibility. Run `npm test`, `npm run build` and `npm run test:browser`.
+- Recovery screens only after reading `supabase/functions/recover/handler.js` and `src/auth/Forms.tsx` here. The current contract is username, new password, single-use code and CAPTCHA. Assisted recovery is the 0059 flow in src/auth/Assisted.tsx: do not add other screens for it or merge its wip branches.
+
+State: JAwL-Test is at 0060, and all four Edge Functions are deployed. main is unchanged at `f41ac94`. The controlled test passed on 2026-12-27, see below. Waiting on the Founder: a look at the Community tab, header and password switch from the local site.
+
+### Recovery help checkpoint · 2026-12-27
+
+Migration 0059, the recover function and client (src/auth/Assisted.tsx, src/founder/Recovery.tsx, src/member/CodesReminder.tsx). **Applied to JAwL-Test on 2026-12-27 with the Founder's approval:** only 0059 ran, then recover was deployed as version 2, JWT check off as before. Structure, function bodies and grants equal the tested local stack, ops/postflight.sql passed at 59 and every existing table kept its fingerprint. No backup exists. **Live test passed the same day from the local site:** test_register recovered through the Founder twice, with approval and use logged, both requests closed and 8 new codes created. The first new password was refused at sign-in 17 seconds later and the second one worked. A typing mistake is likely but not proven: the recovery form asks for the password once. The Founder's local copy may be updated to this schema.
+
+Verification, local and synthetic only: six SQL suites with tests/assisted.sql, 5 reviewed privilege additions, `npm test` 30/30, build, PWA check, mocked Chromium 44/44, demo 27/27, no overflow at 320 and 390 px, and 33 checks on a local Supabase stack from 0058 to 0059 through real Auth and the real function, including six approvals and six finishes at once.
+
+Limits: the demo has no recovery flow. The request works only in the browser that made it. If Auth refuses the new password after approval, a new request is needed.
+
+### Registration passed on JAwL-Test · 2026-12-27
+
+The Founder registered test_register and test_register2 from the local site, approved both and signed in as test_register2, whose display name appears in the header and in Account. register answered 200, and both applications recorded username registration with settings version 10. The Founder signed in with the code before approving.
+
+test_register never signed in: every attempt was refused as wrong credentials. Nothing in the client or function explains it. A mistyped password is likely but not proven. It led to RC-N. Hosted now has 5 accounts and 19 audit rows, and an empty ledger. The Data API was on during the test.
+
+### 0057 and 0058 applied to JAwL-Test · 2026-12-27
+
+With the Founder's approval, only these two files ran, in order, through the SQL connector, after a review of 0057. Functions with their grants, columns, constraints, indexes, triggers, policies and table privileges equal the local Supabase stack that passed the checks. ops/postflight.sql passed at version 58. Every existing public, private, Storage and Auth table has the same fingerprint as just before. The only new rows are the reuse row in rule_areas and the two version records. No backup exists. main and the published website are unchanged.
+
+Before this the Founder had approved one library workshop from the local site, which is kept. **Not tested on hosted:** the forum, notes and the reuse store, including its photo upload.
+
+The Founder's local test copy may be updated to a commit whose schema ends at 0058. Apply any later migration to JAwL-Test before updating it again.
+
+### 0055 and 0056 applied to JAwL-Test · 2026-12-27
+
+With the Founder's approval, only these two files ran, in order, through the SQL connector.
+
+- Before: on a local Supabase stack at 0054 both applied, every older table kept its fingerprint, and forum, library, workshop, registration and transfer calls passed through real Auth and the API. Password-only Founder calls and direct reads of the private tables were refused. All six SQL suites passed.
+- After: functions with their grants, columns, constraints, indexes, triggers, policies and table privileges on hosted equal that local stack. ops/postflight.sql passed at version 56.
+- Every existing public, private, Storage and Auth table has the same fingerprint as just before. The only new rows are the two in rule_areas and the two version records.
+- **Not tested on hosted:** any forum or library action. No backup exists. main and the published website are unchanged.
+
+
+### 0053 and 0054 applied to JAwL-Test · 2026-12-27
+
+With the Founder's approval, only these two files ran, in order, through the SQL connector. Each installed function body matches the repository file.
+
+- ops/postflight.sql passed at version 54. All other functions, triggers and grants are unchanged.
+- Fingerprints of every public, private and Storage table match those taken just before, except schema_migrations. Three Auth tables changed because an open browser tab of test_member renewed its session at 07:59:53 UTC, confirmed in the Auth log.
+- The Data API is off: its log reports no exposed schema. With separate approval register was deployed later the same day, version 1, JWT check off, source read back equal to the repository. No backup exists. main and the published website are unchanged.
+- **Not tested on hosted:** registration and a Founder transfer.
+
+Next: the Founder turns the Data API on and registers one synthetic member. Keep "Allow new users to sign up" off, because register creates accounts through the Auth admin API.
+
+### Author note checkpoint · 2026-12-27
+
+Branch `design/author-note`, on top of `design/reuse` `c6203b1`. **Merged into dev/reconciliation on 2026-12-27 after Reuse. Applied to JAwL-Test the same day.** Migration 0058 is additive, see docs/MIGRATIONS.md. Client: src/community/Notes.tsx, used by Forum.tsx and Library.tsx.
+
+Verification, local and synthetic only: six SQL suites on PostgreSQL 17 with tests/notes.sql; 3 reviewed additions to the privilege baseline; a local Supabase stack taken from 0054 to 0058 with unchanged older tables, postflight, and notes sent and read through real Auth and the API; tsc, `npm test` 26/26, build, PWA check, mocked Chromium 41/41 and demo 27/27. One demo test timed out on page load in a run that shared the machine with two other suites, and passed alone. No overflow at 320, 390 and 1280 px. Not run: Deno (no function changed), Safari, Firefox and real phones.
+
+Limits: no change or deletion of a sent note, no private answer, no notes on replies or reuse objects.
+
+Next: the Founder tries a note from the local site.
+
+### Reuse store checkpoint · 2026-12-27
+
+Branch `design/reuse`, base `6a92349`. **Approved by the Founder and merged into dev/reconciliation on 2026-12-27. 0057 was applied to JAwL-Test the same day.** Migration 0057 is additive, see docs/MIGRATIONS.md. Client: src/community/Store.tsx, with shared search and choices in shared.tsx. The photo upload and the private thumbnail moved unchanged from Reports.tsx and Overview.tsx to src/core/photo.tsx. No Edge Function changed.
+
+Verification, local and synthetic only: all SQL suites on PostgreSQL 16 including the populated 0006 upgrade, dump and restore, and tests/reuse.sql; 11 reviewed additions to the privilege baseline and one Storage read policy, added to the ops checks; concurrent requests never gave one object to two members or passed the member limit; tsc, `npm test` 26/26, build, PWA check, mocked Chromium 41/41 and demo 25/25 (three new in demo/store.test.mjs). No overflow at 320, 390 and 1280 px. Not run: real Supabase Auth, Storage and API, Deno (no function changed), Safari, Firefox and real phones.
+
+Limits: one photo per object, no change of a due date, no notice when a loan becomes late, only a mark. A photo already sent as evidence cannot be used for an object.
+
+Logo: the Founder sent a chalk sketch and four drafts were made outside the repository. The Founder chose the gold coin with small changes to J and L (version B) and may refine it later. Built on branch `design/logo`, base `5b1527e`, approved by the Founder and merged into dev/reconciliation on 2026-12-27, **not published**. To refine it, change the points or colours in ops/logo.mjs and run `node ops/logo.mjs`, then raise the cache version in public/sw.js. The coin with ridges appears on the guest page, a simpler one in the member header, tab and app icons. ops/package.py no longer stops at migration 0052. Checks: tsc, `npm test` 26/26, build, PWA check including every logo file, mocked Chromium 41/41, demo 27/27, no overflow at 320, 390 and 1280 px in both languages. SQL suites not run as no SQL changed. Not run: ops/package.py itself, which works only on dev/reconciliation, Safari, Firefox and installation on a real phone.
+
+Next: publishing a website needs separate approval.
+
+### Knowledge library checkpoint · 2026-12-27
+
+Branch `design/knowledge`, base `086b5e2`. **Approved by the Founder and merged into dev/reconciliation on 2026-12-27. Applied to JAwL-Test the same day.** Migration 0056 is additive, see docs/MIGRATIONS.md. Client in src/community: Community.tsx holds the parts, Library.tsx is new, Rules.tsx draws both settings forms from rule_areas, shared.tsx holds what parts share. The next part needs a rule_areas row, a component and its server functions. Member cards in Founder.tsx now label the display name and username.
+
+Verification, local and synthetic only: all SQL suites on PostgreSQL 16 including the populated 0006 upgrade, dump and restore, and tests/knowledge.sql; 11 reviewed additions to the privilege baseline; concurrent registrations for one seat, never overbooked; tsc, `npm test` 26/26, build, PWA check, mocked Chromium 40/40 and demo 22/22 (three new in demo/library.test.mjs). No overflow at 320, 390 and 1280 px. Not run: real Supabase Auth and API, Deno (no function changed), Safari, Firefox and real phones.
+
+Limits: no uploaded files or pictures, no content reports, no reminder before a workshop, and no member check at the door. A suspended member's seat is not freed automatically.
+
+Next: publishing a website needs separate approval.
+
+### Forum checkpoint · 2026-12-27
+
+Branch `design/forum`, base `0599441`. **Approved by the Founder and merged into dev/reconciliation on 2026-12-27. Applied to JAwL-Test the same day.** Migration 0055 is additive, see docs/MIGRATIONS.md. Client in src/community, with links in Home, Governance, notices and Navigation. Saved five-tab layouts show the Community tab before the last tab.
+
+Verification, local and synthetic only: all SQL suites on PostgreSQL 16 including the populated 0006 upgrade, dump and restore, and tests/forum.sql; 13 reviewed additions to the privilege baseline; tsc, `npm test` 26/26, build, PWA check, mocked Chromium 40/40 and demo 19/19 (three new in demo/forum.test.mjs). One existing browser test now expects six tabs instead of five, an intended change. Not run: real Supabase Auth and API, Deno (no function changed), Safari, Firefox and real phones.
+
+Limits: no search, photos, likes or private messages. Opening another proposal from a discussion replaces unsent text in the new-proposal form.
+
+Next: applying 0055 to JAwL-Test and publishing a website each need separate approval, in that order.
+
+### RC-I, RC-K, RC-L and RC-M built · 2026-12-27
+
+The Founder approved building and local testing. This stage changed nothing on JAwL-Test, main or the published website.
+
+- **Real Auth:** a local Supabase stack was upgraded with the frozen 0052 bundle. There registration failed as on hosted. After 0053 and 0054 it worked, with the real register function and only the Cloudflare reply simulated. Reserved names were refused through admin creation, public sign-up and email change. Existing rows were unchanged and postflight passed.
+- **Second factor:** with a real TOTP code the Founder's transfer was refused before the code and accepted after it. A member's transfer works with the password alone.
+- **Suites:** all SQL suites including the populated 0006 upgrade, an unchanged privilege snapshot, 26 app, 40 browser, 14 demo and 10 Deno tests, build and PWA. One demo test timed out once while other suites ran beside it, then passed alone and in two full runs.
+- UPGRADE_FROM_0006.sql generated now covers 0054, so its digest differs from the one applied to JAwL-Test. Do not run it there. See docs/MIGRATIONS.md.
+
+### VR-1 visual redesign checkpoint · 2026-12-26
+
+Branch `design/visual-redesign`, base `b4489d3`. **Approved by the Founder and merged into dev/reconciliation on 2026-12-26. Not deployed.** Presentation and the default color mode only: no migration, Edge Function, SQL, `src/api.tsx`, text, request or hosted change.
+
+- src/style.css is one ordered design system instead of three overlapping passes. Every shade derives from the Founder's palette, including the page background.
+- Photos sit along one growing Spiral arm drawn with the leaves of the JAwL mark (src/spiral/Seeds.tsx). Order, size, spacing, zoom, drag and pinch settings still apply. Photo positions therefore differ from before.
+- Buttons have three levels: main, ordinary and destructive. Closed sections are cards with an arrow. Guests on wide screens see the Spiral beside sign-in, and the Founder has a side menu.
+- Rubik (Hebrew and Latin, 43 kB, SIL Open Font License, src/fonts) is served by the app itself and applies to the existing sans choice. Serif is unchanged.
+- The recovery screen is the existing form restyled. It was checked against supabase/functions/recover/handler.js: username, new password, single-use code and CAPTCHA. Nothing was added for Founder-assisted recovery.
+
+- Second pass, at the Founder's request: the other screens follow the Spiral screen. Report and Wallet have their figures in a side column on wide screens. Report forms, wallet transfer and transactions, proposals, Account photos and the Founder queue sit on the Spiral's lit panel, and Welcome uses the same light. Closed Wallet and Votes show the leaf arm. On phones the Report figures now come before the forms instead of after them. Votes stays full width.
+
+- Third pass, at the Founder's request ("this is the design I meant, mainly the colours", about the dark Spiral image): dark is the fallback color mode in src/configuration/appearance.ts instead of the device setting, so every screen opens in it. This is a changed default, not only styling. A visitor's own choice and a published mode still win, so if JAwL-Test has a published Device or Light mode, the Founder picks Dark in Studio and publishes. "Restore basic branding" in Studio now gives dark. The PWA launch background matches.
+
+Verification of the final code, local and synthetic only: `npm test` 26/26, `npm run build` (existing chunk-size warning), PWA check, mocked Chromium 38/38 and demo tests 10/10. One browser test was updated for the new default mode (preview dark then light, so it still proves that a preview does not change the live page). One demo run failed on 5-second click timeouts while three other suites ran beside it. Run alone it passed twice. SQL, privilege and Deno suites were not run because no file they cover changed. No page errors or horizontal overflow in the captured screens. Not checked: hosted, native Windows, Safari, Firefox and real phones.
+
+Open: Wallet and Votes still open on a closed section, because opening them directly is a behavior change listed under Walkthrough-operations. Next step: none for VR-1. Check the published color mode in Studio when JAwL-Test reopens.
+
+### Walkthrough-operations checkpoint · 2026-12-26
+
+Branch `design/walkthrough-operations`, base `5f61b2e`. **Approved by the Founder and merged into dev/reconciliation on 2026-12-26. Not deployed.** Implements the 2026-12-20 decision in docs/DECISIONS.md for the member side. No migration, Edge Function, `src/api.tsx` or hosted change.
+
+- src/member/Overview.tsx is the member overview. Photos load through the existing private Storage policy.
+- src/member/notices.ts finds a notice's record. Notices hold no record ID, but the server writes each one in the same transaction as its event, so both carry the identical time. Only one exact match counts. A clarification or rejection of a proposal, a closed vote and a record re-reviewed later have no matching time and open the section. Links to tabs the Founder hid are not shown. A new migration that writes notices outside the event's transaction would break exact links; a record ID column would remove that limit.
+- src/core/records.ts is the shared "open this record" helper, moved out of founder/Operations.tsx. It now waits for the tab to appear.
+- The leaf-arm panel for closed Wallet and Votes from VR-1 is gone, because neither starts closed anymore.
+- Demo events and their notices now share one time, as on the server.
+
+New functional labels, approved by the Founder: סקירה, יתרה, התראות שלא נקראו, בקשות פתוחות, דיווחים בהמתנה, הצבעות פעילות, החיסכון באנרגיה אושר, הוגש, קודי שחזור.
+
+Verification, local and synthetic only: tsc, `npm test` 26/26, build, PWA check, mocked Chromium 39/39 (one new) and demo 13/13 (three new in demo/overview.test.mjs). Three existing browser tests were adjusted because Wallet, Votes and the proposal form no longer need opening and the filters do. SQL, privilege and Deno suites were not run because no file they cover changed. Exact notice links were checked against the migrations by reading and in the demo, not against a real database. Not checked: hosted, Safari, Firefox and real phones.
+
+Next: after JAwL-Test reopens, check one approval notice and one transfer notice there.
+
+### Walkthrough-sharing checkpoint · 2026-12-26
+
+Branch `design/walkthrough-sharing`, base `7f77960`. **Approved by the Founder and merged into dev/reconciliation on 2026-12-27. Not deployed.** Implements the 2026-12-20 sharing decision for catalog reports and, by the Founder's decision of 2026-12-26 in docs/DECISIONS.md, for discoveries. No migration, Edge Function, `src/api.tsx` or hosted change: the client always sent both choices explicitly and still does.
+
+- The calculator in src/energy/Designer.tsx holds the choice, because the send form is rebuilt after every estimate and would otherwise silently undo an opt-out. After a successful submission the next report starts from the default. Choosing another action keeps an opt-out and clears guest consent.
+- Sharing is consent only. The photo is still published only when the Founder approves it.
+
+Verification, local and synthetic only: tsc, `npm test` 26/26, build, PWA check, mocked Chromium 39/39 and demo 14/14 (new demo/sharing.test.mjs). Two existing browser tests follow the new default. One of them opts out explicitly, so it still proves that a private proof offers no publication approval. SQL, privilege and Deno suites were not run because no file they cover changed. Not checked: hosted, Safari, Firefox and real phones.
+
+Next: none for this task. Walkthrough-trust is the remaining walkthrough item. The Founder settled its issuance timing on 2026-12-27 (docs/DECISIONS.md). It needs a migration, which belongs to the integration owner. The first catalog list is approved but not created, see Catalog-draft in TASKS.md.
+
+### Catalog-templates checkpoint · 2026-12-27
+
+Branch `design/action-templates`, base `49fddb6`. **Texts approved by the Founder and merged into dev/reconciliation on 2026-12-27. Not deployed.** src/energy/catalog.json holds the six approved actions, separate from the calculation templates in templates.json, whose SQL tests are unchanged. Client only: no migration, Edge Function, `src/api.tsx` or hosted change.
+
+Verification, local and synthetic only: tsc, `npm test` 26/26, build, PWA check, mocked Chromium 39/39 and demo 16/16 (two new in demo/first-actions.test.mjs). All six definitions were also previewed, published and quoted as a member on a temporary local PostgreSQL 16 with migrations 0001 to 0052, including refusal of a missing confirmation and an excessive quantity. That check is not in tests/, which belongs to the integration owner. Recommended addition: load catalog.json in tests/templates.sql. The full SQL suite was not run.
+
+Next: after JAwL-Test reopens the Founder publishes the wanted actions there.
+
+### Controlled live test on JAwL-Test passed · 2026-12-27
+
+The Founder approved this test and ran it on Windows in Chrome, from a fresh clone of dev/reconciliation at `http://localhost:5173` with the legacy anon key. Results were checked in the database and logs. **The Data API has been on since 05:57 UTC and discovery submissions are on.** Signups are still off, register is not deployed, and JAwLive, main and the published site were not touched.
+
+| Check | Result |
+|---|---|
+| Guest | Public totals only |
+| Founder sign-in | Password, Turnstile and TOTP passed. Members, 14 audit rows and 10 settings versions load, version 10 published |
+| Member sign-in | test_member, beside the Founder session |
+| Photo | Upload, verify-proof 200, one private discovery, one fingerprint. Nobody else could see it before approval |
+| Publication | Approved with a reason. Members see it through photo, guests do not. No points issued |
+| Withdrawal | Photo gone from the Spiral and its path is no longer released. The record is kept |
+| Recovery | One code used, 200. Old password refused, new one works, a second try with the used code refused with 400 |
+
+Data changed by the test: two identical discovery policies (daily limit 1, from a double click), one discovery with its photo, publication and withdrawal, one notification, three audit rows, one used recovery code and a new test_member password. Settings versions, profiles and the original 14 audit rows still match the baseline. The full snapshot no longer matches, as expected.
+
+This also confirmed TURNSTILE_SECRET and ALLOWED_ORIGIN. That Auth itself enforces CAPTCHA was not tested with a request without a token.
+
+Not covered: registration (RC-I), catalog reports and rewards, wallet transfers, votes, email, other browsers, phones and the published origin.
+
+Findings: RC-I and RC-K to RC-M, built the same day, see above.
+
+### Edge Functions deployed on JAwL-Test · 2026-12-26
+
+After the Founder confirmed both function secrets, localhost in Turnstile, CAPTCHA on, and signups and the Data API off, photo, recover and verify-proof were deployed from `7f77960`, version 1 each. register is not deployed.
+
+- JWT check: off for photo and recover, on for verify-proof. The source read back from Supabase equals the repository in every file.
+- Before: all 21 row fingerprints equalled the baseline and the API log showed no exposed schema. After: version 52, 3 accounts, no sessions, and unchanged fingerprints for audit, settings, profiles, recovery codes and rate limits.
+- On `7f77960`: 26 app, 39 browser, 13 demo and 10 Deno tests, build and type checks passed.
+- **Live replies, run by the Founder with the Data API off (reported 2026-12-27):** empty POST requests gave photo 404, recover 400 `invalid_input`, verify-proof 401 without a session and register 404. photo and recover returned the allowed origin `http://localhost:5173`, so ALLOWED_ORIGIN is correct.
+- **Not checked yet:** TURNSTILE_SECRET with a real challenge, a signed-in call to verify-proof, and OPTIONS requests. CAPTCHA and signup state cannot be read from the development environment and rest on the Founder's word.
+
+Next: the controlled test in docs/REOPEN_JAWL_TEST.md, which needs separate approval because it turns the Data API on.
+
+### Edge Functions verified before deployment · 2026-12-25
+
+The Founder approved function settings and deployment of photo, verify-proof and recover, with the Data API and register off. They were deployed on 2026-12-26, see above. Settings, checks and the next live test are in docs/REOPEN_JAWL_TEST.md.
+
+- The source is unchanged since RC-F and contains no Founder-assisted recovery. recover uses only single-use codes.
+- Every database function it calls exists on hosted at 0052 with matching arguments and execute permissions.
+- The three real entrypoints ran in Deno against a local Supabase stack upgraded with the frozen bundle, with real Auth, Storage and REST. All 42 checks passed, including refusal of everything while REST was stopped. Only the Cloudflare reply was simulated. The hosted gateway JWT check is not covered. Node function tests 15/15 and Deno 10/10 passed.
+- **Defect found (RC-I):** username registration fails at 0052 with real Auth. Auth inserts the account before it stores app metadata, and the 0010 guard needs that metadata at insert. Mocked tests missed it. docs/proposals/0053_registration_guard.sql fixed it in a local trial; it is not a migration yet and is not applied.
+- Supabase says the legacy anon and service_role keys are deprecated in early 2027. All four functions use them, see RC-J.
+
+### JAwL-Test upgraded to 0052, still CLOSED · 2026-12-25
+
+**Do not repeat the upgrade. Do not reopen anything without the Founder's separate approval.** Next is docs/MAINTENANCE.md section 4, in that order, with register last and Auth signups off.
+
+- **Closing (2026-12-24).** With the Founder's approval, register and recover were deleted (their source matched main at f41ac94), Auth signups and the Data API were turned off and all sessions were revoked. The baseline snapshot was captured afterwards and is held privately.
+- **No data backup exists.** The Founder explicitly chose to upgrade without one. docs/schema/jawl-test-0006 holds the old structure only, and ops/backup_0006.ps1 was never run on Windows or against hosted.
+- **Upgrade.** Right before it, the snapshot equalled the baseline and no function was deployed. The bundle was loaded in 24 pieces into a temporary table and run once, in one transaction, after its SHA-256 matched `2eff2b24ec1532d8529d8b9b1d5220daf0eeaa2792bf0e055d1c5584f08ebdb6`. The temporary table and its schema were then deleted.
+- **Checks afterwards.** The snapshot is identical to the baseline in all 39 rows and the total. Postflight, additions and reconcile passed. The security advisor reports no function search_path warning. It lists ten tables with row security and no policy, which only functions may read, and leaked-password protection being off.
+- **Privileges.** Guest and member privileges equal tests/expected_privileges.txt. service_role has less than that file: only truncate on the 14 old tables, no execute on eight internal functions, and none on 16 functions meant for signed-in members. The functions that the Edge Functions call are granted as expected.
+
+Not covered on hosted: Edge Functions, sign-in, Storage uploads, Turnstile and the smoke plan. All need the project reopened.
 
 ### Hosted read-only check · JAwL-Test · 2026-12-23
 
 With the Founder's approval, status, preflight_0006, reconcile and snapshot_0006 ran on JAwL-Test. Nothing was changed. Status and preflight passed at version 6, and no balance differs from the ledger. This is not the baseline, which must be captured after access is closed. The SQL connector shows only the last result of a file with several queries, so use psql to record the full reconcile output.
 
-Hosted differs from the local rehearsal in one way: service_role has only truncate, references, trigger and maintain on the 14 old tables, not select, insert, update or delete. With that difference, all 14 hosted structure digests were reproduced locally. No Edge Function reads tables directly. Under the hosted grants the bundle applied, service_role could execute all six functions the Edge Functions need, and five of six SQL suites passed. The privileges suite reported only those 14 service_role lines. Expect the same 14 differences from tests/expected_privileges.txt on hosted.
-
-Next: the Founder decides on the hosted upgrade in docs/MAINTENANCE.md. The export step needs the Founder's computer with Docker and the database password.
+Hosted differs from the local rehearsal in one way: service_role has only truncate, references, trigger and maintain on the 14 old tables, not select, insert, update or delete. With that difference, all 14 hosted structure digests were reproduced locally. No Edge Function reads tables directly. Under the hosted grants the bundle applied, service_role could execute all six functions the Edge Functions need, and five of six SQL suites passed. The privileges suite reported only those 14 service_role lines. Hosted later showed those 14 differences and 24 function differences, see the upgrade entry above.
 
 ### RC-F frozen bundle · 2026-12-23
 

@@ -77,3 +77,19 @@ Exactly six additions in tests/expected_privileges.txt after the four-entry isol
 0051 retains the existing authenticated-only EXECUTE grant on find_recipient(uuid,text), without changing its result columns. The replacement function checks active membership, caps the response and charges private per-account search windows. recipient_search_windows has RLS with no client table grants. The reviewed privilege snapshot has no difference; no anonymous or service grant was added.
 
 0052 changes function settings only. The reviewed privilege snapshot has no difference. The supplied draft pinned public alone, which still let a temporary table hide public.ledger from guard_precision. Adding pg_temp last closes that. API roles cannot run SQL that creates temporary tables, so this was low severity hygiene. tests/search_path.sql now requires the same setting on every application function.
+
+0053 and 0054 change two function bodies and the timing of one Auth trigger. The reviewed privilege snapshot has no difference.
+
+0055 adds authenticated SELECT on community_rules under active membership RLS, and authenticated EXECUTE on 12 functions. set_rules, moderate_post and forum_queue require Founder MFA. The others check live active membership, and authorship where a post changes. forum_posts, forum_reports and forum_links have RLS and no client grants, so hidden text leaves only through forum_view. No anonymous or service grants. Helper functions stay private.
+
+0056 adds authenticated SELECT on rule_areas, which holds setting definitions and no community data, and authenticated EXECUTE on 10 functions. decide_item and library_queue require Founder MFA. The others check live active membership, and authorship where an item changes. library_items, workshop_signups and topic_records have RLS and no client grants. No anonymous or service grants.
+
+0057 adds authenticated EXECUTE on 11 functions. decide_object, decide_request and store_queue require Founder MFA. store_photo answers only whether the caller may see the object of a photo path, for the new Storage read policy. The others check live active membership, and authorship where a record changes. store_objects and store_requests have RLS and no client grants. No anonymous or service grants.
+
+0058 adds authenticated EXECUTE on 3 functions. send_note requires Founder MFA. read_notes and note_events return rows only to the note's recipient, and read_notes also to the Founder with MFA. author_notes has RLS and no client grants. No anonymous or service grants.
+
+0059 adds authenticated EXECUTE on read_recovery, approve_recovery (both Founder MFA) and has_recovery_codes (the caller only), and service_role EXECUTE on start_recovery and finish_recovery. recovery_requests has RLS and no client grants. No anonymous grants.
+
+0060 adds authenticated EXECUTE on save_logo (Founder MFA) and anon and authenticated EXECUTE on read_logo, which returns only the picture in the published configuration, or any picture of the community to its Founder. Guests need it because the logo is shown before sign-in. logos has RLS and no direct grants.
+
+0061 adds authenticated EXECUTE on set_trust and finish_report, both Founder MFA, and authenticated SELECT on trust_grants, where RLS returns a member's own rows and all rows of the community to its Founder with MFA. The functions that decide, issue and record are granted to nobody and run only from triggers and from these two.

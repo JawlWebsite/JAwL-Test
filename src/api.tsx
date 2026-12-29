@@ -20,6 +20,8 @@ export const errorKey = async (e: any) => {
     "recovery_failed",
     "recovery_failed_use_another_code",
     "recovery_uncertain",
+    "recovery_waiting",
+    "recovery_restart",
     "invalid_credentials",
     "captcha_failed",
     "weak_password",

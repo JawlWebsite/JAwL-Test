@@ -1,6 +1,6 @@
 # Safe incremental updates
 
-Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0052 order, gates and checks. The ops SQL files only read the selected database.
+Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0061 order, gates and checks. The ops SQL files only read the selected database.
 
 These are instructions for isolated rehearsal. Live Supabase, secrets, functions and site changes require explicit founder approval. Never reset an existing installation or remove accounts to make an upgrade pass.
 
@@ -79,3 +79,25 @@ Local coverage uses PostgreSQL 17 with synthetic Supabase tables. tests/run.sh c
 0051 adds private recipient-search counters and replaces the existing recipient lookup with bounded name or username matching. It stores no query text. No existing transfer, balance or ledger row changes. Test short and wildcard input, cross-community and inactive accounts, the five-result limit, 20 searches per minute, 100 per UTC day, direct table denial and transfer confirmation. Install the matching wallet client before reopening transfers. No Edge update is specific to 0051.
 
 0052 pins search_path to pg_catalog, public, pg_temp on 27 functions from 0001–0006 and later that had no setting or only public. Function bodies are unchanged, so the founder guard fingerprint in preflight and postflight still matches. h(text) can no longer be inlined, which affects only invitation and recovery-code lookups. No rows, grants or signatures change.
+
+0053 moves the reserved-name guard on auth.users from before each row to commit time, because Auth stores app metadata after it inserts the account. The rules are the same. A refused registration still leaves no account. 0054 makes `transfer` require the second factor when the caller is the Founder. Neither changes rows, grants or signatures.
+
+JAwL-Test received 0053 and 0054 on 2026-12-27. Any other installation at 0052 must not use UPGRADE_FROM_0006.sql again. Run only 0053 and then 0054, each as its own file, then ops/postflight.sql. Each refuses to run out of order or twice. The snapshot_0006 and additions checks compare against 0006 before any use, so they no longer apply there.
+
+0055 adds the member forum: community_rules, forum_posts, forum_reports and forum_links with their functions, and lets saved navigation hold an optional sixth tab. It changes no existing row. An installation at 0054 runs only 0055 and then ops/postflight.sql. Apply it before publishing a website that contains the Community tab: at 0054 the forum shows an error and Studio cannot save the navigation. An older website keeps working at 0055 until a six-tab layout is published. There is no down migration. To stop using the forum, close it in its settings.
+
+0056 adds the knowledge library: rule_areas, library_items, workshop_signups and topic_records with their functions. valid_rules and current_rules now read the definitions in rule_areas, and saved forum rules are checked against them before the migration commits. It changes no existing row. An installation at 0055 runs only 0056 and then ops/postflight.sql. Apply it before publishing a website that contains the Knowledge library, because the forum settings on that website read rule_areas too.
+
+JAwL-Test received 0055 to 0059 on 2026-12-27 and 0060 on 2026-12-28.
+
+0057 adds the reuse store: one row in rule_areas, store_objects, store_requests, their functions and a read policy on the private photo bucket. discuss_record and topic_source now find the record of any area through area_record. It changes no existing row. An installation at 0056 runs only 0057 and then ops/postflight.sql. Apply it before publishing a website that contains the reuse store.
+
+0058 adds the Founder's note to an author: author_notes and its functions. It changes no existing row or function. An installation at 0057 runs only 0058 and then ops/postflight.sql. A website that contains the notes shows an error in that box until 0058 is applied; the rest of the page works.
+
+0059 adds recovery_requests, five granted functions and one private helper. It changes no existing row or function. An installation at 0058 runs only 0059 and then ops/postflight.sql, then receives the new recover function, then the website. The new recover function still accepts recovery codes before 0059. Without 0059 the website shows no reminder and assisted recovery reports an error.
+
+0060 adds the logos table, save_logo and read_logo, and replaces valid_settings and check_settings. It changes no existing row, and configurations valid before it stay valid. An installation at 0059 runs only 0060 and then ops/postflight.sql, then receives the new release: the new Studio choices are refused by an older schema. Applying it needs the Founder's approval. The website without 0060 works as before until one of the new choices is saved.
+
+0061 adds trust_grants, set_trust and finish_report, two columns on reports (trust_version, awaiting) and one on discovery_publications, whose reviewer may now be empty when a permission decided. It replaces check_reward_window, report_matches, withdraw_photo, my_wallet, founder_dashboard and the verified_energy view, and adds a trigger on memberships. No existing row changes and every permission starts off, so nothing is decided automatically until the Founder grants one. An installation at 0060 runs only 0061 and then ops/postflight.sql, then receives the new release: the new review queue reads a column that an older schema does not have. The previous website keeps working on 0061. To stop the feature without a schema change, remove the permissions in Founder Studio.
+
+To add a setting later, update the fields and defaults of its area in a new migration, then use it in the function that acts on it. The Founder's form, the members' list and the server check follow by themselves. Give a new field "optional", or add it to saved versions, because a saved version must stay valid.

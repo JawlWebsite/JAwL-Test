@@ -1,6 +1,6 @@
 # Closing, upgrading and reopening JAwL-Test (0006 to the candidate)
 
-For the isolated project with synthetic accounts only. Every hosted step needs the Founder's approval for that target. Rehearsed on 2026-12-23 against a local Supabase stack, not against hosted. Steps marked **hosted check** depend on dashboard behavior that was not tested.
+For the isolated project with synthetic accounts only. Every hosted step needs the Founder's approval for that target. Rehearsed on 2026-12-23 against a local Supabase stack. Sections 1 and 3 were completed on JAwL-Test by 2026-12-25; section 2 was skipped by the Founder's choice and section 4 is still open. Steps marked **hosted check** depend on dashboard behavior that was not tested.
 
 ## 1. Close every way to write
 
@@ -21,6 +21,8 @@ Do not close registration by publishing settings in Studio. That creates a new s
 ## 2. Baseline, export and restore test
 
 1. Run `ops/snapshot_0006.sql` and save the full result (39 rows, the last is the total).
+On Windows, `ops/backup_0006.ps1` performs steps 2 to 5 in one run, except signing in on the copy. Put it in one folder with ops/restore_prepare.sql, ops/snapshot_0006.sql and the saved baseline as baseline.txt (`section|item|entries|digest` lines). It needs Docker Desktop and Node.js. The manual steps follow.
+
 2. Export, with Docker running:
 
 ```powershell
@@ -47,11 +49,13 @@ Without restore_prepare.sql the rehearsal copy had every row, but anonymous visi
 1. Run the snapshot again. It must equal the baseline.
 2. Follow [One database update](OWNER_UPGRADE.md#one-database-update).
 3. Run the snapshot a last time. **It must be identical to the baseline.** It covers every row and original definition of the 14 old tables, accounts, identities, MFA factors, sessions, the active Founder, published settings, account links, wallet balances and Storage objects.
-4. Run `ops/additions.sql`. It accepts only the reviewed additions: new versions 7–52, 13 columns, 5 constraints and 7 triggers on old tables, the new tables with their two seeded rows per community, the private jawl-proof bucket, its four policies and the username guard in Auth.
+4. Run `ops/additions.sql`. It accepts only the reviewed additions: new versions 7–61, 13 columns, 5 constraints and 8 triggers on old tables, the new tables with their two seeded rows per community, the private jawl-proof bucket, its four policies and the username guard in Auth.
 
 Any difference is a stop. Keep everything closed.
 
 ## 4. Reopen in this order
+
+Exact values and checks for JAwL-Test are in [REOPEN_JAWL_TEST](REOPEN_JAWL_TEST.md). **Do not deploy register until RC-I in TASKS.md is fixed.**
 
 The client and all four functions use the Data API, so nothing can be tested while it is off. Registration opens when **register** is deployed. It creates accounts with the service key, so the Auth signup switch does not stop it (confirmed in the rehearsal).
 

@@ -1,5 +1,7 @@
 import { Instructions } from "../configuration/Brand";
-import { useEffect, useState } from "react";
+import { usePasswordDisplay } from "./Password";
+import { Assisted, savedRequest } from "./Assisted";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { sb, C, email, must, here, errorKey, Captcha } from "../api";
 import type {
   Screen,
@@ -14,6 +16,16 @@ type Fields = Partial<Record<string, string | boolean>> & {
   reason?: string;
   rules?: boolean;
 };
+// The same width as the two columns in style.css, section 11.
+const columns = matchMedia("(min-width: 60.01rem)");
+const useColumns = () =>
+  useSyncExternalStore(
+    (changed) => {
+      columns.addEventListener("change", changed);
+      return () => columns.removeEventListener("change", changed);
+    },
+    () => columns.matches,
+  );
 function Consent({
   t,
   f,
@@ -54,7 +66,7 @@ function Consent({
 }
 
 export function Auth({ t }: Screen) {
-  const [view, setView] = useState("login"),
+  const [view, setView] = useState(() => (savedRequest() ? "assist" : "login")),
     [f, setF] = useState<Fields>({}),
     [token, setToken] = useState(""),
     [n, setN] = useState(0),
@@ -65,6 +77,12 @@ export function Auth({ t }: Screen) {
       .then((d) => setCfg(d ?? {}))
       .catch(() => setMsg(t("error")));
   }, []);
+  // In one column the form opens on request, so the Spiral is seen first. A saved
+  // recovery request opens at once.
+  const wide = useColumns();
+  const [asked, ask] = useState(view === "assist");
+  const shown = wide || asked;
+  const secret = usePasswordDisplay({ t });
   const mode = cfg?.registration_mode ?? "approval",
     methods = { username: true, email: false, google: false, ...cfg?.methods };
   const open = cfg && mode !== "closed" && (methods.username || methods.email);
@@ -85,7 +103,10 @@ export function Auth({ t }: Screen) {
         setMsg(t("invalid_input"));
         return;
       }
-      if (kind === "register" && f.password !== f.confirm) {
+      if (
+        ["register", "recover"].includes(kind) &&
+        f.password !== f.confirm
+      ) {
         setMsg(t("mismatch"));
         return;
       }
@@ -135,6 +156,7 @@ export function Auth({ t }: Screen) {
           }),
         );
         setView("login");
+        secret.hide();
         setF({ username: id });
         setMsg(t(result?.result === "pending" ? "pending" : "done"));
       }
@@ -154,14 +176,24 @@ export function Auth({ t }: Screen) {
   const byMail =
     view === "register" && methods.email && (isMail || !methods.username);
   return (
-    <>
-      <nav>
-        {["login", ...(open ? ["register"] : []), "recover"].map((v) => (
+    <section className={shown ? "auth" : "auth auth-closed"}>
+      <nav className="segments">
+        {[
+          "login",
+          ...(open ? ["register"] : []),
+          ...(shown ? ["recover"] : []),
+        ].map((v) => (
           <button
             key={v}
-            disabled={v === view}
+            disabled={wide && v === view}
+            aria-expanded={wide ? undefined : shown && v === view}
             onClick={() => {
+              // Pressing the open form's button closes it, with its CAPTCHA.
+              const close = shown && v === view;
+              ask(!close);
+              if (close) setToken("");
               setView(v);
+              secret.hide();
               setF({});
               setMsg("");
             }}
@@ -170,36 +202,61 @@ export function Auth({ t }: Screen) {
           </button>
         ))}
       </nav>
-      {mode === "closed" && <p>{t("closedNow")}</p>}
-      <h2>{t(view)}</h2>
-      <Instructions
-        content={cfg?.public}
-        lang={t("languageCode") as Language}
-        view={view}
-      />
-      <input
-        aria-label={identifierLabel}
-        placeholder={identifierLabel}
-        value={id}
-        onChange={(e) => setF({ ...f, username: e.target.value })}
-      />
-      {field("password", "password")}
-      {view === "register" && field("confirm", "password")}
-      {view === "register" && !byMail && (
+      {shown && mode === "closed" && <p>{t("closedNow")}</p>}
+      {shown && <h2>{t(view)}</h2>}
+      {!shown ? null : view === "assist" ? (
+        <Assisted
+          t={t}
+          done={(username) => {
+            setView("login");
+            setF({ username });
+            setMsg(t("done"));
+          }}
+        />
+      ) : (
         <>
-          {field("display")}
-          {mode.startsWith("invite") && field("invite")}
-          <Consent t={t} f={f} setF={setF} cfg={cfg ?? {}} />
+          <Instructions
+            content={cfg?.public}
+            lang={t("languageCode") as Language}
+            view={view}
+          />
+          <input
+            aria-label={identifierLabel}
+            placeholder={identifierLabel}
+            value={id}
+            onChange={(e) => setF({ ...f, username: e.target.value })}
+          />
+          {field("password", secret.type)}
+          {["register", "recover"].includes(view) &&
+            field("confirm", secret.type)}
+          {secret.toggle}
+          {view === "register" && !byMail && (
+            <>
+              {field("display")}
+              {mode.startsWith("invite") && field("invite")}
+              <Consent t={t} f={f} setF={setF} cfg={cfg ?? {}} />
         </>
       )}
       {view === "recover" && field("code")}
       <Captcha key={n} on={setToken} />
-      <button disabled={!token} onClick={() => submit()}>
+      <button className="primary" disabled={!token} onClick={() => submit()}>
         {t("send")}
       </button>
       {view === "recover" && methods.email && (
         <button disabled={!token || !isMail} onClick={() => submit("forgot")}>
           {t("forgot")}
+        </button>
+      )}
+      {view === "recover" && (
+        <button
+          onClick={() => {
+            setView("assist");
+            secret.hide();
+            setF({});
+            setMsg("");
+          }}
+        >
+          {t("assist")}
         </button>
       )}
       {methods.google && (
@@ -215,7 +272,9 @@ export function Auth({ t }: Screen) {
         </button>
       )}
       <p role="status">{msg}</p>
-    </>
+        </>
+      )}
+    </section>
   );
 }
 
@@ -238,7 +297,7 @@ export function Finish({ t, done, user }: ActionScreen & AccountScreen) {
   if (!cfg) return <p role="status">{msg}</p>;
   const internal = user.email?.endsWith("@users.jawl.invalid");
   return (
-    <>
+    <section className="auth">
       {(internal
         ? ["display", "invite"]
         : ["username", "display", "invite"]
@@ -247,6 +306,7 @@ export function Finish({ t, done, user }: ActionScreen & AccountScreen) {
       ))}
       <Consent t={t} f={f} setF={setF} cfg={cfg ?? {}} />
       <button
+        className="primary"
         disabled={!f.rules}
         onClick={() =>
           must(
@@ -267,7 +327,7 @@ export function Finish({ t, done, user }: ActionScreen & AccountScreen) {
         {t("finish")}
       </button>
       <p>{msg}</p>
-    </>
+    </section>
   );
 }
 
@@ -275,6 +335,7 @@ export function Reset({ t, done }: ActionScreen) {
   const [p, setP] = useState(""),
     [msg, setMsg] = useState("");
   const [changed, setChanged] = useState(false);
+  const secret = usePasswordDisplay({ t });
   const submit = async () => {
     try {
       if (!changed) {
@@ -290,19 +351,22 @@ export function Reset({ t, done }: ActionScreen) {
     }
   };
   return (
-    <>
+    <section className="auth">
       {!changed && (
-        <input
-          type="password"
-          aria-label={t("password")}
-          placeholder={t("password")}
-          onChange={(e) => setP(e.target.value)}
-        />
+        <>
+          <input
+            type={secret.type}
+            aria-label={t("password")}
+            placeholder={t("password")}
+            onChange={(e) => setP(e.target.value)}
+          />
+          {secret.toggle}
+        </>
       )}
-      <button disabled={!changed && p.length < 10} onClick={submit}>
+      <button className="primary" disabled={!changed && p.length < 10} onClick={submit}>
         {t(changed ? "retryLogout" : "send")}
       </button>
       <p>{msg}</p>
-    </>
+    </section>
   );
 }

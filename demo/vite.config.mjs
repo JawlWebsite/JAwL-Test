@@ -4,8 +4,13 @@ import {
   scheduleApi,
   supersedeSchedule,
 } from "./schedule.mjs";
+import { trustApi } from "./trust.mjs";
 import { noticeApi } from "./notifications.mjs";
 import { catalogApi } from "./catalog.mjs";
+import { forumApi } from "./forum.mjs";
+import { libraryApi } from "./library.mjs";
+import { notesApi } from "./notes.mjs";
+import { storeApi } from "./store.mjs";
 import { governanceApi } from "./governance.mjs";
 import { walletApi } from "./wallet.mjs";
 import { discoveryApi } from "./discovery.mjs";
@@ -46,7 +51,7 @@ async function readBody(request) {
   let body = "";
   for await (const chunk of request) {
     body += chunk;
-    if (body.length > 100_000) throw Error("Demo request too large");
+    if (body.length > 200_000) throw Error("Demo request too large");
   }
   return JSON.parse(body || "{}");
 }
@@ -175,16 +180,37 @@ function localDemo({ origin, directory }) {
           };
           if (
             correctionApi(args) ||
+            trustApi(args) ||
             scheduleApi(args) ||
             noticeApi(args) ||
             walletApi(args) ||
             catalogApi(args) ||
+            notesApi(args) ||
+            storeApi(args) ||
+            libraryApi(args) ||
+            forumApi(args) ||
             governanceApi(args) ||
             discoveryApi(args) ||
             reportApi(args)
           )
             return;
           const { versions } = state;
+          if (path === "/rest/v1/rpc/read_logo") {
+            const live = versions.find((v) => v.state === "published");
+            const shown = live.data.public?.appearance;
+            return json(
+              (founder ||
+                (shown?.logo === "own" && shown.logoImage === body.p)) &&
+                state.logos?.[body.p]
+                ? state.logos[body.p]
+                : null,
+            );
+          }
+          if (founder && path === "/rest/v1/rpc/save_logo") {
+            (state.logos ??= {})[body.p] = body.png;
+            saveState(state);
+            return json(body.p);
+          }
           if (path === "/rest/v1/rpc/read_config") {
             const live = versions.find((v) => v.state === "published");
             return json({

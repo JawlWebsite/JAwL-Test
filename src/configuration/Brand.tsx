@@ -5,6 +5,8 @@ import {
   type Settings,
 } from "../core/types";
 import { tr } from "../i18n";
+import { OwnLogo } from "./Logo";
+import { NAME, namesOf } from "../core/name";
 
 type PageProps = {
   content?: Settings["public"];
@@ -19,7 +21,7 @@ function pageId(id: string, preview?: boolean) {
 export function Information({ content, lang, preview }: PageProps) {
   const pages = content?.pages;
   if (!pages) return null;
-  const t = tr(lang);
+  const t = tr(lang, namesOf(content));
   return (
     <footer className="information">
       {infoPages.map(
@@ -101,14 +103,42 @@ export function Brand({
   full,
   preview,
 }: PageProps & { full: boolean }) {
-  const t = tr(lang);
-  const logo = { spiral: "◎", leaf: "🌿", sun: "☀" }[
-    content?.appearance?.logo ?? "spiral"
+  const t = tr(lang, namesOf(content));
+  const title = namesOf(content).app;
+  // "spiral" is the stored name of the default logo, now the coin
+  // drawn by ops/logo.mjs.
+  // A community with another title shows that title instead.
+  const { logo = "spiral", logoImage } = content?.appearance ?? {};
+  const symbol = { spiral: undefined, own: undefined, leaf: "🌿", sun: "☀" }[
+    logo
   ];
+  const plain = title === NAME;
+  const coin = (
+    <img
+      className="coin"
+      src={import.meta.env.BASE_URL + (full ? "jawl.svg" : "jawl-small.svg")}
+      alt={NAME}
+    />
+  );
   return (
     <header className="brand">
       <h1>
-        <span aria-hidden="true">{logo}</span> {content?.title || "JAwL"}
+        {symbol && <span aria-hidden="true">{symbol}</span>}
+        {logo === "own" && logoImage ? (
+          <>
+            <OwnLogo
+              key={logoImage}
+              id={logoImage}
+              name={plain ? NAME : ""}
+              missing={plain ? coin : null}
+            />
+            {!plain && title}
+          </>
+        ) : !symbol && plain ? (
+          coin
+        ) : (
+          title
+        )}
       </h1>
       {full && (
         <>

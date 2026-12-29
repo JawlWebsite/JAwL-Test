@@ -87,7 +87,7 @@ export function CatalogRewards({
       save &&
       (!quote ||
         !confirm(
-          t("confirmPolicy") + " · " + sample + " J → " + quote + " JAwL",
+          t("confirmPolicy") + " · " + sample + " J → " + quote + " " + t("pointsName"),
         ))
     )
       return;
@@ -204,11 +204,12 @@ export function CatalogRewards({
           </button>
           {quote !== undefined && (
             <p role="status" dir="ltr">
-              {sample} J → {quote} JAwL
+              {sample} J → {quote} {t("pointsName")}
             </p>
           )}
           <button
             type="button"
+            className="primary"
             disabled={!quote || !dirty}
             onClick={() => run(true)}
           >

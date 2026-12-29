@@ -1,3 +1,33 @@
+# Visual acceptance
+
+## VR-1 · 2026-12-26 · approved by the Founder
+
+Branch `design/visual-redesign`. Screenshots are in `docs/screenshots/vr-1/`, with four matching `before-` images. They show synthetic demo data in local Chromium. The dark bar at the top belongs to the demo, not the app.
+
+| Before | Now |
+|---|---|
+| Photos scattered, some outside the frame on wide screens | Photos follow one spiral arm that fits the frame, and a fainter arm shows where it grows next |
+| Every button was a dark full-width bar | One main action stands out, ordinary actions are light, destructive actions are outlined in red |
+| Closed sections looked like loose text | Each section is a card with an arrow |
+| Founder workspace was one long page with links on top | A side menu on wide screens and a scrolling strip on phones and tablets |
+| Studio preview showed very large icons | The preview matches the real tabs |
+
+Second pass, the other screens in the style of the Spiral screen. Before and after images are in `docs/screenshots/vr-1-screens/`, and `before-` there means after the first pass. They replace the Report, Votes and Founder images in `docs/screenshots/vr-1/`.
+
+| Screen | Change |
+|---|---|
+| Report | Title and figures at the side, forms on the lit panel. On phones the figures come before the forms |
+| Wallet | Balance at the side, transfer and transactions on lit panels |
+| Votes | Proposals on the lit panel, full width |
+| Wallet and Votes when closed | A large panel with the leaf arm instead of a thin row |
+| Account photos, Founder queue, Welcome | The same lit panel |
+
+Third pass, colours. The dark green look of the Spiral screen is the default on every screen, and Light stays in the theme selector. Images are in `docs/screenshots/vr-1-dark/`, where `before-` is the earlier light default. Text on solid backgrounds measured at least 4.5:1 on every captured screen.
+
+Please check: the Spiral arrangement, the Rubik typeface, and the cream and green balance in light and dark. Try the Founder's palettes in Studio too.
+
+Limits: the illustrated icons and action photography of the reference images are still not reproduced, since they need artwork you approve. Wallet and Votes still start closed. The review text below describes the previous pass, which this one replaces visually.
+
 # Two-screen visual acceptance · 2026-12-21
 
 Starting checkpoint: `99cc631` on `dev/reconciliation`. The three Founder-provided images were visually available in the request: the original green application, the JAwL Founder dashboard mockup, and the JAwL member/reporting mockup. Existing functionality and decisions took priority; the original green application set the visual language, then the two JAwL mockups guided composition.

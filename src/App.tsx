@@ -14,6 +14,7 @@ import type { Settings, Language } from "./core/types";
 import { sb, C, must } from "./api";
 import type { Session } from "@supabase/supabase-js";
 import { tr } from "./i18n";
+import { appTitle, namesOf } from "./core/name";
 function usePreference<T extends string>(name: string, allowed: readonly T[]) {
   const key = "jawl:" + C + ":" + name;
   const [value, set] = useState<T | undefined>(() => {
@@ -43,14 +44,15 @@ function App() {
     [reset, setReset] = useState(false);
   const [page, setPage] = useState<Settings["public"]>();
   const lang = language ?? (page?.appearance?.language === "en" ? "en" : "he");
-  const scheme = theme ?? page?.appearance?.scheme ?? "device";
+  const scheme = theme ?? page?.appearance?.scheme ?? options.scheme[0];
   const [initialized, setInitialized] = useState(false);
   const [badLink, setBadLink] = useState(false);
+  const [bell, placeBell] = useState<HTMLElement | null>(null);
   useEffect(() => {
     must(sb.rpc("read_config", { c: C }))
       .then((config) => {
         setPage(config?.public);
-        document.title = config?.public?.title || "JAwL";
+        document.title = appTitle(config?.public?.title);
       })
       .catch(() => setPage(undefined));
     const { data } = sb.auth.onAuthStateChange((e, s) => {
@@ -74,10 +76,14 @@ function App() {
   useEffect(() => {
     document.documentElement.dataset.scheme = scheme;
   }, [scheme]);
-  const t = tr(lang);
+  const t = tr(lang, namesOf(page));
   return (
-    <main {...presentation({ ...page?.appearance, scheme })}>
+    <main
+      className={session && !reset ? "shell-member" : "shell-guest"}
+      {...presentation({ ...page?.appearance, scheme })}
+    >
       <div className="preferences">
+        {session && !reset && <span className="bell-place" ref={placeBell} />}
         <button
           className="locale"
           onClick={() => setLang(lang === "he" ? "en" : "he")}
@@ -118,16 +124,21 @@ function App() {
         <Reset t={t} done={() => setReset(false)} />
       ) : session ? (
         <Suspense fallback={null}>
-          <Home key={session.user.id} t={t} user={session.user} />
+          <Home
+            key={session.user.id}
+            t={t}
+            user={session.user}
+            bell={bell}
+          />
         </Suspense>
       ) : (
         <>
+          <Auth t={t} />
           <Spiral
             key={JSON.stringify(page?.navigation)}
             t={t}
             nav={page?.navigation}
           />
-          <Auth t={t} />
         </>
       )}
       <Information content={page} lang={lang} />

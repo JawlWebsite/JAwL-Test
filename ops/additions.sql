@@ -5,7 +5,7 @@ do $$
 declare unexpected text; relation text; found boolean;
 begin
  if (select array_agg(version order by version) from public.schema_migrations where version>6)
-   is distinct from array(select generate_series(7,52)) then raise exception 'Expected new versions 7 through 52'; end if;
+   is distinct from array(select generate_series(7,61)) then raise exception 'Expected new versions 7 through 61'; end if;
  with expected(name) as (select unnest(array[
    'assets','audit_log','balances','branches','communities','community_roles','config_versions','invites',
    'ledger','memberships','profiles','rate_hits','recovery_codes','schema_migrations',
@@ -14,7 +14,9 @@ begin
    'discovery_energy','discovery_policies','discovery_promotions','discovery_publications',
    'discovery_rewards','discovery_withdrawals','energy_assessments','notifications','proof_claims',
    'proposals','provider_readiness','rate_slots','recipient_search_windows','reports','safety_requests',
-   'upload_limits','upload_usage','verified_energy','vote_weights','voting_policies'
+   'upload_limits','upload_usage','verified_energy','vote_weights','voting_policies',
+   'community_rules','forum_links','forum_posts','forum_reports',
+   'author_notes','library_items','logos','recovery_requests','rule_areas','store_objects','store_requests','topic_records','trust_grants','workshop_signups'
   ])), actual(name) as (select relname::text from pg_class
    where relnamespace='public'::regnamespace and relkind in ('r','p','v','m','f'))
  select string_agg(coalesce(e.name||' missing',a.name||' unexpected'),', ') into unexpected
@@ -34,7 +36,8 @@ begin
   'public.discovery_withdrawals','public.energy_assessments','public.notifications','public.proof_claims',
   'public.proposals','public.provider_readiness','public.rate_slots','public.recipient_search_windows',
   'public.reports','public.safety_requests','public.upload_limits','public.upload_usage',
-  'public.vote_weights','jawl_proof_private.checked','jawl_proof_private.used'
+  'public.vote_weights','public.community_rules','public.forum_links','public.forum_posts',
+  'public.forum_reports','public.author_notes','public.library_items','public.logos','public.recovery_requests','public.store_objects','public.store_requests','public.topic_records','public.trust_grants','public.workshop_signups','jawl_proof_private.checked','jawl_proof_private.used'
  ] loop
   execute format('select exists(select from %s)',relation::regclass) into found;
   if found then raise exception 'Unexpected rows in %',relation; end if;
@@ -58,7 +61,7 @@ begin
  ('constraint','branches','branch_config'),('constraint','ledger','ledger_amount_finite'),
  ('constraint','memberships','memberships_joining_reason_check'),
  ('trigger','communities','new_community_policy'),('trigger','communities','seed_currency'),
- ('trigger','config_versions','protect_schedule'),('trigger','ledger','notice_ledger'),
+ ('trigger','config_versions','protect_schedule'),('trigger','ledger','notice_ledger'),('trigger','memberships','end_trust'),
  ('trigger','memberships','notice_membership'),('trigger','memberships','provider_required'),
  ('trigger','profiles','reserved_name')
  ) x(kind,relation,name)
@@ -67,12 +70,12 @@ begin
   when 'constraint' then exists(select from pg_constraint k where k.conrelid=('public.'||x.relation)::regclass and k.conname=x.name and k.convalidated)
   else exists(select from pg_trigger t where t.tgrelid=('public.'||x.relation)::regclass and t.tgname=x.name and t.tgenabled='O') end;
  if unexpected is not null then raise exception 'Expected additions missing: %',unexpected; end if;
- if not exists(select from pg_trigger where tgrelid='auth.users'::regclass and tgname='jawl_internal_login' and tgenabled='O')
+ if not exists(select from pg_trigger where tgrelid='auth.users'::regclass and tgname='jawl_internal_login' and tgenabled='O' and tgdeferrable and tginitdeferred)
  then raise exception 'Auth username guard missing'; end if;
  if (select array_agg(id::text) from storage.buckets) is distinct from array['jawl-proof'] or exists(select from storage.objects)
  then raise exception 'Unexpected Storage bucket or object'; end if;
  if (select array_agg(policyname::text order by policyname::text collate "C") from pg_policies where schemaname='storage' and tablename='objects')
-   is distinct from array['discovery_proof','proof_quota','proof_read','proof_upload']
+   is distinct from array['discovery_proof','proof_quota','proof_read','proof_upload','store_photo']
  then raise exception 'Unexpected Storage object policies'; end if;
 end $$;
 select 'Upgrade additions match the reviewed list' as result;

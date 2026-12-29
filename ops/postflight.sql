@@ -3,7 +3,7 @@ begin transaction isolation level repeatable read read only;
 do $$
 begin
  if (select array_agg(version order by version) from public.schema_migrations)
-   is distinct from array(select generate_series(1,52)) then raise exception 'Expected 0001 through 0052'; end if;
+   is distinct from array(select generate_series(1,61)) then raise exception 'Expected 0001 through 0061'; end if;
  if exists(select from unnest(array[
     'public.forbid_change()','public.guard_founder()','public.guard_precision()','public.guard_config()',
     'public.check_config()','public.h(text)','public.need_founder(uuid)','public.apply_ledger()','public.me()',
@@ -23,7 +23,7 @@ begin
    and t.tgenabled='O' and p.oid='public.guard_founder()'::regprocedure
    and md5(replace(p.prosrc,chr(13),''))='935d8ae4cc67df502514130cbef781cc')
    or not exists(select 1 from pg_trigger where tgrelid='auth.users'::regclass
-     and tgname='jawl_internal_login' and tgenabled='O' and tgfoid='public.guard_internal_login()'::regprocedure)
+     and tgname='jawl_internal_login' and tgenabled='O' and tgdeferrable and tginitdeferred and tgfoid='public.guard_internal_login()'::regprocedure)
    then raise exception 'Founder or Auth guard missing'; end if;
  if exists(select from public.communities c where not exists(
     select from public.currency_rates v where v.community_id=c.id and v.version=1 and v.rate=1000))
@@ -59,6 +59,7 @@ begin
     and tgfoid='jawl_proof_private.require_check()'::regprocedure)
  or not exists(select from pg_policies where schemaname='storage' and tablename='objects'
     and policyname='proof_quota' and permissive='RESTRICTIVE' and cmd='INSERT' and 'authenticated'=any(roles))
+ or not exists(select from pg_policies where schemaname='storage' and tablename='objects' and policyname='store_photo' and cmd='SELECT' and roles=array['authenticated']::name[])
  or not (select relrowsecurity from pg_class where oid='storage.objects'::regclass)
  or exists(select from (values ('anon'),('authenticated')) r(role_name)
    where has_schema_privilege(role_name,'jawl_proof_private','usage')
@@ -84,6 +85,14 @@ begin
     and not exists(select 1 from public.ledger l where l.event_key='report:'||r.id and l.community_id=r.community_id
       and l.to_profile=r.contributor and l.amount=r.points and l.type='reward'))
  then raise exception 'Approved credit is missing or inconsistent'; end if;
+ -- An automatic approval relies on a grant that covered each part it decided.
+ if exists(select from public.reports r left join public.trust_grants g
+    on (g.community_id,g.profile_id,g.version)=(r.community_id,r.contributor,r.trust_version)
+   where (r.status='approved' and r.reviewer is null and r.trust_version is null)
+    or (r.trust_version is not null and (r.status<>'approved' or r.reviewer is not null or 'approve'=any(g.permissions) is not true
+     or (r.points>0 and 'issue'<>all(g.permissions) and not exists(select from public.audit_log a
+       where a.community_id=r.community_id and a.operation='finish_report' and a.entity=r.id::text and a.new_value->>'part'='issue')))))
+ then raise exception 'Automatic approval without its permission'; end if;
  if exists(select 1 from public.discovery_energy e join public.discoveries d on e.discovery=d.id
    where e.points>0 and (d.contributor=e.reviewer or not exists(select from public.ledger l
     where l.event_key='discovery:'||e.discovery and l.community_id=e.community_id and l.to_profile=d.contributor
@@ -100,6 +109,12 @@ begin
  then raise exception 'Reward correction missing original credit or audit'; end if;
  if exists(select 1 from public.ballots b left join public.vote_weights w using(proposal,profile_id)
    where w.profile_id is null) then raise exception 'Ballot without frozen weight'; end if;
+ if exists(select from unnest(array['forum_posts','forum_reports','forum_links','library_items','workshop_signups','topic_records','store_objects','store_requests','author_notes','recovery_requests','logos']) f
+    cross join unnest(array['anon','authenticated','service_role']) r
+    where has_table_privilege(r,'public.'||f,'SELECT') or not (select relrowsecurity from pg_class where oid=('public.'||f)::regclass))
+ or exists(select from public.community_rules where valid_rules(area,data) is not true)
+ or exists(select from public.rule_areas where valid_rules(area,defaults) is not true)
+ then raise exception 'Community area privacy or rules mismatch'; end if;
 end $$;
 select (select count(*) from jawl_proof_private.checked) verification_receipts,
  (select count(*) from jawl_proof_private.used) fingerprint_claims,

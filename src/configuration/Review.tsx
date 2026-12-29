@@ -2,6 +2,7 @@ import { appearanceKeys, options } from "./appearance";
 import { pageIds } from "../core/types";
 import type { Copy, Language, Screen, Settings } from "../core/types";
 import { defaultNavigation } from "./Navigation";
+import { NAME, appTitle, namesOf } from "../core/name";
 
 type Translate = Screen["t"];
 export const contentFields = [
@@ -31,12 +32,19 @@ function fields(data: Settings, t: Translate) {
   const moduleName = (id: string) =>
     defaultNavigation.tabs.find((x) => x.id === id)?.label[lang] ?? id;
   add(t("section_name"), data.name);
-  add(t("appTitle"), page.title || "JAwL");
+  add(t("appTitle"), appTitle(page.title));
+  add(t("pointsLabel"), namesOf(page).points);
   for (const k of appearanceKeys)
     add(t(k), t(page.appearance?.[k] ?? options[k][0]));
   add(
     t("logo"),
-    { spiral: "◎", leaf: "🌿", sun: "☀" }[page.appearance?.logo ?? "spiral"],
+    {
+      spiral: NAME,
+      leaf: "🌿",
+      sun: "☀",
+      // Two pictures differ here by the start of their ID.
+      own: t("ownLogo") + " · " + page.appearance?.logoImage?.slice(0, 8),
+    }[page.appearance?.logo ?? "spiral"],
   );
   add(
     t("defaultLanguage"),

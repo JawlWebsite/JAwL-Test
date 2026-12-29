@@ -78,6 +78,42 @@ The Founder may publish a global number of physical joules per JAwL Energy after
 
 The current checkpoint addresses functional walkthrough blockers only. Founder review precedes implementation of the dashboard, recipient search, trusted permissions and sharing-default changes.
 
+## Minimal coding for later changes · 2026-12-27 · Founder decision
+
+- This is a basic project rule. What the Founder can change belongs in Founder Studio. What only code can change is built so that a later change needs as little coding as possible.
+- In practice: one data definition for each option, limit, default and list, shared components and checks that read it, and extension of existing mechanisms. Security checks, history and tests are not reduced for this.
+- The Founder asked again on 2026-12-27 that as many things as possible can be changed directly in Founder Studio, as long as this does not get in the way of the interface.
+- Approved on 2026-12-28 for building: three Studio settings. One field for the name of the points, shown across the site without changing balances or history. The desktop menu at the side or above. An uploaded logo in place of the coin in the header. The phone app icon stays the coin.
+
+## Community tab · 2026-12-27 · Founder decision
+
+- One new Community tab will hold a forum, a knowledge library and a reuse store ("מאגר הזבל"), built in that order. The forum replaces "Do not implement comments" in SPEC §28 for forum discussions only. Likes, photo comments and private messages stay excluded.
+- The Founder changes the rules of each part without code, with versions and restoration. Existing discussions and approved loans keep their terms.
+- Forum default: every active member may start topics and reply, without prior approval, within a daily limit.
+- Reuse store, approved 2026-12-27: a member offers an object with a photo, the Founder confirms receipt, and members ask to borrow it until a date or to keep it. Approval may be automatic. The Founder confirms returns, late objects are marked for the Founder and the borrower, and a line forms while an object is out. Members see whether an object is available. Only the Founder sees who holds it. Photos are shown to active members only.
+- The reuse store holds objects only, without money. The treasury in SPEC §59 stays inactive.
+- A workshop may require a JAwL balance. Nothing is charged.
+- Knowledge library, approved 2026-12-27: articles, guides and links by topic, suggested by members and published by the Founder. Workshops have a date, seats, registration, an optional JAwL balance and a waiting list that fills a freed seat in order. Meeting details are shown only to registered members, the host and the Founder. An item can open a forum discussion.
+- Discussions and items can lead to proposals. The Founder carries out a passed decision and the change is linked to it. A vote never changes settings by itself.
+- The second Claude session builds the forum including migration 0055, with local testing only. Applying it to a hosted project needs separate approval.
+
+## First catalog actions · 2026-12-27 · Founder decision
+
+- The first catalog list has six actions: air drying instead of a conventional dryer, air drying instead of a heat pump dryer, a cold wash, walking instead of driving, cycling instead of driving, and measured electricity saved. The cap is 20,000 JAwL per report for each. Details are in docs/proposals/action-catalog-draft.md.
+- On 2026-12-28 the Founder approved publication on JAwL-Test of cold wash, walking, cycling and measured electricity, with the approved numbers. The heat pump dryer is held back until the Founder decides. The conventional dryer was already published.
+- Later on 2026-12-28 the Founder merged walking and cycling into one action, "Walking or cycling instead of driving". The coefficient, range and cap are unchanged. This replaces the two separate actions above. Publication of measured electricity waits while the Founder reconsiders how savings are proven.
+- The Founder declined a dated note in the photo and approved an optional second photo. Later that day the Founder asked for supplementary evidence to stay private and duplicate checks to hold, and to defer the feature if that needs substantial development. The built version meets neither. The Founder then chose to keep it with both limits, because asking for the laundry and the dryer in one photo is unreasonable.
+- Evidence guidelines from the Founder on 2026-12-28: the dryer in the first report only, the program and temperature as the main evidence of a cold wash, flexible evidence for walking and cycling without GPS, home, address or exact location, and measured electricity after launch. The exact wording in docs/proposals/proof-rules.md still needs approval.
+- The 2026-12-27 decision approves the list and the cap, not publication. The six coefficients were checked against their source pages on 2026-12-27. The Founder can add, hide or change actions and caps in Studio at any time.
+
+## Issuance timing for trusted members · 2026-12-27 · Founder decision
+
+- When a member holds only the automatic issuance permission, points are issued at once when the Founder manually approves the member's catalog report. There is no separate issuance step. This settles the open timing question in the 2026-12-20 walkthrough decisions. All other conditions there are unchanged.
+
+## Sharing default for discoveries · 2026-12-26 · Founder decision
+
+- Environmental discoveries follow the same default as catalog reports: member sharing starts on with a visible opt-out, and guest sharing starts off. This replaces "Sharing is opt-in" in the 2026-12-18 extension of SPEC §32 for the member choice only. Saved choices, Founder publication approval and separate guest consent are unchanged.
+
 ## Founder-approved visual and content policy · 2026-12-21
 
 - The JAwL mobile mockup sets the visual direction: organic environmental identity, natural green and warm cream, restrained gradients, rounded surfaces, clear numbers and primary actions. It is a visual reference only; illustrated features and statistics are not approved requirements.
@@ -87,7 +123,7 @@ The current checkpoint addresses functional walkthrough blockers only. Founder r
 
 ## Release preparation decisions · 2026-12-23
 
-- Assisted recovery v2 is deferred from this release.
+- Assisted recovery v2 is deferred from this release. Superseded on 2026-12-27, see below.
 - For JAwL-Test only, an encrypted export plus a tested local restore replaces the provider backup before the 0006 upgrade. The project holds synthetic accounts only. Real community data still requires the complete backup procedure.
 - The Founder states that neither JAwL-Test nor JAwLive holds real data. JAwLive therefore no longer has to stay untouched. This plan includes no work on JAwLive, and hosted changes still need explicit approval for the named target.
 
@@ -140,3 +176,38 @@ These rules supersede, from 2026-12-25, "hosted changes still need explicit appr
 - **Transfers.** Allowed in stage one within these rules. Transfer rules, for example a ratio between the JAwL a member created and what they may send and receive, are developed in parallel and stay proposals until the Founder approves them.
 - **Founder Studio.** No-code control is an essential requirement: actions, formulas, coefficients, tabs, content, design and governance policy, as the approved specification defines.
 - **Future ideas** (schools, a member-run DAO, city batteries, a system for organisations) are direction, not development tasks or launch conditions.
+
+## Recovery help · 2026-12-27
+
+- The Founder approved building and testing a reminder to create recovery codes, and recovery with a one-time code through the Founder if it stays simple. This replaces the clarification that a person who loses every recovery method has no further way back. Proof of ownership is that the Founder identifies the member personally.
+- To keep §26, the code travels from the member to the Founder and opens nothing. The key stays in the member's browser. The rejected v1 and deferred v2 drafts are not used.
+- Remaining risk: a Founder who is deceived, or who starts a request themselves and approves it, can open a member's login. The approval is logged and the member gets a notice, but the notice does not prevent it.
+
+## Screen after sign-in and menu for members · 2026-12-28 · Founder decision
+
+- On a computer the main menu is at the top for members. The Founder's own menu stays at the side, as decided on 2026-12-27. Studio can change this.
+- After sign-in a member sees the report screen, not the Spiral. The default tab in Studio can change this.
+- The transfer form is headed "העברת jAwL". This replaces "העברת הג׳אול".
+
+## First screen for guests · 2026-12-28 · Founder decision
+
+- The Spiral is an essential part of the JAwL identity. A person meeting the project for the first time should see the community's activity before being asked to identify.
+- On a phone the order is logo and language, then Log in and Register, then the Spiral. Pressing Log in opens the form at once, without scrolling.
+- On a computer the Spiral is on the left and the form on the right.
+- The Spiral shows the saved energy as one total in "J" in both languages, without another word. Totals by kind stay in the wallet and the reports.
+
+## Trust permissions as built · 2026-12-28
+
+These fill gaps in the decisions of 2026-12-20 and 2026-12-27. The Founder approved the texts and the first, second, fourth and fifth points below on 2026-12-28. The third and sixth describe the implementation.
+
+- With approval but without points, the energy counts at once and the points wait for one press by the Founder. They keep their place in the daily and weekly limits.
+- An action without a daily or weekly limit is never approved automatically, because nothing would bound the points.
+- "Duplicate" means the existing warning rule: the same member, action version and numbers within 24 hours. A repeated photo is refused for everyone, as before.
+- The photo permission also covers open discoveries. When the Founder approves a report personally, the photo box starts ticked for such a member and the Founder can untick it.
+- Suspending a member, or making them the Founder, ends their permissions. They do not return by themselves.
+- The credit names the Founder who gave the permission. The audit entry has no actor and names the permission.
+
+## Site address · 2026-12-29 · Founder decision
+
+- The new site's address is https://jawlwebsite.github.io/JAwL-Test/ on GitHub Pages. The current app under /JAwLive/ stays as it is.
+- This settles the address only. The Supabase project for real members, 0061, the merge to main and each publication still need separate approval. Ordered steps: docs/HOSTING_HE.md.

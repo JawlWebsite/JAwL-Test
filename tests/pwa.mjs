@@ -55,14 +55,34 @@ try {
     return {
       scope: registration.scope,
       display: manifest.display,
+      icons: manifest.icons.length,
       files: entries.map((x) => x.url).sort(),
     };
   });
   assert.deepEqual(result, {
     scope: base,
     display: "standalone",
+    icons: 3,
     files: [base + "jawl-192.png", base + "jawl-512.png"],
   });
+  // Every logo file must load from the subdirectory too.
+  const broken = await page.evaluate(async () => {
+    const manifest = document.querySelector("link[rel=manifest]").href;
+    const { icons } = await (await fetch(manifest)).json();
+    const files = ["jawl.svg", "jawl-small.svg", ...icons.map((x) => x.src)];
+    const loaded = await Promise.all(
+      files.map(async (src) => {
+        const image = new Image();
+        image.src = new URL(src, manifest).href;
+        return image.decode().then(
+          () => true,
+          () => false,
+        );
+      }),
+    );
+    return files.filter((_, i) => !loaded[i]);
+  });
+  assert.deepEqual(broken, []);
   console.log(
     "PASS production service worker scope, manifest and icon-only cache",
   );

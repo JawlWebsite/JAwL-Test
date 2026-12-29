@@ -70,7 +70,7 @@ additions|insert into notifications(community_id,recipient,kind) values(gen_rand
 additions|alter table profiles disable trigger reserved_name
 additions|insert into storage.buckets(id,name) values('other','other')
 additions|create policy surprise on storage.objects for select using(true)
-additions|insert into schema_migrations(version) values(53)
+additions|insert into schema_migrations(version) values(1000)
 CASES
 [ "$n" = 27 ]
 echo "PASS $n unexpected changes detected"

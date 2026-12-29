@@ -108,7 +108,7 @@ export function Dashboard({ t }: Screen) {
               </summary>
               <p>
                 {row.action_id} v{row.version} · {row.actions}{" "}
-                {t("approvedActions")} · {row.issued} JAwL
+                {t("approvedActions")} · {row.issued} {t("pointsName")}
               </p>
             </details>
           ))}

@@ -1,9 +1,14 @@
 import { AssessmentList } from "./Assessment";
+import { useEdited } from "../core/edited";
 import { useEffect, useState } from "react";
 import { C, must, sb } from "../api";
 import type { Screen } from "../core/types";
+import { Dates } from "../member/Dates";
 import { ProofViewer } from "./ProofViewer";
 import { Evidence } from "./Reports";
+import { Pager } from "../core/Pager";
+import { figure } from "../core/number";
+import { mine, pageOf, readPage, useReveal, waiting } from "../founder/queues";
 
 type Policy = { version: number; enabled: boolean; daily_limit: number };
 type Original = {
@@ -20,8 +25,14 @@ type Original = {
     points: string | null;
     why: string;
     policy: number | null;
+    reviewed_at?: string;
   } | null;
-  discovery_publications?: { approved: boolean; reason: string } | null;
+  discovery_publications?: {
+    approved: boolean;
+    reason: string;
+    trust_version?: number | null;
+    decided_at?: string;
+  } | null;
   discovery_withdrawals: { withdrawn_at: string } | null;
 };
 const changed = "discovery-policy";
@@ -64,6 +75,7 @@ export function DiscoveryPolicy({ t }: Screen) {
   const { rule, failed } = usePolicy();
   const [busy, working] = useState(false);
   const [error, fail] = useState(false);
+  const { edited, reset, onChange } = useEdited(rule?.version);
   return (
     <details className="discoveryPolicy">
       <summary>
@@ -73,6 +85,7 @@ export function DiscoveryPolicy({ t }: Screen) {
       {rule && (
         <form
           key={rule.version}
+          onChange={onChange}
           onSubmit={async (e) => {
             e.preventDefault();
             if (busy || !confirm(t("confirmPublish"))) return;
@@ -88,6 +101,7 @@ export function DiscoveryPolicy({ t }: Screen) {
                   daily_limit: Number(fields.get("limit")),
                 }),
               );
+              reset();
               window.dispatchEvent(new Event(changed));
             } catch {
               fail(true);
@@ -117,7 +131,7 @@ export function DiscoveryPolicy({ t }: Screen) {
                 defaultValue={rule.daily_limit}
               />
             </label>
-            <button>{t("publishDiscovery")}</button>
+            <button disabled={!edited}>{t("publishDiscovery")}</button>
           </fieldset>
         </form>
       )}
@@ -150,6 +164,10 @@ export function Discoveries({
   const [path, view] = useState("");
   const [opened, history] = useState("");
   const [form, reset] = useState(0);
+  const panel = useReveal("", async (id) => {
+    const found = await pageOf(await mine("discoveries"), id, 20, false);
+    if (found !== undefined) go(found);
+  });
   useEffect(() => {
     let revision = 0;
     const load = async () => {
@@ -160,7 +178,7 @@ export function Discoveries({
           sb
             .from("discoveries")
             .select(
-              "id,photo_key,proof,description,submitted_at,share_members,share_guests,discovery_energy(outcome,joules::text,points::text,why,policy),discovery_publications(approved,reason),discovery_withdrawals(withdrawn_at)",
+              "id,photo_key,proof,description,submitted_at,share_members,share_guests,discovery_energy(outcome,joules::text,points::text,why,policy,reviewed_at),discovery_publications(approved,reason,trust_version,decided_at),discovery_withdrawals(withdrawn_at)",
             )
             .eq("community_id", C)
             .eq("contributor", owner)
@@ -188,7 +206,7 @@ export function Discoveries({
   }, [page]);
   if (!rule?.enabled && !items.length && !failed && !error) return null;
   return (
-    <details className="discoveries">
+    <details ref={panel} className="discoveries">
       <summary>{t("discovery")}</summary>
       {!historyOnly && rule?.enabled && (
         <>
@@ -208,7 +226,7 @@ export function Discoveries({
       )}
       {(error || failed) && <p role="alert">{t("error")}</p>}
       {items.map((row) => (
-        <article key={row.id} className="card">
+        <article key={row.id} data-record={row.id} className="card">
           {row.discovery_energy ? (
             <>
               <strong>
@@ -216,9 +234,9 @@ export function Discoveries({
                   <>
                     {t("approved")} ·{" "}
                     <bdi>
-                      {row.discovery_energy.joules} J ·{" "}
-                      {row.discovery_energy.points} JAwL · v
-                      {row.discovery_energy.policy}
+                      {figure(row.discovery_energy.joules ?? "")} J ·{" "}
+                      {figure(row.discovery_energy.points ?? "")}{" "}
+                      {t("pointsName")} · v{row.discovery_energy.policy}
                     </bdi>
                   </>
                 ) : (
@@ -241,10 +259,34 @@ export function Discoveries({
                   ? "discoveryShared"
                   : "discoveryDeclined",
               )}{" "}
-              · <bdi>{row.discovery_publications.reason}</bdi>
+              ·{" "}
+              <bdi>
+                {row.discovery_publications.trust_version
+                  ? t("sharedAutomatically")
+                  : row.discovery_publications.reason}
+              </bdi>
             </p>
           )}
-          <p>{new Date(row.submitted_at).toLocaleString()}</p>
+          <Dates
+            t={t}
+            steps={[
+              ["submittedOn", row.submitted_at],
+              [
+                row.discovery_publications?.approved === false
+                  ? "discoveryDeclined"
+                  : "discoveryShared",
+                row.discovery_publications?.decided_at,
+              ],
+              [
+                row.discovery_energy?.outcome === "approved"
+                  ? "energyApproved"
+                  : row.discovery_energy?.outcome === "rejected"
+                    ? "energyRejected"
+                    : "energyUndetermined",
+                row.discovery_energy?.reviewed_at,
+              ],
+            ]}
+          />
           <p dir="auto">{row.description}</p>
           <button
             aria-expanded={opened === row.id}
@@ -267,6 +309,7 @@ export function Discoveries({
                 {t(row.share_guests ? "guestConsent" : "membersOnly")}
               </p>
               <button
+                className="danger"
                 onClick={async () => {
                   if (!confirm(t("withdraw"))) return;
                   try {
@@ -359,12 +402,17 @@ function PhotoDecision({ t, row }: Screen & { row: Original }) {
           />
         </label>
         <button
+          className="primary"
           disabled={!inspected || !why.trim()}
           onClick={() => review(true)}
         >
           {t("publishDiscoveryPhoto")}
         </button>
-        <button disabled={!why.trim()} onClick={() => review(false)}>
+        <button
+          className="danger"
+          disabled={!why.trim()}
+          onClick={() => review(false)}
+        >
           {t("declineDiscoveryPhoto")}
         </button>
       </fieldset>
@@ -372,8 +420,15 @@ function PhotoDecision({ t, row }: Screen & { row: Original }) {
     </article>
   );
 }
+const queueSize = 20;
 export function DiscoveryQueue({ t }: Screen) {
   const [rows, list] = useState<Original[]>([]);
+  const [total, count] = useState(0);
+  const [page, go] = useState(0);
+  const panel = useReveal("photo-", async (id) => {
+    const found = await pageOf(waiting.photos, id, queueSize);
+    if (found !== undefined) go(found);
+  });
   const [failed, fail] = useState(false);
   const [open, expand] = useState(false);
   useEffect(() => {
@@ -382,22 +437,15 @@ export function DiscoveryQueue({ t }: Screen) {
     const load = async () => {
       const current = ++revision;
       try {
-        const result = await must(
-          sb
-            .from("discoveries")
-            .select(
-              "id,description,submitted_at,proof,share_guests,discovery_publications(),discovery_withdrawals()",
-            )
-            .eq("community_id", C)
-            .eq("share_members", true)
-            .is("discovery_publications", null)
-            .is("discovery_withdrawals", null)
-            .order("submitted_at", { ascending: true })
-            .order("id", { ascending: true })
-            .limit(20),
+        const result = await readPage<Original>(
+          waiting.photos("id,description,submitted_at,proof,share_guests"),
+          page * queueSize,
+          queueSize,
         );
         if (current === revision) {
-          list(result);
+          if (!result.rows.length && page) return go(0);
+          list(result.rows);
+          count(result.total);
           fail(false);
         }
       } catch {
@@ -413,9 +461,10 @@ export function DiscoveryQueue({ t }: Screen) {
       revision++;
       window.removeEventListener("reports-change", load);
     };
-  }, [open]);
+  }, [open, page]);
   return (
     <details
+      ref={panel}
       className="discoveryQueue"
       onToggle={(e) => expand(e.currentTarget.open)}
     >
@@ -427,9 +476,15 @@ export function DiscoveryQueue({ t }: Screen) {
       {failed ? (
         <p role="alert">{t("error")}</p>
       ) : (
-        <p>
-          {t("oldestDiscoveries")} · {rows.length}
-        </p>
+        <Pager
+          t={t}
+          page={page}
+          size={queueSize}
+          shown={rows.length}
+          total={total}
+          go={go}
+          oldestFirst
+        />
       )}
       {open &&
         rows.map((row) => <PhotoDecision key={row.id} row={row} t={t} />)}
