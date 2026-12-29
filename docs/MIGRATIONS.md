@@ -1,6 +1,6 @@
 # Safe incremental updates
 
-Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0061 order, gates and checks. The ops SQL files only read the selected database.
+Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0062 order, gates and checks. The ops SQL files only read the selected database.
 
 These are instructions for isolated rehearsal. Live Supabase, secrets, functions and site changes require explicit founder approval. Never reset an existing installation or remove accounts to make an upgrade pass.
 
@@ -99,5 +99,7 @@ JAwL-Test received 0055 to 0059 on 2026-12-27 and 0060 on 2026-12-28.
 0060 adds the logos table, save_logo and read_logo, and replaces valid_settings and check_settings. It changes no existing row, and configurations valid before it stay valid. An installation at 0059 runs only 0060 and then ops/postflight.sql, then receives the new release: the new Studio choices are refused by an older schema. Applying it needs the Founder's approval. The website without 0060 works as before until one of the new choices is saved.
 
 0061 adds trust_grants, set_trust and finish_report, two columns on reports (trust_version, awaiting) and one on discovery_publications, whose reviewer may now be empty when a permission decided. It replaces check_reward_window, report_matches, withdraw_photo, my_wallet, founder_dashboard and the verified_energy view, and adds a trigger on memberships. No existing row changes and every permission starts off, so nothing is decided automatically until the Founder grants one. An installation at 0060 runs only 0061 and then ops/postflight.sql, then receives the new release: the new review queue reads a column that an older schema does not have. The previous website keeps working on 0061. To stop the feature without a schema change, remove the permissions in Founder Studio.
+
+0062 adds credit_action and reports.recorded_by, lets reports.proof be empty for those rows only, and limits three triggers on reports to the rows they concern. It replaces notify_activity. No existing row changes. An installation at 0061 runs only 0062 and then ops/postflight.sql. The website before it does not know the new notice, so the website is updated at the same time.
 
 To add a setting later, update the fields and defaults of its area in a new migration, then use it in the function that acts on it. The Founder's form, the members' list and the server check follow by themselves. Give a new field "optional", or add it to saved versions, because a saved version must stay valid.

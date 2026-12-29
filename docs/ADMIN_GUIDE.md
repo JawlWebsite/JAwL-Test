@@ -65,6 +65,8 @@ Open Review queue with founder MFA. Use **Older reports** and **Newer reports** 
 
 On the card of an active member under **Members**, **Trust permissions** lets the site decide for you: approve catalog reports, add their points, and publish photos the member chose to share. Tick any of the three and press Save permissions. They apply to new reports only, and clearing them applies to the next one. Automatic approval needs an action with a daily or weekly limit. A similar report within 24 hours, a reached limit and a report without points still wait for you. Points or a photo that you did not permit stay in the review queue, where declining needs a note. Open discoveries always wait for your energy decision. Suspending a member ends their permissions.
 
+Under **Members**, **Credit a member for an action** records an action the member told you about or that you saw. Choose the action and quantity, calculate, choose the member, write what you saw or were told and confirm that you asked what they would have done otherwise. A photo is optional and is never published. The member is told and sees that you reported for them. The calculation and limits are those of an ordinary report. An identical report of the member within 24 hours blocks the credit. A person can be credited only after entering for the first time and accepting the rules. Correct a mistake under **Reward corrections**.
+
 ## Wallet
 
 An active member can review each asset separately, see earned JAwL and pending estimates and check approved savings by accounting boundary. Estimated linear voting power is the current eligible balance. A later voting snapshot may differ.

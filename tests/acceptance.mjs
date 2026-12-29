@@ -307,3 +307,60 @@ assert.ok(
   String(kinds),
 );
 step("proposal, frozen weights, votes and notices: " + [...new Set(kinds)]);
+
+// 6. The Founder records an action for a member
+const credit = (session, points, extra = {}) =>
+  session.rpc("credit_action", {
+    c,
+    p: person.omer,
+    a: action,
+    v: 1,
+    inputs: { x1: points / 2000, q1: true },
+    description: "Told me about the walk",
+    request_id: randomUUID(),
+    asked: true,
+    with_photo: false,
+    expected_points: points,
+    ...extra,
+  });
+const oneStep = await signIn("founder1", process.env.FOUNDER_PASSWORD);
+for (const [session, extra] of [
+  [guest],
+  [maya],
+  [oneStep],
+  [founder, { asked: false }],
+  [founder, { p: await must(founder.rpc("me")) }],
+  [founder, { expected_points: 5999 }],
+  [founder, { with_photo: true }],
+])
+  assert.ok((await credit(session, 6000, extra)).error, "credit refused");
+const again = { request_id: randomUUID() };
+await Promise.all(
+  [1, 2, 3].map(async () => must(credit(founder, 6000, again))),
+);
+assert.match((await credit(founder, 6000)).error.message, /similar report/);
+const shown = randomUUID();
+await must(
+  founder.storage
+    .from("jawl-proof")
+    .upload(`${c}/${shown}.jpg`, photo(), { contentType: "image/jpeg" }),
+);
+await must(
+  founder.functions.invoke("verify-proof", { body: { request_id: shown } }),
+);
+await must(credit(founder, 2000, { request_id: shown, with_photo: true }));
+assert.match(await balance(member), /9000(\.0+)?\b/);
+const recorded = await must(
+  member.from("reports").select("id,proof,recorded_by,status"),
+);
+assert.equal(recorded.length, 2);
+assert.ok(recorded.every((r) => r.recorded_by && r.status === "approved"));
+assert.equal(recorded.find((r) => r.id !== shown).proof, null);
+const path = `${c}/${shown}.jpg`;
+assert.ok(!(await member.storage.from("jawl-proof").download(path)).error);
+await refused(maya.storage.from("jawl-proof").download(path), "private");
+const told = await must(
+  member.from("notifications").select("kind").eq("kind", "credited"),
+);
+assert.equal(told.length, 2);
+step("Founder credit: refusals, one payment for three requests, notice");

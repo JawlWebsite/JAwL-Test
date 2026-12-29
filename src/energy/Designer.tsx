@@ -18,6 +18,7 @@ import {
 } from "./Questions";
 import firstActions from "./catalog.json";
 import templates from "./templates.json";
+import { Credit, type Person } from "../founder/Credit";
 import { Amounts, Evidence, reportSharing } from "./Reports";
 import { figure } from "../core/number";
 import { useEffect, useRef, useState } from "react";
@@ -1041,7 +1042,12 @@ function Calculation({ t, d }: Screen & { d: Definition }) {
 export function Estimates({
   t,
   primary = false,
-}: Screen & { primary?: boolean }) {
+  credit,
+}: Screen & {
+  primary?: boolean;
+  /** The Founder credits one of these members instead of reporting. */
+  credit?: Person[];
+}) {
   const lang = t("languageCode") as Language;
   const [category, filter] = useState("");
   const categoryId = (guide?: Guide) =>
@@ -1055,6 +1061,7 @@ export function Estimates({
   const [quote, show] = useState<Quote | null>(null);
   const [error, fail] = useState("");
   const [sharing, share] = useState(reportSharing);
+  const [round, next] = useState(0);
   // Another action keeps an opt-out but asks again about guests.
   const withoutGuests = () => share((s) => ({ ...s, guests: false }));
   const [busy, working] = useState(false);
@@ -1085,8 +1092,12 @@ export function Estimates({
   const action = visible.find((x) => x.action_id === id);
   if (!actions.length) return error ? <p role="alert">{t("error")}</p> : null;
   return (
-    <details className="catalog-estimate" open={primary}>
-      <summary>{t("calculator")}</summary>
+    <details
+      className={credit ? "credit-member" : "catalog-estimate"}
+      open={primary}
+    >
+      <summary>{t(credit ? "creditTitle" : "calculator")}</summary>
+      {credit && <p>{t("creditHelp")}</p>}
       <fieldset disabled={busy}>
         {!!categories.size && (
           <label>
@@ -1177,7 +1188,20 @@ export function Estimates({
             )}
             {quote && <QuoteResult t={t} quote={quote} />}
             <Calculation t={t} d={action.definition} />
-            {quote && (
+            {quote && credit && (
+              <Credit
+                key={round}
+                t={t}
+                people={credit}
+                action={id}
+                name={action.definition.name[lang]}
+                version={action.version}
+                inputs={values}
+                quote={quote}
+                again={() => next(round + 1)}
+              />
+            )}
+            {quote && !credit && (
               <Evidence
                 t={t}
                 photoChecks={action.definition.photoChecks}

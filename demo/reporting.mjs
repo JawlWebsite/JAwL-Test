@@ -10,7 +10,7 @@ import {
 import { balanceUnits, demoAsset, transferActivity } from "./wallet.mjs";
 import { discoveryCredits, discoveryPhotos } from "./discovery.mjs";
 import { demoProfile, people, photos } from "./seed.mjs";
-import { decideTrusted, finishReport } from "./trust.mjs";
+import { decideTrusted, finishReport, similarReport } from "./trust.mjs";
 
 const bucket = "/storage/v1/object/jawl-proof/";
 const photoPath =
@@ -94,7 +94,10 @@ export function reportApi({
     if (!person || !photoPath.test(proof)) return deny();
     if (method === "GET") {
       const upload = uploads[proof];
-      return upload && (founder || upload.owner === person.id)
+      const own =
+        upload?.owner === person.id ||
+        reports.some((r) => r.proof === proof && r.contributor === person.id);
+      return upload && (founder || own)
         ? image(Buffer.from(upload.jpeg, "base64"), "image/jpeg")
         : deny();
     }
@@ -183,6 +186,78 @@ export function reportApi({
     reports.unshift(row);
     save(state);
     return json(body.request_id);
+  }
+  // The same rules as 0062_founder_credit.sql, for the synthetic members only.
+  if (rpc("credit_action")) {
+    const member = people.find((p) => p.id === body.p);
+    if (!founder || member?.role !== "member") return deny();
+    const done = reports.find((r) => r.id === body.request_id);
+    if (done) return done.recorded_by ? json(done.points) : deny();
+    if (body.asked !== true) throw Error("ask the member first");
+    if (!body.description?.trim() || body.description.length > 1000)
+      throw Error("invalid credit");
+    const proof = body.with_photo
+      ? "00000000-0000-0000-0000-000000000001/" + body.request_id + ".jpg"
+      : null;
+    if (
+      proof &&
+      (uploads[proof]?.owner !== person.id || !uploads[proof].verified)
+    )
+      return deny();
+    const action = activeAction(state, body.a, body.v);
+    const definition = action.definition;
+    const estimate = actionQuote(
+      definition,
+      body.inputs,
+      currentCurrency(state),
+    );
+    const points = Number(estimate.points);
+    if (!(points > 0)) throw Error("nothing to credit");
+    if (Number(body.expected_points) !== points)
+      throw Error("confirm exact reward");
+    const now = new Date().toISOString();
+    const row = {
+      id: body.request_id,
+      proof,
+      recorded_by: person.id,
+      description: body.description,
+      inputs: body.inputs,
+      share_members: false,
+      share_guests: false,
+      contributor: member.id,
+      status: "approved",
+      version: action.version,
+      action_id: action.action_id,
+      profiles: { display_name: member.he },
+      action_versions: { definition },
+      estimate,
+      submitted_at: now,
+      reviewed_at: now,
+      approved_j: Number(estimate.joules),
+      points,
+      photo_approved: false,
+      awaiting: [],
+    };
+    const mine = reports.filter(
+      (r) =>
+        r.contributor === member.id &&
+        (r.action_id ?? starterAction.action_id) === row.action_id &&
+        r.status !== "rejected",
+    );
+    if (similarReport(row, mine)) throw Error("similar report exists");
+    checkRewardWindows(
+      mine
+        .filter((r) => r.status === "approved")
+        .map((r) => ({ ...r, points: r.points ?? r.estimate.points })),
+      points,
+      definition.dailyCap,
+      definition.weeklyCap,
+    );
+    notify(state, member.id, "credited", row.id, now);
+    notify(state, member.id, "reward", row.id, now);
+    reports.unshift(row);
+    save(state);
+    return json(points);
   }
   if (path === "/rest/v1/reports" && method === "GET") {
     const rows = reports.filter(

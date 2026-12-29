@@ -67,6 +67,11 @@ The recover function takes `step`. Without it the call uses a recovery code as b
 
 read_recovery and approve_recovery take the request code and need Founder MFA. Approval needs a text saying how the member was identified. has_recovery_codes returns whether the caller has an unused code. start_recovery and finish_recovery are for the service role only.
 
+## Founder credit · 0062
+
+- `credit_action(c, p, a, v, inputs, description, request_id, asked, with_photo, expected_points)` — Founder MFA. Records a published action for the active member `p` and approves it in the same transaction. Returns the points. `asked` confirms that the member was asked what they would have done otherwise. With `with_photo`, the photo is first uploaded and verified under `request_id`, as for a report. Repeating a request pays once.
+- Refusals: `ask the member first`, `no self-reward`, `not an active member of this community`, `similar report exists`, `nothing to credit`, `confirm exact reward`, `definition changed`, `private proof required`, `daily reward limit`, `weekly reward limit`, `invalid credit`.
+
 ## Trust permissions · 0061
 
 - `set_trust(c, p, expected, allowed)` — Founder MFA. `allowed` is a subset of `approve`, `issue`, `photo`, and replaces the member's permissions. `expected` is the version that was read, 0 when there is none. Returns the new version. Only an active member who is not the Founder can receive permissions.

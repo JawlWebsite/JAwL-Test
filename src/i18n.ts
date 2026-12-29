@@ -356,6 +356,62 @@ const rows = {
   declinePoints: ["ללא נקודות", "No points"],
   declinePhoto: ["לא לפרסם את התמונה", "Do not publish the photo"],
   declineNote: ["הערה (חובה לסירוב)", "Note (required to decline)"],
+  creditTitle: ["זיכוי חבר בפעולה", "Credit a member for an action"],
+  creditHelp: [
+    "בחרו פעולה וכמות, חשבו, ואז בחרו חבר. החישוב והתקרות זהים לדיווח רגיל. החבר יראה שדיווחתם בשמו.",
+    "Choose an action and a quantity, calculate, then choose a member. The calculation and limits are the same as in an ordinary report. The member sees that you reported for them.",
+  ],
+  creditLegend: ["פרטי הזיכוי", "Credit details"],
+  creditMember: ["חבר", "Member"],
+  creditChoose: ["בחרו חבר", "Choose a member"],
+  creditStory: ["מה ראיתם או שמעתם", "What you saw or were told"],
+  creditProof: ["תמונה, לא חובה", "Photo, optional"],
+  creditProofHelp: [
+    "רק אתם והחבר תראו אותה. היא לא תפורסם.",
+    "Only you and the member see it. It is not published.",
+  ],
+  creditAsked: [
+    "שאלתי את החבר מה היה עושה אחרת, והתשובות כאן תואמות",
+    "I asked the member what they would have done otherwise, and the answers here match",
+  ],
+  creditAskFirst: [
+    "אשרו ששאלתם את החבר.",
+    "Confirm that you asked the member.",
+  ],
+  creditSubmit: ["זיכוי החבר", "Credit the member"],
+  creditDone: ["הזיכוי נרשם", "The credit is recorded"],
+  creditAnother: ["זיכוי חבר נוסף", "Credit another member"],
+  creditPhoto: ["עם תמונה", "With a photo"],
+  creditSimilar: [
+    "לחבר הזה כבר יש דיווח זהה ב־24 השעות האחרונות. לא נרשם זיכוי. בדקו את התור לבדיקה.",
+    "This member already has an identical report from the last 24 hours. Nothing was credited. Check the review queue.",
+  ],
+  creditDaily: [
+    "הזיכוי חורג מהתקרה היומית של הפעולה. לא נרשם זיכוי.",
+    "The credit exceeds the action's daily limit. Nothing was credited.",
+  ],
+  creditWeekly: [
+    "הזיכוי חורג מהתקרה השבועית של הפעולה. לא נרשם זיכוי.",
+    "The credit exceeds the action's weekly limit. Nothing was credited.",
+  ],
+  creditZero: [
+    "אין נקודות לזכות בכמות הזאת.",
+    "This quantity gives no points to credit.",
+  ],
+  creditInactive: [
+    "אפשר לזכות רק חבר פעיל.",
+    "Only an active member can be credited.",
+  ],
+  creditMfa: [
+    "נדרש קוד האימות של המייסד. התחברו מחדש עם הקוד.",
+    "The Founder's authenticator code is needed. Sign in again with the code.",
+  ],
+  credited: [
+    "המייסד דיווח בשמך על פעולה",
+    "The Founder reported an action for you",
+  ],
+  recordedForYou: ["המייסד דיווח בשמך", "The Founder reported for you"],
+  withoutPhoto: ["בלי תמונה", "No photo"],
   trust: ["הרשאות אמון", "Trust permissions"],
   trustNone: ["ללא", "None"],
   trustLegend: ["מה האתר יחליט במקומכם", "What the site decides for you"],

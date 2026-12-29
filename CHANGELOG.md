@@ -1,5 +1,12 @@
 # JAwL development history
 
+## 2026-12-29 · Founder credit · 0062
+
+- The Founder can credit an active member for a published action, under Members. The calculation, rate and limits are those of an ordinary report, and the exact sum is confirmed.
+- The photo is optional and never published. The Founder confirms that the member was asked what they would have done otherwise.
+- The member gets a notice, and the history says that the Founder reported and whether there is a photo.
+- An identical report within 24 hours, the Founder as recipient and a person who is not an active member are refused.
+
 ## 2026-12-28 · Trust permissions · 0061
 
 - The Founder can let the server decide for one member: approve catalog reports, add their points, publish photos the member shares. The three are separate, off by default, and changed on the member's card with the authenticator. Every change is kept.

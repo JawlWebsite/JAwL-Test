@@ -166,4 +166,10 @@ These fill gaps in the decisions of 2026-12-20 and 2026-12-27. The Founder appro
 
 - The Founder wants accounts for event guests opened in advance, and approved building the tool and a password change form locally. Running the tool on any hosted project needs separate approval.
 - Any age may join, with a parent's consent for minors. This settles the minimum age left open above. The site cannot record a parent's consent, so how it is given is still open, as are the other privacy questions and the legal review.
-- Open: the Founder wants to credit an action to a member from the Founder dashboard. It changes who reports and declares, so docs/proposals/founder-credit.md waits for a decision. Nothing is built.
+- The Founder wants to credit an action to a member from the Founder dashboard. Decided below.
+
+## Founder credit · 2026-12-29 · Founder decision
+
+- The Founder may record a published action for an active member. The photo is optional, the Founder confirms having asked the member what they would have done otherwise, and the points weigh the same in votes. A person can be credited right after the first entry, not before it.
+- Approved for local work only. Installing 0062 needs separate approval.
+- Added while building, not a Founder decision: an identical report within 24 hours blocks the credit, the Founder writes what was seen or told, and a photo added this way is never published, because only the member can consent.

@@ -10,7 +10,7 @@ import { Trust } from "./Trust";
 import { readTrust, type Grant } from "../energy/trust";
 import { Reports } from "../energy/Reports";
 import { DiscoveryPolicy, DiscoveryQueue } from "../energy/Discovery";
-import { Designer } from "../energy/Designer";
+import { Designer, Estimates } from "../energy/Designer";
 import { Studio } from "../configuration/Studio";
 import type { Screen, ActionScreen, Version } from "../core/types";
 import { useEffect, useRef, useState } from "react";
@@ -319,6 +319,16 @@ export function Founder({ t }: Screen) {
             {t("overMonth")} · {unfinished.overMonth}
           </p>
         )}
+        <Estimates
+          t={t}
+          credit={members
+            .filter((m) => m.status === "active" && m.role !== "founder")
+            .map((m) => ({
+              id: m.profile_id,
+              name: m.profiles?.display_name ?? "",
+              username: m.profiles?.username ?? "",
+            }))}
+        />
         <div className="founder-member-grid">
           {[...members]
             .sort(

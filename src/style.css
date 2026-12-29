@@ -1227,7 +1227,8 @@ dialog .picture img {
   margin-block-end: 0.3rem;
   font-size: 1.15em;
 }
-.catalog-estimate > summary {
+.catalog-estimate > summary,
+.credit-member > summary {
   font-size: 1.12em;
 }
 .quote {

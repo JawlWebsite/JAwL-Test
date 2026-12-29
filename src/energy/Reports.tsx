@@ -279,7 +279,9 @@ type Report = {
   /** Set when the server approved the report under the member's permissions. */
   trust_version?: number | null;
   awaiting?: ("issue" | "photo")[];
-  proof: string;
+  /** Empty only when the Founder recorded the action without a photo. */
+  proof: string | null;
+  recorded_by?: string | null;
   description: string;
   submitted_at: string;
   reviewed_at?: string | null;
@@ -441,6 +443,14 @@ function Review({
         {r.profiles.display_name} · v{r.version}
         {r.trust_version && " · " + t("approvedAutomatically")}
       </p>
+      {r.recorded_by && (
+        <p>
+          <strong>
+            {t("recordedForYou")}
+            {!r.proof && " · " + t("withoutPhoto")}
+          </strong>
+        </p>
+      )}
       <Dates
         t={t}
         steps={[
@@ -461,7 +471,7 @@ function Review({
         </p>
       )}
       <Guidance t={t} guide={d.guide} />
-      {!!d.photoChecks?.length && (
+      {!r.recorded_by && !!d.photoChecks?.length && (
         <section className="proofChecks">
           <strong>{t("photoReview")}</strong>
           {d.photoChecks.map((k) => (
@@ -522,8 +532,10 @@ function Review({
       {r.note && <p>{r.note}</p>}
       {r.reply && <p>{r.reply}</p>}
       <fieldset disabled={busy}>
-        <button onClick={() => show(true)}>{t("viewProof")}</button>
-        {viewing && (
+        {r.proof && (
+          <button onClick={() => show(true)}>{t("viewProof")}</button>
+        )}
+        {viewing && r.proof && (
           <ProofViewer t={t} path={r.proof} close={() => show(false)} />
         )}
         {!r.share_members && <p>{t("proofOnly")}</p>}

@@ -75,6 +75,7 @@ const codes = {
 // The section for a notice whose record cannot be identified.
 const sections: Record<string, Place> = {
   approved: history,
+  credited: history,
   clarify: history,
   discoveryShared: discovery,
   discoveryDeclined: discovery,
@@ -137,7 +138,7 @@ export async function loadRecords(
     ).then((rows) =>
       list(rows as any[]).map((row): Entry => ({
         ...history,
-        kinds: ["approved", "rejected", "clarify"],
+        kinds: ["approved", "credited", "rejected", "clarify"],
         at: row.reviewed_at,
         record: row.id,
         name: row.action_versions?.definition?.name?.[lang],

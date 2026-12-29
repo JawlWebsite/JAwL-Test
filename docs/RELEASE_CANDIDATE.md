@@ -1,4 +1,4 @@
-# JAwL rehearsal candidate · migrations 0001–0061
+# JAwL rehearsal candidate · migrations 0001–0062
 For a synthetic test project see the [Windows owner checklist](OWNER_UPGRADE.md). For real data require a documented freeze plan for Auth, REST, RPC, Storage, Edge and scheduled workers. Verify blocked writes with controlled probes and drained requests in logs. There is no single hosted switch. Stop if any channel remains writable.
 
 
@@ -83,6 +83,7 @@ psql -X -v ON_ERROR_STOP=1 'service=jawl_rehearsal' -f UPGRADE_FROM_0006.sql
 | 0059 | Recovery help. A member without codes sees the reminder. A request code cannot be used before approval. After approval the member sets a new password in the same browser, and the old password and sessions stop working. |
 | 0060 | Studio choices. The Founder changes the points name, moves the menu and uploads a picture, then publishes. A guest sees all three. A guest and a member cannot save a picture or read an unpublished one. Balances and history are unchanged. Restoring the earlier version restores its name, menu and logo |
 | 0061 | Trust permissions. Without one, a report waits as before. With approval and points, a report on an action with a daily or weekly limit is approved and credited once. The same report again, a report over the limit and one without a permission wait. With approval alone the points wait for the Founder. Without consent no photo is published. Removing a permission or suspending the member applies to the next report, and earlier credits stay |
+| 0062 | Founder credit. The Founder credits an active member once for a published action, with and without a photo. A member, a Founder without the code, the Founder as recipient, a wrong sum, a similar report and a reached limit are refused. The member is told, sees who reported and may open the photo. No one else can. |
 
 After the single commit, run `ops/postflight.sql` and repeat `ops/reconcile.sql` and `ops/snapshot_0006.sql` using the same command pattern. Then run `ops/additions.sql` once. Require versions 1–54, intact guards, private bucket policy, a clean ledger and identical pre/post reconciliation output before reopening. Compare protected history and Storage inventory separately. Review the grant inventory from `tests/privileges_snapshot.sql` under an owner connection in the authorized rehearsal. Separate provider-managed objects from JAwL objects. Inspect all differences, default ACLs, RLS, column grants, sequences and actual API responses. Never run fixture or mutation scripts against a hosted database.
 
