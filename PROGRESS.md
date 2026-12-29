@@ -1,10 +1,10 @@
 # JAwL handover
 
-**Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0065 with all four Edge Functions deployed; see the current state below. The website is not deployed. PR review and live approval remain separate.
+**Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0066 with all four Edge Functions deployed; see the current state below. The website is not deployed. PR review and live approval remain separate.
 
 ## Fixed-reward · based on c266376
 
-Migration 0066, **local only, not on JAwL-Test**. One jAwL for each approved report and an optional daily number of reports, chosen in Currency Policy. `currency_points` in 0066 is the only place that chooses between the fixed reward and the energy. Checks on 2026-12-29: six SQL suites with `tests/fixed_reward.sql` and a race of eight reports, `npm test` 33/33, browser 54/54, demo 32/32, type check, build, PWA, acceptance on the local Supabase, backup and restore with 9 checks. Screens seen in Hebrew and English, no overflow at 320 px. Not run: Deno tests, Safari, Firefox, real phones. Waiting for the Founder: the texts, then separate approval to install. Recommended to publish the rule only after the vote that ends on 2027-01-05. Do not send the Founder's computer a commit from here on before 0066 is installed.
+Migration 0066, **on JAwL-Test since 2026-12-29** with the Founder's direct approval. The nine functions and their grants equal the local build, every other function and all reports, ledger rows, balances, votes, actions and settings are unchanged, and the whole of ops/postflight.sql passed at 66. No fixed rule is published: version 1 still pays by energy. One jAwL for each approved report and an optional daily number of reports, chosen in Currency Policy. `currency_points` in 0066 is the only place that chooses between the fixed reward and the energy. Checks on 2026-12-29: six SQL suites with `tests/fixed_reward.sql` and a race of eight reports, `npm test` 33/33, browser 54/54, demo 32/32, type check, build, PWA, acceptance on the local Supabase, backup and restore with 9 checks. Screens seen in Hebrew and English, no overflow at 320 px. Not run: Deno tests, Safari, Firefox, real phones. Waiting for the Founder: publishing the rule and a live test. Recommended to publish the rule only after the vote that ends on 2027-01-05.
 
 ## Simplify · based on 19d5af5
 
@@ -108,7 +108,7 @@ Order: 0060 is applied to a project, with separate approval, before a website co
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0066 and the next free number is 0067. JAwL-Test is at 0065. Follow the open RC items in TASKS.md. Assisted recovery v1 and v2 are replaced by 0059. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0066 and the next free number is 0067. JAwL-Test is at 0066. Follow the open RC items in TASKS.md. Assisted recovery v1 and v2 are replaced by 0059. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
 
 ### Ownership and handover verification · 2026-12-23
 
@@ -130,7 +130,7 @@ For the second Claude:
 - Keep existing behavior, texts in both languages, RTL and accessibility. Run `npm test`, `npm run build` and `npm run test:browser`.
 - Recovery screens only after reading `supabase/functions/recover/handler.js` and `src/auth/Forms.tsx` here. The current contract is username, new password, single-use code and CAPTCHA. Assisted recovery is the 0059 flow in src/auth/Assisted.tsx: do not add other screens for it or merge its wip branches.
 
-State: JAwL-Test is at 0065, and all four Edge Functions are deployed. main is unchanged at `f41ac94`. The controlled test passed on 2026-12-27, see below. Waiting on the Founder: a look at the Community tab, header and password switch from the local site.
+State: JAwL-Test is at 0066, and all four Edge Functions are deployed. main is unchanged at `f41ac94`. The controlled test passed on 2026-12-27, see below. Waiting on the Founder: a look at the Community tab, header and password switch from the local site.
 
 ### Recovery help checkpoint · 2026-12-27
 

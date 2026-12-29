@@ -196,6 +196,6 @@ These fill gaps in the decisions of 2026-12-20 and 2026-12-27. The Founder appro
 
 ## One jAwL for each approved report · 2026-12-29 · Founder decision
 
-- Each approved report earns one jAwL, whatever it saved. The quantity saved still appears in the personal account and in the community's shared total. A daily limit is set by the Founder. Approved for building locally only.
+- Each approved report earns one jAwL, whatever it saved. The quantity saved still appears in the personal account and in the community's shared total. A daily limit is set by the Founder. The Founder approved installing 0066 on JAwL-Test on 2026-12-29. The rule itself is not published.
 - Implementation, not a Founder decision: the rule is a version of the currency policy, so the Founder can return to a reward by energy, and earlier reports keep their rule. The limit counts sent reports in all actions, so nothing waits that could never be approved. An open discovery follows the same rule and keeps its own limits. A report that saved nothing is not approved automatically. No amount or limit is active until the Founder publishes it.
 - Open: balances earned by energy, such as 11,500, stay beside rewards of one and keep their voting weight.

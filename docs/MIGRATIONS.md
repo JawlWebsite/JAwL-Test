@@ -88,7 +88,7 @@ JAwL-Test received 0053 and 0054 on 2026-12-27. Any other installation at 0052 m
 
 0056 adds the knowledge library: rule_areas, library_items, workshop_signups and topic_records with their functions. valid_rules and current_rules now read the definitions in rule_areas, and saved forum rules are checked against them before the migration commits. It changes no existing row. An installation at 0055 runs only 0056 and then ops/postflight.sql. Apply it before publishing a website that contains the Knowledge library, because the forum settings on that website read rule_areas too.
 
-JAwL-Test received 0055 to 0059 on 2026-12-27, 0060 on 2026-12-28, and 0061 to 0065 on 2026-12-29.
+JAwL-Test received 0055 to 0059 on 2026-12-27, 0060 on 2026-12-28, and 0061 to 0066 on 2026-12-29.
 
 0057 adds the reuse store: one row in rule_areas, store_objects, store_requests, their functions and a read policy on the private photo bucket. discuss_record and topic_source now find the record of any area through area_record. It changes no existing row. An installation at 0056 runs only 0057 and then ops/postflight.sql. Apply it before publishing a website that contains the reuse store.
 
