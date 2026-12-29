@@ -1254,7 +1254,13 @@ test("founder publishes report questions and reviews private responses with a pr
     "The action or result is visible",
   );
   await expect(queue).toContainText("1 Pair = 2 count");
-  await queue.getByText("Energy formula in joules").click();
+  // A written answer stays in sight. A confirmed statement waits under the details.
+  const answers = queue.locator(".card > .questions");
+  await expect(answers).toContainText("Private answer");
+  await expect(answers).not.toContainText("Confirmed");
+  await expect(queue.locator(".proofChecks")).not.toBeVisible();
+  await queue.locator(".report-details > summary").click();
+  await expect(queue.locator(".proofChecks")).toBeVisible();
   await expect(queue.locator(".formulaSummary")).toContainText(
     "Cycles avoided [count] × Dryer saving [J/cycle]",
   );
@@ -1262,7 +1268,7 @@ test("founder publishes report questions and reviews private responses with a pr
   await expect(queue.getByText(/Reward rounding/)).toContainText(
     "Nearest 0.001 jAwL",
   );
-  await expect(queue.locator(".questions:not(.evaluate *)")).toContainText("Private answer");
+  await expect(queue.locator(".report-details .questions")).toContainText("Confirmed · Checked");
   await expect(queue.locator(".rewardLimits")).toContainText(
     "Weekly jAwL limit · 12,000",
   );
@@ -1305,7 +1311,7 @@ test("founder publishes report questions and reviews private responses with a pr
   await queue.getByRole("button", { name: "Approved", exact: true }).click();
   await expect(queue.getByText(/Possible repeat claims/)).toBeVisible();
   await expect(queue.getByText(/Daily limit exceeded/)).toBeVisible();
-  await expect(queue.locator(".questions:not(.evaluate *)")).toContainText("Location · Office");
+  await expect(queue.locator(".report-details .questions")).toContainText("Location · Office");
 });
 
 test("consent follows reading order and unavailable login methods stay hidden", async ({

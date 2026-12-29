@@ -538,18 +538,14 @@ function Review({
           {t("repeatCheck")}
         </p>
       )}
-      <Guidance t={t} guide={d.guide} />
-      {!!d.photoChecks?.some((k) => "_" + k in r.inputs) && (
-        <section className="proofChecks">
-          <strong>{t("photoReview")}</strong>
-          {d.photoChecks!.map((k) => (
-            <p key={k}>
-              {t(k)} · {t(r.inputs["_" + k] === true ? "checked" : "unchecked")}
-            </p>
-          ))}
-        </section>
-      )}
-      <Limits data={d} t={t} />
+      {/* What was not confirmed stays in sight. The rest waits under the details. */}
+      {d.photoChecks
+        ?.filter((k) => "_" + k in r.inputs && r.inputs["_" + k] !== true)
+        .map((k) => (
+          <p key={k} role="alert">
+            {t(k)} · {t("unchecked")}
+          </p>
+        ))}
       <p>{r.description}</p>
       {(r.estimate ? d.fields : []).map((f) => (
         <p key={f.key}>
@@ -567,10 +563,33 @@ function Review({
         </p>
       ))}
       {r.estimate && (
-        <Questions t={t} questions={d.questions} values={r.inputs} />
+        <Questions
+          t={t}
+          questions={d.questions?.filter(
+            (q) => q.kind !== "checkbox" || r.inputs[q.key] !== true,
+          )}
+          values={r.inputs}
+        />
       )}
-      <details>
-        <summary>{t("expression")}</summary>
+      <details className="report-details">
+        <summary>{t("actionStepBasics")}</summary>
+        <Guidance t={t} guide={d.guide} />
+        {!!d.photoChecks?.some((k) => "_" + k in r.inputs) && (
+          <section className="proofChecks">
+            <strong>{t("photoReview")}</strong>
+            {d.photoChecks!.map((k) => (
+              <p key={k}>
+                {t(k)} ·{" "}
+                {t(r.inputs["_" + k] === true ? "checked" : "unchecked")}
+              </p>
+            ))}
+          </section>
+        )}
+        {r.estimate && (
+          <Questions t={t} questions={d.questions} values={r.inputs} />
+        )}
+        <Limits data={d} t={t} />
+        <strong>{t("expression")}</strong>
         <p>{d.assumptions}</p>
         <SourceList t={t} data={d} />
         <p className="formulaSummary" dir="ltr">

@@ -6,6 +6,7 @@
 - A proposal, discussion, shared knowledge or given object starts from one text. An open vote shows its title, end date, voting power and the two choices, with the figures and discussion below. Closed votes are folded.
 - The wallet finds a recipient while the member types. Messages, safety and logout moved to Account, and the bell leads there.
 - The Founder can correct the quantity of any report that waits for a decision. The control is drawn as a button, because in the live test it was not recognised as something to press.
+- A report card shows the member, date, quantity, sum and photo. The guidance, what the member confirmed, the limits and the formula wait under Action details. Something not confirmed, a written answer and a repeat warning stay in sight.
 
 ## 2026-12-29 · One per report, limit hints
 
