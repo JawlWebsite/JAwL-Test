@@ -156,3 +156,8 @@ These fill gaps in the decisions of 2026-12-20 and 2026-12-27. The Founder appro
 - The photo permission also covers open discoveries. When the Founder approves a report personally, the photo box starts ticked for such a member and the Founder can untick it.
 - Suspending a member, or making them the Founder, ends their permissions. They do not return by themselves.
 - The credit names the Founder who gave the permission. The audit entry has no actor and names the permission.
+
+## Site address · 2026-12-29 · Founder decision
+
+- The new site's address is https://jawlwebsite.github.io/JAwL-Test/ on GitHub Pages. The current app under /JAwLive/ stays as it is.
+- This settles the address only. The Supabase project for real members, 0061, the merge to main and each publication still need separate approval. Ordered steps: docs/HOSTING_HE.md.
