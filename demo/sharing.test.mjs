@@ -52,18 +52,12 @@ test("a new report preselects members, keeps an opt-out and never preselects gue
   await page.locator(".locale").click();
   await page.locator("aside select").selectOption("yael");
   await page.locator("[data-tab=report]").click();
-  const pane = page.locator(".catalog-estimate");
+  const pane = page.locator(".quick-report");
   const action = pane.getByLabel("Action", { exact: true });
-  const members = pane.getByLabel("Allow sharing with members");
-  const guests = pane.getByLabel("Also allow guest viewing");
-  const audience = pane.locator(".audience");
-  const estimate = async (hours) => {
-    await pane.getByLabel("Hours of use · h", { exact: true }).fill(hours);
-    await pane.getByRole("button", { name: "Calculate estimate" }).click();
-    await expect(audience).toBeVisible();
-  };
+  const members = pane.getByLabel("Allow sharing with community members");
+  const guests = pane.getByLabel("Allow sharing with guests");
   const send = async () => {
-    await pane.getByLabel("Required proof photo").setInputFiles(photo);
+    await pane.locator("input[type=file]").setInputFiles(photo);
     await pane.getByRole("button", { name: "Submit for review" }).click();
     await expect(
       pane.getByText("Submitted for review", { exact: true }),
@@ -74,32 +68,27 @@ test("a new report preselects members, keeps an opt-out and never preselects gue
       .at(0);
   };
   await action.selectOption(starterAction.action_id);
-  await estimate("1");
   await expect(members).toBeChecked();
   await expect(guests).not.toBeChecked();
-  await expect(audience).toHaveText("Sharing consent · Members only");
 
-  // Opting out survives a new estimate and choosing the action again.
+  // Opting out survives choosing the action again.
   await members.uncheck();
   await expect(guests).toBeDisabled();
-  await expect(audience).toHaveText("Sharing consent · Private proof");
-  await estimate("2");
-  await expect(members).not.toBeChecked();
   await action.selectOption("");
   await action.selectOption(starterAction.action_id);
-  await estimate("1");
   await expect(members).not.toBeChecked();
   assert.deepEqual(await send(), [false, false, false]);
   const [first] = await saved();
+  // No quantity was asked, so none is made up.
+  assert.equal(first.estimate, null);
+  assert.deepEqual(first.inputs, {});
 
   // The next report starts from the default again, without guests.
-  await estimate("2");
   await expect(members).toBeChecked();
+  await action.selectOption(starterAction.action_id);
   await guests.check();
-  await expect(audience).toHaveText("Sharing consent · Guests included");
   await action.selectOption("");
   await action.selectOption(starterAction.action_id);
-  await estimate("2");
   await expect(guests).not.toBeChecked();
   // Consent is not publication: the photo still waits for the Founder.
   assert.deepEqual(await send(), [true, false, false]);

@@ -366,10 +366,6 @@ const rows = {
   creditChoose: ["בחרו חבר", "Choose a member"],
   creditStory: ["מה ראיתם או שמעתם", "What you saw or were told"],
   creditProof: ["תמונה, לא חובה", "Photo, optional"],
-  creditProofHelp: [
-    "רק אתם והחבר תראו אותה. היא לא תפורסם.",
-    "Only you and the member see it. It is not published.",
-  ],
   creditAsked: [
     "שאלתי את החבר מה היה עושה אחרת, והתשובות כאן תואמות",
     "I asked the member what they would have done otherwise, and the answers here match",
@@ -879,11 +875,18 @@ const rows = {
     "Check fields, answers, limits, formula and version.",
   ],
   calculator: ["אומדן חיסכון באנרגיה", "Energy savings estimate"],
-  reportActivity: ["דיווח על פעולה סביבתית", "Report an environmental action"],
-  reportIntro: [
-    "בחרו פעולה, הזינו כמויות וצרפו תמונת הוכחה. אפשר גם לדווח על פעולה חדשה ללא אומדן.",
-    "Choose an action, enter the measurements and attach a proof photo. You can also report a new action without an estimate.",
+  reportActivity: ["דיווח על פעולה", "Report an action"],
+  reportNotes: ["הערות (לא חובה)", "Notes (optional)"],
+  reportPhoto: ["תמונת הוכחה", "Proof photo"],
+  pickPhoto: ["צילום או בחירת תמונה", "Take or choose a photo"],
+  replacePhoto: ["החלפה", "Replace"],
+  reportMembers: [
+    "אישור שיתוף עם חברי הקהילה",
+    "Allow sharing with community members",
   ],
+  reportGuests: ["אישור שיתוף עם אורחים", "Allow sharing with guests"],
+  notEvaluated: ["טרם הוערך", "Not yet estimated"],
+  namePhoto: ["אישור שיוך התמונה לחשבוני", "Link the photo to my account"],
   operationalQueue: ["פעולות הדורשות טיפול", "Needs your attention"],
   pendingReports: ["דיווחים לאישור", "Reports to review"],
   pendingPhotos: ["תמונות לפרסום", "Photos to publish"],

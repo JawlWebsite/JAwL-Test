@@ -67,6 +67,12 @@ The recover function takes `step`. Without it the call uses a recovery code as b
 
 read_recovery and approve_recovery take the request code and need Founder MFA. Approval needs a text saying how the member was identified. has_recovery_codes returns whether the caller has an unused code. start_recovery and finish_recovery are for the service role only.
 
+## Report without a quantity · 0063, credit photo · 0064
+
+- `submit_report` with `inputs` null keeps the report without an estimate. It cannot be approved, also with corrected joules, and no automatic decision applies.
+- `evaluate_report(report_id, inputs)` — Founder MFA. Enters the quantity and answers of a pending report that came without them, with the formula of its version and the rate of the day it was sent. Repeatable until the decision. A quantity sent by a member is never replaced (`cannot evaluate`).
+- `credit_action` with a photo publishes it to members in the Spiral at once, without a name. `name_photo(report_id)` — the credited member agrees to show the name. `withdraw_photo` removes the photo. Guests never see it.
+
 ## Founder credit · 0062
 
 - `credit_action(c, p, a, v, inputs, description, request_id, asked, with_photo, expected_points)` — Founder MFA. Records a published action for the active member `p` and approves it in the same transaction. Returns the points. `asked` confirms that the member was asked what they would have done otherwise. With `with_photo`, the photo is first uploaded and verified under `request_id`, as for a report. Repeating a request pays once.

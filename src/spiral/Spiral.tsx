@@ -110,6 +110,8 @@ function Viewer({
 }: Screen & { item: Photo; shared: Photo[]; close: () => void }) {
   const modal = useRef<HTMLDialogElement>(null);
   const lang = t("languageCode") as Language;
+  // A photo the Founder added has no name until the member agrees to one.
+  const detailed = !!(item.name || item.submitted);
   useEffect(() => {
     modal.current?.showModal();
   }, []);
@@ -124,13 +126,14 @@ function Viewer({
         {t("close")}
       </button>
       <Picture item={item} large t={t} />
-      {item.name && <RequestReview t={t} kind="photo" photo={item.key} />}
-      {!item.name && item.assessment && <EnergyStatus item={item} t={t} />}
-      {item.name && (
+      {detailed && <RequestReview t={t} kind="photo" photo={item.key} />}
+      {!detailed && item.assessment && <EnergyStatus item={item} t={t} />}
+      {detailed && (
         <>
           <h2>{item.action?.[lang] ?? t("discovery")}</h2>
           <p>
-            {item.name} · {new Date(item.submitted!).toLocaleDateString()}
+            {item.name && item.name + " · "}
+            {new Date(item.submitted!).toLocaleDateString()}
           </p>
           {item.fields?.map((f) => (
             <p key={f.key}>

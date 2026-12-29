@@ -44,6 +44,7 @@ export function trustApi({ path, person, body, state, save, json }) {
 export const similarReport = (row, others) =>
   others.some(
     (r) =>
+      r.estimate &&
       r.version === row.version &&
       Date.parse(row.submitted_at) - Date.parse(r.submitted_at) < day &&
       Object.entries(row.inputs).every(

@@ -173,3 +173,10 @@ These fill gaps in the decisions of 2026-12-20 and 2026-12-27. The Founder appro
 - The Founder may record a published action for an active member. The photo is optional, the Founder confirms having asked the member what they would have done otherwise, and the points weigh the same in votes. A person can be credited right after the first entry, not before it.
 - Approved for local work only. Installing 0062 needs separate approval.
 - Added while building, not a Founder decision: an identical report within 24 hours blocks the credit, the Founder writes what was seen or told, and a photo added this way is never published, because only the member can consent.
+
+## Short report form and credit photo · 2026-12-29 · Founder decision
+
+- The report form keeps only the action, optional notes, one proof photo with replace and remove, the two sharing choices and the send button. No saving is made up. Without a quantity it stays not yet estimated. This replaces the second photo of 2026-12-28 in the form.
+- A photo the Founder uploads for a member is published in the Spiral without the member's approval and is linked to the member only after they approve. This replaces the private photo described above.
+- Implementation, not a Founder decision: the Founder enters the quantity in the review queue, members' sharing stays preselected as decided on 2026-12-26, the credit photo is for members only, and the member may remove it.
+- Approved for local work. Installing 0063 and 0064 needs separate approval.

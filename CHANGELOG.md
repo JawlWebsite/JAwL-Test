@@ -1,5 +1,11 @@
 # JAwL development history
 
+## 2026-12-29 · Short report form · 0063, 0064
+
+- The report form has an action, optional notes, one photo with preview, two sharing choices and the send button. Quantities, questions, guidance, the estimate and the second photo are no longer asked of the member. The calculator, definitions and stored data stay.
+- A report without a quantity is "Not yet estimated". The Founder enters the quantity and answers in the review queue, and nothing can be approved or paid before that.
+- A photo the Founder adds to a credit is shown to members in the Spiral at once without a name. The name appears after the member agrees.
+
 ## 2026-12-29 · Founder credit · 0062
 
 - The Founder can credit an active member for a published action, under Members. The calculation, rate and limits are those of an ordinary report, and the exact sum is confirmed.

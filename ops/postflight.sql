@@ -3,7 +3,7 @@ begin transaction isolation level repeatable read read only;
 do $$
 begin
  if (select array_agg(version order by version) from public.schema_migrations)
-   is distinct from array(select generate_series(1,62)) then raise exception 'Expected 0001 through 0062'; end if;
+   is distinct from array(select generate_series(1,64)) then raise exception 'Expected 0001 through 0064'; end if;
  if exists(select from unnest(array[
     'public.forbid_change()','public.guard_founder()','public.guard_precision()','public.guard_config()',
     'public.check_config()','public.h(text)','public.need_founder(uuid)','public.apply_ledger()','public.me()',
@@ -85,6 +85,9 @@ begin
     and not exists(select 1 from public.ledger l where l.event_key='report:'||r.id and l.community_id=r.community_id
       and l.to_profile=r.contributor and l.amount=r.points and l.type='reward'))
  then raise exception 'Approved credit is missing or inconsistent'; end if;
+ if exists(select from public.reports r where r.estimate is null and (r.status='approved' or r.points>0
+    or exists(select from public.ledger l where l.event_key='report:'||r.id)))
+ then raise exception 'Reward without an estimate'; end if;
  -- What the Founder recorded was confirmed with the member and approved in the same request.
  if exists(select from public.reports r where r.recorded_by is not null and (r.status<>'approved' or r.reviewer is distinct from r.recorded_by
     or not exists(select from public.audit_log a where a.community_id=r.community_id and a.operation='credit_action'

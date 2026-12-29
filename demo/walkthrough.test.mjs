@@ -106,7 +106,11 @@ async function session(t, role) {
   await page.locator("aside select").selectOption(role);
   return page;
 }
-const sections = { ".designer": "energy", ".energyReview": "review" };
+const sections = {
+  ".designer": "energy",
+  ".credit-member": "members",
+  ".energyReview": "review",
+};
 async function open(page, selector) {
   if (sections[selector])
     await page
@@ -123,40 +127,18 @@ async function report(page) {
     .getByRole("button", { name: "Report", exact: true })
     .click();
 }
-for (const role of ["noa", "yael"]) {
-  test(
-    role + " can estimate the LED action published by the 34ec301 Studio",
-    async (t) => {
-      const page = await session(t, role);
-      let pane;
-      if (role === "noa") pane = await open(page, ".designer");
-      else {
-        await report(page);
-        pane = page
-          .locator("details")
-          .filter({
-            has: page.getByText("Energy savings estimate", { exact: true }),
-          })
-          .last();
-        if (!(await pane.evaluate((element) => element.open)))
-          await pane.locator(":scope > summary").click();
-      }
-      await pane
-        .getByLabel("Action", { exact: true })
-        .selectOption("a1000000-0000-4000-8000-000000000001");
-      await pane.getByLabel("Hours of use · h", { exact: true }).fill("1");
-      await pane.getByRole("button", { name: "Calculate estimate" }).click();
-      await expect(pane.locator(".quote dd")).toHaveText([
-        "36,000 J",
-        "36 jAwL",
-      ]);
-      await page.locator(".locale").click();
-      await expect(
-        page.getByText("תוצאת האומדן", { exact: true }),
-      ).toBeVisible();
-    },
-  );
-}
+test("the Founder can estimate the LED action published by the 34ec301 Studio", async (t) => {
+  const page = await session(t, "noa");
+  const pane = await open(page, ".designer");
+  await pane
+    .getByLabel("Action", { exact: true })
+    .selectOption("a1000000-0000-4000-8000-000000000001");
+  await pane.getByLabel("Hours of use · h", { exact: true }).fill("1");
+  await pane.getByRole("button", { name: "Calculate estimate" }).click();
+  await expect(pane.locator(".quote dd")).toHaveText(["36,000 J", "36 jAwL"]);
+  await page.locator(".locale").click();
+  await expect(page.getByText("תוצאת האומדן", { exact: true })).toBeVisible();
+});
 test("Founder previews the saved multi-variable action in the actual editor", async (t) => {
   const page = await session(t, "noa");
   const editor = await open(page, ".designer");
@@ -169,22 +151,16 @@ test("Founder previews the saved multi-variable action in the actual editor", as
     "10,080 jAwL",
   ]);
 });
-test("member enters valid quantities for the same saved action", async (t) => {
-  const page = await session(t, "yael");
-  await report(page);
-  if (
-    !(await page
-      .locator(".catalog-estimate")
-      .evaluate((element) => element.open))
-  )
-    await page.getByText("Energy savings estimate", { exact: true }).click();
-  await page
+test("the Founder enters valid quantities for a credit of the same action", async (t) => {
+  const page = await session(t, "noa");
+  const pane = await open(page, ".credit-member");
+  await pane
     .getByLabel("Action", { exact: true })
     .selectOption(laundry.action_id);
-  await page.getByLabel("Cycles").fill("2");
-  await page.getByLabel("Power · kWh", { exact: true }).fill("1.4");
-  await page.getByRole("button", { name: "Calculate estimate" }).click();
-  await expect(page.locator(".catalog-estimate .quote dd")).toHaveText([
+  await pane.getByLabel("Cycles").fill("2");
+  await pane.getByLabel("Power · kWh", { exact: true }).fill("1.4");
+  await pane.getByRole("button", { name: "Calculate estimate" }).click();
+  await expect(pane.locator(".quote dd")).toHaveText([
     "10,080,000 J",
     "10,080 jAwL",
   ]);

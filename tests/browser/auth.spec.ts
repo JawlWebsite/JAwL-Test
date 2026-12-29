@@ -577,7 +577,6 @@ test("founder builds two input formula and publishes after preview", async ({
   await expect(editor.getByRole("status")).toContainText("2,000 J");
   await publish.click();
   await page.getByRole("button", { name: "Report", exact: true }).click();
-  if (!await page.locator(".catalog-estimate").evaluate(element => element.open)) await page.getByText("Energy savings estimate").click();
   expect(rows[0].definition.formula).toEqual(["*", "x1", "x2"]);
   expect(rows[0].sample).toEqual({ x1: 2, x2: 1000 });
 });
@@ -1093,27 +1092,36 @@ test("founder publishes report questions and reviews private responses with a pr
       .postDataJSON();
     expect(uploaded).toBeTruthy();
     expect([share_members, share_guests]).toEqual([false, false]);
-    expect(inputs).toEqual({
-      _photoActivity: true,
-      x1: 1,
-      q1: "Private answer",
-      q2: true,
-      q3: "1",
-    });
+    expect(inputs).toBeNull();
     reports.push({
       id: request_id,
       proof: "fixture.jpg",
       share_members,
       share_guests,
       status: "pending",
-      inputs,
-      estimate: quote,
+      inputs: {},
+      estimate: null,
       version: 1,
       profiles: { display_name: "Tester" },
       action_versions: catalog[0],
       submitted_at: new Date().toISOString(),
     });
     return r.fulfill({ json: request_id });
+  });
+  await page.route("**/rpc/evaluate_report", (r) => {
+    const { inputs } = r.request().postDataJSON();
+    expect(inputs).toEqual({
+      x1: 1,
+      q1: "Private answer",
+      q2: true,
+      q3: "1",
+    });
+    Object.assign(reports[0], {
+      inputs: { ...inputs, _photoActivity: true },
+      estimate: quote,
+      evaluated_by: "owner",
+    });
+    return r.fulfill({ json: quote });
   });
   const editor = page.locator(".designer");
   await editor.locator(":scope > summary").click();
@@ -1172,46 +1180,20 @@ test("founder publishes report questions and reviews private responses with a pr
   await editor.getByRole("button", { name: "Calculate estimate" }).click();
   await editor.getByRole("button", { name: "Publish", exact: true }).click();
   await page.getByRole("button", { name: "Report", exact: true }).click();
-  const calculator = page.locator("details").filter({
-    has: page.locator("summary", { hasText: "Energy savings estimate" }),
-  });
-  if (!await calculator.evaluate(element => element.open)) await calculator.locator("summary").click();
-  const choices = calculator
+  const form = page.locator(".quick-report");
+  const choices = form
     .getByRole("combobox", { name: "Action", exact: true })
     .locator("option");
   await expect(choices.nth(1)).toHaveText("Walking");
-  await calculator
-    .getByRole("combobox", { name: "Category", exact: true })
-    .selectOption({ label: "Household" });
-  await expect(choices).toHaveCount(2);
-  await calculator
+  await form
     .getByRole("combobox", { name: "Action", exact: true })
-    .selectOption({ index: 1 });
-  await expect(calculator.locator(".guidance")).toContainText(
-    "Show the drying rack",
-  );
-  await expect(calculator.getByLabel("Cycles avoided", { exact: true })).toHaveValue(
-    "2",
-  );
-  await calculator.locator(".entry-unit > summary").click();
-  await calculator
-    .getByLabel("Entry unit · Cycles avoided")
-    .selectOption({ label: "Pair" });
-  await expect(calculator.getByLabel("Cycles avoided · Pair")).toHaveValue("1");
-  await calculator.getByLabel("Cycles avoided · Pair").fill("0.5");
-  await expect(calculator.getByText("1 count", { exact: true })).toBeVisible();
-  await expect(calculator.locator(".sources")).toContainText(
-    "Lab protocol 2025",
-  );
-  await expect(calculator.locator(".sources")).toContainText("5,040,000 J/cycle");
-  await calculator.getByLabel("Detail").fill("Private answer");
-  await expect(
-    calculator.getByRole("button", { name: "Calculate estimate" }),
-  ).toBeDisabled();
-  await calculator.getByLabel("Confirmed").check();
-  await calculator.getByLabel("Location").selectOption({ label: "Office" });
-  await calculator.getByRole("button", { name: "Calculate estimate" }).click();
-  await calculator.getByLabel("Required proof photo").setInputFiles({
+    .selectOption({ index: 2 });
+  // No guidance, quantity, question or estimate is asked of the member.
+  await expect(form).not.toContainText("Show the drying rack");
+  await expect(form.locator("select, textarea, input")).toHaveCount(5);
+  const send = form.getByRole("button", { name: "Submit for review" });
+  await expect(send).toBeDisabled();
+  await form.locator("input[type=file]").setInputFiles({
     name: "proof.png",
     mimeType: "image/png",
     buffer: Buffer.from(
@@ -1221,23 +1203,15 @@ test("founder publishes report questions and reviews private responses with a pr
       "base64",
     ),
   });
-  const required = calculator.getByLabel("The action or result is visible");
-  const send = calculator.getByRole("button", { name: "Submit for review" });
-  await expect(send).toBeDisabled();
-  await required.check();
   await expect(send).toBeEnabled();
-  await calculator.getByLabel("Required proof photo").dispatchEvent("change");
-  await expect(required).not.toBeChecked();
-  await expect(send).toBeDisabled();
-  await required.check();
   // New reports preselect members. Opting out keeps the proof private below.
-  const members = calculator.getByLabel("Allow sharing with members");
+  const members = form.getByLabel("Allow sharing with community members");
   await expect(members).toBeChecked();
-  await expect(calculator.getByLabel("Also allow guest viewing")).not.toBeChecked();
+  await expect(form.getByLabel("Allow sharing with guests")).not.toBeChecked();
   await members.uncheck();
-  await calculator.getByRole("button", { name: "Submit for review" }).click();
+  await send.click();
   await expect(
-    calculator.getByText("Submitted for review", { exact: true }),
+    form.getByText("Submitted for review", { exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Founder workspace" }).click();
   await section(page, "review");
@@ -1248,6 +1222,23 @@ test("founder publishes report questions and reviews private responses with a pr
   await expect(queue.locator(".guidance")).toContainText(
     "Show the drying rack",
   );
+  // The Founder enters what the member was not asked, before any approval.
+  await expect(queue).toContainText("Not yet estimated");
+  const evaluate = queue.locator(".evaluate");
+  const estimate = evaluate.getByRole("button", { name: "Calculate estimate" });
+  await expect(
+    queue.getByRole("button", { name: "Approved", exact: true }),
+  ).toBeDisabled();
+  await evaluate.locator(".entry-unit > summary").click();
+  await evaluate
+    .getByLabel("Entry unit · Cycles avoided")
+    .selectOption({ label: "Pair" });
+  await evaluate.getByLabel("Cycles avoided · Pair").fill("0.5");
+  await evaluate.getByLabel("Detail").fill("Private answer");
+  await expect(estimate).toBeDisabled();
+  await evaluate.getByLabel("Confirmed").check();
+  await evaluate.getByLabel("Location").selectOption({ label: "Office" });
+  await estimate.click();
   await expect(queue.locator(".proofChecks")).toContainText(
     "The action or result is visible",
   );
@@ -1260,7 +1251,7 @@ test("founder publishes report questions and reviews private responses with a pr
   await expect(queue.getByText(/Reward rounding/)).toContainText(
     "Nearest 0.001 jAwL",
   );
-  await expect(queue.locator(".questions")).toContainText("Private answer");
+  await expect(queue.locator(".questions:not(.evaluate *)")).toContainText("Private answer");
   await expect(queue.locator(".rewardLimits")).toContainText(
     "Weekly jAwL limit · 12,000",
   );
@@ -1303,7 +1294,7 @@ test("founder publishes report questions and reviews private responses with a pr
   await queue.getByRole("button", { name: "Approved", exact: true }).click();
   await expect(queue.getByText(/Possible repeat claims/)).toBeVisible();
   await expect(queue.getByText(/Daily limit exceeded/)).toBeVisible();
-  await expect(queue.locator(".questions")).toContainText("Location · Office");
+  await expect(queue.locator(".questions:not(.evaluate *)")).toContainText("Location · Office");
 });
 
 test("consent follows reading order and unavailable login methods stay hidden", async ({

@@ -14,7 +14,7 @@ import { Spiral } from "../spiral/Spiral";
 import { Wallet } from "../wallet/Wallet";
 import { Discoveries } from "../energy/Discovery";
 import { Reports } from "../energy/Reports";
-import { Estimates } from "../energy/Designer";
+import { QuickReport } from "../energy/QuickReport";
 import { ReportSummary } from "./ReportSummary";
 import { Overview } from "./Overview";
 import type { Place } from "./notices";
@@ -210,13 +210,12 @@ export function Home({
                     />
                   </svg>
                   <h2>{t("reportActivity")}</h2>
-                  <p>{t("reportIntro")}</p>
                 </header>
                 {tab === "report" && <ReportSummary t={t} />}
               </div>
               <div className="report-columns stage">
                 <div className="report-primary">
-                  <Estimates t={t} primary />
+                  <QuickReport t={t} />
                 </div>
                 <div className="report-secondary">
                   <Discoveries t={t} />

@@ -60,15 +60,16 @@ select denied(format('select pg_temp.credit(%L,20,20,%L)',:'p2',:r1),'invalid cr
 select denied(format('select pg_temp.credit(%L,10,10,%L)',:'p3',:r1),'invalid credit');
 select denied(format('select pg_temp.credit(%L,10,10)',:'p2'),'similar report exists');
 select ok((select status='approved' and proof is null and recorded_by=:'p7' and reviewer=:'p7' and trust_version is null and points=10
- and approved_j=10000 and not photo_approved and not share_members from reports where id=:r1),'the report names who recorded it');
+ and approved_j=10000 and not photo_approved and not share_members and named from reports where id=:r1),'the report names who recorded it');
 select ok((select count(*)=1 and bool_and(amount=10 and to_profile=:'p2' and authorized_by=:'p7' and policy_version=1) from ledger where event_key='report:'||:r1),'one ledger entry');
 select ok((select count(*)=1 from audit_log where operation='credit_action' and entity=:r1 and actor=:'p7' and new_value->>'asked'='true' and new_value->>'member'=:'p2'),'one audit row of the confirmation');
 select ok((select count(*)=1 from audit_log where operation='review_report' and entity=:r1),'and the ordinary approval row');
 
--- With a photo. It is claimed like any other, and never shown to others.
+-- With a photo. Members see it at once without a name, guests never.
 select pg_temp.photo(:r2);
 select ok(pg_temp.credit(:'p2',20,20,:r2,photo=>true)=20,'credited with a photo');
-select ok((select proof like '%'||:r2||'.jpg' from reports where id=:r2) and not visible_photo((select photo_key from reports where id=:r2)),'the photo stays private');
+select ok((select proof like '%'||:r2||'.jpg' and share_members and not share_guests and photo_approved and not named from reports where id=:r2),'the photo is shared without a name');
+select photo_key as k2 from reports where id=:r2 \gset
 
 -- The limits of the action count every way of reporting.
 select denied(format('select pg_temp.credit(%L,71,71)',:'p2'),'daily reward limit');
@@ -80,6 +81,25 @@ select ok((select recorded_by=:'p7' from reports where id=:r1),'the member sees 
 select ok((select count(*)=2 from notifications where kind='credited') and (select count(*)=2 from notifications where kind='reward' and created_at=now()),'and is told about both');
 select ok(pg_temp.wallet()=:w0+30,'wallet credited');
 select ok((select count(*)=1 from storage.objects where name like '%'||:r2||'.jpg'),'the member may open the photo');
+create function pg_temp.shown(k uuid) returns jsonb language sql as $$select x from jsonb_array_elements(spiral('00000000-0000-0000-0000-000000000001')->'photos') x where x->>'key'=k::text$$;
+set request.jwt.claims=:three;
+select ok(pg_temp.shown(:'k2')->'name'='null' and pg_temp.shown(:'k2')->>'joules'='20000','members see the photo without a name');
+select denied(format('select name_photo(%L)',:r2),'unavailable');
+set request.jwt.claims=:boss;
+select denied(format('select name_photo(%L)',:r2),'unavailable');
+set request.jwt.claims='{}';
+set role anon;
+select ok(not visible_photo(:'k2') and pg_temp.shown(:'k2') is null,'guests do not see it');
+select fails(format('select name_photo(%L)',:r2));
+set role authenticated;
+set request.jwt.claims=:two;
+select denied(format('select name_photo(%L)',:r1),'unavailable');
+select name_photo(:r2);
+select name_photo(:r2);
+select ok(pg_temp.shown(:'k2')->>'name' is not null,'the name appears after the member agrees');
+select withdraw_photo(:r2);
+select ok(not visible_photo(:'k2') and (select points=20 from reports where id=:r2),'the member may remove it and keeps the points');
+select denied(format('select name_photo(%L)',:r2),'unavailable');
 select fails(format('update reports set share_members=true where id=%L',:r2));
 select pg_temp.photo(:r3);
 select fails(format('select submit_report(%L,%L,1,''{"x1":10}'',''mine'',%L,true,false)',:c,:a,:r3));
@@ -99,5 +119,6 @@ reset role;
 select ok((select sum(points)=30 from verified_energy where contributor=:'p2' and action_id=:a),'counted as verified energy');
 select fails(format('update reports set recorded_by=null where id=%L',:r1));
 select fails(format('update reports set share_members=true where id=%L',:r1));
+select fails(format('update reports set share_members=true,share_guests=true where id=%L',:r2));
 select fails(format('update reports set recorded_by=contributor where id=%L',:r1));
 rollback;

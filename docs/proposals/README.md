@@ -95,3 +95,5 @@ Exactly six additions in tests/expected_privileges.txt after the four-entry isol
 0061 adds authenticated EXECUTE on set_trust and finish_report, both Founder MFA, and authenticated SELECT on trust_grants, where RLS returns a member's own rows and all rows of the community to its Founder with MFA. The functions that decide, issue and record are granted to nobody and run only from triggers and from these two.
 
 0062 adds authenticated EXECUTE on credit_action only, Founder MFA.
+
+0063 adds authenticated EXECUTE on evaluate_report, Founder MFA. 0064 adds it on name_photo, for the credited member only.

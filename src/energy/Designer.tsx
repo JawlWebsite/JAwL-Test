@@ -58,7 +58,7 @@ type Definition = Sources &
     active: boolean;
     assumptions: string;
   };
-type Action = {
+export type Action = {
   action_id: string;
   version: number;
   definition: Definition;
@@ -344,7 +344,7 @@ function Quantity({
   );
 }
 
-function Inputs({
+export function Inputs({
   t,
   action,
   values,
@@ -396,7 +396,7 @@ function QuoteResult({ t, quote }: Screen & { quote: Quote }) {
   );
 }
 
-function quoteError(e: unknown) {
+export function quoteError(e: unknown) {
   const reason = String(
     (e as { message?: string })?.message ?? "",
   ).toLowerCase();
@@ -422,7 +422,7 @@ function quoteError(e: unknown) {
   }
 }
 
-async function catalog(publishedOnly: boolean) {
+export async function catalog(publishedOnly: boolean) {
   let query = sb
     .from("action_versions")
     .select("action_id,definition,published,sample,version")

@@ -359,8 +359,55 @@ assert.equal(recorded.find((r) => r.id !== shown).proof, null);
 const path = `${c}/${shown}.jpg`;
 assert.ok(!(await member.storage.from("jawl-proof").download(path)).error);
 await refused(maya.storage.from("jawl-proof").download(path), "private");
+const { photo_key: seen } = await must(
+  founder.from("reports").select("photo_key").eq("id", shown).single(),
+);
+const inSpiral = async (session) =>
+  (await must(session.rpc("spiral", { c }))).photos.find((x) => x.key === seen);
+const file = (session) =>
+  session.functions.invoke("photo", { body: { key: seen } });
+assert.equal((await inSpiral(maya)).name, null);
+assert.ok(!(await file(maya)).error && (await file(guest)).error);
+assert.equal(await inSpiral(guest), undefined);
+assert.ok((await maya.rpc("name_photo", { report_id: shown })).error);
+await must(member.rpc("name_photo", { report_id: shown }));
+assert.equal((await inSpiral(maya)).name, names[1]);
 const told = await must(
   member.from("notifications").select("kind").eq("kind", "credited"),
 );
 assert.equal(told.length, 2);
 step("Founder credit: refusals, one payment for three requests, notice");
+
+// 7. A report without a quantity
+const quick = randomUUID();
+await must(
+  maya.storage
+    .from("jawl-proof")
+    .upload(`${c}/${quick}.jpg`, photo(), { contentType: "image/jpeg" }),
+);
+await must(
+  maya.functions.invoke("verify-proof", { body: { request_id: quick } }),
+);
+await must(
+  maya.rpc("submit_report", {
+    c,
+    a: action,
+    v: 1,
+    inputs: null,
+    description: "",
+    request_id: quick,
+    share_members: true,
+    share_guests: false,
+  }),
+);
+const row = () =>
+  must(maya.from("reports").select("*").eq("id", quick).single());
+assert.equal((await row()).estimate, null);
+assert.ok((await decide(quick, null, false)).error, "no estimate, no approval");
+const evaluation = { report_id: quick, inputs: { x1: 1, q1: true } };
+assert.ok((await maya.rpc("evaluate_report", evaluation)).error);
+assert.ok((await oneStep.rpc("evaluate_report", evaluation)).error);
+await must(founder.rpc("evaluate_report", evaluation));
+await must(decide(quick, 2000, true));
+assert.equal(Number((await row()).points), 2000);
+step("report without a quantity: unestimated, evaluated, approved once");

@@ -71,7 +71,7 @@ export function Credit({
       person.name + " · \u200e@" + person.username,
       name,
       figure(quote.points) + " " + t("pointsName"),
-      t(file ? "creditPhoto" : "withoutPhoto"),
+      file ? t("creditPhoto") + " · " + t("membersOnly") : t("withoutPhoto"),
     ];
     if (!confirm(summary.join("\n"))) return;
     working(true);
@@ -167,7 +167,7 @@ export function Credit({
             if (!usable) message("photoInput");
           }}
         />
-        <small>{t("creditProofHelp")}</small>
+        <small>{t("membersOnly")}</small>
       </label>
       <label>
         <input

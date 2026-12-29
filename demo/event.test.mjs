@@ -63,15 +63,12 @@ test("the birthday walkthrough works from the Spiral to the vote", async (t) => 
   const balance = page.locator(".wallet .balance");
   const before = parseFloat(await balance.innerText());
   await tab("report");
-  const form = page.locator(".catalog-estimate");
+  const form = page.locator(".quick-report");
   await form
     .getByLabel("פעולה", { exact: true })
     .selectOption({ label: "מנורת לד בסדנה" });
-  await form.getByLabel(/שעות/).first().fill("2");
-  await form.getByRole("button", { name: "חישוב אומדן" }).click();
-  await expect(form.locator(".quote dd")).toHaveText(["72,000 J", /^72 /]);
   await form
-    .getByLabel("תמונת הוכחה חובה")
+    .locator("input[type=file]")
     .setInputFiles(resolve("demo/photos/seedling-water.jpg"));
   await form.getByRole("button", { name: "שליחה לבדיקה" }).click();
   await expect(form.getByText("נשלח לבדיקה", { exact: true })).toBeVisible();
@@ -80,8 +77,14 @@ test("the birthday walkthrough works from the Spiral to the vote", async (t) => 
   await as("noa");
   await page.locator('[data-queue="pendingReports"] a').first().click();
   const report = page.locator(".report-queue [data-record]").first();
+  await expect(report).toContainText("טרם הוערך");
+  const approve = report.getByRole("button", { name: "אושר", exact: true });
+  await expect(approve).toBeDisabled();
+  await report.getByLabel(/שעות/).first().fill("2");
+  await report.getByRole("button", { name: "חישוב אומדן" }).click();
+  await expect(report.locator(".amounts dd")).toHaveText(["72,000 J", /^72 /]);
   await report.getByLabel("אישור פרסום התמונה").check();
-  await report.getByRole("button", { name: "אושר", exact: true }).click();
+  await approve.click();
   await expect(page.locator('[data-queue="pendingReports"] h4 b')).toHaveText(
     "0",
   );

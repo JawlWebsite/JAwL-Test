@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium, expect } from "@playwright/test";
 import { createServer } from "vite";
 import { starterAction } from "./catalog.mjs";
-import { initialState } from "./seed.mjs";
+import { initialState, people } from "./seed.mjs";
 import { demoConfig } from "./vite.config.mjs";
 
 const port = 4214,
@@ -150,8 +150,33 @@ test("the Founder credits a member for an action, once and in the open", async (
   await expect(
     page.locator(".personal-photos .my-reports article img").first(),
   ).toBeVisible();
-  // Nothing of it is shared.
+  await page.keyboard.press("Escape");
+  // Members see it without a name until the member agrees. Guests never do.
+  const spiral = async () => {
+    const body = await page.evaluate(async (token) => {
+      const r = await fetch("/rest/v1/rpc/spiral", {
+        method: "POST",
+        headers: token ? { Authorization: "Bearer " + token } : {},
+        body: JSON.stringify({ c: "00000000-0000-0000-0000-000000000001" }),
+      });
+      return r.json();
+    }, spiral.token);
+    return body.photos.find((x) => x.key === spiral.key);
+  };
+  const { reports } = JSON.parse(
+    await readFile(resolve(directory, "state.json")),
+  );
+  spiral.key = reports.find((r) => r.recorded_by && r.proof).id;
+  assert.equal(await spiral(), undefined);
+  spiral.token = people.find((p) => p.id === "yael").token;
+  const unnamed = await spiral();
+  assert.ok(unnamed && !("name" in unnamed) && !("profile" in unnamed));
+  const mine = page.locator(".personal-photos .my-reports article").first();
+  await mine
+    .getByRole("button", { name: "Link the photo to my account" })
+    .click();
   await expect(
-    page.locator(".personal-photos .my-reports article").first(),
-  ).toContainText("Private proof");
+    mine.getByRole("button", { name: "Link the photo to my account" }),
+  ).toHaveCount(0);
+  assert.equal((await spiral()).name, "אמיר שקד");
 });

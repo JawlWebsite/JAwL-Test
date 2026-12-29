@@ -158,13 +158,13 @@ export function reportApi({
       throw Error("Invalid report details");
     const action = activeAction(state, body.a, body.v);
     const definition = action.definition;
-    if (definition.photoChecks?.some((key) => inputs?.["_" + key] !== true))
+    if (inputs && definition.photoChecks?.some((key) => inputs?.["_" + key] !== true))
       throw Error("Required photo check missing");
     const row = {
       id: body.request_id,
       proof,
       description,
-      inputs,
+      inputs: inputs ?? {},
       share_members,
       share_guests,
       contributor: person.id,
@@ -173,12 +173,15 @@ export function reportApi({
       action_id: action.action_id,
       profiles: { display_name: person.he },
       action_versions: { definition },
-      estimate: actionQuote(definition, inputs, currentCurrency(state)),
+      // Without a quantity there is no estimate until the Founder enters one.
+      estimate: inputs
+        ? actionQuote(definition, inputs, currentCurrency(state))
+        : null,
       submitted_at: new Date().toISOString(),
       photo_approved: false,
       awaiting: [],
     };
-    if (decideTrusted(state, row, reports)) {
+    if (row.estimate && decideTrusted(state, row, reports)) {
       notify(state, person.id, "approved", row.id, row.reviewed_at);
       if (row.points)
         notify(state, person.id, "reward", row.id, row.reviewed_at);
@@ -222,8 +225,9 @@ export function reportApi({
       recorded_by: person.id,
       description: body.description,
       inputs: body.inputs,
-      share_members: false,
+      share_members: !!proof,
       share_guests: false,
+      named: !proof,
       contributor: member.id,
       status: "approved",
       version: action.version,
@@ -235,7 +239,7 @@ export function reportApi({
       reviewed_at: now,
       approved_j: Number(estimate.joules),
       points,
-      photo_approved: false,
+      photo_approved: !!proof,
       awaiting: [],
     };
     const mine = reports.filter(
@@ -244,7 +248,7 @@ export function reportApi({
         (r.action_id ?? starterAction.action_id) === row.action_id &&
         r.status !== "rejected",
     );
-    if (similarReport(row, mine)) throw Error("similar report exists");
+    if (mine.some((r) => !r.estimate) || similarReport(row, mine)) throw Error("similar report exists");
     checkRewardWindows(
       mine
         .filter((r) => r.status === "approved")
@@ -306,6 +310,26 @@ export function reportApi({
     save(state);
     return json(row.points);
   }
+  if (rpc("evaluate_report")) {
+    const row = reports.find((r) => r.id === body.report_id);
+    if (!founder || row?.status !== "pending") return deny();
+    if (row.estimate && !row.evaluated_by) return deny();
+    row.estimate = actionQuote(
+      row.action_versions.definition,
+      body.inputs,
+      currentCurrency(state),
+    );
+    Object.assign(row, { inputs: body.inputs, evaluated_by: person.id });
+    save(state);
+    return json(row.estimate);
+  }
+  if (rpc("name_photo")) {
+    const row = reports.find((r) => r.id === body.report_id);
+    if (row?.contributor !== person?.id || !row?.share_members) return deny();
+    row.named = true;
+    save(state);
+    return json(null);
+  }
   if (rpc("review_quote") || rpc("review_report") || rpc("withdraw_photo")) {
     const row = reports.find((r) => r.id === body.report_id);
     if (!row) return deny();
@@ -324,7 +348,9 @@ export function reportApi({
     )
       return json(row.points);
     if (row.status !== "pending") return deny();
-    const joules = Number(body.joules ?? row.estimate.joules);
+    if (!row.estimate && body.decision !== "rejected")
+      throw Error("not evaluated");
+    const joules = Number(body.joules ?? row.estimate?.joules ?? 0);
     if (!Number.isFinite(joules) || joules < 0 || joules > 1e12)
       throw Error("Invalid joules");
     const points =
@@ -333,7 +359,7 @@ export function reportApi({
         : rewardPoints(
             row.action_versions.definition,
             joules,
-            row.estimate.currencyRate,
+            row.estimate?.currencyRate,
           );
     if (rpc("review_quote")) return json(points);
     if (!["approved", "rejected"].includes(body.decision))
@@ -393,12 +419,16 @@ export function reportApi({
         : [
             ...published.map((r) => ({
               key: r.id,
-              submitted: r.submitted_at,
               action: r.action_versions.definition.name,
               ...(person
                 ? {
-                    name: r.profiles.display_name,
-                    profile: demoProfile(r.contributor),
+                    submitted: r.submitted_at,
+                    ...(r.named === false
+                      ? {}
+                      : {
+                          name: r.profiles.display_name,
+                          profile: demoProfile(r.contributor),
+                        }),
                   }
                 : {}),
               joules: String(r.approved_j),
@@ -469,7 +499,7 @@ export function reportApi({
         total(
           owned
             .filter((r) => r.status === "pending" || r.points === null)
-            .reduce((n, r) => n + Number(r.estimate.points), 0),
+            .reduce((n, r) => n + Number(r.estimate?.points ?? 0), 0),
         ),
       ),
       savings: savings(approved),

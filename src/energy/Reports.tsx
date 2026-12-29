@@ -3,7 +3,13 @@ import { Limits, type RewardLimits } from "./RewardLimits";
 import { SourceList, type Sources } from "./Sources";
 import { describe, type Expression } from "./expression";
 import { type PhotoCheck, Guidance, type Guide } from "./Guide";
-import { Questions, type Answers, type Question } from "./Questions";
+import {
+  Questions,
+  missingAnswer,
+  type Answers,
+  type Question,
+} from "./Questions";
+import { Inputs, quoteError, type Action } from "./Designer";
 import { useEffect, useState } from "react";
 import { C, must, sb } from "../api";
 import { acceptsPhoto, sendPhoto } from "../core/photo";
@@ -251,7 +257,16 @@ export function Amounts({
   t,
   joules,
   points,
-}: Screen & { joules: string; points: string }) {
+}: Screen & { joules?: string; points?: string }) {
+  if (joules === undefined || points === undefined)
+    return (
+      <dl className="amounts">
+        <div>
+          <dt>{t("estimatedSaving")}</dt>
+          <dd>{t("notEvaluated")}</dd>
+        </div>
+      </dl>
+    );
   return (
     <dl className="amounts">
       <div>
@@ -292,7 +307,11 @@ type Report = {
   share_guests: boolean;
   photo_approved: boolean;
   inputs: Answers;
-  estimate: { currencyRate?: number; joules: string; points: string };
+  /** Empty until the Founder enters the quantity of a quick report. */
+  estimate: { currencyRate?: number; joules: string; points: string } | null;
+  evaluated_by?: string | null;
+  /** False while a photo the Founder added waits for the member's agreement. */
+  named?: boolean;
   approved_j: number;
   points: number | null;
   profiles: { display_name: string };
@@ -317,6 +336,45 @@ type Report = {
       };
   };
 };
+/** The Founder enters the quantity and answers of a report that came without them. */
+function Evaluate({ t, r }: Screen & { r: Report }) {
+  const [values, change] = useState<Answers>(r.estimate ? r.inputs : {});
+  const [error, fail] = useState("");
+  const d = r.action_versions.definition;
+  return (
+    <fieldset className="evaluate">
+      <legend>{t("estimate")}</legend>
+      <Inputs
+        t={t}
+        action={
+          { action_id: r.id, version: r.version, definition: d } as Action
+        }
+        values={values}
+        change={change}
+      />
+      <button
+        disabled={
+          d.fields.some((f) => values[f.key] === undefined) ||
+          missingAnswer(d.questions, values)
+        }
+        onClick={async () => {
+          fail("");
+          try {
+            await must(
+              sb.rpc("evaluate_report", { report_id: r.id, inputs: values }),
+            );
+            refresh();
+          } catch (e) {
+            fail(quoteError(e));
+          }
+        }}
+      >
+        {t("estimate")}
+      </button>
+      {error && <p role="alert">{t(error)}</p>}
+    </fieldset>
+  );
+}
 function Review({
   r,
   t,
@@ -379,7 +437,7 @@ function Review({
     ];
     if (decision === "approved")
       summary.push(
-        figure(energy ?? r.estimate.joules) +
+        figure(energy ?? r.estimate!.joules) +
           " J · " +
           figure(amount) +
           " " +
@@ -401,7 +459,7 @@ function Review({
   }
   /** The part of an automatic approval that was left to the Founder. */
   async function finish(part: "issue" | "photo", accept: boolean) {
-    const amount = figure(r.estimate.points) + " " + t("pointsName");
+    const amount = figure(r.estimate!.points) + " " + t("pointsName");
     const chosen = t(
       part === "issue"
         ? accept
@@ -424,7 +482,7 @@ function Review({
         report_id: r.id,
         part,
         accept,
-        expected_points: part === "issue" ? r.estimate.points : null,
+        expected_points: part === "issue" ? r.estimate!.points : null,
         reason: reason.trim() || null,
       }),
     );
@@ -471,10 +529,10 @@ function Review({
         </p>
       )}
       <Guidance t={t} guide={d.guide} />
-      {!r.recorded_by && !!d.photoChecks?.length && (
+      {!!d.photoChecks?.some((k) => "_" + k in r.inputs) && (
         <section className="proofChecks">
           <strong>{t("photoReview")}</strong>
-          {d.photoChecks.map((k) => (
+          {d.photoChecks!.map((k) => (
             <p key={k}>
               {t(k)} · {t(r.inputs["_" + k] === true ? "checked" : "unchecked")}
             </p>
@@ -483,7 +541,7 @@ function Review({
       )}
       <Limits data={d} t={t} />
       <p>{r.description}</p>
-      {d.fields.map((f) => (
+      {(r.estimate ? d.fields : []).map((f) => (
         <p key={f.key}>
           {f.label[lang]} ·{" "}
           <bdi dir="ltr">
@@ -498,7 +556,9 @@ function Review({
           )}
         </p>
       ))}
-      <Questions t={t} questions={d.questions} values={r.inputs} />
+      {r.estimate && (
+        <Questions t={t} questions={d.questions} values={r.inputs} />
+      )}
       <details>
         <summary>{t("expression")}</summary>
         <p>{d.assumptions}</p>
@@ -507,7 +567,7 @@ function Review({
           {describe(d.formula, [...d.fields, ...(d.coefficients ?? [])], lang)}
         </p>
         <p>
-          {t("rate")} · {figure(r.estimate.currencyRate ?? d.rate)}
+          {t("rate")} · {figure(r.estimate?.currencyRate ?? d.rate)}
         </p>
         <p>
           {t("cap")} · {figure(d.cap)}
@@ -517,7 +577,7 @@ function Review({
           {t(d.rounding === "down" ? "floorPoint" : "nearestPoint")}
         </p>
       </details>
-      <Amounts t={t} joules={r.estimate.joules} points={r.estimate.points} />
+      <Amounts t={t} joules={r.estimate?.joules} points={r.estimate?.points} />
       {r.status === "approved" && (
         <strong>
           {t("approved")} ·{" "}
@@ -539,10 +599,23 @@ function Review({
           <ProofViewer t={t} path={r.proof} close={() => show(false)} />
         )}
         {!r.share_members && <p>{t("proofOnly")}</p>}
-        {r.share_members && (
+        {r.share_members && r.named !== false && (
           <p>
             {t("shareMembers")} {r.share_guests && t("shareGuests")}
           </p>
+        )}
+        {!admin && r.share_members && r.named === false && (
+          <button
+            className="primary"
+            onClick={() =>
+              act(async () => {
+                await must(sb.rpc("name_photo", { report_id: r.id }));
+                refresh();
+              })
+            }
+          >
+            {t("namePhoto")}
+          </button>
         )}
         {!admin && r.share_members && (
           <button
@@ -556,6 +629,9 @@ function Review({
           >
             {t("withdraw")}
           </button>
+        )}
+        {admin && r.status === "pending" && (!r.estimate || r.evaluated_by) && (
+          <Evaluate t={t} r={r} />
         )}
         {admin && r.status === "pending" && (
           <>
@@ -591,7 +667,11 @@ function Review({
               <button
                 key={k}
                 className={{ approved: "primary", rejected: "danger" }[k]}
-                disabled={!reason.trim() && (k !== "approved" || !!correction)}
+                disabled={
+                  k === "approved" && !r.estimate
+                    ? true
+                    : !reason.trim() && (k !== "approved" || !!correction)
+                }
                 onClick={() => act(() => decide(k))}
               >
                 {t(k)}
@@ -885,7 +965,9 @@ export function Reports({ t, admin = false }: Screen & { admin?: boolean }) {
       {(admin || !loading) &&
         rows.map((r) => (
           <Review
-            key={r.id + r.status + (r.awaiting ?? "")}
+            key={
+              r.id + r.status + (r.awaiting ?? "") + (r.estimate?.joules ?? "")
+            }
             share={r.share_members && sharing.includes(r.contributor)}
             t={t}
             admin={admin}
