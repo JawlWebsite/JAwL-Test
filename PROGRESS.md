@@ -4,7 +4,7 @@
 
 ## Auto-limit · based on 19d5af5
 
-Branch `design/auto-limit`, client only, not merged. The Founder asked for an automatic limit. `withLimit` in `src/energy/RewardLimits.tsx` fills the daily limit with the cap per report when Studio opens an action without limits. Nothing applies until the Founder publishes that action, and the field can be changed or cleared. Published actions keep their terms. Checks: `npm test` 33/33, demo 31/31, type check, build, PWA. Browser 53/54 in a parallel run: "Founder counts cover more than 20 waiting records" once clicked under the floating menu, and then passed 14 of 14 repeats with the change and 9 of 9 without it.
+Branch `design/auto-limit`, client only. **Approved by the Founder and merged into dev/reconciliation on 2026-12-29.** The Founder asked for an automatic limit. `withLimit` in `src/energy/RewardLimits.tsx` fills the daily limit with the cap per report when Studio opens an action without limits. Nothing applies until the Founder publishes that action, and the field can be changed or cleared. Published actions keep their terms. Checks: `npm test` 33/33, demo 31/31, type check, build, PWA. Browser 53/54 in a parallel run: "Founder counts cover more than 20 waiting records" once clicked under the floating menu, and then passed 14 of 14 repeats with the change and 9 of 9 without it.
 
 ## Limit-hints · based on d974d5a
 
