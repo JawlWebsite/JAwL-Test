@@ -2,6 +2,10 @@
 
 **Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0066 with all four Edge Functions deployed; see the current state below. The website is not deployed. PR review and live approval remain separate.
 
+## New Supabase keys · RC-J
+
+Prepared locally on 2026-12-29 at the Founder's request, **nothing deployed and no key changed**. The function code of 2026-12-28 is unchanged. `tests/acceptance.mjs` now also shows that verify-proof refuses unauthorised callers without the platform's JWT check, and passes with the old and the new keys. JAwLive already uses a publishable key. Order and reasons: docs/SECURITY.md. Next: the Founder's approval to deploy the four functions to JAwL-Test.
+
 ## Fixed-reward · based on c266376
 
 Migration 0066, **on JAwL-Test since 2026-12-29** with the Founder's direct approval. The nine functions and their grants equal the local build, every other function and all reports, ledger rows, balances, votes, actions and settings are unchanged, and the whole of ops/postflight.sql passed at 66. No fixed rule is published: version 1 still pays by energy. One jAwL for each approved report and an optional daily number of reports, chosen in Currency Policy. `currency_points` in 0066 is the only place that chooses between the fixed reward and the energy. Checks on 2026-12-29: six SQL suites with `tests/fixed_reward.sql` and a race of eight reports, `npm test` 33/33, browser 54/54, demo 32/32, type check, build, PWA, acceptance on the local Supabase, backup and restore with 9 checks. Screens seen in Hebrew and English, no overflow at 320 px. Not run: Deno tests, Safari, Firefox, real phones. Waiting for the Founder: publishing the rule and a live test. Recommended to publish the rule only after the vote that ends on 2027-01-05.

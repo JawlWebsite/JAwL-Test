@@ -10,7 +10,7 @@
 | 2 | לבחור פרויקט Supabase. ל-JAwL-Test יש נתוני בדיקה שנשארים בהיסטוריה. פרויקט נקי דורש התקנה מלאה | המייסד | כן |
 | 3 | להתקין 0061 בפרויקט, ולבדוק שהנתונים הקודמים זהים | סשן התחזוקה | כן |
 | 4 | Turnstile: להוסיף את השם `jawlwebsite.github.io` ולהשאיר את `localhost` | המייסד | לא |
-| 5 | GitHub, Settings, Secrets and variables, Actions, Variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (המפתח הציבורי בלבד), `VITE_TURNSTILE_SITE_KEY` | המייסד | לא |
+| 5 | GitHub, Settings, Secrets and variables, Actions, Variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (המפתח הציבורי החדש, `sb_publishable_...`, אחרי פריסת הפונקציות לפי `docs/SECURITY.md`), `VITE_TURNSTILE_SITE_KEY` | המייסד | לא |
 | 6 | מיזוג `dev/reconciliation` ל-`main`. המיזוג מחליף את הפרסום האוטומטי בפרסום ידני | סשן התחזוקה | כן |
 | 7 | Supabase, Authentication, URL Configuration: Site URL ו-Redirect URL לכתובת החדשה, כולל `/` בסוף | המייסד | לא |
 | 8 | Supabase, Edge Functions, Secrets: `ALLOWED_ORIGIN` = `https://jawlwebsite.github.io`, בלי נתיב ובלי `/` בסוף. מכאן הרשמה, שחזור ותמונות לא עובדים מ-localhost | המייסד | לא |

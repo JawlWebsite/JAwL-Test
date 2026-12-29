@@ -17,7 +17,7 @@ Do not add `SUPABASE_URL`, `SUPABASE_ANON_KEY` or `SUPABASE_SERVICE_ROLE_KEY`; S
 
 ## Deployment (done 2026-12-26)
 
-photo and recover: JWT check off, because signed-out people use them. verify-proof: JWT check **on**. register was added on 2026-12-27, JWT check off.
+photo and recover: JWT check off, because signed-out people use them. verify-proof: JWT check **on**. register was added on 2026-12-27, JWT check off. The next deployment turns it off on verify-proof too, see [New Supabase keys](SECURITY.md#new-supabase-keys).
 
 ## Checks with the Data API still off
 
@@ -32,7 +32,7 @@ photo and recover: JWT check off, because signed-out people use them. verify-pro
 ## Controlled test (passed 2026-12-27, results in PROGRESS.md)
 
 1. Run the snapshot. It must still match the baseline.
-2. In a checkout of dev/reconciliation, create `.env.local` with `VITE_SUPABASE_URL=https://cfbbsgarvxuzknrlpyyv.supabase.co`, the **legacy anon** key as `VITE_SUPABASE_ANON_KEY` and the Turnstile **Site** key as `VITE_TURNSTILE_SITE_KEY`. Use the legacy key because photo passes the caller's bearer value to the database API, which expects a JWT. The new publishable key is not a JWT and is untested here.
+2. In a checkout of dev/reconciliation, create `.env.local` with `VITE_SUPABASE_URL=https://cfbbsgarvxuzknrlpyyv.supabase.co`, the **legacy anon** key as `VITE_SUPABASE_ANON_KEY` and the Turnstile **Site** key as `VITE_TURNSTILE_SITE_KEY`. Use the legacy key because photo passes the caller's bearer value to the database API, which expects a JWT. That was the version deployed then. For the change to the publishable key see [New Supabase keys](SECURITY.md#new-supabase-keys).
 3. Turn the Data API on, then run `npm ci` and `npm run dev` and open `http://localhost:5173`.
 4. As a guest: the public page loads and private tables return nothing.
 5. Sign in as the Founder with the authenticator, and check the existing members, settings and history.

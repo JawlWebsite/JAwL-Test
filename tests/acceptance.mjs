@@ -160,6 +160,36 @@ const send = async (km, share) => {
       .from("jawl-proof")
       .upload(path, photo(), { contentType: "image/jpeg" }),
   );
+  // The function decides alone who is asking, without the platform's JWT check (RC-J).
+  const forged = [
+    { alg: "none" },
+    { sub: person.maya, role: "authenticated" },
+    {},
+  ]
+    .map((part) => Buffer.from(JSON.stringify(part)).toString("base64url"))
+    .join(".");
+  for (const bearer of [null, "", process.env.API_KEY, "x", forged]) {
+    const answer = await fetch(functions["verify-proof"], {
+      method: "POST",
+      headers: {
+        apikey: process.env.API_KEY,
+        "Content-Type": "application/json",
+        ...(bearer === null ? {} : { Authorization: "Bearer " + bearer }),
+      },
+      body: JSON.stringify({ request_id: id }),
+    });
+    assert.equal(answer.status, 400);
+    assert.deepEqual(await answer.json(), { verified: false });
+  }
+  for (const session of [guest, founder])
+    assert.ok(
+      (
+        await session.functions.invoke("verify-proof", {
+          body: { request_id: id },
+        })
+      ).error,
+      "only the owner has a photo checked",
+    );
   const checked = await must(
     maya.functions.invoke("verify-proof", { body: { request_id: id } }),
   );
@@ -409,10 +439,15 @@ const evaluation = { report_id: quick, inputs: { x1: 1, q1: true } };
 assert.ok((await maya.rpc("evaluate_report", evaluation)).error);
 assert.ok((await oneStep.rpc("evaluate_report", evaluation)).error);
 await must(
-  founder.rpc("evaluate_report", { ...evaluation, inputs: { x1: 2, q1: true } }),
+  founder.rpc("evaluate_report", {
+    ...evaluation,
+    inputs: { x1: 2, q1: true },
+  }),
 );
 // The Founder corrects the quantity before deciding.
 await must(founder.rpc("evaluate_report", evaluation));
 await must(decide(quick, 2000, true));
 assert.equal(Number((await row()).points), 2000);
-step("report without a quantity: unestimated, evaluated, corrected, approved once");
+step(
+  "report without a quantity: unestimated, evaluated, corrected, approved once",
+);
