@@ -1,4 +1,9 @@
-export const demoCurrency = { version: 1, rate: 1000 };
+export const demoCurrency = {
+  version: 1,
+  rate: 1000,
+  fixed: null,
+  per_day: null,
+};
 
 const names = [
   ["noa", "נועה ברק", "Noa Barak", 0],

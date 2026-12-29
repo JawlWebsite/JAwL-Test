@@ -104,6 +104,7 @@ F|set_assessment_policy(c uuid, expected integer, estimates boolean, questions b
 F|set_discovery_policy(c uuid, expected integer, enabled boolean, daily_limit integer)|authenticated
 F|set_discovery_rewards(c uuid, expected integer, rate numeric, cap numeric, rounding text, daily numeric, weekly numeric)|authenticated
 F|set_membership(c uuid, p uuid, s text, why text)|authenticated,service_role
+F|set_reward_rule(c uuid, expected integer, new_rate numeric, new_fixed numeric, new_per_day integer, confirmed boolean)|authenticated
 F|set_rules(c uuid, kind text, expected integer, rules jsonb, decided uuid)|authenticated
 F|set_trust(c uuid, p uuid, expected integer, allowed text[])|authenticated
 F|set_upload_limit(c uuid, expected integer, daily integer)|authenticated

@@ -219,10 +219,11 @@ An open discovery uses the separate discovery reward settings. No multiplier or 
 
 ## Currency Policy · מדיניות המטבע
 
-1. Sign in as Founder with MFA and open **Currency Policy**. Check the current version and joules per JAwL. The starting rate is 1,000.
-2. Enter a positive number from 0.001 through 1,000,000,000,000 with up to three decimal places. Use a decimal point and omit thousands separators. For example, enter **1000000** to convert one million physical joules into one JAwL.
-3. Check the sample before rounding and limits. Choose **Publish new rate** and confirm the change, or cancel. Refresh after an error and check the current version before retrying. The latest 20 versions appear below.
-4. New submissions in both workflows use the published rate immediately. No action edits are required. A preview can change before submission. Pending items keep their saved conversion. Approval, limits, physical measurements and earlier rewards stay intact.
+1. Sign in as Founder with MFA and open **Currency Policy** (מדיניות המטבע). Check the current rule.
+2. Choose the **Reward method** (אופן התגמול). **Fixed per approved report** (קבוע לכל דיווח שאושר) pays the same for every report, for example 1. **By the energy saved** (לפי האנרגיה שנחסכה) pays by the joules per JAwL, 1,000 at the start. Use a decimal point and omit thousands separators.
+3. If you wish, set the most reports a member may send in a day. It counts all actions together, from midnight to midnight UTC, which is 02:00 in Israel in winter and 03:00 in summer. Rejected reports and actions you recorded for a member do not count. Leave it empty for no limit.
+4. Choose **Publish** and confirm. Refresh after an error and check the current rule before retrying. The latest 20 versions appear below.
+5. The rule applies at once to new reports and open discoveries, without editing any action. Waiting reports keep the rule of the day they were sent. Balances and earlier rewards do not change, and the quantity and energy are recorded either way. The daily and weekly limits of an action are in JAwL, so with a fixed reward of 1 a daily limit of 3 means three reports of that action.
 
 ## Schedule Studio publication · תזמון פרסום
 

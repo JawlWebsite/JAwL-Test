@@ -13,6 +13,7 @@ const reasons: Record<string, string> = {
   "Action changed. Reload the catalog.": "quoteVersion",
   "definition changed": "quoteVersion",
   "proof unavailable": "storePhotoUsed",
+  "daily report limit": "reportsToday",
   photoInput: "photoInput",
   photoDecode: "photoDecode",
   photoTooLarge: "photoTooLarge",

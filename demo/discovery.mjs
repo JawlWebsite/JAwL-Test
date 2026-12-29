@@ -142,7 +142,7 @@ function quote(row, policy, body, person) {
   return String(
     row.contributor === person.id
       ? 0
-      : Math.min(
+      : row.currency_rates.fixed ?? Math.min(
           policy.cap,
           (policy.rounding === "down" ? Math.floor(value) : Math.round(value)) /
             1000,

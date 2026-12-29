@@ -63,7 +63,7 @@ export function decideTrusted(state, row, others) {
       r.action_id === row.action_id &&
       r.status !== "rejected",
   );
-  if (!may("approve") || !(dailyCap || weeklyCap) || !(points > 0) || similarReport(row, mine))
+  if (!may("approve") || !(dailyCap || weeklyCap) || !(points > 0) || !(Number(row.estimate.joules) > 0) || similarReport(row, mine))
     return false;
   try {
     checkRewardWindows(

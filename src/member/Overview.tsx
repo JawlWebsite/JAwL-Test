@@ -4,6 +4,8 @@ import type { Copy, Language, ModuleId, Screen } from "../core/types";
 import { openRecord } from "../core/records";
 import { Thumb } from "../core/photo";
 import { SAVED_NAME } from "../core/name";
+import { kwh } from "../core/number";
+import { total } from "../core/total";
 
 type Entry = {
   id: string;
@@ -29,6 +31,7 @@ export function Overview({
 }) {
   const lang = t("languageCode") as Language;
   const [balance, hold] = useState<string>();
+  const [energy, save] = useState<string>();
   const [waiting, count] = useState<number>();
   const [actions, sum] = useState<number>();
   const [recent, show] = useState<Entry[]>([]);
@@ -90,6 +93,7 @@ export function Overview({
             (asset: { symbol: string }) => asset.symbol === SAVED_NAME,
           )?.balance,
         );
+        save(total(Object.values(wallet?.savings ?? {}) as string[]));
         sum((approved?.length ?? 0) + (saved?.length ?? 0));
         count((pending?.length ?? 0) + (undecided?.length ?? 0));
         const entries: Entry[] = [
@@ -159,6 +163,11 @@ export function Overview({
           {balance} {t("pointsName")}
         </bdi>
       ),
+      can("wallet") ? () => go("wallet") : undefined,
+    ],
+    [
+      "kwhSaved",
+      energy === undefined ? undefined : <bdi dir="ltr">{kwh(energy)}</bdi>,
       can("wallet") ? () => go("wallet") : undefined,
     ],
     ["myActions", actions, () => openRecord(".personal-photos .my-reports")],

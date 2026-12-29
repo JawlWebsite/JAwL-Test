@@ -1,5 +1,11 @@
 # JAwL development history
 
+## 2026-12-29 · One jAwL for each approved report · 0066
+
+- In Currency Policy the Founder chooses a fixed reward for each approved report or a reward by the energy saved, and may limit how many reports a member sends in a day. Off until published.
+- The quantity and energy of every report are kept and shown as before. The overview under Account now also shows the kilowatt-hours saved.
+- Reports sent before a change keep the rule of the day they were sent.
+
 ## 2026-12-29 · Simple member screens · 0065
 
 - Votes, Community, Wallet, Account and Spiral follow the short report form: one main action, few fields, and everything else under one click. Nothing is removed.

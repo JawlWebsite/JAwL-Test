@@ -5,7 +5,7 @@ do $$
 declare unexpected text; relation text; found boolean;
 begin
  if (select array_agg(version order by version) from public.schema_migrations where version>6)
-   is distinct from array(select generate_series(7,65)) then raise exception 'Expected new versions 7 through 65'; end if;
+   is distinct from array(select generate_series(7,66)) then raise exception 'Expected new versions 7 through 66'; end if;
  with expected(name) as (select unnest(array[
    'assets','audit_log','balances','branches','communities','community_roles','config_versions','invites',
    'ledger','memberships','profiles','rate_hits','recovery_codes','schema_migrations',

@@ -67,6 +67,13 @@ The recover function takes `step`. Without it the call uses a recovery code as b
 
 read_recovery and approve_recovery take the request code and need Founder MFA. Approval needs a text saying how the member was identified. has_recovery_codes returns whether the caller has an unused code. start_recovery and finish_recovery are for the service role only.
 
+## Fixed reward · 0066
+
+- `set_reward_rule(c, expected, new_rate, new_fixed, new_per_day, confirmed)` — Founder MFA. Adds the next currency version. `new_fixed` (0.001 to 1,000,000, three decimals) is the reward for each approved report, or null to follow the energy and `new_rate`. `new_per_day` (1 to 1,000, or null) is the most reports a member may send in a UTC day, in all actions. Requires the current version, a change and confirmation. Audited.
+- `publish_currency` stays for the previous website. It changes only the rate.
+- Estimates under a fixed rule add `fixedReward`. `points` is that amount and `joules` is calculated as always. The cap per report does not apply. The daily and weekly limits of the action and all approvals do.
+- `submit_report` answers `daily report limit` when the member reached the limit. Rejected reports and credits recorded by the Founder do not count.
+
 ## Simple forms · 0065
 
 - `propose` accepts an empty category, description and rationale. The title stays required, and the longest lengths are unchanged.

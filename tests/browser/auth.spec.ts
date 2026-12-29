@@ -2515,24 +2515,40 @@ test("Currency Policy previews, confirms and reloads global versions in both lan
   page,
 }) => {
   await founder(page, "energy");
-  const rows = [{ version: 1, rate: 1000, created_at: "2026-12-19T00:00:00Z" }];
+  const rows: any[] = [
+    {
+      version: 1,
+      rate: 1000,
+      fixed: null,
+      per_day: null,
+      created_at: "2026-12-19T00:00:00Z",
+    },
+  ];
+  const sent = [
+    { expected: 1, new_rate: "1000000", new_fixed: null, new_per_day: null },
+    { expected: 2, new_rate: "1000000", new_fixed: "1", new_per_day: 5 },
+  ];
   await page.route("**/rest/v1/currency_rates?*", (r) =>
     r.fulfill({ json: rows }),
   );
-  await page.route("**/rpc/publish_currency", (r) => {
-    expect(r.request().postDataJSON()).toMatchObject({
-      expected: 1,
-      new_rate: "1000000",
-      confirmed: true,
+  await page.route("**/rpc/set_reward_rule", (r) => {
+    const body = r.request().postDataJSON();
+    const version = body.expected + 1;
+    expect(body).toMatchObject({ ...sent[body.expected - 1], confirmed: true });
+    rows.unshift({
+      ...rows[0],
+      version,
+      rate: 1000000,
+      fixed: body.new_fixed && Number(body.new_fixed),
+      per_day: body.new_per_day,
     });
-    rows.unshift({ ...rows[0], version: 2, rate: 1000000 });
-    return r.fulfill({ json: 2 });
+    return r.fulfill({ json: version });
   });
   const box = page.locator(".currencyPolicy");
   await box.getByText("Currency Policy", { exact: true }).click();
-  await expect(box.getByText(/Current rate/)).toContainText("1,000 J");
+  await expect(box.getByText(/Current rule/)).toContainText("1,000 J");
   const field = box.getByLabel("Joules per jAwL"),
-    save = box.getByText("Publish new rate");
+    save = box.getByRole("button", { name: "Publish", exact: true });
   for (const value of ["0", "-1", "0.0001", "1000000000001", "1000"]) {
     await field.fill(value);
     await expect(save).toBeDisabled();
@@ -2545,8 +2561,21 @@ test("Currency Policy previews, confirms and reloads global versions in both lan
   expect(rows).toHaveLength(1);
   page.once("dialog", (d) => d.accept());
   await save.click();
-  await expect(box.getByText(/Current rate/)).toContainText(
+  await expect(box.getByText(/Current rule/)).toContainText(
     "v2 · 1 jAwL = 1,000,000 J",
+  );
+  await box.getByLabel("Reward method").selectOption("fixed");
+  await expect(box.getByLabel("jAwL for each report")).toHaveValue("1");
+  const most = box.getByLabel(/Most reports per member per day/);
+  for (const value of ["0", "1001", "1.5"]) {
+    await most.fill(value);
+    await expect(save).toBeDisabled();
+  }
+  await most.fill("5");
+  page.once("dialog", (d) => d.accept());
+  await save.click();
+  await expect(box.getByText(/Current rule/)).toContainText(
+    "v3 · Fixed per approved report · 1 jAwL · Most reports per member per day · 5",
   );
   await page.locator(".locale").click();
   await expect(box.locator("summary").first()).toHaveText("מדיניות המטבע");

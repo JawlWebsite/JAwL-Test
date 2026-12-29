@@ -313,7 +313,13 @@ type Report = {
   photo_approved: boolean;
   inputs: Answers;
   /** Empty until the Founder enters the quantity of a quick report. */
-  estimate: { currencyRate?: number; joules: string; points: string } | null;
+  estimate: {
+    currencyRate?: number;
+    /** Points for each approved report, under the rule of the day it was sent. */
+    fixedReward?: number;
+    joules: string;
+    points: string;
+  } | null;
   evaluated_by?: string | null;
   /** False while a photo the Founder added waits for the member's agreement. */
   named?: boolean;
@@ -595,6 +601,13 @@ function Review({
         <p className="formulaSummary" dir="ltr">
           {describe(d.formula, [...d.fields, ...(d.coefficients ?? [])], lang)}
         </p>
+        {r.estimate?.fixedReward ? (
+          <p>
+            {t("rewardFixed")} · {figure(r.estimate.fixedReward)}{" "}
+            {t("pointsName")}
+          </p>
+        ) : (
+          <>
         <p>
           {t("rate")} · {figure(r.estimate?.currencyRate ?? d.rate)}
         </p>
@@ -605,6 +618,8 @@ function Review({
           {t("rounding")} ·{" "}
           {t(d.rounding === "down" ? "floorPoint" : "nearestPoint")}
         </p>
+          </>
+        )}
       </details>
       <Amounts t={t} joules={r.estimate?.joules} points={r.estimate?.points} />
       {r.status === "approved" && (

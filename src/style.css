@@ -1121,8 +1121,12 @@ article .compose {
   clip-path: inset(50%);
 }
 @media (max-width: 60rem) {
-  .shell-member :is(.spiral, .overview) .metrics {
+  .shell-member .spiral .metrics {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+  .shell-member .overview .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.6rem;
   }
 }

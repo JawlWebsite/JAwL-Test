@@ -193,3 +193,9 @@ These fill gaps in the decisions of 2026-12-20 and 2026-12-27. The Founder appro
 - The Founder may correct the quantity of a report, such as the kilometres of a bicycle ride, in the review queue. This replaces the rule of 0063 that a member's quantity is not changed. The member's original stays in the audit log.
 - Implementation, not a Founder decision: a text written in one field gets its first line as the title. Category and type start as the first ones in the Founder's lists, under More options. The condition of a given object stays visible, because an assumed condition could be false. Messages, safety and logout appear only under Account.
 - Local work only. The Founder approved installing 0065 on JAwL-Test on 2026-12-29. Publishing the website needs separate approval.
+
+## One jAwL for each approved report · 2026-12-29 · Founder decision
+
+- Each approved report earns one jAwL, whatever it saved. The quantity saved still appears in the personal account and in the community's shared total. A daily limit is set by the Founder. Approved for building locally only.
+- Implementation, not a Founder decision: the rule is a version of the currency policy, so the Founder can return to a reward by energy, and earlier reports keep their rule. The limit counts sent reports in all actions, so nothing waits that could never be approved. An open discovery follows the same rule and keeps its own limits. A report that saved nothing is not approved automatically. No amount or limit is active until the Founder publishes it.
+- Open: balances earned by energy, such as 11,500, stay beside rewards of one and keep their voting weight.

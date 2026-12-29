@@ -97,3 +97,5 @@ Exactly six additions in tests/expected_privileges.txt after the four-entry isol
 0062 adds authenticated EXECUTE on credit_action only, Founder MFA.
 
 0063 adds authenticated EXECUTE on evaluate_report, Founder MFA. 0064 adds it on name_photo, for the credited member only.
+
+0066 adds authenticated EXECUTE on set_reward_rule only, Founder MFA.

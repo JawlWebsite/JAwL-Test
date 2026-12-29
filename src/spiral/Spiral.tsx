@@ -5,6 +5,7 @@ import { RequestReview } from "../member/Safety";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { Copy, Language, Screen } from "../core/types";
 import { C, must, sb } from "../api";
+import { kwh } from "../core/number";
 import { total } from "../core/total";
 
 const Assessment = lazy(() => import("../energy/Assessment"));
@@ -26,14 +27,6 @@ type Feed = {
   issued: string;
   actions: number;
   energy: Record<string, string>;
-};
-
-/** Joules in kilowatt-hours, for reading. The exact joules stay in the details. */
-const kwh = (joules: string) => {
-  const value = Number(joules) / 3600000;
-  return value > 0 && value < 0.01
-    ? "< 0.01"
-    : value.toLocaleString("en-US", { maximumFractionDigits: 2 });
 };
 
 function Picture({

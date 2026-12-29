@@ -5,7 +5,7 @@ import {
   starterAction,
   actionQuote,
   currentCurrency,
-  rewardPoints,
+  currencyPoints,
 } from "./catalog.mjs";
 import { balanceUnits, demoAsset, transferActivity } from "./wallet.mjs";
 import { discoveryCredits, discoveryPhotos } from "./discovery.mjs";
@@ -158,8 +158,24 @@ export function reportApi({
       throw Error("Invalid report details");
     const action = activeAction(state, body.a, body.v);
     const definition = action.definition;
-    if (inputs && definition.photoChecks?.some((key) => inputs?.["_" + key] !== true))
+    if (
+      inputs &&
+      definition.photoChecks?.some((key) => inputs?.["_" + key] !== true)
+    )
       throw Error("Required photo check missing");
+    const most = currentCurrency(state).per_day;
+    const today = new Date().toISOString().slice(0, 10);
+    if (
+      most != null &&
+      reports.filter(
+        (r) =>
+          r.contributor === person.id &&
+          !r.recorded_by &&
+          r.status !== "rejected" &&
+          r.submitted_at.startsWith(today),
+      ).length >= most
+    )
+      throw Error("daily report limit");
     const row = {
       id: body.request_id,
       proof,
@@ -248,7 +264,8 @@ export function reportApi({
         (r.action_id ?? starterAction.action_id) === row.action_id &&
         r.status !== "rejected",
     );
-    if (mine.some((r) => !r.estimate) || similarReport(row, mine)) throw Error("similar report exists");
+    if (mine.some((r) => !r.estimate) || similarReport(row, mine))
+      throw Error("similar report exists");
     checkRewardWindows(
       mine
         .filter((r) => r.status === "approved")
@@ -358,10 +375,13 @@ export function reportApi({
     const points =
       row.contributor === person.id
         ? 0
-        : rewardPoints(
+        : currencyPoints(
+            {
+              rate: row.estimate?.currencyRate,
+              fixed: row.estimate?.fixedReward,
+            },
             row.action_versions.definition,
             joules,
-            row.estimate?.currencyRate,
           );
     if (rpc("review_quote")) return json(points);
     if (!["approved", "rejected"].includes(body.decision))
