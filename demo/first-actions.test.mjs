@@ -12,10 +12,10 @@ import { demoConfig } from "./vite.config.mjs";
 const port = 4193,
   origin = "http://127.0.0.1:" + port;
 const approved = {
-  airDrying: [5040, 10080],
-  ecoWash: [900, 1800],
-  coldWash: [1800, 3600],
-  wash30: [900, 1800],
+  airDrying: [5040, 5040],
+  ecoWash: [900, 900],
+  coldWash: [1800, 1800],
+  wash30: [900, 900],
   walkOrCycleTrip: [2000, 20000],
   dryerHeatPump: [3600, 7200],
   measuredPower: [3600, 18000],
