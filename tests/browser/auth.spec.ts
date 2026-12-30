@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
   await page.route("**/*", (route) => {
@@ -852,7 +852,7 @@ test("submit proposal and review frozen voting figures", async ({ page }) => {
   await page.getByLabel("What do I propose?").fill("Garden");
   await page.getByRole("button", { name: "Send proposal" }).click();
   // The server refuses these two without a note, so the form asks for it first.
-  const answers = ["Clarification requested", "Rejected"].map((name) =>
+  const answers = ["Ask the member to clarify", "Reject proposal"].map((name) =>
     page.getByRole("button", { name, exact: true }),
   );
   const note = page.getByLabel(/^Note \(required for a clarification/);
@@ -861,8 +861,25 @@ test("submit proposal and review frozen voting figures", async ({ page }) => {
   for (const answer of answers) await expect(answer).toBeDisabled();
   await note.fill("Which garden?");
   for (const answer of answers) await expect(answer).toBeEnabled();
+  // Each button says what it does before it is sent. Declining sends nothing.
+  const asked = async (button: Locator) => {
+    const dialog = page.waitForEvent("dialog");
+    const click = button.click();
+    const box = await dialog;
+    const text = box.message();
+    await box.dismiss();
+    await click;
+    return text;
+  };
+  page.removeAllListeners("dialog");
+  expect(await asked(answers[0])).toMatch(/^Return the proposal to the member/);
+  expect(await asked(answers[1])).toMatch(/^Reject the proposal\?/);
   await note.fill("");
-  await page.getByRole("button", { name: "Publish proposal" }).click();
+  const publish = page.getByRole("button", { name: "Publish proposal" });
+  expect(await asked(publish)).toMatch(/cannot be returned for changes/);
+  expect(proposals[0].state).toBe("submitted");
+  page.on("dialog", (d) => d.accept());
+  await publish.click();
   await expect(page.getByText(/Voting has not opened yet/)).toBeVisible();
   await expect(page.getByText(/Your weight/)).toHaveCount(0);
   await page.getByRole("button", { name: "Open voting" }).click();

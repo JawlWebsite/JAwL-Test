@@ -88,6 +88,20 @@ const rows = {
   category: ["קטגוריה", "Category"],
   rationale: ["נימוקים", "Rationale"],
   publishProposal: ["פרסום ההצעה", "Publish proposal"],
+  publishAsk: [
+    "לפרסם את ההצעה לכל החברים? אחרי הפרסום אי אפשר להחזיר אותה לתיקון.",
+    "Publish the proposal to all members? It cannot be returned for changes afterwards.",
+  ],
+  askClarify: ["בקשת הבהרה מהחבר", "Ask the member to clarify"],
+  clarifyAsk: [
+    "להחזיר את ההצעה לחבר עם ההערה? אפשר יהיה לתקן אותה ולשלוח שוב.",
+    "Return the proposal to the member with your note? It can be changed and sent again.",
+  ],
+  rejectProposal: ["דחיית ההצעה", "Reject proposal"],
+  rejectAsk: [
+    "לדחות את ההצעה? אי אפשר לבטל את הדחייה.",
+    "Reject the proposal? This cannot be undone.",
+  ],
   publishedWaiting: [
     "ההצעה גלויה לחברים. ההצבעה טרם נפתחה.",
     "Members can read this proposal. Voting has not opened yet.",

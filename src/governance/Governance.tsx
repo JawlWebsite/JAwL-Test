@@ -43,6 +43,23 @@ type Panel = Screen & {
   discuss?: Visit;
 };
 type Change = { area: string; version: number; decision: string };
+/** The answers to a submitted proposal: button, question before it, and whether a note is required. */
+const answers = [
+  {
+    decision: "published",
+    label: "publishProposal",
+    ask: "publishAsk",
+    look: "primary",
+  },
+  { decision: "clarify", label: "askClarify", ask: "clarifyAsk", noted: true },
+  {
+    decision: "rejected",
+    label: "rejectProposal",
+    ask: "rejectAsk",
+    look: "danger",
+    noted: true,
+  },
+];
 type Run = (
   op: string,
   input: Record<string, unknown>,
@@ -446,17 +463,17 @@ function Item({
             {t("proposalNote")}
             <textarea value={why} onChange={(e) => note(e.target.value)} />
           </label>
-          {["published", "clarify", "rejected"].map((decision) => (
+          {answers.map(({ decision, label, ask, look, noted }) => (
             <button
               key={decision}
-              className={{ published: "primary", rejected: "danger" }[decision]}
-              disabled={decision !== "published" && !why.trim()}
+              className={look}
+              disabled={noted && !why.trim()}
               onClick={() => {
-                if (confirm(t("sure")))
+                if (confirm(t(ask)))
                   run("review_proposal", { p: r.id, decision, why });
               }}
             >
-              {t(decision === "published" ? "publishProposal" : decision)}
+              {t(label)}
             </button>
           ))}
         </>
