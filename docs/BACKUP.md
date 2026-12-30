@@ -6,7 +6,7 @@
 
 Reads database rows, logins with their authenticators, and photo bytes into one AES-256-GCM file. It needs Node and `npm install --no-save pg`, not Docker. The database is read in one read-only transaction. Photos are read just after it, so pause use of the site first.
 
-1. In the dashboard download the SSL certificate (Database settings). Copy the Session pooler connection string from Connect and leave `[YOUR-PASSWORD]` in it.
+1. In the dashboard download the SSL certificate (Database settings). Copy the Session pooler connection string from Connect and leave the placeholder `[YOUR-PASSWORD]` or `[YOUR-DATABASE-PASSWORD]` in it.
 2. `node ops/backup.mjs save`. The database password, Secret key and passphrase are asked for without being shown. Never paste them in chat or on a command line.
 3. `node ops/backup.mjs check FILE`. Keep the file outside the repository and the passphrase somewhere else. Without the passphrase the file cannot be opened.
 
@@ -14,7 +14,7 @@ Reads database rows, logins with their authenticators, and photo bytes into one 
 
 Not in the file: Auth and API settings, Edge Functions and their secrets, Turnstile, and the site itself. Storage gives each photo a new version, and the private proof receipt is updated to match. Authenticator secrets are inside, so treat the file like a password.
 
-Rehearsed on 2026-12-28 between two local Supabase stacks at 0060 with synthetic data: 13 logins, 37 reports, 12 ledger entries and 8 photos came back equal, and the Founder signed in with the same password and authenticator. **It has never run against a hosted project, and no hosted backup exists.** A hosted restore may be refused permissions that the local stack gives.
+Rehearsed on 2026-12-28 between two local Supabase stacks at 0060 with synthetic data: 13 logins, 37 reports, 12 ledger entries and 8 photos came back equal, and the Founder signed in with the same password and authenticator. On 2026-12-30 the Founder ran save and check against the JAwL project from Windows, and both reported OK. The file and its passphrase stay with the Founder. A hosted restore has not been tried. It may be refused permissions that the local stack gives.
 
 ## Before a change
 

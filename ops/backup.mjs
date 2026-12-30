@@ -82,7 +82,7 @@ async function connect() {
     "Database password (hidden): ",
     "JAWL_DB_PASSWORD",
   );
-  const url = new URL(address.replace("[YOUR-PASSWORD]", "x"));
+  const url = new URL(address.replace(/\[YOUR-[A-Z-]*PASSWORD\]/, "x"));
   const local = url.hostname === "127.0.0.1";
   // Without the project's certificate another server could pose as the database.
   const certificate = local
