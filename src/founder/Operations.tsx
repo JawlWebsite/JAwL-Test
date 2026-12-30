@@ -15,6 +15,7 @@ type Row = {
   id: string;
   description?: string;
   title?: string;
+  reason?: string | null;
   submitted_at: string;
   energy_assessments?: {
     assessment_answers: Answer | Answer[];
@@ -62,11 +63,12 @@ const queues: Queue[] = [
     key: "pendingPhotos",
     selector: ".discoveryQueue",
     prefix: "photo-",
-    // Photos of discoveries, and of reports shared by their members.
+    // Photos of discoveries, and of reports and transfers shared by their members.
     async load(limit) {
-      const [photos, reports] = await Promise.all([
+      const [photos, reports, transfers] = await Promise.all([
         oldest(waiting.photos, text, limit),
         oldest(waiting.reportPhotos, text, limit),
+        oldest(waiting.transferPhotos, "id,reason,submitted_at", limit),
       ]);
       const items = [
         ...photos.rows.map((row) => ({ ...asWork(row), at: row.submitted_at })),
@@ -76,10 +78,17 @@ const queues: Queue[] = [
           target: "report-" + row.id,
           panel: ".report-queue",
         })),
+        ...transfers.rows.map((row) => ({
+          id: row.id,
+          label: row.reason || "",
+          at: row.submitted_at,
+          target: "transfer-photo-" + row.id,
+          panel: ".transferPhotos",
+        })),
       ].sort((a, b) => a.at.localeCompare(b.at));
       return {
         items: items.slice(0, limit),
-        total: photos.total + reports.total,
+        total: photos.total + reports.total + transfers.total,
       };
     },
   },
@@ -187,12 +196,12 @@ export function Operations({
     })),
     {
       key: "pendingMembers",
-      items: pendingMembers
-        .slice(0, limit("pendingMembers"))
-        .map((m): Work => ({
+      items: pendingMembers.slice(0, limit("pendingMembers")).map(
+        (m): Work => ({
           id: m.profile_id,
           label: m.profiles?.display_name || m.profile_id,
-        })),
+        }),
+      ),
       total: pendingMembers.length,
       selector: ".founder-member-grid",
       prefix: "member-",
@@ -238,7 +247,7 @@ export function Operations({
                     );
                   }}
                 >
-                  {item.label}
+                  {item.label || t("transferPhoto")}
                 </a>
               );
             })}

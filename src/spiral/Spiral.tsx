@@ -20,6 +20,14 @@ type Photo = {
   points?: string | null;
   fields?: { key: string; unit: string; label: Copy }[];
   quantities?: Record<string, number>;
+  /** A photo of a transfer. It never carries names. */
+  transfer?: boolean;
+  reason?: string | null;
+  conditional?: boolean;
+  /** Only while the transfer is conditional. */
+  amount?: string | null;
+  /** The viewer sent it or receives it. */
+  mine?: boolean;
 };
 type Feed = {
   photos: Photo[];
@@ -103,6 +111,44 @@ function EnergyStatus({ item, t }: Screen & { item: Photo }) {
   );
 }
 
+function Transfer({ item, t }: Screen & { item: Photo }) {
+  const [msg, message] = useState("");
+  const [busy, working] = useState(false);
+  async function pay() {
+    const sum = item.amount + " " + t("pointsName");
+    if (!confirm(t("payPledge") + " · " + sum)) return;
+    working(true);
+    message("");
+    const { error } = await sb.rpc("pay_pledge", { p: item.key });
+    working(false);
+    if (error)
+      return message(
+        error.message.includes("insufficient balance") ? "pledgeLow" : "error",
+      );
+    window.dispatchEvent(new Event("reports-change"));
+  }
+  return (
+    <>
+      <h2>{t(item.conditional ? "pledge" : "transfer")}</h2>
+      {item.reason && <p dir="auto">{item.reason}</p>}
+      <p>{new Date(item.submitted!).toLocaleDateString()}</p>
+      {item.conditional && (
+        <p>
+          <bdi>
+            {item.amount} {t("pointsName")}
+          </bdi>
+        </p>
+      )}
+      {item.conditional && !item.mine && (
+        <button className="primary" disabled={busy} onClick={pay}>
+          {t("payPledge")}
+        </button>
+      )}
+      {msg && <p role="alert">{t(msg)}</p>}
+    </>
+  );
+}
+
 function Viewer({
   item,
   shared,
@@ -129,7 +175,8 @@ function Viewer({
       <Picture item={item} large t={t} />
       {detailed && <RequestReview t={t} kind="photo" photo={item.key} />}
       {!detailed && item.assessment && <EnergyStatus item={item} t={t} />}
-      {detailed && (
+      {item.transfer && <Transfer item={item} t={t} />}
+      {detailed && !item.transfer && (
         <>
           <h2>{item.action?.[lang] ?? t("discovery")}</h2>
           <p>
@@ -275,7 +322,13 @@ export function Spiral({
           render={(i, style) => (
             <button
               key={photos[i].key}
-              aria-label={t("sharedPhoto") + " " + (i + 1)}
+              aria-label={
+                t("sharedPhoto") +
+                " " +
+                (i + 1) +
+                (photos[i].conditional ? " · " + t("onCondition") : "")
+              }
+              className={photos[i].conditional ? "conditional" : undefined}
               style={style}
               onClick={() => view(photos[i].key)}
             >

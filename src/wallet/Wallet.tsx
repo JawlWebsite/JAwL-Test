@@ -20,16 +20,34 @@ type Transaction = {
   symbol: string;
   created_at: string;
   incoming: boolean;
-  counterparty?: Copy;
   amount: string;
+} & Note;
+/** What came with a transfer. Nothing here for a reward. */
+type Note = {
+  transfer?: string;
+  counterparty?: Copy;
   reason?: string;
   photo?: string;
+  /** Present for the sender of a shared photo. */
+  spiral?: "waiting" | "shown" | "declined";
+  /** The caller paid for another member. */
+  paidFor?: boolean;
 };
+type Pledge = {
+  id: string;
+  symbol: string;
+  created_at: string;
+  incoming: boolean;
+  amount: string;
+  /** Paid here means that another member paid. */
+  state: "open" | "paid";
+} & Note;
 type Summary = {
   assets: Asset[];
   savings: Record<string, string>;
   pending: string;
   activity: Transaction[];
+  promises?: Pledge[];
 };
 type Recipient = { profile_id: string; username: string; display_name: string };
 
@@ -61,6 +79,8 @@ function Send({
   const [amount, change] = useState("");
   const [reason, explain] = useState("");
   const [file, attach] = useState<File>();
+  const [shared, share] = useState(true);
+  const [promised, promise] = useState(false);
   // One ID for the photo and the transfer, replaced together with the photo.
   const id = useRef(crypto.randomUUID() as string);
   const uploaded = useRef(false);
@@ -118,6 +138,14 @@ function Send({
       clearTimeout(timer);
     };
   }, [words, to]);
+  // More than the balance is a promise, paid when the balance allows it.
+  let conditional = false;
+  try {
+    conditional =
+      units(amount, asset.precision) > units(asset.balance, asset.precision);
+  } catch {
+    // Not a number yet.
+  }
   function choose(next?: File) {
     attach(next);
     id.current = crypto.randomUUID();
@@ -134,7 +162,7 @@ function Send({
         to.profile_id,
         String(value),
         words,
-        file ? [file.size, file.lastModified] : null,
+        file ? [file.size, file.lastModified, shared] : null,
       ]);
       const pending = sessionStorage.getItem(key);
       const request = pending?.slice(0, 36);
@@ -143,16 +171,13 @@ function Send({
         message("unresolved");
         return;
       }
-      if (
-        value <= 0n ||
-        (!pending && value > units(asset.balance, asset.precision))
-      ) {
+      if (value <= 0n) {
         message("invalidAmount");
         return;
       }
       if (
         !confirm(
-          t("confirmTransfer") +
+          t(conditional ? "confirmPledge" : "confirmTransfer") +
             "\n" +
             amount +
             " " +
@@ -160,7 +185,9 @@ function Send({
             " → @" +
             to.username +
             (words ? "\n" + words : "") +
-            (file ? "\n" + t("creditPhoto") : ""),
+            (file
+              ? "\n" + t("creditPhoto") + (shared ? " · " + t("spiral") : "")
+              : ""),
         )
       )
         return;
@@ -193,6 +220,8 @@ function Send({
         request_id: target,
         reason: words || null,
         with_photo: !!file,
+        share: !!file && shared,
+        conditional,
       });
       if (result.error) {
         if (result.error.code === "P0001" && !pending)
@@ -202,12 +231,16 @@ function Send({
             ? "unresolved"
             : result.error.message.includes("proof unavailable")
               ? "storePhotoUsed"
-              : "error",
+              : result.error.message.includes("open transfer limit")
+                ? "pledgeLimit"
+                : "error",
         );
         return;
       }
       sessionStorage.removeItem(key);
-      confirmReceipt(String(result.data));
+      // No receipt yet: the transfer waits for a balance.
+      promise(result.data === null);
+      confirmReceipt(result.data === null ? "" : String(result.data));
       search("");
       showResults([]);
       change("");
@@ -240,6 +273,7 @@ function Send({
             showResults([]);
             message("");
             confirmReceipt("");
+            promise(false);
           }}
         />
       </label>
@@ -295,14 +329,25 @@ function Send({
             }}
             refuse={() => message("photoInput")}
           />
+          {file && (
+            <label>
+              <input
+                type="checkbox"
+                checked={shared}
+                onChange={(e) => share(e.target.checked)}
+              />{" "}
+              {t("transferShare")}
+            </label>
+          )}
           {!reason.trim() && !file && <p>{t("transferNeeds")}</p>}
+          {conditional && <p>{t("pledgeExplain")}</p>}
           {busy && file && <p role="status">{t("photoSending")}</p>}
           <button
             className="primary"
             disabled={!amount || (!reason.trim() && !file)}
             onClick={send}
           >
-            {t("transfer")}
+            {t(conditional ? "pledge" : "transfer")}
           </button>
         </>
       )}
@@ -320,6 +365,7 @@ function Send({
           {t("checkedHistory")}
         </button>
       )}
+      {promised && <p role="status">{t("pledgeDone")}</p>}
       {receipt && (
         <p role="status">
           {t("receipt")} #{receipt}
@@ -334,12 +380,13 @@ export function Wallet({ t, sender }: Screen & { sender: string }) {
   const [error, fail] = useState(false);
   const [busy, working] = useState(false);
   const [viewing, view] = useState<string>();
-  async function removePhoto(id: string) {
-    if (!confirm(t("removeTransferPhoto") + " · #" + id)) return;
+  /** One change of a transfer, after the member confirmed it. */
+  async function act(question: string, name: string, id: string) {
+    if (!confirm(question)) return;
     working(true);
     fail(false);
     try {
-      await must(sb.rpc("remove_transfer_photo", { p: id }));
+      await must(sb.rpc(name, { p: id }));
       await load();
     } catch {
       fail(true);
@@ -374,6 +421,50 @@ export function Wallet({ t, sender }: Screen & { sender: string }) {
     window.addEventListener("reports-change", refresh);
     return () => window.removeEventListener("reports-change", refresh);
   }, []);
+  const lang = t("languageCode") as Language;
+  /** The other side, the reason and the photo of one transfer. */
+  const details = (x: Note & { incoming: boolean }) => (
+    <>
+      {x.counterparty && (
+        <>
+          {" "}
+          · <bdi>{x.counterparty[lang]}</bdi>
+        </>
+      )}
+      {x.paidFor && " · " + t("paidForMember")}
+      {x.reason && (
+        <p dir="auto" className="transfer-reason">
+          {x.reason}
+        </p>
+      )}
+      {x.photo && x.spiral && (
+        <p className="transfer-reason">{t("spiral-" + x.spiral)}</p>
+      )}
+      {x.photo && (
+        <div className="row">
+          <button type="button" onClick={() => view(x.photo)}>
+            {t("viewProof")}
+          </button>
+          {!x.incoming && (
+            <button
+              type="button"
+              className="danger"
+              disabled={busy}
+              onClick={() =>
+                act(
+                  t("removeTransferPhoto"),
+                  "remove_transfer_photo",
+                  x.transfer!,
+                )
+              }
+            >
+              {t("removeTransferPhoto")}
+            </button>
+          )}
+        </div>
+      )}
+    </>
+  );
   return (
     <section className="wallet">
       <h2>{t("wallet")}</h2>
@@ -429,6 +520,36 @@ export function Wallet({ t, sender }: Screen & { sender: string }) {
             ))}
           </div>
           <div className="stage">
+            {!!data.promises?.length && (
+              <>
+                <h3>{t("pledges")}</h3>
+                {data.promises.map((x) => (
+                  <div key={x.id} className="transaction">
+                    <bdi>{new Date(x.created_at).toLocaleDateString()}</bdi> ·{" "}
+                    {t(x.state === "paid" ? "pledgePaidByOther" : "pledge")}{" "}
+                    <bdi>
+                      <bdi dir="ltr">
+                        {x.incoming ? "+" : "−"}
+                        {x.amount}
+                      </bdi>{" "}
+                      {named(t, x.symbol)}
+                    </bdi>
+                    {details(x)}
+                    {x.state === "open" && !x.incoming && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() =>
+                          act(t("cancelPledge"), "cancel_pledge", x.id)
+                        }
+                      >
+                        {t("cancelPledge")}
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </>
+            )}
             <h3>{t("transactions")}</h3>
             {viewing && (
               <ProofViewer t={t} path={viewing} close={() => view(undefined)} />
@@ -449,34 +570,7 @@ export function Wallet({ t, sender }: Screen & { sender: string }) {
                   </bdi>{" "}
                   {named(t, x.symbol)}
                 </bdi>
-                {x.counterparty && (
-                  <>
-                    {" "}
-                    · <bdi>{x.counterparty[t("languageCode") as Language]}</bdi>
-                  </>
-                )}
-                {x.reason && (
-                  <p dir="auto" className="transfer-reason">
-                    {x.reason}
-                  </p>
-                )}
-                {x.photo && (
-                  <div className="row">
-                    <button type="button" onClick={() => view(x.photo)}>
-                      {t("viewProof")}
-                    </button>
-                    {!x.incoming && (
-                      <button
-                        type="button"
-                        className="danger"
-                        disabled={busy}
-                        onClick={() => removePhoto(x.id)}
-                      >
-                        {t("removeTransferPhoto")}
-                      </button>
-                    )}
-                  </div>
-                )}
+                {details(x)}
               </div>
             ))}
             {!!data.activity.length && data.activity.length % 25 === 0 && (

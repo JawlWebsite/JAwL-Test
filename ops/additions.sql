@@ -16,7 +16,7 @@ begin
    'proposals','provider_readiness','rate_slots','recipient_search_windows','reports','safety_requests',
    'upload_limits','upload_usage','verified_energy','vote_weights','voting_policies',
    'community_rules','forum_links','forum_posts','forum_reports',
-   'author_notes','library_items','logos','recovery_requests','rule_areas','store_objects','store_requests','topic_records','transfer_notes','trust_grants','workshop_signups'
+   'author_notes','library_items','logos','recovery_requests','rule_areas','store_objects','store_requests','topic_records','transfers','trust_grants','workshop_signups'
   ])), actual(name) as (select relname::text from pg_class
    where relnamespace='public'::regnamespace and relkind in ('r','p','v','m','f'))
  select string_agg(coalesce(e.name||' missing',a.name||' unexpected'),', ') into unexpected
@@ -37,7 +37,7 @@ begin
   'public.proposals','public.provider_readiness','public.rate_slots','public.recipient_search_windows',
   'public.reports','public.safety_requests','public.upload_limits','public.upload_usage',
   'public.vote_weights','public.community_rules','public.forum_links','public.forum_posts',
-  'public.forum_reports','public.author_notes','public.library_items','public.logos','public.recovery_requests','public.store_objects','public.store_requests','public.topic_records','public.transfer_notes','public.trust_grants','public.workshop_signups','jawl_proof_private.checked','jawl_proof_private.used'
+  'public.forum_reports','public.author_notes','public.library_items','public.logos','public.recovery_requests','public.store_objects','public.store_requests','public.topic_records','public.transfers','public.trust_grants','public.workshop_signups','jawl_proof_private.checked','jawl_proof_private.used'
  ] loop
   execute format('select exists(select from %s)',relation::regclass) into found;
   if found then raise exception 'Unexpected rows in %',relation; end if;
@@ -61,7 +61,7 @@ begin
  ('constraint','branches','branch_config'),('constraint','ledger','ledger_amount_finite'),
  ('constraint','memberships','memberships_joining_reason_check'),
  ('trigger','communities','new_community_policy'),('trigger','communities','seed_currency'),
- ('trigger','config_versions','protect_schedule'),('trigger','ledger','notice_ledger'),('trigger','memberships','end_trust'),
+ ('trigger','config_versions','protect_schedule'),('trigger','ledger','ledger_settle'),('trigger','ledger','notice_ledger'),('trigger','memberships','end_trust'),
  ('trigger','memberships','notice_membership'),('trigger','memberships','provider_required'),
  ('trigger','profiles','reserved_name')
  ) x(kind,relation,name)

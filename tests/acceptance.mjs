@@ -316,6 +316,7 @@ const picturesque = {
   request_id: shot,
   reason: null,
   with_photo: true,
+  share: true,
 };
 await must(
   maya.storage
@@ -327,13 +328,37 @@ await must(
   maya.functions.invoke("verify-proof", { body: { request_id: shot } }),
 );
 assert.equal(await shows(member), false);
-const moved = await must(maya.rpc("transfer", picturesque));
+await must(maya.rpc("transfer", picturesque));
 assert.equal((await latest(member)).photo, sent);
 assert.ok(
   (await shows(member)) && (await shows(maya)) && (await shows(founder)),
 );
-assert.ok((await member.rpc("remove_transfer_photo", { p: moved })).error);
-await must(maya.rpc("remove_transfer_photo", { p: String(moved) }));
+assert.equal((await latest(member)).counterparty.he, names[0]);
+// In the Spiral only after the Founder agreed, for members, without names.
+const inFeed = async (session) =>
+  (await must(session.rpc("spiral", { c }))).photos.find((x) => x.transfer);
+assert.equal(await inFeed(member), undefined);
+assert.equal((await must(member.from("transfers").select("id"))).length, 0);
+const [queued] = await must(
+  founder
+    .from("transfers")
+    .select("id,photo_key")
+    .eq("share_members", true)
+    .is("shown", null),
+);
+assert.equal(queued.id, shot);
+assert.ok(
+  (await maya.rpc("review_transfer_photo", { p: shot, approve: true })).error,
+);
+await must(founder.rpc("review_transfer_photo", { p: shot, approve: true }));
+const shownItem = await inFeed(member);
+assert.ok(shownItem.key === queued.photo_key && !("name" in shownItem));
+const seenBy = (session) =>
+  session.functions.invoke("photo", { body: { key: queued.photo_key } });
+assert.ok(!(await seenBy(member)).error);
+assert.ok((await member.rpc("remove_transfer_photo", { p: shot })).error);
+await must(maya.rpc("remove_transfer_photo", { p: shot }));
+assert.ok((await seenBy(member)).error);
 assert.equal(await shows(member), false);
 assert.equal((await latest(member)).photo, undefined);
 await must(
@@ -345,6 +370,28 @@ await must(
     reason: "Back",
   }),
 );
+// A promise larger than the balance moves nothing and is cancelled.
+const promise = {
+  ...transfer,
+  recipient: person.maya,
+  amt: 500000,
+  request_id: randomUUID(),
+  reason: "Later",
+};
+assert.match(
+  (await member.rpc("transfer", promise)).error.message,
+  /insufficient/,
+);
+assert.equal(
+  await must(member.rpc("transfer", { ...promise, conditional: true })),
+  null,
+);
+assert.equal(
+  (await must(maya.rpc("my_wallet", { c }))).promises[0].reason,
+  "Later",
+);
+await must(member.rpc("cancel_pledge", { p: promise.request_id }));
+assert.equal((await must(maya.rpc("my_wallet", { c }))).promises.length, 0);
 step("wallet balance, history and a retry that pays once");
 
 // 4. Photo consent

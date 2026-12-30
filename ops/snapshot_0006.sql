@@ -18,7 +18,7 @@ added(kind,relation,name) as (values
  ('constraint','branches','branch_config'),('constraint','ledger','ledger_amount_finite'),
  ('constraint','memberships','memberships_joining_reason_check'),
  ('trigger','communities','new_community_policy'),('trigger','communities','seed_currency'),
- ('trigger','config_versions','protect_schedule'),('trigger','ledger','notice_ledger'),
+ ('trigger','config_versions','protect_schedule'),('trigger','ledger','notice_ledger'),('trigger','ledger','ledger_settle'),
  ('trigger','memberships','end_trust'),('trigger','memberships','notice_membership'),('trigger','memberships','provider_required'),
  ('trigger','profiles','reserved_name')
 ), protected(relation) as (values ('assets'),('audit_log'),('balances'),('branches'),('communities'),

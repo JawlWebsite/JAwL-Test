@@ -7,7 +7,13 @@ import {
   currentCurrency,
   currencyPoints,
 } from "./catalog.mjs";
-import { balanceUnits, demoAsset, transferActivity } from "./wallet.mjs";
+import {
+  balanceUnits,
+  demoAsset,
+  promises,
+  transferActivity,
+  transferPhotos,
+} from "./wallet.mjs";
 import { discoveryCredits, discoveryPhotos } from "./discovery.mjs";
 import { demoProfile, people, photos } from "./seed.mjs";
 import { decideTrusted, finishReport, similarReport } from "./trust.mjs";
@@ -457,6 +463,7 @@ export function reportApi({
               points: r.points === null ? null : String(r.points),
             })),
             ...discoveryPhotos(state, person),
+            ...transferPhotos(state, person),
             ...visible,
           ],
       members: 5,
@@ -517,6 +524,7 @@ export function reportApi({
         },
       ],
       activity: activity.slice(previous + 1, previous + 26),
+      promises: promises(state, person),
       pending: String(
         total(
           owned

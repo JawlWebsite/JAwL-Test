@@ -8,7 +8,7 @@ begin
     'public.forbid_change()','public.guard_founder()','public.guard_precision()','public.guard_config()',
     'public.check_config()','public.h(text)','public.need_founder(uuid)','public.apply_ledger()','public.me()',
     'public.is_active(uuid)','public.is_founder(uuid)','public.founder_mfa(uuid)','public.guard_active()',
-    'public.transfer(uuid,uuid,uuid,numeric,uuid,text,boolean)','public.set_membership(uuid,uuid,text,text)',
+    'public.transfer(uuid,uuid,uuid,numeric,uuid,text,boolean,boolean,boolean)','public.set_membership(uuid,uuid,text,text)',
     'public.bootstrap_founder(uuid,uuid)','public.rollback_config(uuid,integer,integer)',
     'public.register_profile(uuid,uuid,text,text,text,text)',
     'public.complete_registration(uuid,text,text,text)','public.orphan_auth_users()',
@@ -89,6 +89,13 @@ begin
  if exists(select from public.reports r where r.estimate is null and (r.status='approved' or r.points>0
     or exists(select from public.ledger l where l.event_key='report:'||r.id)))
  then raise exception 'Reward without an estimate'; end if;
+ -- A paid transfer has exactly its ledger row, and nothing else moved for one that waits.
+ if exists(select from public.transfers n left join public.ledger l on l.id=n.ledger where n.state='paid' and
+    (l.type,l.community_id,l.asset_id,l.from_profile,l.to_profile,l.amount,l.event_key)
+     is distinct from ('transfer',n.community_id,n.asset_id,n.payer,n.recipient,n.amount,'transfer:'||n.sender||':'||n.id))
+ or exists(select from public.transfers n join public.ledger l on l.event_key='transfer:'||n.sender||':'||n.id where n.state<>'paid')
+ or has_table_privilege('anon','public.transfers','SELECT') or has_table_privilege('authenticated','public.transfers','INSERT,UPDATE,DELETE')
+ then raise exception 'Transfer mismatch'; end if;
  -- Under a fixed rule every approved report earned exactly it, or nothing.
  if exists(select from public.reports r join public.currency_rates v on (v.community_id,v.version)=(r.community_id,r.currency_version)
    where v.fixed is not null and r.points>0 and r.points<>v.fixed)
@@ -124,7 +131,7 @@ begin
  then raise exception 'Reward correction missing original credit or audit'; end if;
  if exists(select 1 from public.ballots b left join public.vote_weights w using(proposal,profile_id)
    where w.profile_id is null) then raise exception 'Ballot without frozen weight'; end if;
- if exists(select from unnest(array['forum_posts','forum_reports','forum_links','library_items','workshop_signups','topic_records','store_objects','store_requests','transfer_notes','author_notes','recovery_requests','logos']) f
+ if exists(select from unnest(array['forum_posts','forum_reports','forum_links','library_items','workshop_signups','topic_records','store_objects','store_requests','author_notes','recovery_requests','logos']) f
     cross join unnest(array['anon','authenticated','service_role']) r
     where has_table_privilege(r,'public.'||f,'SELECT') or not (select relrowsecurity from pg_class where oid=('public.'||f)::regclass))
  or exists(select from public.community_rules where valid_rules(area,data) is not true)

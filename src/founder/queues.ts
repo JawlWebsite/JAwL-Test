@@ -26,6 +26,12 @@ export const waiting = {
       .eq("share_members", true)
       .is("discovery_publications", null)
       .is("discovery_withdrawals", null),
+  transferPhotos: (select: string) =>
+    from("transfers", select)
+      .eq("share_members", true)
+      .is("shown", null)
+      .is("removed_at", null)
+      .neq("state", "cancelled"),
   energy: undecided,
   /** The archive, not a queue. */
   decided: (select: string) =>

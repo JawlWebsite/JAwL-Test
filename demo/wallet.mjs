@@ -66,34 +66,124 @@ export function balanceUnits(state, person) {
   );
 }
 
+const both = (id) => {
+  const peer = people.find((p) => p.id === id);
+  return { he: peer.he, en: peer.en };
+};
+const spiral = (row) =>
+  !row.share || row.removed || row.state === "cancelled"
+    ? undefined
+    : row.shown === undefined
+      ? "waiting"
+      : row.shown
+        ? "shown"
+        : "declined";
+/** What one side sees. A member who paid for someone else learns neither name. */
+function transferView(row, person) {
+  const sender = row.sender ?? row.from;
+  const side = person.id === sender || person.id === row.to;
+  return JSON.parse(
+    JSON.stringify({
+      transfer: row.request,
+      counterparty: side
+        ? both(person.id === sender ? row.to : sender)
+        : undefined,
+      reason: row.reason,
+      photo: side && !row.removed ? row.photo : undefined,
+      paidFor: !side || undefined,
+      spiral: person.id === sender ? spiral(row) : undefined,
+    }),
+  );
+}
 export function transferActivity(state, person) {
   return [...historical, ...(state.transfers ?? [])]
     .filter((row) => row.from === person.id || row.to === person.id)
-    .map((row) => {
-      const incoming = row.to === person.id;
-      const peer = people.find((p) => p.id === (incoming ? row.from : row.to));
-      return {
-        id: row.id,
-        symbol: "JAwL",
-        type: "transfer",
-        incoming,
-        amount: String(row.units / 1000),
-        created_at: row.created_at,
-        counterparty: { he: peer.he, en: peer.en },
-        ...(row.reason && { reason: row.reason }),
-        ...(row.photo && !row.removed && { photo: row.photo }),
-      };
-    });
+    .map((row) => ({
+      id: row.id,
+      symbol: "JAwL",
+      type: "transfer",
+      incoming: row.to === person.id,
+      amount: String(row.units / 1000),
+      created_at: row.created_at,
+      ...transferView(row, person),
+    }));
+}
+/** Open promises of both sides, and those another member paid for the caller. */
+export function promises(state, person) {
+  const rows = [
+    ...(state.pledges ?? []).filter((row) =>
+      [row.sender, row.to].includes(person.id),
+    ),
+    ...(state.transfers ?? []).filter(
+      (row) => row.sender === person.id && row.from !== person.id,
+    ),
+  ];
+  return rows
+    .map((row) => ({
+      id: row.request,
+      symbol: "JAwL",
+      incoming: row.to === person.id,
+      amount: String(row.units / 1000),
+      created_at: row.created_at,
+      state: row.id ? "paid" : "open",
+      ...transferView(row, person),
+    }))
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+}
+const shared = (state) =>
+  [...(state.transfers ?? []), ...(state.pledges ?? [])].filter(
+    (row) => spiral(row) === "shown",
+  );
+/** Members only, and never a name. */
+export function transferPhotos(state, person) {
+  if (!person) return [];
+  return shared(state).map((row) => ({
+    key: row.request,
+    transfer: true,
+    submitted: row.created_at,
+    reason: row.reason ?? null,
+    conditional: !row.id,
+    amount: row.id ? null : String(row.units / 1000),
+    mine: [row.sender ?? row.from, row.to].includes(person.id),
+  }));
+}
+
+function pay(state, row, payer) {
+  const transfers = (state.transfers ??= []);
+  state.pledges = (state.pledges ?? []).filter((x) => x !== row);
+  const paid = {
+    ...row,
+    id: "demo-transfer-" + (transfers.length + 1),
+    from: payer,
+    paid_at: new Date().toISOString(),
+  };
+  transfers.push(paid);
+  notify(state, row.to, "transfer", paid.id, paid.paid_at);
+  return paid.id;
+}
+/** The oldest promise first and each one whole. */
+function settle(state) {
+  let changed = false;
+  for (let again = true; again; ) {
+    again = false;
+    for (const person of people) {
+      const row = state.pledges?.find((x) => x.sender === person.id);
+      if (!row || balanceUnits(state, person) < row.units) continue;
+      notify(state, person.id, "pledgePaid", pay(state, row, person.id));
+      again = changed = true;
+    }
+  }
+  return changed;
 }
 
 const bucket = "/storage/v1/object/jawl-proof/";
-const photoOf = (id) =>
-  "00000000-0000-0000-0000-000000000001/" + id + ".jpg";
+const photoOf = (id) => "00000000-0000-0000-0000-000000000001/" + id + ".jpg";
 
 // Simulated only. The real checks are in supabase/migrations/0067_transfer_note.sql.
 export function walletApi({
   path,
   method,
+  query,
   person,
   body,
   state,
@@ -101,37 +191,103 @@ export function walletApi({
   save,
   image,
 }) {
+  if (settle(state)) save(state);
+  const all = [...(state.transfers ?? []), ...(state.pledges ?? [])];
+  const founder = person?.role === "founder";
   if (method === "GET" && path.startsWith(bucket)) {
     const photo = path.slice(bucket.length);
-    const row = state.transfers?.find((x) => x.photo === photo && !x.removed);
+    const row = all.find((x) => x.photo === photo && !x.removed);
     if (
       !row ||
       !person ||
-      (person.role !== "founder" && ![row.from, row.to].includes(person.id))
+      (!founder && ![row.sender ?? row.from, row.to].includes(person.id))
     )
       return false;
-    return image(Buffer.from(state.uploads[photo].jpeg, "base64"), "image/jpeg");
+    return image(
+      Buffer.from(state.uploads[photo].jpeg, "base64"),
+      "image/jpeg",
+    );
+  }
+  if (method === "GET" && path === "/rest/v1/transfers") {
+    const id = query?.get("id")?.replace("eq.", "");
+    const rows = (founder ? all : [])
+      .filter((row) => spiral(row) === "waiting")
+      .map((row) => ({
+        id: row.request,
+        reason: row.reason ?? null,
+        photo: row.photo,
+        submitted_at: row.created_at,
+      }))
+      .filter((row) => !id || row.id === id);
+    return json(rows, 200, {
+      "Content-Range": rows.length
+        ? `0-${rows.length - 1}/${rows.length}`
+        : "*/0",
+    });
   }
   const endpoint = path.split("/").at(-1);
   if (
+    method === "POST" &&
+    path === "/functions/v1/photo" &&
+    person &&
+    shared(state).some((row) => row.request === body.key)
+  )
+    return image(Buffer.from(state.uploads[photoOf(body.key)].jpeg, "base64"));
+  if (
     method !== "POST" ||
     path !== "/rest/v1/rpc/" + endpoint ||
-    !["find_recipient", "transfer", "remove_transfer_photo"].includes(endpoint)
+    ![
+      "find_recipient",
+      "transfer",
+      "remove_transfer_photo",
+      "review_transfer_photo",
+      "pay_pledge",
+      "cancel_pledge",
+    ].includes(endpoint)
   )
     return false;
   const reject = (message) => json({ code: "P0001", message }, 400);
   if (!person) return reject("Active membership required");
-  if (endpoint === "remove_transfer_photo") {
-    const row = state.transfers?.find(
-      (x) => x.id === body.p && x.from === person.id && x.photo,
-    );
-    if (!row) return reject("unavailable");
-    row.removed = true;
+  const named = all.find((x) => x.request === body.p);
+  const own = named && (named.sender ?? named.from) === person.id;
+  const done = (value = null) => {
     save(state);
-    return json(null);
+    return json(value);
+  };
+  if (endpoint === "remove_transfer_photo") {
+    if (!own || !named.photo) return reject("unavailable");
+    named.removed = true;
+    return done();
+  }
+  if (endpoint === "review_transfer_photo") {
+    if (!founder) return reject("founder with MFA required");
+    if (!named || spiral(named) !== "waiting") return reject("invalid review");
+    named.shown = body.approve;
+    return done();
+  }
+  if (endpoint === "cancel_pledge") {
+    if (!own || named.id) return reject("transfer closed");
+    state.pledges = state.pledges.filter((x) => x !== named);
+    return done();
+  }
+  if (endpoint === "pay_pledge") {
+    if (
+      !named ||
+      named.to === person.id ||
+      !(own || shared(state).includes(named))
+    )
+      return reject("unavailable");
+    if (named.id) return reject("transfer closed");
+    if (balanceUnits(state, person) < named.units)
+      return reject("insufficient balance");
+    const receipt = pay(state, named, person.id);
+    if (!own) notify(state, named.sender, "pledgePaid", receipt);
+    return done(receipt);
   }
   if (path.endsWith("/find_recipient")) {
-    const query = String(body.username_query ?? "").trim().toLocaleLowerCase();
+    const query = String(body.username_query ?? "")
+      .trim()
+      .toLocaleLowerCase();
     if (query.length < 3 || query.length > 40) return json([]);
     const now = new Date();
     const windows = (state.recipientSearchWindows ??= {});
@@ -151,14 +307,25 @@ export function walletApi({
     }
     save(state);
     const matches = people
-      .filter((p) => p.id !== person.id &&
-        (p.profile.username.toLocaleLowerCase().includes(query) ||
-          p.profile.display_name.toLocaleLowerCase().includes(query)))
+      .filter(
+        (p) =>
+          p.id !== person.id &&
+          (p.profile.username.toLocaleLowerCase().includes(query) ||
+            p.profile.display_name.toLocaleLowerCase().includes(query)),
+      )
       .sort((a, b) => {
-        const rank = (p) => p.profile.username.toLocaleLowerCase() === query ? 0
-          : p.profile.display_name.toLocaleLowerCase() === query ? 1
-            : p.profile.username.toLocaleLowerCase().startsWith(query) ? 2 : 3;
-        return rank(a) - rank(b) || a.profile.display_name.localeCompare(b.profile.display_name);
+        const rank = (p) =>
+          p.profile.username.toLocaleLowerCase() === query
+            ? 0
+            : p.profile.display_name.toLocaleLowerCase() === query
+              ? 1
+              : p.profile.username.toLocaleLowerCase().startsWith(query)
+                ? 2
+                : 3;
+        return (
+          rank(a) - rank(b) ||
+          a.profile.display_name.localeCompare(b.profile.display_name)
+        );
       })
       .slice(0, 5)
       .map((p) => ({ profile_id: p.id, ...p.profile }));
@@ -182,34 +349,34 @@ export function walletApi({
   const [whole, fraction = ""] = amount.split(".");
   const units = Number(whole) * 1000 + Number(fraction.padEnd(3, "0"));
   if (units <= 0) return reject("Invalid transfer amount");
-  const transfers = (state.transfers ??= []);
-  const prior = transfers.find(
-    (row) => row.request === body.request_id && row.from === person.id,
-  );
+  const prior = all.find((row) => row.request === body.request_id);
   if (prior)
-    return prior.to === target.id &&
+    return (prior.sender ?? prior.from) === person.id &&
+      prior.to === target.id &&
       prior.units === units &&
       prior.reason === reason &&
       prior.photo === photo
-      ? json(prior.id)
+      ? json(prior.id ?? null)
       : reject("Transfer request already used");
-  if (balanceUnits(state, person) < units)
-    return reject("Insufficient balance");
+  const enough = balanceUnits(state, person) >= units;
+  if (!enough && !body.conditional) return reject("Insufficient balance");
   const upload = state.uploads?.[photo];
   if (photo && (!upload?.verified || upload.owner !== person.id))
     return reject("proof unavailable");
+  const pledges = (state.pledges ??= []);
+  if (!enough && pledges.filter((x) => x.sender === person.id).length >= 3)
+    return reject("open transfer limit");
   const row = {
-    id: "demo-transfer-" + (transfers.length + 1),
-    from: person.id,
+    request: body.request_id,
+    sender: person.id,
     to: target.id,
     units,
-    request: body.request_id,
     created_at: new Date().toISOString(),
     ...(reason && { reason }),
-    ...(photo && { photo }),
+    ...(photo && { photo, share: body.share === true }),
+    ...(photo && body.share && founder && { shown: true }),
   };
-  transfers.push(row);
-  notify(state, target.id, "transfer", row.id, row.created_at);
-  save(state);
-  return json(row.id);
+  if (enough) return done(pay(state, row, person.id));
+  pledges.push(row);
+  return done();
 }

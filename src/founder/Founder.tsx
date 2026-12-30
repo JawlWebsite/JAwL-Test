@@ -1,3 +1,4 @@
+import { TransferPhotos } from "./TransferPhotos";
 import { CurrencyPolicy } from "../energy/CurrencyPolicy";
 import { UploadPolicy } from "../energy/UploadPolicy";
 import { EnergyReview } from "../energy/EnergyReview";
@@ -280,6 +281,7 @@ export function Founder({ t }: Screen) {
         <h3 id="founder-review">{t("founderReview")}</h3>
         <Reports t={t} admin />
         <DiscoveryQueue t={t} />
+        <TransferPhotos t={t} />
         <EnergyReview t={t} />
         <Corrections t={t} />
         {toOverview}

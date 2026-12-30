@@ -88,6 +88,7 @@ const sections: Record<string, Place> = {
   newAssessment: discovery,
   transfer: wallet,
   reward: wallet,
+  pledgePaid: wallet,
   rewardCorrected: wallet,
   submitted: votes,
   published: votes,
