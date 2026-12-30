@@ -5,7 +5,7 @@
 - "Add an action" in the Founder panel asks for a name, a photo instruction, a category (with "Other") and how often it is rewarded. The full editor stays as "Advanced action editor".
 - The catalog holds "Promoting the jAwL idea", recorded without an energy saving. It is not published by itself.
 
-## 2026-12-30 · Transfers with a reason, a photo and a condition (0067, not yet installed)
+## 2026-12-30 · Transfers with a reason, a photo and a condition (0067, installed on JAwL)
 
 - A wallet transfer carries a reason, a photo or both. At least one is required.
 - The sender may offer the photo to the Spiral. After the Founder approves, members see it with the reason and without names.
