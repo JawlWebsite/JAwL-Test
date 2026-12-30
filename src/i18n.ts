@@ -958,6 +958,8 @@ const rows = {
   reportNotes: ["הערות (לא חובה)", "Notes (optional)"],
   reportPhoto: ["תמונת הוכחה", "Proof photo"],
   pickPhoto: ["צילום או בחירת תמונה", "Take or choose a photo"],
+  takePhoto: ["צילום", "Take a photo"],
+  choosePhoto: ["בחירת תמונה", "Choose a photo"],
   replacePhoto: ["החלפה", "Replace"],
   reportMembers: [
     "אישור שיתוף עם חברי הקהילה",

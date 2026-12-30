@@ -2034,6 +2034,10 @@ article .compose {
   background: none;
   color: var(--muted);
 }
+.photo-ways {
+  display: flex;
+  gap: 0.6rem;
+}
 .pick-photo svg {
   width: 2.2rem;
   color: var(--accent);

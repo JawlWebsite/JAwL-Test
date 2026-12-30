@@ -183,6 +183,15 @@ export function PhotoPicker({
   const name = useId();
   const picker = useRef<HTMLInputElement>(null);
   const [preview, show] = useState("");
+  // Phones offer only stored photos for these file types, so the camera has its own button.
+  const [touch] = useState(() => matchMedia("(pointer: coarse)").matches);
+  const open = (camera: boolean) => {
+    const input = picker.current;
+    if (!input) return;
+    if (camera) input.setAttribute("capture", "environment");
+    else input.removeAttribute("capture");
+    input.click();
+  };
   useEffect(() => {
     if (!file) return show("");
     const url = URL.createObjectURL(file);
@@ -213,7 +222,7 @@ export function PhotoPicker({
         <div className="chosen-photo">
           <img src={preview} alt={t(label)} />
           <div className="row">
-            <button type="button" onClick={() => picker.current?.click()}>
+            <button type="button" onClick={() => open(false)}>
               {t("replacePhoto")}
             </button>
             <button type="button" onClick={() => choose()}>
@@ -222,28 +231,44 @@ export function PhotoPicker({
           </div>
         </div>
       ) : (
-        <button
-          type="button"
-          className="pick-photo"
-          onClick={() => picker.current?.click()}
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-            <path
-              d="M8.5 6 10 4h4l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3.5Z"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinejoin="round"
-            />
-            <circle
-              cx="12"
-              cy="12.5"
-              r="3.2"
-              stroke="currentColor"
-              strokeWidth="1.8"
-            />
-          </svg>
-          {t("pickPhoto")}
-        </button>
+        <div className="photo-ways">
+          {(touch ? ["takePhoto", "choosePhoto"] : ["pickPhoto"]).map((key) => (
+            <button
+              key={key}
+              type="button"
+              className="pick-photo"
+              onClick={() => open(key === "takePhoto")}
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                {key === "choosePhoto" ? (
+                  <path
+                    d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm-2 12 5-5 5 5 3-3 5 5"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinejoin="round"
+                  />
+                ) : (
+                  <>
+                    <path
+                      d="M8.5 6 10 4h4l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3.5Z"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinejoin="round"
+                    />
+                    <circle
+                      cx="12"
+                      cy="12.5"
+                      r="3.2"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                    />
+                  </>
+                )}
+              </svg>
+              {t(key)}
+            </button>
+          ))}
+        </div>
       )}
     </>
   );
