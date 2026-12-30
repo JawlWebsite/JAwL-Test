@@ -145,6 +145,19 @@ test("active member sees welcome only until acknowledgement", async ({
     await expect(tabs.first()).toHaveAttribute("aria-current", "page");
     await expect(tabs.nth(1)).toHaveAttribute("data-tab", "spiral");
     await expect(page.locator(".report-workspace")).toBeVisible();
+    // On a computer the menu keeps to one line, and the status, the bell and the
+    // button that resets the language stand apart.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const top = (await tabs.first().boundingBox())!.y;
+    expect((await tabs.last().boundingBox())!.y).toBe(top);
+    const status = (await page.locator(".member-status").boundingBox())!;
+    const bell = (await page.locator(".bell").boundingBox())!;
+    expect(
+      label === "Report"
+        ? bell.x - status.x - status.width
+        : status.x - bell.x - bell.width,
+    ).toBeGreaterThan(0);
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.locator(".locale").click();
     await page.reload();
   }

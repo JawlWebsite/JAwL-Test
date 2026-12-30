@@ -467,9 +467,10 @@ main > * {
   grid-area: 1 / 2;
   justify-self: center;
 }
-/* With room to spare, centre on the page and not between its neighbours. */
+/* With room to spare, centre on the page and not between its neighbours.
+   The button that resets language and theme takes that room. */
 @media (min-width: 75rem) {
-  .shell-member > .member-status {
+  .shell-member:not(:has(> .preferences > select + button)) > .member-status {
     grid-area: 1 / 1 / auto / -1;
   }
 }
@@ -1669,7 +1670,7 @@ article .compose {
     grid-row: 1;
   }
   .shell-member > .app-menu > .tabs {
-    grid-area: 2 / 1 / auto / 3;
+    grid-area: 2 / 1 / auto / -1;
     position: sticky;
     z-index: 5;
     top: 0.5rem;
@@ -1713,8 +1714,12 @@ article .compose {
   }
   /* At the top, it leaves the side to the Founder's sections. */
   [data-menu="menuTop"] > .app-menu > .founder-tab {
-    grid-area: 2 / 3;
+    grid-area: 2 / 1 / auto / -1;
     justify-self: end;
+  }
+  /* The menu shares its row with that button and leaves it room. */
+  .shell-member[data-menu="menuTop"] > .app-menu > .tabs:not(:only-child) {
+    margin-inline-end: 14.5rem;
   }
   [data-menu="menuTop"] > .founder-workspace {
     display: grid;
@@ -1931,6 +1936,10 @@ article .compose {
     box-shadow:
       0 0 0 1px var(--line),
       0 10px 34px -8px #0b1f1666;
+  }
+  /* The three parts of the Community tab stay on one line in both languages. */
+  .parts button {
+    padding-inline: 0.6rem;
   }
   .app-menu > .tabs button {
     /* Longer names get more room, so words stay whole on narrow phones. */
