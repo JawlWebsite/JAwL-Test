@@ -1,5 +1,11 @@
 # JAwL development history
 
+## 2026-12-30 · Transfer reason or photo (0067, not yet installed)
+
+- A wallet transfer carries a reason, a photo or both. At least one is required.
+- Only the sender, the recipient and the Founder can open the photo. The sender can remove it.
+- The transaction list names the other side of each transfer.
+
 ## 2026-12-30 · Member menu on one line
 
 - On a computer the member menu stays on one line in both languages, and the status no longer covers the bell.

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import type { Copy, Language, Screen } from "../core/types";
 import { sb, must, C } from "../api";
 import { SAVED_NAME, named } from "../core/name";
+import { PhotoPicker, sendPhoto } from "../core/photo";
+import { ProofViewer } from "../energy/ProofViewer";
 
 type Asset = {
   id: string;
@@ -20,6 +22,8 @@ type Transaction = {
   incoming: boolean;
   counterparty?: Copy;
   amount: string;
+  reason?: string;
+  photo?: string;
 };
 type Summary = {
   assets: Asset[];
@@ -28,6 +32,15 @@ type Summary = {
   activity: Transaction[];
 };
 type Recipient = { profile_id: string; username: string; display_name: string };
+
+const photoProblems: Record<string, string> = {
+  "Demo photo limit": "photoQuota",
+  photoInput: "photoInput",
+  photoDecode: "photoDecode",
+  photoTooLarge: "photoTooLarge",
+  photoUpload: "photoUpload",
+  photoVerify: "storePhotoUsed",
+};
 
 function units(amount: string, precision: number) {
   const [whole, fraction = ""] = amount.split(".");
@@ -46,6 +59,11 @@ function Send({
   const [results, showResults] = useState<Recipient[]>([]);
   const [to, select] = useState<Recipient>();
   const [amount, change] = useState("");
+  const [reason, explain] = useState("");
+  const [file, attach] = useState<File>();
+  // One ID for the photo and the transfer, replaced together with the photo.
+  const id = useRef(crypto.randomUUID() as string);
+  const uploaded = useRef(false);
   const [busy, working] = useState(false);
   const [msg, message] = useState("");
   const [receipt, confirmReceipt] = useState("");
@@ -100,15 +118,27 @@ function Send({
       clearTimeout(timer);
     };
   }, [words, to]);
+  function choose(next?: File) {
+    attach(next);
+    id.current = crypto.randomUUID();
+    uploaded.current = false;
+  }
   async function send() {
     if (!to) return;
     working(true);
     message("");
     try {
       const value = units(amount, asset.precision);
-      const fingerprint = to.profile_id + ":" + value;
+      const words = reason.trim();
+      const fingerprint = JSON.stringify([
+        to.profile_id,
+        String(value),
+        words,
+        file ? [file.size, file.lastModified] : null,
+      ]);
       const pending = sessionStorage.getItem(key);
-      const [request, prior] = pending?.split("|") ?? [];
+      const request = pending?.slice(0, 36);
+      const prior = pending?.slice(37);
       if (pending && prior !== fingerprint) {
         message("unresolved");
         return;
@@ -128,23 +158,52 @@ function Send({
             " " +
             named(t, asset.symbol) +
             " → @" +
-            to.username,
+            to.username +
+            (words ? "\n" + words : "") +
+            (file ? "\n" + t("creditPhoto") : ""),
         )
       )
         return;
-      const id = request || crypto.randomUUID();
-      sessionStorage.setItem(key, id + "|" + fingerprint);
+      // A stored request already has its photo in place.
+      if (file && !request) {
+        let stage = "photoDecode";
+        try {
+          await sendPhoto(
+            [file, undefined],
+            id.current,
+            uploaded.current,
+            (next) => {
+              if (next === "photoVerify") uploaded.current = true;
+              stage = next;
+            },
+          );
+        } catch (error) {
+          const problem = (error as Error)?.message;
+          message(photoProblems[problem] ?? photoProblems[stage]);
+          return;
+        }
+      }
+      const target = request ?? id.current;
+      sessionStorage.setItem(key, target + "|" + fingerprint);
       const result = await sb.rpc("transfer", {
         c: C,
         a: asset.id,
         recipient: to.profile_id,
         amt: amount,
-        request_id: id,
+        request_id: target,
+        reason: words || null,
+        with_photo: !!file,
       });
       if (result.error) {
         if (result.error.code === "P0001" && !pending)
           sessionStorage.removeItem(key);
-        message(sessionStorage.getItem(key) ? "unresolved" : "error");
+        message(
+          sessionStorage.getItem(key)
+            ? "unresolved"
+            : result.error.message.includes("proof unavailable")
+              ? "storePhotoUsed"
+              : "error",
+        );
         return;
       }
       sessionStorage.removeItem(key);
@@ -152,6 +211,8 @@ function Send({
       search("");
       showResults([]);
       change("");
+      explain("");
+      choose();
       select(undefined);
       refresh();
     } catch {
@@ -215,7 +276,32 @@ function Send({
               onChange={(e) => change(e.target.value)}
             />
           </label>
-          <button className="primary" disabled={!amount} onClick={send}>
+          <label>
+            {t("transferReason")}
+            <input
+              dir="auto"
+              maxLength={200}
+              value={reason}
+              onChange={(e) => explain(e.target.value)}
+            />
+          </label>
+          <PhotoPicker
+            t={t}
+            label="transferPhoto"
+            file={file}
+            choose={(next) => {
+              choose(next);
+              message("");
+            }}
+            refuse={() => message("photoInput")}
+          />
+          {!reason.trim() && !file && <p>{t("transferNeeds")}</p>}
+          {busy && file && <p role="status">{t("photoSending")}</p>}
+          <button
+            className="primary"
+            disabled={!amount || (!reason.trim() && !file)}
+            onClick={send}
+          >
             {t("transfer")}
           </button>
         </>
@@ -247,6 +333,19 @@ export function Wallet({ t, sender }: Screen & { sender: string }) {
   const [data, set] = useState<Summary>();
   const [error, fail] = useState(false);
   const [busy, working] = useState(false);
+  const [viewing, view] = useState<string>();
+  async function removePhoto(id: string) {
+    if (!confirm(t("removeTransferPhoto") + " · #" + id)) return;
+    working(true);
+    fail(false);
+    try {
+      await must(sb.rpc("remove_transfer_photo", { p: id }));
+      await load();
+    } catch {
+      fail(true);
+      working(false);
+    }
+  }
   async function load(cursor?: string) {
     working(true);
     fail(false);
@@ -331,8 +430,11 @@ export function Wallet({ t, sender }: Screen & { sender: string }) {
           </div>
           <div className="stage">
             <h3>{t("transactions")}</h3>
+            {viewing && (
+              <ProofViewer t={t} path={viewing} close={() => view(undefined)} />
+            )}
             {data.activity.map((x) => (
-              <p
+              <div
                 key={x.id}
                 className="transaction"
                 data-record={"transaction-" + x.id}
@@ -353,7 +455,29 @@ export function Wallet({ t, sender }: Screen & { sender: string }) {
                     · <bdi>{x.counterparty[t("languageCode") as Language]}</bdi>
                   </>
                 )}
-              </p>
+                {x.reason && (
+                  <p dir="auto" className="transfer-reason">
+                    {x.reason}
+                  </p>
+                )}
+                {x.photo && (
+                  <div className="row">
+                    <button type="button" onClick={() => view(x.photo)}>
+                      {t("viewProof")}
+                    </button>
+                    {!x.incoming && (
+                      <button
+                        type="button"
+                        className="danger"
+                        disabled={busy}
+                        onClick={() => removePhoto(x.id)}
+                      >
+                        {t("removeTransferPhoto")}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
             ))}
             {!!data.activity.length && data.activity.length % 25 === 0 && (
               <button

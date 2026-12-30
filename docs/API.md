@@ -67,6 +67,13 @@ The recover function takes `step`. Without it the call uses a recovery code as b
 
 read_recovery and approve_recovery take the request code and need Founder MFA. Approval needs a text saying how the member was identified. has_recovery_codes returns whether the caller has an unused code. start_recovery and finish_recovery are for the service role only.
 
+## Transfer note · 0067
+
+- `transfer(c, a, recipient, amt, request_id, reason, with_photo)` needs a reason (up to 200 characters), a photo or both. Without either it answers `reason or photo required`. The photo is uploaded as `request_id.jpg` and checked by verify-proof first, and is used once. A repeat with the same request ID and the same details returns the same receipt. The five-argument form no longer exists, so a website from before 0067 cannot transfer.
+- `my_wallet` adds `reason`, `photo` and, for transfers, `counterparty`, the display name of the other side.
+- `remove_transfer_photo(p)` lets the sender hide the photo from everyone. The transfer and its reason stay. The file stays in private Storage.
+- The photo is readable by the sender, the recipient and the Founder with MFA. It is never in the Spiral.
+
 ## Fixed reward · 0066
 
 - `set_reward_rule(c, expected, new_rate, new_fixed, new_per_day, confirmed)` — Founder MFA. Adds the next currency version. `new_fixed` (0.001 to 1,000,000, three decimals) is the reward for each approved report, or null to follow the energy and `new_rate`. `new_per_day` (1 to 1,000, or null) is the most reports a member may send in a UTC day, in all actions. Requires the current version, a change and confirmation. Audited.

@@ -240,6 +240,7 @@ test("isolated HTTP lifecycle keeps conversion, accounting, consent and snapshot
       recipient: yael.id,
       amt: "5",
       request_id: randomUUID(),
+      reason: "Thanks",
     };
     const receipt = await rpc("transfer", daniel, transfer);
     assert.equal(await rpc("transfer", daniel, transfer), receipt);

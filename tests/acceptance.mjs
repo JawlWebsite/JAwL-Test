@@ -286,11 +286,65 @@ const transfer = {
   recipient: person.omer,
   amt: 1000,
   request_id: randomUUID(),
+  reason: "Thanks for the help",
 };
 await must(maya.rpc("transfer", transfer));
 await must(maya.rpc("transfer", transfer));
 assert.match(await balance(maya), /12000(\.0+)?\b/);
 assert.match(await balance(member), /1000(\.0+)?\b/);
+const latest = async (session) =>
+  (await must(session.rpc("my_wallet", { c }))).activity[0];
+assert.equal((await latest(member)).reason, "Thanks for the help");
+assert.match(
+  (
+    await maya.rpc("transfer", {
+      ...transfer,
+      request_id: randomUUID(),
+      reason: " ",
+    })
+  ).error.message,
+  /reason or photo required/,
+);
+// A photo instead of a reason. One unit goes and comes back.
+const shot = randomUUID();
+const sent = `${c}/${shot}.jpg`;
+const shows = async (session) =>
+  !(await session.storage.from("jawl-proof").download(sent)).error;
+const picturesque = {
+  ...transfer,
+  amt: 1,
+  request_id: shot,
+  reason: null,
+  with_photo: true,
+};
+await must(
+  maya.storage
+    .from("jawl-proof")
+    .upload(sent, photo(), { contentType: "image/jpeg" }),
+);
+assert.ok((await maya.rpc("transfer", picturesque)).error);
+await must(
+  maya.functions.invoke("verify-proof", { body: { request_id: shot } }),
+);
+assert.equal(await shows(member), false);
+const moved = await must(maya.rpc("transfer", picturesque));
+assert.equal((await latest(member)).photo, sent);
+assert.ok(
+  (await shows(member)) && (await shows(maya)) && (await shows(founder)),
+);
+assert.ok((await member.rpc("remove_transfer_photo", { p: moved })).error);
+await must(maya.rpc("remove_transfer_photo", { p: String(moved) }));
+assert.equal(await shows(member), false);
+assert.equal((await latest(member)).photo, undefined);
+await must(
+  member.rpc("transfer", {
+    ...transfer,
+    recipient: person.maya,
+    amt: 1,
+    request_id: randomUUID(),
+    reason: "Back",
+  }),
+);
 step("wallet balance, history and a retry that pays once");
 
 // 4. Photo consent

@@ -121,6 +121,7 @@ before(async () => {
     recipient: yael.id,
     amt: "2",
     request_id: randomUUID(),
+    reason: "Thanks",
   });
 });
 after(async () => {

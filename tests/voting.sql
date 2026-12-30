@@ -24,7 +24,7 @@ select review_proposal(:'p','voting',null);
 select set_voting_policy(:c,1,'earned',5,90,90,false);
 select ok((tally(:'p')->>'mine')::numeric=0,'no weight from founder role');
 set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000002"}';
-select transfer(:c,:a,:'recipient',10,gen_random_uuid());
+select transfer(:c,:a,:'recipient',10,gen_random_uuid(),'Thanks');
 select ok((tally(:'p')->>'mine')::numeric=10,'snapshot survives transfer');
 select vote(:'p',false);
 select vote(:'p',true);

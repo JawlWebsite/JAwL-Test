@@ -11,17 +11,17 @@ insert into ledger(community_id,asset_id,type,to_profile,amount,event_key) value
 select coalesce(sum(balance),0) as before from balances where profile_id=:'f' and asset_id=:a \gset
 set role authenticated;
 select set_config('request.jwt.claims',jsonb_build_object('sub',:'fu','aal','aal1')::text,true) \g /dev/null
-select denied(format('select transfer(%L,%L,%L,1,%L)',:c,:a,:'r',:'rq'),'founder with MFA required');
+select denied(format('select transfer(%L,%L,%L,1,%L,''Thanks'')',:c,:a,:'r',:'rq'),'founder with MFA required');
 select set_config('request.jwt.claims',jsonb_build_object('sub',:'fu')::text,true) \g /dev/null
-select denied(format('select transfer(%L,%L,%L,1,%L)',:c,:a,:'r',:'rq'),'founder with MFA required');
+select denied(format('select transfer(%L,%L,%L,1,%L,''Thanks'')',:c,:a,:'r',:'rq'),'founder with MFA required');
 reset role;
 select ok((select balance=:before from balances where profile_id=:'f' and asset_id=:a),'refused transfer leaves the balance unchanged');
 set role authenticated;
 select set_config('request.jwt.claims',jsonb_build_object('sub',:'fu','aal','aal2')::text,true) \g /dev/null
-select transfer(:c,:a,:'r',1,:'rq') as receipt \gset
-select ok(transfer(:c,:a,:'r',1,:'rq')=:receipt,'Founder transfer with the second factor keeps one receipt');
+select transfer(:c,:a,:'r',1,:'rq','Thanks') as receipt \gset
+select ok(transfer(:c,:a,:'r',1,:'rq','Thanks')=:receipt,'Founder transfer with the second factor keeps one receipt');
 select set_config('request.jwt.claims',jsonb_build_object('sub',:'fu','aal','aal1')::text,true) \g /dev/null
-select denied(format('select transfer(%L,%L,%L,1,%L)',:c,:a,:'r',:'rq'),'founder with MFA required');
+select denied(format('select transfer(%L,%L,%L,1,%L,''Thanks'')',:c,:a,:'r',:'rq'),'founder with MFA required');
 reset role;
 select ok((select balance=:before-1 from balances where profile_id=:'f' and asset_id=:a),'one debit');
 rollback;

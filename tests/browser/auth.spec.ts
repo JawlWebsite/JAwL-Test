@@ -639,6 +639,7 @@ test("wallet retains transfer key across a lost receipt", async ({ page }) => {
   });
   await page.route("**/rpc/transfer", (r) => {
     attempts.push(r.request().postDataJSON().request_id);
+    expect(r.request().postDataJSON()).toMatchObject({ reason: "Thanks | again", with_photo: false });
     return attempts.length === 1
       ? r.fulfill({ status: 503, json: { message: "lost" } })
       : r.fulfill({ json: 21 });
@@ -657,6 +658,8 @@ test("wallet retains transfer key across a lost receipt", async ({ page }) => {
   await expect(page.getByText(/Selected recipient.*Dana/)).toBeVisible();
   await page.getByLabel("Amount to transfer", { exact: true }).fill("1.001");
   const send = page.getByRole("button", { name: "Transfer", exact: true });
+  await expect(send).toBeDisabled();
+  await page.getByLabel("Reason for the transfer").fill("Thanks | again");
   await send.click();
   await expect(page.getByText(/Outcome unknown/)).toBeVisible();
   await send.click();

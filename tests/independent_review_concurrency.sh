@@ -7,18 +7,18 @@ C="'00000000-0000-0000-0000-000000000001'"; A="'00000000-0000-0000-0000-00000000
 total() { $Q -tAc "select coalesce(sum(balance),0) from balances"; }
 T0=$(total); : > "$work/errs"; : > "$work/ok1"
 for i in $(seq 25); do
-  as 10 "select transfer($C,$A,'$P11',1,gen_random_uuid())" && echo x >> "$work/ok1" &
-  as 11 "select transfer($C,$A,'$P10',1,gen_random_uuid())" && echo x >> "$work/ok1" &
+  as 10 "select transfer($C,$A,'$P11',1,gen_random_uuid(),'Thanks')" && echo x >> "$work/ok1" &
+  as 11 "select transfer($C,$A,'$P10',1,gen_random_uuid(),'Thanks')" && echo x >> "$work/ok1" &
 done; wait
 if [ "$(wc -l < "$work/ok1")" = 50 ] && ! grep -qi deadlock "$work/errs" && [ "$(total)" = "$T0" ]; then echo "PASS 50 opposite transfers: no deadlock, supply conserved"; else echo "FAIL opposite transfers ($(wc -l < "$work/ok1") ok; $(grep -ci deadlock "$work/errs") deadlocks)"; fi
 P12=$($Q -tAc "select pid(12)"); : > "$work/ok2"
 for i in $(seq 30); do
   case $((i%3)) in 0) R=$P2;; 1) R=$P3;; 2) R=$P10;; esac
-  as 12 "select transfer($C,$A,'$R',1,gen_random_uuid())" && echo x >> "$work/ok2" &
+  as 12 "select transfer($C,$A,'$R',1,gen_random_uuid(),'Thanks')" && echo x >> "$work/ok2" &
 done; wait
 if [ "$(wc -l < "$work/ok2")" = 10 ] && [ "$($Q -tAc "select balance from balances where profile_id='$P12'")" = 0.000000 -o "$($Q -tAc "select balance from balances where profile_id='$P12'")" = 0 ] && [ "$(total)" = "$T0" ]; then echo "PASS 30 parallel spends of a 10 balance: exactly 10 succeed"; else echo "FAIL double spend ($(wc -l < "$work/ok2") succeeded)"; fi
 RQ=$($Q -tAc "select gen_random_uuid()"); B0=$($Q -tAc "select balance from balances where profile_id='$P10'"); : > "$work/ok3"
-for i in $(seq 20); do as 10 "select transfer($C,$A,'$P11',1,'$RQ')" && echo x >> "$work/ok3" & done; wait
+for i in $(seq 20); do as 10 "select transfer($C,$A,'$P11',1,'$RQ','Thanks')" && echo x >> "$work/ok3" & done; wait
 if [ "$($Q -tAc "select count(*) from ledger where from_profile='$P10' and event_key like 'transfer:%$RQ'")" = 1 ] && [ "$($Q -tAc "select $B0-balance from balances where profile_id='$P10'")" = 1.000000 -o "$($Q -tAc "select $B0-balance from balances where profile_id='$P10'")" = 1 ]; then echo "PASS 20 parallel retries of one request: one debit"; else echo "FAIL retried transfer debited more than once"; fi
 # approve and reject racing on the same report
 RA=$($Q -tAc "select gen_random_uuid()"); RB=$($Q -tAc "select gen_random_uuid()")

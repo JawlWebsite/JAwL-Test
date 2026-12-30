@@ -8,7 +8,7 @@ set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000002","aal":"aal
 select me() as member,(my_wallet(:c)#>>'{assets,0,earned}')::numeric as gross \gset
 select denied(format('select correct_reward(%L,12000,0,''x'')',:'proof'),'unavailable');
 select denied(format('select reward_history(%L)',:c),'founder with MFA required');
-select transfer(:c,'00000000-0000-0000-0000-000000000003',:'founder',20,gen_random_uuid());
+select transfer(:c,'00000000-0000-0000-0000-000000000003',:'founder',20,gen_random_uuid(),'Thanks');
 set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000007","aal":"aal1"}';
 select denied(format('select correct_reward(%L,12000,0,''x'')',:'proof'),'unavailable');
 select denied(format('select reward_history(%L)',:c),'founder with MFA required');

@@ -15,7 +15,7 @@ select fails(format('insert into ledger(community_id,asset_id,type,to_profile,am
 update branches set status='active';
 set role authenticated;
 set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000002","aal":"aal2"}';
-select fails(format('select transfer(%L,%L,%L,1,gen_random_uuid())',:c,:a,:'p9'));
+select fails(format('select transfer(%L,%L,%L,1,gen_random_uuid(),''Thanks'')',:c,:a,:'p9'));
 select fails(format('select publish_config(%L,''{}'',3)',:c));
 select ok((select count(*)=0 from config_versions),'balance holder sees no config');
 set request.jwt.claims='{"sub":"10000000-0000-0000-0000-000000000001","aal":"aal2"}';

@@ -1,6 +1,6 @@
 # Safe incremental updates
 
-Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0066 order, gates and checks. The ops SQL files only read the selected database.
+Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0067 order, gates and checks. The ops SQL files only read the selected database.
 
 These are instructions for isolated rehearsal. Live Supabase, secrets, functions and site changes require explicit founder approval. Never reset an existing installation or remove accounts to make an upgrade pass.
 
@@ -107,5 +107,7 @@ JAwL-Test received 0055 to 0059 on 2026-12-27, 0060 on 2026-12-28, and 0061 to 0
 0065 lets the category, description and rationale of a proposal be empty, and replaces evaluate_report so that the Founder can correct the quantity of any pending report. It changes no existing row and no permission. An installation at 0064 runs only 0065 and then ops/postflight.sql, then receives the new website: before 0065 a proposal without an explanation is refused, and so is the correction. The previous website keeps working on 0065.
 
 0066 adds two empty columns to currency_rates, set_reward_rule and the trigger report_daily, and replaces the functions that calculate a reward. It changes no existing row and no reward until the Founder publishes a rule. An installation at 0065 runs only 0066 and then ops/postflight.sql, then receives the new website: its Currency Policy does not open before 0066. The previous website keeps working on 0066.
+
+0067 adds transfer_notes, remove_transfer_photo and a Storage read policy, and replaces transfer and my_wallet. It changes no existing row. Earlier transfers show no reason. Apply it right before publishing the new website: the previous website cannot transfer after 0067, and the new one cannot transfer before it. Everything else keeps working in both.
 
 To add a setting later, update the fields and defaults of its area in a new migration, then use it in the function that acts on it. The Founder's form, the members' list and the server check follow by themselves. Give a new field "optional", or add it to saved versions, because a saved version must stay valid.

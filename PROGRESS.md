@@ -30,6 +30,8 @@ Branch `design/welcome-texts`, client only. **Approved by the Founder and merged
 
 Founder decisions, passed on by another session with the Founder's yes: January 7 is a closed launch for invited guests with accounts opened in advance; real users go to a new clean project; a check on January 3. JAwLive is paused by that session. The new project JAwL, ref sxtrjjycfzxgosvpefad, was read only here: empty, no functions, wide default privileges. **On 2026-12-30 the Founder installed the database, 0001 to 0066, and it reads equal to JAwL-Test.** photo, verify-proof and recover were deployed the same day with the Founder's approval, bundles equal to JAwL-Test. register is not deployed. No accounts or content yet.
 
+Migration 0067 (transfer reason or photo) is built and tested locally: SQL suites, acceptance with real Storage, 55 browser, 33 unit and 33 demo tests. It is on no hosted project. Install it on JAwL right before publishing the matching website, see docs/MIGRATIONS.md.
+
 The ordered plan is docs/NEW_PROJECT_HE.md. Rehearsed on a clean local stack: FRESH_INSTALL.sql to 0066, postflight, privileges, a refused second run, opening accounts with ops/accounts.mjs, first entry and bootstrap_founder, without the register function. The installer now narrows the default privileges first; function and table grants then equal JAwL-Test for the API roles.
 
 Decided the same day: a parent consents in writing by email or phone message, photos with people need the Founder's approval, 40 guests. Draft rules, privacy text and action wording are in docs/proposals/launch-texts.md. The Founder may supply a rules text instead.

@@ -80,18 +80,56 @@ export function transferActivity(state, person) {
         amount: String(row.units / 1000),
         created_at: row.created_at,
         counterparty: { he: peer.he, en: peer.en },
+        ...(row.reason && { reason: row.reason }),
+        ...(row.photo && !row.removed && { photo: row.photo }),
       };
     });
 }
 
-export function walletApi({ path, method, person, body, state, json, save }) {
+const bucket = "/storage/v1/object/jawl-proof/";
+const photoOf = (id) =>
+  "00000000-0000-0000-0000-000000000001/" + id + ".jpg";
+
+// Simulated only. The real checks are in supabase/migrations/0067_transfer_note.sql.
+export function walletApi({
+  path,
+  method,
+  person,
+  body,
+  state,
+  json,
+  save,
+  image,
+}) {
+  if (method === "GET" && path.startsWith(bucket)) {
+    const photo = path.slice(bucket.length);
+    const row = state.transfers?.find((x) => x.photo === photo && !x.removed);
+    if (
+      !row ||
+      !person ||
+      (person.role !== "founder" && ![row.from, row.to].includes(person.id))
+    )
+      return false;
+    return image(Buffer.from(state.uploads[photo].jpeg, "base64"), "image/jpeg");
+  }
+  const endpoint = path.split("/").at(-1);
   if (
     method !== "POST" ||
-    !["/rest/v1/rpc/find_recipient", "/rest/v1/rpc/transfer"].includes(path)
+    path !== "/rest/v1/rpc/" + endpoint ||
+    !["find_recipient", "transfer", "remove_transfer_photo"].includes(endpoint)
   )
     return false;
   const reject = (message) => json({ code: "P0001", message }, 400);
   if (!person) return reject("Active membership required");
+  if (endpoint === "remove_transfer_photo") {
+    const row = state.transfers?.find(
+      (x) => x.id === body.p && x.from === person.id && x.photo,
+    );
+    if (!row) return reject("unavailable");
+    row.removed = true;
+    save(state);
+    return json(null);
+  }
   if (path.endsWith("/find_recipient")) {
     const query = String(body.username_query ?? "").trim().toLocaleLowerCase();
     if (query.length < 3 || query.length > 40) return json([]);
@@ -137,6 +175,10 @@ export function walletApi({ path, method, person, body, state, json, save }) {
     !/^\d{1,10}(\.\d{1,3})?$/.test(amount)
   )
     return reject("Invalid demo transfer");
+  const reason = body.reason?.trim() || undefined;
+  const photo = body.with_photo ? photoOf(body.request_id) : undefined;
+  if (!reason && !photo) return reject("reason or photo required");
+  if (reason?.length > 200) return reject("reason too long");
   const [whole, fraction = ""] = amount.split(".");
   const units = Number(whole) * 1000 + Number(fraction.padEnd(3, "0"));
   if (units <= 0) return reject("Invalid transfer amount");
@@ -145,11 +187,17 @@ export function walletApi({ path, method, person, body, state, json, save }) {
     (row) => row.request === body.request_id && row.from === person.id,
   );
   if (prior)
-    return prior.to === target.id && prior.units === units
+    return prior.to === target.id &&
+      prior.units === units &&
+      prior.reason === reason &&
+      prior.photo === photo
       ? json(prior.id)
       : reject("Transfer request already used");
   if (balanceUnits(state, person) < units)
     return reject("Insufficient balance");
+  const upload = state.uploads?.[photo];
+  if (photo && (!upload?.verified || upload.owner !== person.id))
+    return reject("proof unavailable");
   const row = {
     id: "demo-transfer-" + (transfers.length + 1),
     from: person.id,
@@ -157,6 +205,8 @@ export function walletApi({ path, method, person, body, state, json, save }) {
     units,
     request: body.request_id,
     created_at: new Date().toISOString(),
+    ...(reason && { reason }),
+    ...(photo && { photo }),
   };
   transfers.push(row);
   notify(state, target.id, "transfer", row.id, row.created_at);

@@ -77,6 +77,7 @@ F|record_proof(p text, oid uuid, rev text, fingerprint text)|service_role
 F|register_username(c uuid, auth_id uuid, uname text, dname text, invite text, accepted boolean, accepted_version integer, reason text)|service_role
 F|registration_backlog(c uuid)|authenticated
 F|remove_post(p uuid)|authenticated
+F|remove_transfer_photo(p bigint)|authenticated
 F|reply_report(report_id uuid, answer text)|authenticated
 F|report_matches(c uuid, ids uuid[])|authenticated
 F|report_post(p uuid, explanation text)|authenticated
@@ -121,7 +122,8 @@ F|submit_report(c uuid, a uuid, v integer, inputs jsonb, description text, reque
 F|tally(p uuid)|authenticated
 F|topic_source(p uuid)|authenticated
 F|track_decision(p uuid, stage text, why text)|authenticated
-F|transfer(c uuid, a uuid, recipient uuid, amt numeric, request_id uuid)|authenticated,service_role
+F|transfer(c uuid, a uuid, recipient uuid, amt numeric, request_id uuid, reason text, with_photo boolean)|authenticated
+F|transfer_photo(path text)|authenticated
 F|use_recovery_code(uname text, code text)|service_role
 F|validate_config(c uuid, candidate jsonb)|authenticated
 F|visible_photo(k uuid)|anon,authenticated

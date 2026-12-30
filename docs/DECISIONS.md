@@ -208,3 +208,8 @@ These fill gaps in the decisions of 2026-12-20 and 2026-12-27. The Founder appro
 
 - Report comes first in the menu and the Spiral second. Members start on Report in both languages.
 - The reuse store is called "מאגר הזבל" in the Community tab too, not "שימוש חוזר". In English it is "Waste repository".
+
+## Transfer reason or photo · 2026-12-30 · Founder request
+
+- Every wallet transfer needs a reason, a photo or both.
+- Built with this default, for the Founder to confirm: the photo is for the sender, the recipient and the Founder, not the Spiral.

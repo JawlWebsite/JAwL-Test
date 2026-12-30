@@ -11,7 +11,7 @@ set role authenticated;
 select ok((select count(*)=2 from balances where profile_id=me()),'separate mock balances');
 select ok((select branch_id=:'b' from assets where id=:'a'),'mock provenance');
 select ok(spiral(:c)->>'issued'='10' and spiral(:c)->'energy'='{}','mock points never count as energy or JAwL');
-select fails(format('select transfer(%L,%L,%L,1,gen_random_uuid())',:c,:'a',
+select fails(format('select transfer(%L,%L,%L,1,gen_random_uuid(),''Thanks'')',:c,:'a',
  (select profile_id from find_recipient(:c,'user1'))));
 select ok((select balance=7 from balances where asset_id=:'a'),'mock transfer disabled');
 rollback;

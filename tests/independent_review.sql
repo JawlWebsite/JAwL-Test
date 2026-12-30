@@ -92,7 +92,7 @@ reset role;
 select ok((select sum(weight)=1000 and count(*)=(select count(*) from memberships where status='active' and community_id=:c) from vote_weights where proposal=:'p'),'snapshot covers every active member, total 1,000');
 select ok((select weight=0 from vote_weights where proposal=:'p' and profile_id=pid(1)),'founder role adds no voting weight');
 select ok(not exists(select 1 from vote_weights where proposal=:'p' and profile_id in(pid(7),pid(8))),'suspended and rejected members have no weight');
-select as_user(5); set role authenticated; select transfer(:c,:a,pid(2),500,gen_random_uuid()); reset role;
+select as_user(5); set role authenticated; select transfer(:c,:a,pid(2),500,gen_random_uuid(),'Thanks'); reset role;
 select fund(6,50); select mkuser(9,'rev_late'); select fund(9,77);
 select ok((select weight=600 from vote_weights where proposal=:'p' and profile_id=pid(5)) and (select weight=300 from vote_weights where proposal=:'p' and profile_id=pid(2)),'later transfer does not change snapshot');
 select ok(not exists(select 1 from vote_weights where proposal=:'p' and profile_id=pid(9)),'member admitted after opening has no weight');
@@ -170,19 +170,19 @@ select ok((select count(*)=1 from ledger where event_key='report:'||:'r1') and n
 select as_user(2); set role authenticated;
 select ok((my_wallet(:c)->'savings'->>'electricity')::numeric=10080000,'wallet shows savings per boundary from approved joules');
 -- transfers
-select fails(format('select transfer(%L,%L,%L,1,gen_random_uuid())',:c,:a,pid(2)),'cannot transfer to self');
-select fails(format('select transfer(%L,%L,%L,1,gen_random_uuid())',:c,:a,pid(7)),'cannot transfer to suspended member');
-select fails(format('select transfer(%L,%L,%L,1,gen_random_uuid())',:c,:a,pid(8)),'cannot transfer to rejected member');
-select fails(format('select transfer(%L,%L,%L,1e12,gen_random_uuid())',:c,:a,pid(3)),'cannot overspend');
-select fails(format('select transfer(%L,%L,%L,0.0001,gen_random_uuid())',:c,:a,pid(3)),'precision beyond 3 decimals refused, not rounded');
-select fails(format('select transfer(%L,%L,%L,''NaN'',gen_random_uuid())',:c,:a,pid(3)),'NaN transfer refused');
-select fails(format('select transfer(%L,%L,%L,''Infinity'',gen_random_uuid())',:c,:a,pid(3)),'Infinity transfer refused');
-select fails(format('select transfer(%L,%L,%L,0,gen_random_uuid())',:c,:a,pid(3)),'zero transfer refused');
-select fails(format('select transfer(%L,%L,%L,-5,gen_random_uuid())',:c,:a,pid(3)),'negative transfer refused');
+select fails(format('select transfer(%L,%L,%L,1,gen_random_uuid(),''Thanks'')',:c,:a,pid(2)),'cannot transfer to self');
+select fails(format('select transfer(%L,%L,%L,1,gen_random_uuid(),''Thanks'')',:c,:a,pid(7)),'cannot transfer to suspended member');
+select fails(format('select transfer(%L,%L,%L,1,gen_random_uuid(),''Thanks'')',:c,:a,pid(8)),'cannot transfer to rejected member');
+select fails(format('select transfer(%L,%L,%L,1e12,gen_random_uuid(),''Thanks'')',:c,:a,pid(3)),'cannot overspend');
+select fails(format('select transfer(%L,%L,%L,0.0001,gen_random_uuid(),''Thanks'')',:c,:a,pid(3)),'precision beyond 3 decimals refused, not rounded');
+select fails(format('select transfer(%L,%L,%L,''NaN'',gen_random_uuid(),''Thanks'')',:c,:a,pid(3)),'NaN transfer refused');
+select fails(format('select transfer(%L,%L,%L,''Infinity'',gen_random_uuid(),''Thanks'')',:c,:a,pid(3)),'Infinity transfer refused');
+select fails(format('select transfer(%L,%L,%L,0,gen_random_uuid(),''Thanks'')',:c,:a,pid(3)),'zero transfer refused');
+select fails(format('select transfer(%L,%L,%L,-5,gen_random_uuid(),''Thanks'')',:c,:a,pid(3)),'negative transfer refused');
 select gen_random_uuid() as rq \gset
-select transfer(:c,:a,pid(3),1.5,:'rq') as t1 \gset
-select ok(transfer(:c,:a,pid(3),1.5,:'rq')=:t1::bigint,'replayed request returns the same receipt');
-select fails(format('select transfer(%L,%L,%L,2,%L)',:c,:a,pid(3),:'rq'),'same request id with another amount refused');
+select transfer(:c,:a,pid(3),1.5,:'rq','Thanks') as t1 \gset
+select ok(transfer(:c,:a,pid(3),1.5,:'rq','Thanks')=:t1::bigint,'replayed request returns the same receipt');
+select fails(format('select transfer(%L,%L,%L,2,%L,''Thanks'')',:c,:a,pid(3),:'rq'),'same request id with another amount refused');
 reset role;
 select ok((select count(*)=1 from ledger where from_profile=pid(2) and amount=1.5),'replay debited once');
 select ok(not exists(select 1 from balances b where balance<>coalesce((select sum(amount) from ledger where to_profile=b.profile_id and asset_id=b.asset_id),0)-coalesce((select sum(amount) from ledger where from_profile=b.profile_id and asset_id=b.asset_id),0)),'every balance equals its ledger history');

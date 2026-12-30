@@ -140,6 +140,7 @@ test("Discovery revisions, moderation, promotion and correction preserve source 
     recipient: yael.id,
     amt: "10",
     request_id: "f3000000-0000-4000-8000-000000000003",
+    reason: "Thanks",
   };
   assert.equal(call("transfer", daniel, transfer).status, 200);
   const correction = {

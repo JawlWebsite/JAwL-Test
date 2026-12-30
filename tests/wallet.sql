@@ -15,9 +15,9 @@ set role authenticated;
 select ok((select count(*)=1 from find_recipient(:c,'רימון')),'partial display name finds active peer');
 select ok(not exists(select 1 from find_recipient(:c,'us')),'short fragment reveals no peers');
 select profile_id as recipient from find_recipient(:c,' USER3 ') \gset
-select transfer(:c,:a,:'recipient',1.001,:'request') as receipt \gset
-select ok(transfer(:c,:a,:'recipient',1.001,:'request')=:receipt,'transfer returns original receipt');
-select fails(format('select transfer(%L,%L,%L,1,%L)',:c,:a,:'recipient',:'request'));
+select transfer(:c,:a,:'recipient',1.001,:'request','Thanks') as receipt \gset
+select ok(transfer(:c,:a,:'recipient',1.001,:'request','Thanks')=:receipt,'transfer returns original receipt');
+select fails(format('select transfer(%L,%L,%L,1,%L,''Thanks'')',:c,:a,:'recipient',:'request'));
 select ok((my_wallet(:c)#>>'{assets,0,balance}')='8.999','exact decimal debit');
 select ok(my_wallet(:c)#>>'{activity,0,incoming}'='false','sender history');
 select ok(my_wallet(:c,:receipt)#>>'{activity,0,type}'='reward','history cursor');
