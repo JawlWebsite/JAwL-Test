@@ -1,5 +1,10 @@
 # JAwL development history
 
+## 2026-12-30 · Report first, and מאגר הזבל
+
+- Report is the first tab and the Spiral the second. An order saved in Studio is kept.
+- The Community tab says "מאגר הזבל" again instead of "שימוש חוזר".
+
 ## 2026-12-30 · Welcome screen
 
 - The screen after the first sign-in has a new Hebrew heading, no introduction line and one button, "Let's do it". A heading saved in Studio still replaces the default.

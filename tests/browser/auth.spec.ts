@@ -692,6 +692,11 @@ test("founder previews and publishes bilingual tabs and gallery, then restores W
   await report.getByLabel("English").fill("Record action");
   await report.getByLabel("עברית").fill("הוספת פעולה");
   await report.getByRole("combobox").selectOption("★");
+  // Report is the first tab, so it goes down one place and back up.
+  const first = studio.locator(".preview .tabs > div").first();
+  await expect(report.getByRole("button", { name: "Move up" })).toBeDisabled();
+  await report.getByRole("button", { name: "Move down" }).click();
+  await expect(first).toContainText("Spiral");
   await report.getByRole("button", { name: "Move up" }).click();
   await select("Default tab", "governance");
   await group("Wallet").getByRole("checkbox").uncheck();
@@ -702,9 +707,7 @@ test("founder previews and publishes bilingual tabs and gallery, then restores W
   await select("Thumbnail size", "70");
   await select("Photo spacing", "16");
   await select("Gallery background", "sky");
-  await expect(studio.locator(".preview .tabs > div").first()).toHaveText(
-    "★Record action",
-  );
+  await expect(first).toHaveText("★Record action");
   await expect(studio.locator(".preview .gallery .sample")).toHaveCount(16);
   await expect(nav.getByRole("button", { name: "Wallet" })).toBeVisible();
   const publish = studio.getByRole("button", { name: "Publish", exact: true });

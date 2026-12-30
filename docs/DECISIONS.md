@@ -203,3 +203,8 @@ These fill gaps in the decisions of 2026-12-20 and 2026-12-27. The Founder appro
 ## Welcome screen · 2026-12-30 · Founder decision
 
 - The button after the first sign-in says "Let's do it" in both languages. This replaces "Enter the Energy Spiral" in the spec. The line with the membership status and the introduction is removed.
+
+## Tab order and the reuse store's name · 2026-12-30 · Founder decision
+
+- Report comes first in the menu and the Spiral second. Members start on Report in both languages.
+- The reuse store is called "מאגר הזבל" in the Community tab too, not "שימוש חוזר".
