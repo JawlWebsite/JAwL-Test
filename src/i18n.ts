@@ -1231,9 +1231,12 @@ const rows = {
     "הרשמות בשם משתמש שלא הושלמו מעל שעה",
     "Username applications unfinished for over an hour",
   ],
-  reason: ["סיבת הצטרפות (לא חובה)", "Reason for joining (optional)"],
+  reason: ["סיבת הצטרפות", "Reason for joining"],
   terms: ["כללי הקהילה ומדיניות הפרטיות", "Community rules and privacy policy"],
-  defaultRules: ["כבדו את הקהילה", "Respect the community"],
+  defaultRules: [
+    "הנני מוכן.ה ומזומן.ה להשתתף ביצירת הקהילה הג'אולית על ידי פעולות מיטיבות ושיתוף פעולה מהנה.",
+    "I am ready and willing to take part in creating the jAwL community through beneficial actions and enjoyable cooperation.",
+  ],
   defaultPrivacy: [
     "פרטי הבקשה נשמרים לצורך ניהול החברות וזמינים למייסד. אין לכלול פרטים רגישים בסיבת ההצטרפות.",
     "Application details are stored for membership management and visible to the founder. Keep sensitive information out of your joining reason.",

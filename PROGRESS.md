@@ -10,6 +10,10 @@ Branch `design/proposal-clarify`, client only. **Approved by the Founder and mer
 
 Branch `design/proposal-buttons`, client only. **Approved by the Founder with all its texts and merged into dev/reconciliation on 2026-12-30.** On JAwL-Test the Founder published a proposal while meaning to ask for clarification. In the review form each button now names its action and asks its own question before sending. The three answers are one list, `answers` in `src/governance/Governance.tsx`. Checks: type check, build, `npm test` 33/33, Chromium 54/54, demo 32/32. An earlier demo run beside the browser suite gave 30/32 (credit and event); both passed alone and in the full rerun, and the cause was not found. Walked through on the local demo from proposal to the returned note. Not run: SQL suites, hosted, Safari, Firefox, a real phone.
 
+## Registration-texts · based on 5d9a3f0
+
+Branch `design/registration-texts`, two texts in src/i18n.ts, not merged. Founder request 2026-12-30: the joining reason stays optional without saying so, and the default community rules are the Founder's new sentence. The English translation is ours and waits for approval. Rules saved in Studio still replace the default. Checks: type check, build, `npm test` 33/33, Chromium 54/54, demo 32/32, screens at 1280 and 375 px. Not run: SQL suites, hosted, a real phone.
+
 ## New project for the launch · 2026-12-29
 
 Founder decisions, passed on by another session with the Founder's yes: January 7 is a closed launch for invited guests with accounts opened in advance; real users go to a new clean project; a check on January 3. JAwLive is paused by that session. The new project JAwL, ref sxtrjjycfzxgosvpefad, was read only here: empty, no functions, wide default privileges. **On 2026-12-30 the Founder installed the database, 0001 to 0066, and it reads equal to JAwL-Test.** photo, verify-proof and recover were deployed the same day with the Founder's approval, bundles equal to JAwL-Test. register is not deployed. No accounts or content yet.
