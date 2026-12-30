@@ -1,5 +1,10 @@
 # JAwL development history
 
+## 2026-12-30 · Member menu on one line
+
+- On a computer the member menu stays on one line in both languages, and the status no longer covers the bell.
+- In English the reuse store is called "Waste repository".
+
 ## 2026-12-30 · Report first, and מאגר הזבל
 
 - Report is the first tab and the Spiral the second. An order saved in Studio is kept.
