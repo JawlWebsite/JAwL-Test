@@ -14,6 +14,10 @@ Branch `design/proposal-buttons`, client only. **Approved by the Founder with al
 
 Branch `design/registration-texts`, two texts in src/i18n.ts. **Approved by the Founder with the English and merged into dev/reconciliation on 2026-12-30.** Founder request 2026-12-30: the joining reason stays optional without saying so, and the default community rules are the Founder's new sentence. Rules saved in Studio still replace the default. Checks: type check, build, `npm test` 33/33, Chromium 54/54, demo 32/32, screens at 1280 and 375 px. Not run: SQL suites, hosted, a real phone.
 
+## Welcome-texts · based on 99acdb5
+
+Branch `design/welcome-texts`, client only, not merged. Founder request 2026-12-30 for the screen after the first sign-in: the heading is "ברוכים הבאים לעולם־ג'אול!", the line "חברות פעילה. חוסכים אנרגיה..." is gone and the button says "Let's do it" in both languages. The English heading is unchanged. The Hebrew default no longer follows the app name in Studio; a heading saved there (Welcome heading) replaces it. The button and the subtitle can be changed only in code: another settings key needs a migration, because valid_base_settings lists the allowed keys. Checks: type check, build, `npm test` 33/33, Chromium 54/54, demo 32/32, the welcome test again after the last layout change, screens at 1280 and 375 px. Not run: SQL suites, hosted, a real phone.
+
 ## New project for the launch · 2026-12-29
 
 Founder decisions, passed on by another session with the Founder's yes: January 7 is a closed launch for invited guests with accounts opened in advance; real users go to a new clean project; a check on January 3. JAwLive is paused by that session. The new project JAwL, ref sxtrjjycfzxgosvpefad, was read only here: empty, no functions, wide default privileges. **On 2026-12-30 the Founder installed the database, 0001 to 0066, and it reads equal to JAwL-Test.** photo, verify-proof and recover were deployed the same day with the Founder's approval, bundles equal to JAwL-Test. register is not deployed. No accounts or content yet.

@@ -137,7 +137,7 @@ test("active member sees welcome only until acknowledgement", async ({
   await page.goto("/");
   await page.getByText("English").click();
   await expect(page.locator(".welcome h2")).toHaveText("Welcome to the garden");
-  await page.getByRole("button", { name: "Enter the Energy Spiral" }).click();
+  await page.getByRole("button", { name: "Let's do it", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Active member" }),
   ).toBeVisible();

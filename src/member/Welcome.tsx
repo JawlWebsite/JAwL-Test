@@ -24,9 +24,8 @@ export function Welcome({
     <section className="welcome">
       <Mark count={36} />
       <h2>{heading || t("welcome")}</h2>
-      <strong>{t("subtitle")}</strong>
       <p>
-        {t("active")}. {t("intro")}
+        <strong>{t("subtitle")}</strong>
       </p>
       <button className="primary" disabled={busy} onClick={enter}>
         {t("enter")}
