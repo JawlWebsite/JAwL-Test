@@ -8,13 +8,13 @@ Branch `design/proposal-clarify`, client only. **Approved by the Founder and mer
 
 ## New project for the launch · 2026-12-29
 
-Founder decisions, passed on by another session with the Founder's yes: January 7 is a closed launch for invited guests with accounts opened in advance; real users go to a new clean project; a check on January 3. JAwLive is paused by that session. The new project JAwL, ref sxtrjjycfzxgosvpefad, was read only here: empty, no functions, wide default privileges. **Nothing was changed in it.**
+Founder decisions, passed on by another session with the Founder's yes: January 7 is a closed launch for invited guests with accounts opened in advance; real users go to a new clean project; a check on January 3. JAwLive is paused by that session. The new project JAwL, ref sxtrjjycfzxgosvpefad, was read only here: empty, no functions, wide default privileges. **On 2026-12-30 the Founder installed the database, 0001 to 0066, and it reads equal to JAwL-Test.** No functions, accounts or content yet.
 
 The ordered plan is docs/NEW_PROJECT_HE.md. Rehearsed on a clean local stack: FRESH_INSTALL.sql to 0066, postflight, privileges, a refused second run, opening accounts with ops/accounts.mjs, first entry and bootstrap_founder, without the register function. The installer now narrows the default privileges first; function and table grants then equal JAwL-Test for the API roles.
 
 Decided the same day: a parent consents in writing by email or phone message, photos with people need the Founder's approval, 40 guests. Draft rules, privacy text and action wording are in docs/proposals/launch-texts.md. The Founder may supply a rules text instead.
 
-Next: the Founder's step 1, then approval of the database installation.
+Next: Auth, Turnstile and secret settings by the Founder, then approval to deploy photo, verify-proof and recover.
 
 ## New Supabase keys · RC-J
 
