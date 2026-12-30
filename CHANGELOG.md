@@ -1,5 +1,10 @@
 # JAwL development history
 
+## 2026-12-30 · Registration texts
+
+- The default community rules are the Founder's new sentence, in both languages. Rules saved in Studio still replace it.
+- The joining reason is still optional and no longer says so.
+
 ## 2026-12-30 · A note before asking for clarification
 
 - The three answers to a proposal are named Publish proposal, Ask the member to clarify and Reject proposal, and each asks its own question before it is sent.

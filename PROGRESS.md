@@ -12,7 +12,7 @@ Branch `design/proposal-buttons`, client only. **Approved by the Founder with al
 
 ## Registration-texts · based on 5d9a3f0
 
-Branch `design/registration-texts`, two texts in src/i18n.ts, not merged. Founder request 2026-12-30: the joining reason stays optional without saying so, and the default community rules are the Founder's new sentence. The English translation is ours and waits for approval. Rules saved in Studio still replace the default. Checks: type check, build, `npm test` 33/33, Chromium 54/54, demo 32/32, screens at 1280 and 375 px. Not run: SQL suites, hosted, a real phone.
+Branch `design/registration-texts`, two texts in src/i18n.ts. **Approved by the Founder with the English and merged into dev/reconciliation on 2026-12-30.** Founder request 2026-12-30: the joining reason stays optional without saying so, and the default community rules are the Founder's new sentence. Rules saved in Studio still replace the default. Checks: type check, build, `npm test` 33/33, Chromium 54/54, demo 32/32, screens at 1280 and 375 px. Not run: SQL suites, hosted, a real phone.
 
 ## New project for the launch · 2026-12-29
 
