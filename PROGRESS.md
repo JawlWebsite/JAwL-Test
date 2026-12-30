@@ -22,7 +22,7 @@ The ordered plan is docs/NEW_PROJECT_HE.md. Rehearsed on a clean local stack: FR
 
 Decided the same day: a parent consents in writing by email or phone message, photos with people need the Founder's approval, 40 guests. Draft rules, privacy text and action wording are in docs/proposals/launch-texts.md. The Founder may supply a rules text instead.
 
-main was fast-forwarded from f41ac94 to c489e05 with the Founder's approval, and no workflow ran. The Founder published c489e05 by hand the same day. The live bundle was read: new project address, its publishable key and the new Turnstile site key, no secret or legacy key. Next: confirm the Data API is on, then the Founder account.
+main was fast-forwarded from f41ac94 to c489e05 with the Founder's approval, and no workflow ran. The Founder published c489e05 by hand the same day. The live bundle was read: new project address, its publishable key and the new Turnstile site key, no secret or legacy key. The Data API is on. The Founder account was opened with ops/accounts.mjs, completed its first entry and was bootstrapped with the Founder's approval; no authenticator yet. Next: two authenticators, then the Studio content.
 
 ## New Supabase keys · RC-J
 
