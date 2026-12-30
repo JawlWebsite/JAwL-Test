@@ -199,7 +199,7 @@ const send = async (km, share) => {
       c,
       a: action,
       v: 1,
-      inputs: { x1: km, q1: true, _photoActivity: true },
+      inputs: { x1: km, _photoActivity: true },
       description: "Synthetic trip",
       request_id: id,
       share_members: share,
@@ -346,7 +346,7 @@ const credit = (session, points, extra = {}) =>
     p: person.omer,
     a: action,
     v: 1,
-    inputs: { x1: points / 2000, q1: true },
+    inputs: { x1: points / 2000 },
     description: "Told me about the walk",
     request_id: randomUUID(),
     asked: true,
@@ -435,13 +435,13 @@ const row = () =>
   must(maya.from("reports").select("*").eq("id", quick).single());
 assert.equal((await row()).estimate, null);
 assert.ok((await decide(quick, null, false)).error, "no estimate, no approval");
-const evaluation = { report_id: quick, inputs: { x1: 1, q1: true } };
+const evaluation = { report_id: quick, inputs: { x1: 1 } };
 assert.ok((await maya.rpc("evaluate_report", evaluation)).error);
 assert.ok((await oneStep.rpc("evaluate_report", evaluation)).error);
 await must(
   founder.rpc("evaluate_report", {
     ...evaluation,
-    inputs: { x1: 2, q1: true },
+    inputs: { x1: 2 },
   }),
 );
 // The Founder corrects the quantity before deciding.

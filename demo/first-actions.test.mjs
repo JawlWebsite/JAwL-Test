@@ -8,14 +8,16 @@ import { actionQuote, currentCurrency } from "./catalog.mjs";
 import { initialState } from "./seed.mjs";
 import { demoConfig } from "./vite.config.mjs";
 
-// The first actions the Founder approved on 2026-12-27 and 2026-12-28 (docs/DECISIONS.md).
+// The first actions the Founder approved (docs/DECISIONS.md, docs/proposals/launch-texts.md).
 const port = 4193,
   origin = "http://127.0.0.1:" + port;
 const approved = {
-  dryerElement: [9720, 19440],
-  dryerHeatPump: [3600, 7200],
+  airDrying: [5040, 10080],
+  ecoWash: [900, 1800],
   coldWash: [1800, 3600],
+  wash30: [900, 1800],
   walkOrCycleTrip: [2000, 20000],
+  dryerHeatPump: [3600, 7200],
   measuredPower: [3600, 18000],
 };
 const actions = JSON.parse(
@@ -64,7 +66,8 @@ test("the first actions carry the approved numbers and never reach the cap", () 
     assert.equal(d.cap, 20000, key);
     assert.equal(points(1), unit, key);
     assert.equal(points(d.fields[0].max), most, key);
-    assert.throws(() => actionQuote(d, { x1: 1 }, currency), key);
+    if (d.questions)
+      assert.throws(() => actionQuote(d, { x1: 1 }, currency), key);
   }
 });
 
@@ -148,13 +151,13 @@ test("the Founder publishes a first action from Studio and only then members see
   // The member reads what is stated before sending.
   const counted = catalog.locator(".counted");
   await expect(counted.locator("li")).toHaveText([
-    /petrol or diesel car, not a hybrid or electric one/,
     "The action or result is visible",
   ]);
   // A photo that was sent before is named as the reason, and nothing typed is lost.
   await page.route(
     "**/rpc/submit_report",
-    (route) => route.fulfill({ status: 400, json: { message: "proof unavailable" } }),
+    (route) =>
+      route.fulfill({ status: 400, json: { message: "proof unavailable" } }),
     { times: 1 },
   );
   await send.click();
@@ -171,7 +174,7 @@ test("the Founder publishes a first action from Studio and only then members see
   const row = state.reports.at(0);
   assert.equal(row.description, "To the market");
   assert.equal(row.estimate.points, "8000");
-  assert.deepEqual(row.inputs, { x1: 4, q1: true, _photoActivity: true });
+  assert.deepEqual(row.inputs, { x1: 4, _photoActivity: true });
   const sent = Buffer.from(state.uploads[row.proof].jpeg, "base64");
   const own = await readFile(pick("tool-shelf.jpg"));
   assert.deepEqual(await size(page, sent), await size(page, own));
