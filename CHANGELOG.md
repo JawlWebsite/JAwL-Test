@@ -2,6 +2,7 @@
 
 ## 2026-12-30 · A note before asking for clarification
 
+- The three answers to a proposal are named Publish proposal, Ask the member to clarify and Reject proposal, and each asks its own question before it is sent.
 - When reviewing a proposal, the buttons that ask for clarification or reject it stay off until the Founder writes a note, and the field says so. Publishing still needs no note.
 
 ## 2026-12-29 · One jAwL for each approved report · 0066
