@@ -639,7 +639,7 @@ test("wallet retains transfer key across a lost receipt", async ({ page }) => {
   });
   await page.route("**/rpc/transfer", (r) => {
     attempts.push(r.request().postDataJSON().request_id);
-    expect(r.request().postDataJSON()).toMatchObject({ reason: "Thanks | again", with_photo: false });
+    expect(r.request().postDataJSON()).toMatchObject({ reason: "Thanks | again", with_photo: false, share: false });
     return attempts.length === 1
       ? r.fulfill({ status: 503, json: { message: "lost" } })
       : r.fulfill({ json: 21 });

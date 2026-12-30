@@ -390,5 +390,60 @@
       "x1": 1.4,
       "q1": true
     }
+  },
+  "promoteIdea": {
+    "name": {
+      "he": "קידום הרעיון הג'אולי",
+      "en": "Promoting the jAwL idea"
+    },
+    "boundary": "electricity",
+    "cap": 1,
+    "dailyCap": 1,
+    "weeklyCap": 1,
+    "rounding": "down",
+    "fields": [
+      {
+        "key": "x1",
+        "label": {
+          "he": "פעילות",
+          "en": "Activity"
+        },
+        "unit": "count",
+        "min": 1,
+        "max": 1,
+        "integer": true
+      }
+    ],
+    "coefficients": [
+      {
+        "key": "@1",
+        "label": {
+          "he": "ללא חיסכון נמדד",
+          "en": "No measured saving"
+        },
+        "value": 0,
+        "unit": "J/count",
+        "source": "Founder decision"
+      }
+    ],
+    "formula": ["*", "x1", "@1"],
+    "references": "Founder decision",
+    "assumptions": "ללא חיסכון נמדד · No measured saving",
+    "photoChecks": ["photoActivity"],
+    "guide": {
+      "position": 90,
+      "icon": "🌱",
+      "category": {
+        "he": "אחר",
+        "en": "Other"
+      },
+      "evidence": {
+        "he": "צלמו את הפעילות שבה השתתפתם, למשל השקת הג'אול.",
+        "en": "Show the activity you took part in, such as the jAwL launch."
+      }
+    },
+    "sample": {
+      "x1": 1
+    }
   }
 }

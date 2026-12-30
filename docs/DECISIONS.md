@@ -209,7 +209,13 @@ These fill gaps in the decisions of 2026-12-20 and 2026-12-27. The Founder appro
 - Report comes first in the menu and the Spiral second. Members start on Report in both languages.
 - The reuse store is called "מאגר הזבל" in the Community tab too, not "שימוש חוזר". In English it is "Waste repository".
 
-## Transfer reason or photo · 2026-12-30 · Founder request
+## Transfers · 2026-12-30 · Founder request
 
 - Every wallet transfer needs a reason, a photo or both.
-- Built with this default, for the Founder to confirm: the photo is for the sender, the recipient and the Founder, not the Spiral.
+- The photo appears in the Spiral for members only, without personal details, and opening it shows the reason. This replaces the first default, where it stayed out of the Spiral.
+- A transfer without enough balance is allowed. It reaches the recipient once the sender has the balance, until then the photo is conditional, and another member may pay instead.
+- Defaults chosen while building, for the Founder to confirm: sharing is the sender's choice and is on at first; the Founder approves the photo and the reason before they appear; at most 3 open conditional transfers per member; the oldest is paid first and whole; the sender can cancel while it is open; a payer sees no names.
+
+## Promoting the jAwL idea · 2026-12-30 · Founder decision
+
+- A permanent action in the category "Other": 1 jAwL under the fixed reward, once a week, no measured saving. The photo instruction with the launch as an example is a proposal, the Founder edits it before publishing.

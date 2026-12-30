@@ -67,12 +67,16 @@ The recover function takes `step`. Without it the call uses a recovery code as b
 
 read_recovery and approve_recovery take the request code and need Founder MFA. Approval needs a text saying how the member was identified. has_recovery_codes returns whether the caller has an unused code. start_recovery and finish_recovery are for the service role only.
 
-## Transfer note · 0067
+## Transfers · 0067
 
-- `transfer(c, a, recipient, amt, request_id, reason, with_photo)` needs a reason (up to 200 characters), a photo or both. Without either it answers `reason or photo required`. The photo is uploaded as `request_id.jpg` and checked by verify-proof first, and is used once. A repeat with the same request ID and the same details returns the same receipt. The five-argument form no longer exists, so a website from before 0067 cannot transfer.
-- `my_wallet` adds `reason`, `photo` and, for transfers, `counterparty`, the display name of the other side.
-- `remove_transfer_photo(p)` lets the sender hide the photo from everyone. The transfer and its reason stay. The file stays in private Storage.
-- The photo is readable by the sender, the recipient and the Founder with MFA. It is never in the Spiral.
+- `transfer(c, a, recipient, amt, request_id, reason, with_photo, share, conditional)` needs a reason (up to 200 characters), a photo or both. The photo is uploaded as `request_id.jpg` and checked by verify-proof first, and is used once. A repeat with the same request ID and details returns the same receipt. The five-argument form no longer exists, so a website from before 0067 cannot transfer.
+- With `conditional` and too small a balance it returns null and records an open transfer. Nothing moves in the ledger, so balances and vote weights do not change. A member has at most 3 open at once.
+- After every credit the oldest open transfer of the member is paid, whole amounts only, then the next. If one cannot be paid it waits and the credit still arrives. The sender gets a `pledgePaid` notice.
+- `pay_pledge(p)` pays now: the sender by the transfer ID, another member by the key of its photo in the Spiral. The recipient cannot. A payer sees no names. `cancel_pledge(p)` is for the sender while it is open.
+- `share` offers the photo and the reason to the Spiral. `review_transfer_photo(p, approve)` needs Founder MFA and is audited; a photo the Founder shared is shown at once. `spiral` returns it to active members only, without names, with `transfer`, `reason`, `conditional`, `amount` while open, and `mine`.
+- `remove_transfer_photo(p)` lets the sender hide the photo from everyone. The transfer and its reason stay in both wallets, the file stays in private Storage. Members can report the photo with `ask_review`.
+- `my_wallet` adds `transfer`, `counterparty`, `reason`, `photo`, `spiral` and `paidFor` to the activity, and `promises`: open conditional transfers and those another member paid.
+- Table `transfers`: the Founder with MFA reads it, nobody writes it directly. The original photo is readable by the sender, the recipient and the Founder with MFA.
 
 ## Fixed reward · 0066
 

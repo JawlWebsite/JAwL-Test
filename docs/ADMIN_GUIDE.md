@@ -27,7 +27,11 @@ Open **Navigation and Spiral**. Give each tab a short Hebrew and English label, 
 
 Choose Spiral or Grid, the starting Spiral zoom, thumbnail size, spacing and background. Numbers in the preview stand in for photos. Review both languages and widths. **Reset navigation** restores the five original tabs and gallery settings in the editor. Save a draft or publish to persist your changes. Publishing applies to subsequent page loads. Members can still switch gallery views and zoom locally.
 
-## Action designer
+## Add an action
+
+In the energy section open **Add an action**. Choose a ready action or a new one, write the name and what to photograph, choose a category and how often it is rewarded, then **Publish**. A new action here records no energy saving and earns only under a fixed reward. For a calculated saving use a ready action or the advanced editor below.
+
+## Advanced action editor
 
 Choose a saved action or start a new one. Enter names and field labels in both languages. Record the source, assumptions and accounting boundary. Give each numeric input a unit and range. The field code stays stable when you rename a label.
 
@@ -169,7 +173,7 @@ Rejection or insufficient evidence leaves energy unknown. Photo review remains s
 
 ### Publish a ready-made first action
 
-In the Action designer open **New action from template** and choose one under **Catalog actions**. Read the names, condition, photo instructions, coefficient and source. Choose **Calculate estimate**, then **Publish**. Repeat for each action you want. Choosing a template twice creates two separate actions. Daily and weekly limits are empty, so set them if needed.
+In the Advanced action editor open **New action from template** and choose one under **Catalog actions**. Read the names, condition, photo instructions, coefficient and source. Choose **Calculate estimate**, then **Publish**. Repeat for each action you want. Choosing a template twice creates two separate actions. Daily and weekly limits are empty, so set them if needed.
 
 ### Turn an approved calculation into a catalog action
 

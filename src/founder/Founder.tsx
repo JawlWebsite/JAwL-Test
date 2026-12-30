@@ -1,3 +1,4 @@
+import { QuickAction } from "../energy/QuickAction";
 import { TransferPhotos } from "./TransferPhotos";
 import { CurrencyPolicy } from "../energy/CurrencyPolicy";
 import { UploadPolicy } from "../energy/UploadPolicy";
@@ -302,6 +303,7 @@ export function Founder({ t }: Screen) {
       >
         <h3 id="founder-energy">{t("founderEnergy")}</h3>
         <CurrencyPolicy t={t} />
+        <QuickAction t={t} />
         <Designer t={t} />
         <UploadPolicy t={t} />
         <DiscoveryPolicy t={t} />

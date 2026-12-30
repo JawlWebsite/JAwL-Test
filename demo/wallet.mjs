@@ -104,7 +104,7 @@ export function transferActivity(state, person) {
       type: "transfer",
       incoming: row.to === person.id,
       amount: String(row.units / 1000),
-      created_at: row.created_at,
+      created_at: row.paid_at ?? row.created_at,
       ...transferView(row, person),
     }));
 }

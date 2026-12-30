@@ -101,7 +101,7 @@ const suggested = (action: Action): Action => ({
   ...action,
   definition: withLimit(action.definition),
 });
-function fromTemplate(key: string): Action {
+export function fromTemplate(key: string): Action {
   const base = newAction();
   const { sample, formula, ...definition } = structuredClone(starters[key]);
   return {
@@ -482,9 +482,13 @@ export function Designer({ t }: Screen) {
       fields: d.fields.map((f) => (f.key === key ? { ...f, ...patch } : f)),
     });
   useEffect(() => {
-    catalog(false)
-      .then(list)
-      .catch(() => fail(true));
+    const load = () =>
+      catalog(false)
+        .then(list)
+        .catch(() => fail(true));
+    void load();
+    window.addEventListener("catalog-change", load);
+    return () => window.removeEventListener("catalog-change", load);
   }, []);
   async function run(publish?: boolean) {
     const warnings = notes.filter((x) => x.low).map((x) => x.text);
@@ -515,7 +519,6 @@ export function Designer({ t }: Screen) {
         link(undefined);
         edit({ ...action, version, published: publish });
         show(null);
-        list(await catalog(false));
         window.dispatchEvent(new Event("catalog-change"));
       }
     } catch (e) {

@@ -58,7 +58,14 @@ const size = (page, bytes) =>
 
 test("the first actions carry the approved numbers and never reach the cap", () => {
   const currency = currentCurrency(initialState());
-  assert.deepEqual(Object.keys(actions), Object.keys(approved));
+  assert.deepEqual(Object.keys(actions), [
+    ...Object.keys(approved),
+    "promoteIdea",
+  ]);
+  // Approved without a measured saving: only a fixed reward pays for it.
+  const { sample: one, ...idea } = actions.promoteIdea;
+  assert.equal(actionQuote(idea, one, currency).joules, "0");
+  assert.equal(actionQuote(idea, one, { ...currency, fixed: 1 }).points, "1");
   for (const [key, [unit, most]] of Object.entries(approved)) {
     const { sample, ...d } = actions[key];
     const points = (x1) =>
@@ -191,4 +198,82 @@ test("the Founder publishes a first action from Studio and only then members see
   ]);
   await report.getByRole("button", { name: "Approved", exact: true }).click();
   await expect(page.locator(".report-queue article")).toHaveCount(0);
+});
+
+test("the short form adds an action with a category and a weekly limit", async (t) => {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+  });
+  t.after(() => page.close());
+  page.setDefaultTimeout(5000);
+  const dialogs = [];
+  page.on("dialog", (d) => (dialogs.push(d.message()), d.accept()));
+  await page.goto(origin);
+  await page.locator(".locale").click();
+  const as = (id) => page.locator("aside select").selectOption(id);
+  await as("noa");
+  await page.locator('.founder-jump a[href="#founder-energy"]').click();
+  const form = page.locator(".quick-action");
+  await form.locator(":scope > summary").click();
+  const publish = form.getByRole("button", { name: "Publish" });
+  const name = form.getByLabel("Name of the action", { exact: true });
+  await expect(publish).toBeDisabled();
+  await form.getByLabel("Start from").selectOption("promoteIdea");
+  await expect(name).toHaveValue("Promoting the jAwL idea");
+  await expect(form.getByLabel("Category")).toHaveValue("אחר");
+  // Without a fixed reward such an action would earn nothing.
+  await publish.click();
+  await expect(form.getByRole("alert")).toContainText("earns nothing");
+  assert.equal(dialogs.length, 0);
+
+  const file = resolve(directory, "state.json");
+  const reward = page.locator(".currencyPolicy");
+  if (!(await reward.getByRole("combobox").first().isVisible()))
+    await reward.locator("summary").first().click();
+  await reward.getByRole("combobox").first().selectOption("fixed");
+  await reward.getByRole("button", { name: "Publish", exact: true }).click();
+  await expect
+    .poll(
+      async () =>
+        JSON.parse(await readFile(file)).currencyRates?.[0].fixed ?? 0,
+    )
+    .toBeGreaterThan(0);
+
+  dialogs.length = 0;
+  await form.getByLabel("How often can it be rewarded?").selectOption("2");
+  if (process.env.SHOTS)
+    await form.screenshot({ path: process.env.SHOTS + "/quick-en.png" });
+  await publish.click();
+  await expect(form.getByRole("status")).toHaveText("The action is published");
+  assert.match(dialogs[0], /1 jAwL · No measured saving/);
+  // A new one in one language only.
+  await name.fill("Helping a neighbour");
+  await form.getByLabel("What to photograph", { exact: true }).fill("The work");
+  await publish.click();
+  await expect(form.getByRole("status")).toBeVisible();
+  const saved = JSON.parse(await readFile(file)).actions;
+  const by = (en) => saved.find((x) => x.definition.name.en === en);
+  const idea = by("Promoting the jAwL idea");
+  assert.deepEqual(
+    [idea.definition.cap, idea.definition.dailyCap, idea.definition.weeklyCap],
+    [1, 1, 2],
+  );
+  assert.equal(idea.definition.name.he, "קידום הרעיון הג'אולי");
+  const own = by("Helping a neighbour").definition;
+  assert.equal(own.name.he, "Helping a neighbour");
+  assert.equal(own.guide.category.en, "Other");
+  assert.equal("weeklyCap" in own, false);
+  // The full editor knows it at once, and members can report it.
+  await page.locator(".designer > summary").click();
+  await expect(
+    page
+      .locator(".designer")
+      .getByRole("combobox", { name: "Action", exact: true }),
+  ).toContainText("Helping a neighbour · v1 · Published");
+  await as("yael");
+  await page.locator("[data-tab=report]").click();
+  await expect(
+    page.locator(".quick-report").getByLabel("Action", { exact: true }),
+  ).toContainText("Promoting the jAwL idea");
 });
