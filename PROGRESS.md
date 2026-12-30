@@ -16,7 +16,7 @@ Branch `design/registration-texts`, two texts in src/i18n.ts. **Approved by the 
 
 ## Welcome-texts · based on 99acdb5
 
-Branch `design/welcome-texts`, client only, not merged. Founder request 2026-12-30 for the screen after the first sign-in: the heading is "ברוכים הבאים לעולם־ג'אול!", the line "חברות פעילה. חוסכים אנרגיה..." is gone and the button says "Let's do it" in both languages. The English heading is unchanged. The Hebrew default no longer follows the app name in Studio; a heading saved there (Welcome heading) replaces it. The button and the subtitle can be changed only in code: another settings key needs a migration, because valid_base_settings lists the allowed keys. Checks: type check, build, `npm test` 33/33, Chromium 54/54, demo 32/32, the welcome test again after the last layout change, screens at 1280 and 375 px. Not run: SQL suites, hosted, a real phone.
+Branch `design/welcome-texts`, client only. **Approved by the Founder and merged into dev/reconciliation on 2026-12-30.** The launch site was published from c489e05, before this and before Registration-texts, so it shows neither until it is published again. Its Studio already has a heading, "ברוכים הבאים לעולם הג'אול!", which stays in place of the default. Founder request 2026-12-30 for the screen after the first sign-in: the heading is "ברוכים הבאים לעולם־ג'אול!", the line "חברות פעילה. חוסכים אנרגיה..." is gone and the button says "Let's do it" in both languages. The English heading is unchanged. The Hebrew default no longer follows the app name in Studio; a heading saved there (Welcome heading) replaces it. The button and the subtitle can be changed only in code: another settings key needs a migration, because valid_base_settings lists the allowed keys. Checks: type check, build, `npm test` 33/33, Chromium 54/54, demo 32/32, the welcome test again after the last layout change, screens at 1280 and 375 px. Not run: SQL suites, hosted, a real phone.
 
 ## New project for the launch · 2026-12-29
 
@@ -26,7 +26,7 @@ The ordered plan is docs/NEW_PROJECT_HE.md. Rehearsed on a clean local stack: FR
 
 Decided the same day: a parent consents in writing by email or phone message, photos with people need the Founder's approval, 40 guests. Draft rules, privacy text and action wording are in docs/proposals/launch-texts.md. The Founder may supply a rules text instead.
 
-main was fast-forwarded from f41ac94 to c489e05 with the Founder's approval, and no workflow ran. The Founder published c489e05 by hand the same day. The live bundle was read: new project address, its publishable key and the new Turnstile site key, no secret or legacy key. The Data API is on. The Founder account was opened with ops/accounts.mjs, completed its first entry and was bootstrapped with the Founder's approval; no authenticator yet. Next: two authenticators, then the Studio content.
+main was fast-forwarded from f41ac94 to c489e05 with the Founder's approval, and no workflow ran. The Founder published c489e05 by hand the same day. The live bundle was read: new project address, its publishable key and the new Turnstile site key, no secret or legacy key. The Data API is on. The Founder account was opened with ops/accounts.mjs, completed its first entry and was bootstrapped with the Founder's approval; one authenticator is verified and was used to sign in. Open until January 3: a backup authenticator and recovery codes. Next: the Studio content, starting with the Founder's approval of the rules and privacy text.
 
 ## New Supabase keys · RC-J
 

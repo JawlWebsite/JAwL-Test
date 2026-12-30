@@ -1,5 +1,9 @@
 # JAwL development history
 
+## 2026-12-30 · Welcome screen
+
+- The screen after the first sign-in has a new Hebrew heading, no introduction line and one button, "Let's do it". A heading saved in Studio still replaces the default.
+
 ## 2026-12-30 · Registration texts
 
 - The default community rules are the Founder's new sentence, in both languages. Rules saved in Studio still replace it.

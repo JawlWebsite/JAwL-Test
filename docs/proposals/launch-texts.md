@@ -1,30 +1,22 @@
 # נוסחים להשקה · טיוטה לאישור המייסד · 2026-12-29
 
-**מצב: טיוטה. שום נוסח לא פורסם.** המייסד בודק אם יש לו נוסח כללים מתאים, ואחרת מדייק את זה. זו לא חוות דעת משפטית.
+**מצב: טיוטה. שום נוסח לא פורסם.** זו לא חוות דעת משפטית.
 
-## כללי הקהילה
+## כללי הקהילה · נוסח המייסד, 2026-12-30
 
-1. ההשתתפות בהזמנה בלבד. החשבון אישי, ולא מעבירים אותו לאדם אחר.
-2. קטין משתתף רק אחרי שהורה נתן הסכמה בכתב למייסד, במייל או בהודעה לטלפון.
-3. מדווחים רק על פעולה שעשיתם בעצמכם, פעם אחת, ועם פרטים נכונים.
-4. לכל דיווח מצרפים תמונה שצילמתם. בלי כתובת, מסמכים או פרטים אישיים.
-5. תמונה שרואים בה אדם אחר שולחים רק אם הוא הסכים, ואם הוא קטין, רק אם הורה הסכים. היא תפורסם רק אם המייסד אישר.
-6. המייסד בודק את הדיווחים, ויכול לאשר, לדחות או לבקש הבהרה.
-7. ג'אול ניתן על דיווח שאושר, לפי הכלל שמפורסם באתר.
-8. כותבים בכבוד. תוכן פוגע או מטעה יוסתר.
-9. המייסד יכול להשעות חשבון שמפר את הכללים.
-10. אם הכללים ישתנו, נודיע באתר.
+הנני מוכן.ה ומזומן.ה להשתתף ביצירת הקהילה הג'אולית על ידי פעולות מיטיבות ושיתוף פעולה מהנה.
 
-## פרטיות
+I am ready and willing to take part in creating the jAwL community through beneficial actions and enjoyable cooperation.
 
-- **מה נשמר:** שם משתמש, שם תצוגה, דיווחים ותמונות, יתרה והעברות, הצבעות, ומה שכתבתם באתר. לא מבקשים מייל, טלפון או מיקום.
-- **הסכמת הורה:** ההודעה נשמרת אצל המייסד, מחוץ לאתר.
-- **מי רואה תמונה:** המייסד רואה כל תמונה שנשלחה. חברים או אורחים רואים אותה רק אם הסכמתם לכך וגם המייסד אישר.
-- **ביטול שיתוף:** אפשר לבטל בכל עת. התמונה תוסר מהספירלה, אבל מי שכבר שמר עותק עדיין מחזיק בו.
-- **מה חברים רואים:** את שם התצוגה ואת מה שפרסמתם. את היתרה, ההעברות והדיווחים שלכם רואים אתם והמייסד. מי שהעברתם לו ג'אול רואה את ההעברה.
-- **איפה המידע נשמר:** ב-Supabase, בשרתים בגרמניה. האתר עצמו מתארח ב-GitHub, ו-Cloudflare בודקת שמי שנכנס הוא אדם.
-- **בקשות:** אפשר לבקש לראות, לתקן או למחוק מידע דרך האתר או אצל איש הקשר. היסטוריית הג'אול וההצבעות נשמרת כדי שהחשבון יישאר נכון.
-- **איש קשר:** [שם ודרך התקשרות, להשלמת המייסד]
+זה כבר נוסח ברירת המחדל באתר (`defaultRules`), בשתי השפות, ולכן אין צורך לפרסם אותו.
+
+## פרטיות · אושרה על ידי המייסד ב-2026-12-30, בלי איש קשר
+
+הבקשות מופנות למייסד. האתר מציג את הטקסט כפסקה אחת. האנגלית הושלמה אחר כך ועוד לא נבדקה על ידו.
+
+מה נשמר: שם משתמש, שם תצוגה, דיווחים ותמונות, יתרה והעברות, הצבעות, ומה שכתבתם באתר. לא מבקשים מייל, טלפון או מיקום. הסכמת הורה: ההודעה נשמרת אצל המייסד, מחוץ לאתר. מי רואה תמונה: המייסד רואה כל תמונה שנשלחה. חברים או אורחים רואים אותה רק אם הסכמתם לכך וגם המייסד אישר. תמונות של אחרים: שולחים תמונה שרואים בה אדם אחר רק אם הוא הסכים, ואם הוא קטין, רק אם הורה הסכים. היא תפורסם רק באישור המייסד. ביטול שיתוף: אפשר לבטל בכל עת. התמונה תוסר מהספירלה, אבל מי שכבר שמר עותק עדיין מחזיק בו. מה חברים רואים: את שם התצוגה ואת מה שפרסמתם. את היתרה, ההעברות והדיווחים שלכם רואים אתם והמייסד. מי שהעברתם לו ג'אול רואה את ההעברה. איפה המידע נשמר: ב-Supabase, בשרתים בגרמניה. האתר עצמו מתארח ב-GitHub, ו-Cloudflare בודקת שמי שנכנס הוא אדם. בקשות: אפשר לבקש מהמייסד לראות, לתקן או למחוק מידע. היסטוריית הג'אול וההצבעות נשמרת כדי שהחשבון יישאר נכון.
+
+What is kept: username, display name, reports and photos, balance and transfers, votes, and what you write on the site. We do not ask for email, phone or location. Parental consent: the message is kept by the Founder, outside the site. Who sees a photo: the Founder sees every submitted photo. Members or guests see it only if you agreed and the Founder approved. Photos of other people: send a photo showing another person only if they agreed, and if they are a minor, only if a parent agreed. It is published only with the Founder's approval. Withdrawing sharing: you can withdraw at any time. The photo is removed from the Spiral, but anyone who already saved a copy still has it. What members see: your display name and what you published. Your balance, transfers and reports are visible to you and the Founder. A person you send jAwL to sees that transfer. Where the information is kept: with Supabase, on servers in Germany. The site itself is hosted by GitHub, and Cloudflare checks that whoever signs in is a person. Requests: you can ask the Founder to see, correct or delete information. The history of jAwL and votes is kept so that the accounts stay correct.
 
 ## נוסחי הפעולות · אושרו על ידי המייסד ב-2026-12-29
 
