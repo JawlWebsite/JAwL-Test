@@ -13,15 +13,15 @@ export const defaultNavigation: Navigation = {
   scale: 1,
   tabs: [
     {
-      id: "spiral",
-      label: { he: "ספירלה", en: "Spiral" },
-      icon: "◎",
-      visible: true,
-    },
-    {
       id: "report",
       label: { he: "דיווח", en: "Report" },
       icon: "✎",
+      visible: true,
+    },
+    {
+      id: "spiral",
+      label: { he: "ספירלה", en: "Spiral" },
+      icon: "◎",
       visible: true,
     },
     {

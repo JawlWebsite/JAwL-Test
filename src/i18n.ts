@@ -73,7 +73,7 @@ const rows = {
   kwhSaved: ["קוט״ש שנחסכו", "kWh saved"],
   "part-forum": ["פורום", "Forum"],
   "part-knowledge": ["ידע", "Knowledge"],
-  "part-reuse": ["שימוש חוזר", "Reuse"],
+  "part-reuse": ["מאגר הזבל", "Reuse"],
   discussNew: ["פתיחת דיון", "Start a discussion"],
   discussWhat: ["על מה תרצו לדבר?", "What would you like to talk about?"],
   discussRecent: ["דיונים אחרונים", "Recent discussions"],

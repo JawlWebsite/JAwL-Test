@@ -138,6 +138,16 @@ test("active member sees welcome only until acknowledgement", async ({
   await page.getByText("English").click();
   await expect(page.locator(".welcome h2")).toHaveText("Welcome to the garden");
   await page.getByRole("button", { name: "Let's do it", exact: true }).click();
+  // A member starts on Report, the first tab, in both languages.
+  const tabs = page.locator(".app-menu [data-tab]");
+  for (const label of ["Report", "דיווח"]) {
+    await expect(tabs.first()).toHaveText(label);
+    await expect(tabs.first()).toHaveAttribute("aria-current", "page");
+    await expect(tabs.nth(1)).toHaveAttribute("data-tab", "spiral");
+    await expect(page.locator(".report-workspace")).toBeVisible();
+    await page.locator(".locale").click();
+    await page.reload();
+  }
   await expect(
     page.getByRole("heading", { name: "Active member" }),
   ).toBeVisible();
