@@ -17,6 +17,7 @@ The Founder's six required improvements to the JAwL-Test upgrade plan. Hosted st
 - [x] Registration-texts (design session, base 5d9a3f0, claim released) — Two registration texts, approved and merged on 2026-12-30. File: src/i18n.ts.
 - [x] Welcome-texts (design session, base 99acdb5, claim released) — The welcome screen after the first sign-in, approved and merged on 2026-12-30. Files: src/member/Welcome.tsx, src/i18n.ts, tests/browser/auth.spec.ts.
 - [x] Launch-catalog (maintenance owner, base cc03cf2, claim released) — The five actions approved on 2026-12-29 as ready templates in Studio. Files: src/energy/catalog.json, demo/first-actions.test.mjs, tests/acceptance.mjs.
+- [x] Phone-camera (maintenance owner, base c55de9e, claim released) — Take a photo directly on a phone. Files: src/core/photo.tsx, src/i18n.ts, src/style.css, tests/browser/auth.spec.ts.
 - [ ] New-project — Plan in docs/NEW_PROJECT_HE.md. Database installed on 2026-12-30. Every hosted step waits for the Founder.
 - [x] RC-G — JAwL-Test upgraded from 0006 to 0052 without a data backup, by the Founder's explicit choice. Existing data and definitions are identical to the baseline and only the reviewed additions exist. The project stays closed.
 - [ ] RC-H — Reopen JAwL-Test following docs/MAINTENANCE.md section 4, then the hosted smoke plan. Done: settings and functions (2026-12-26) and the controlled test (2026-12-27, see PROGRESS). Open: registration after RC-I, then the rest of the smoke plan. Each needs separate Founder approval.

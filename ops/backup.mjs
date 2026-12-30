@@ -87,7 +87,11 @@ async function connect() {
   // Without the project's certificate another server could pose as the database.
   const certificate = local
     ? ""
-    : await ask("Path of the downloaded SSL certificate: ", "", false);
+    : await ask(
+        "Path of the downloaded SSL certificate: ",
+        "JAWL_DB_CERT",
+        false,
+      );
   // Every value stays the text PostgreSQL wrote, so nothing is rounded.
   const types = { getTypeParser: () => (value) => value };
   const db = new pg.Client({

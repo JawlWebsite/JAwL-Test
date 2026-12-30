@@ -3139,6 +3139,33 @@ test("an unusable photo is explained as soon as it is chosen", async ({
   await expect(send).toBeEnabled();
 });
 
+test.describe("on a phone", () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  test("a photo is taken or chosen, each with its own button", async ({
+    page,
+  }) => {
+    await founder(page);
+    await page.locator("[data-tab=report]").click();
+    const form = page.locator(".quick-report");
+    const file = form.locator("input[type=file]");
+    for (const [name, capture] of [
+      ["Take a photo", "environment"],
+      ["Choose a photo", null],
+    ] as const) {
+      const opened = page.waitForEvent("filechooser");
+      await form.getByRole("button", { name, exact: true }).click();
+      await opened;
+      expect(await file.getAttribute("capture")).toBe(capture);
+    }
+    if (process.env.SHOTS)
+      await form.screenshot({ path: process.env.SHOTS + "/camera.png" });
+  });
+});
+
 test("a member changes the password and other devices are signed out", async ({
   page,
 }) => {
