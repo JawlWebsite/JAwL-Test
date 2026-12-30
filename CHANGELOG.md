@@ -1,5 +1,9 @@
 # JAwL development history
 
+## 2026-12-30 · A note before asking for clarification
+
+- When reviewing a proposal, the buttons that ask for clarification or reject it stay off until the Founder writes a note, and the field says so. Publishing still needs no note.
+
 ## 2026-12-29 · One jAwL for each approved report · 0066
 
 - In Currency Policy the Founder chooses a fixed reward for each approved report or a reward by the energy saved, and may limit how many reports a member sends in a day. Off until published.

@@ -4,7 +4,7 @@
 
 ## Proposal-clarify · based on c3b18fd
 
-Branch `design/proposal-clarify`, client only, not merged. The Founder asked for a clarification on JAwL-Test without a note; review_proposal refused with "reason required" and the form showed only "Action failed". Now "clarify" and "rejected" are disabled until a note is written, and the label (`proposalNote`) says so. The Founder approved editing the two files under the Simplify claim, and the maintenance session was told. Checks: type check, build, `npm test` 33/33, demo 32/32, Chromium 54/54 with the new steps in "submit proposal and review frozen voting figures". SQL suites not run, no server change. Not tested on hosted, Safari, Firefox or a real phone.
+Branch `design/proposal-clarify`, client only. **Approved by the Founder and merged into dev/reconciliation on 2026-12-30.** The Founder asked for a clarification on JAwL-Test without a note; review_proposal refused with "reason required" and the form showed only "Action failed". Now "clarify" and "rejected" are disabled until a note is written, and the label (`proposalNote`) says so. The Founder approved editing the two files under the Simplify claim, and the maintenance session was told. Checks: type check, build, `npm test` 33/33, demo 32/32, Chromium 54/54 with the new steps in "submit proposal and review frozen voting figures". SQL suites not run, no server change. Not tested on hosted, Safari, Firefox or a real phone.
 
 ## New project for the launch · 2026-12-29
 
