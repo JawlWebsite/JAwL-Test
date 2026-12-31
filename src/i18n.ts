@@ -356,7 +356,7 @@ const rows = {
   transferReason: ["סיבת ההעברה", "Reason for the transfer"],
   transferSource: ["מקור:", "Earned by:"],
   transferPhoto: ["תמונה להעברה", "Photo for the transfer"],
-  transferNeeds: ["כתבו סיבה או הוסיפו תמונה.", "Write a reason or add a photo."],
+  transferNeeds: ["כתבו סיבה ו/או הוסיפו תמונה.", "Write a reason and/or add a photo."],
   removeTransferPhoto: ["הסרת התמונה", "Remove the photo"],
   transferShare: ["הצגת התמונה והסיבה לחברים בספירלה, בלי שמות", "Show the photo and the reason to members in the Spiral, without names"],
   "spiral-waiting": ["ממתינה לאישור המייסד לפני שתופיע בספירלה", "Waits for the Founder before it appears in the Spiral"],

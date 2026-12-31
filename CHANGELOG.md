@@ -4,6 +4,7 @@
 
 - A transfer in the wallet names the action its jAwLs were earned by. What arrived first leaves first, and the source stays when it is passed on.
 - The sender and the recipient see the name of the action only. Balances and transfers work as before.
+- The transfer form now says "a reason and/or a photo", as the Founder asked.
 
 ## 2026-12-31 · Registration says what is missing
 

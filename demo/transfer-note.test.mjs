@@ -70,7 +70,9 @@ test("a transfer needs a reason or a photo, and both reach the recipient", async
   // Nothing leaves without one of the two.
   await start();
   await expect(send).toBeDisabled();
-  await expect(page.getByText("Write a reason or add a photo.")).toBeVisible();
+  await expect(
+    page.getByText("Write a reason and/or add a photo."),
+  ).toBeVisible();
   await shot("empty-en");
   const reason = page.getByLabel("Reason for the transfer");
   await reason.fill("   ");
