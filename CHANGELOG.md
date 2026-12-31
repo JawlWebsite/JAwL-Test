@@ -1,5 +1,10 @@
 # JAwL development history
 
+## 2026-12-31 · Notices and log out from the logo
+
+- The logo shows the number of unread notices. Pressing it opens the notices, with Log out below. The bell is gone and the list left the Account tab, where Log out also remains.
+- The button that reset language and theme is gone. The language button and "Community theme" do the same.
+
 ## 2026-12-30 · Short form for a new action
 
 - "Add an action" in the Founder panel asks for a name, a photo instruction, a category (with "Other") and how often it is rewarded. The full editor stays as "Advanced action editor".

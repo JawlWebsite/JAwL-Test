@@ -219,3 +219,8 @@ These fill gaps in the decisions of 2026-12-20 and 2026-12-27. The Founder appro
 ## Promoting the jAwL idea · 2026-12-30 · Founder decision
 
 - A permanent action in the category "Other": 1 jAwL under the fixed reward, once a week, no measured saving. The photo instruction with the launch as an example is a proposal, the Founder edits it before publishing.
+
+## Notices and log out from the logo · 2026-12-31 · Founder decision
+
+- A signed-in member opens the notices and Log out by pressing the logo, which shows the number of unread notices. There is no bell and no button that resets language and theme.
+- Implementation, not a Founder decision: Log out also stays in the Account tab.
