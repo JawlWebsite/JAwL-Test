@@ -229,3 +229,4 @@ These fill gaps in the decisions of 2026-12-20 and 2026-12-27. The Founder appro
 
 - A transfer names the action by which its jAwLs were earned. The oldest leave first, by arrival, and the source is kept when they are passed on.
 - Only the name of the action, for the sender and the recipient, in the wallet. The Spiral does not add it to a transfer photo.
+- The reuse store is called "מאגר הג'אול" (jAwL repository), no longer "מאגר הזבל". Founder request, 2026-12-31. The label stored by 0057 keeps the old text, and the website shows the new one.

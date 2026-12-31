@@ -3,6 +3,7 @@ import { C, must, sb } from "../api";
 import type { Copy, Language, Screen } from "../core/types";
 import type { Area } from "./shared";
 import { namedCopy } from "../core/name";
+import { tr } from "../i18n";
 
 type Who = "members" | "threshold" | "founder";
 /** One setting, exactly as rule_areas describes it. A new one needs no code here. */
@@ -47,7 +48,14 @@ function useFields(t: Screen["t"], area: Area) {
       current = false;
     };
   }, [area]);
-  const fields = saved?.map((x) => ({ ...x, label: namedCopy(t, x.label) }));
+  // The stored label of this switch still has the earlier name of the repository.
+  const fields = saved?.map((x) => ({
+    ...x,
+    label:
+      area === "reuse" && x.key === "enabled"
+        ? { he: tr("he")("reuseOpen"), en: tr("en")("reuseOpen") }
+        : namedCopy(t, x.label),
+  }));
   return { fields, failed };
 }
 
