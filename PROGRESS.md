@@ -4,7 +4,7 @@
 
 ## Transfer-source · 2026-12-31
 
-Migration 0068 and its line in the wallet are built and tested locally, not on any hosted project and not in main. Checks: all SQL suites with a new tests/transfer_source.sql, acceptance on the local stack, browser, unit and demo tests. main is 0aee291 (Register-hints and Logo-menu), waiting for the Founder to publish.
+Migration 0068 and its line in the wallet are tested locally. The Founder approved both steps on 2026-12-31: 0068 is installed on JAwL (functions, grants and triggers equal the local build, parts equal the balances) and merged to main. JAwL-Test stays at 0067. Checks: all SQL suites with a new tests/transfer_source.sql, acceptance on the local stack, browser, unit and demo tests. The published site is 0aee291 until the Founder publishes the new main.
 
 ## Register-hints · 2026-12-31
 
