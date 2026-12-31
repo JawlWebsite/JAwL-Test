@@ -181,10 +181,7 @@ test("each notice names its event and opens the exact record", async (t) => {
     ["Approved", starterAction.definition.name.en, report],
   ];
   for (const [kind, name, id] of steps) {
-    await page.locator("[data-tab=account]").click();
-    const list = page.locator(".notices");
-    if (!(await list.evaluate((element) => element.open)))
-      await list.locator(":scope > summary").click();
+    await page.locator(".logo-button").click();
     const notice = row(new RegExp("^" + kind + " "));
     await expect(notice).toHaveAttribute("data-unread", "true");
     await notice.getByRole("button", { name }).click();

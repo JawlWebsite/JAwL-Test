@@ -1,6 +1,6 @@
 import { RecoveryCodes } from "./RecoveryCodes";
 import { CodesReminder } from "./CodesReminder";
-import { Bell } from "./Bell";
+import { LogoMenu } from "./LogoMenu";
 import { createPortal } from "react-dom";
 import {
   Tabs,
@@ -33,12 +33,14 @@ import type { AccountScreen, Membership } from "../core/types";
 export function Home({
   t,
   user,
-  bell,
-}: AccountScreen & { bell: HTMLElement | null }) {
+  corner,
+}: AccountScreen & { corner: HTMLElement | null }) {
   const [selected, selectTab] = useState<ModuleId | "founder">();
   const [photo, openPhoto] = useState<{ key: string }>();
   const [community, show] = useState<Spot>();
   const [seed, propose] = useState<ProposalSeed>();
+  const [menu, showMenu] = useState(false);
+  const [noticesPlace, placeNotices] = useState<HTMLElement | null>(null);
   const [counts, count] = useState<{ unread: number; requests: number }>();
   const [settings, setSettings] = useState<Settings>({});
   const [m, setM] = useState<Membership | null | undefined>(undefined),
@@ -107,6 +109,7 @@ export function Home({
         : visible(target));
     if (!allowed) return;
     return () => {
+      showMenu(false);
       if (target) selectTab(target);
       openPhoto(photo ? { key: photo } : undefined);
       if (part) visit(part.area, { id: part.id });
@@ -289,17 +292,18 @@ export function Home({
           </Overview>
         )}
       {m &&
-        bell &&
+        corner &&
         createPortal(
-          <Bell
+          <LogoMenu
             t={t}
             unread={counts?.unread}
-            open={() => {
-              if (m.status === "active") selectTab("account");
-              openRecord(".notices");
-            }}
-          />,
-          bell,
+            shown={menu}
+            show={showMenu}
+            notices={placeNotices}
+          >
+            {out}
+          </LogoMenu>,
+          corner,
         )}
       {/* It keeps counting notices while another tab is shown. */}
       {m && (
@@ -312,6 +316,8 @@ export function Home({
             active={m.status === "active"}
             admin={m.role === "founder" && aal === "aal2"}
             follow={follow}
+            place={noticesPlace}
+            reading={menu}
             counted={(unread, requests) => count({ unread, requests })}
           />
         </div>

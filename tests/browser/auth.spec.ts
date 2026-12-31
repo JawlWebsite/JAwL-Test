@@ -145,17 +145,17 @@ test("active member sees welcome only until acknowledgement", async ({
     await expect(tabs.first()).toHaveAttribute("aria-current", "page");
     await expect(tabs.nth(1)).toHaveAttribute("data-tab", "spiral");
     await expect(page.locator(".report-workspace")).toBeVisible();
-    // On a computer the menu keeps to one line, and the status, the bell and the
-    // button that resets the language stand apart.
+    // On a computer the menu keeps to one line, and the status and the buttons
+    // stand apart.
     await page.setViewportSize({ width: 1280, height: 800 });
     const top = (await tabs.first().boundingBox())!.y;
     expect((await tabs.last().boundingBox())!.y).toBe(top);
     const status = (await page.locator(".member-status").boundingBox())!;
-    const bell = (await page.locator(".bell").boundingBox())!;
+    const language = (await page.locator(".locale").boundingBox())!;
     expect(
       label === "Report"
-        ? bell.x - status.x - status.width
-        : status.x - bell.x - bell.width,
+        ? language.x - status.x - status.width
+        : status.x - language.x - language.width,
     ).toBeGreaterThan(0);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator(".locale").click();
@@ -1751,7 +1751,7 @@ test("Founder publishes only voting policy arguments and validates strict thresh
   await expect(page.getByText("Voting policy · v3")).toBeVisible();
 });
 
-test("guest preferences survive reload and reset to current Founder defaults", async ({
+test("guest preferences survive reload and return to the Founder's with their own controls", async ({
   page,
 }) => {
   await page.route("**/rpc/read_config", (r) =>
@@ -1768,7 +1768,9 @@ test("guest preferences survive reload and reset to current Founder defaults", a
   await expect(root).toHaveAttribute("dir", "rtl");
   await expect(root).toHaveAttribute("data-scheme", "dark");
   await expect(page.locator("main")).toHaveCSS("color-scheme", "dark");
-  await page.getByText("איפוס שפה ותצוגה").click();
+  await expect(page.locator(".preferences > *")).toHaveCount(2);
+  await page.getByLabel("ערכת נושא בדפדפן זה").selectOption("");
+  await page.locator(".locale").click();
   await expect(root).toHaveAttribute("dir", "ltr");
   await expect(root).toHaveAttribute("data-scheme", "light");
   await page.reload();
@@ -2780,7 +2782,7 @@ test("a notice links to a record only on an exact match and skips hidden tabs", 
   await page.evaluate(() => window.dispatchEvent(new Event("reports-change")));
   await page.reload();
   await page.locator("button[data-tab=account]").click();
-  await page.locator(".notices > summary").click();
+  await page.locator(".logo-button").click();
   const rows = page.locator(".notice");
   await expect(rows).toHaveCount(4);
   await expect(rows.nth(0).getByRole("button")).toHaveText("Shade cloth");
@@ -2932,7 +2934,7 @@ test("a recovery code is not sent until both passwords match", async ({
   expect(sent[0]).toMatchObject({ code: "fixture-code", username: "dana" });
 });
 
-test("the bell shows new notices without a reload and opens the list", async ({
+test("the logo shows new notices without a reload and opens them with the way out", async ({
   page,
 }) => {
   await page.clock.install();
@@ -2953,20 +2955,27 @@ test("the bell shows new notices without a reload and opens the list", async ({
       : r.fulfill({ json: notices.slice(0, shown) }),
   );
   await page.reload();
-  const bell = page.locator(".bell");
-  await expect(bell).toHaveAccessibleName("Unread notices: 0");
-  await expect(bell.locator(".bell-count")).toHaveCount(0);
+  const logo = page.locator(".logo-button");
+  await expect(logo).toHaveAccessibleName(/Unread notices: 0$/);
+  await expect(logo.locator(".unread-count")).toHaveCount(0);
   shown = 1;
   await page.clock.runFor(61000);
-  await expect(bell).toHaveAccessibleName("Unread notices: 1");
+  await expect(logo).toHaveAccessibleName(/Unread notices: 1$/);
   broken = true;
   await page.clock.runFor(61000);
-  await expect(bell).toHaveAccessibleName("Unread notices: 1");
+  await expect(logo).toHaveAccessibleName(/Unread notices: 1$/);
   broken = false;
   await page.getByRole("button", { name: "Wallet", exact: true }).click();
-  await bell.click();
+  await logo.click();
   await page.clock.runFor(200);
-  await expect(page.locator(".notices")).toHaveAttribute("open", "");
+  const panel = page.locator(".logo-panel");
+  const out = panel.getByRole("button", { name: "Log out" });
+  await expect(out).toBeInViewport({ ratio: 1 });
+  // A long list scrolls by itself and leaves the way out in view.
+  await page.locator(".notices").evaluate((list) => {
+    list.style.paddingBottom = "2000px";
+  });
+  await expect(out).toBeInViewport({ ratio: 1 });
   await expect(
     page.getByText("New reply in your discussion"),
   ).toBeInViewport();
@@ -2975,7 +2984,20 @@ test("the bell shows new notices without a reload and opens the list", async ({
   await page.evaluate(() =>
     document.dispatchEvent(new Event("visibilitychange")),
   );
-  await expect(bell).toHaveAccessibleName("Unread notices: 0");
+  await expect(logo).toHaveAccessibleName(/Unread notices: 0$/);
+  // Escape and a press elsewhere close it, and the tab stays as it was.
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(logo).toBeFocused();
+  await logo.click();
+  await expect(panel).toBeVisible();
+  // The logo stays in view under the pointer.
+  await expect(logo).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await page.getByRole("button", { name: "Wallet", exact: true }).click();
+  await expect(panel).toBeHidden();
+  await expect(page.locator(".app-menu [aria-current]")).toHaveText("Wallet");
+  // Language and appearance have their own controls and no reset button.
+  await expect(page.locator(".preferences > *")).toHaveCount(2);
 });
 
 /** Answers like PostgREST: filters by id, then order, range and the exact count. */

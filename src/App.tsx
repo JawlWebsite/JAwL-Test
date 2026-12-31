@@ -47,7 +47,7 @@ function App() {
   const scheme = theme ?? page?.appearance?.scheme ?? options.scheme[0];
   const [initialized, setInitialized] = useState(false);
   const [badLink, setBadLink] = useState(false);
-  const [bell, placeBell] = useState<HTMLElement | null>(null);
+  const [corner, placeCorner] = useState<HTMLElement | null>(null);
   useEffect(() => {
     must(sb.rpc("read_config", { c: C }))
       .then((config) => {
@@ -83,7 +83,6 @@ function App() {
       {...presentation({ ...page?.appearance, scheme })}
     >
       <div className="preferences">
-        {session && !reset && <span className="bell-place" ref={placeBell} />}
         <button
           className="locale"
           onClick={() => setLang(lang === "he" ? "en" : "he")}
@@ -102,22 +101,12 @@ function App() {
             </option>
           ))}
         </select>
-        {(language || theme) && (
-          <button
-            type="button"
-            onClick={() => {
-              setLang();
-              setTheme();
-            }}
-          >
-            {t("useDefaults")}
-          </button>
-        )}
       </div>
       <Brand
         content={page}
         lang={lang}
         full={initialized && !session && !reset}
+        corner={placeCorner}
       />
       {badLink && <p role="alert">{t("badLink")}</p>}
       {!initialized ? null : reset ? (
@@ -128,7 +117,7 @@ function App() {
             key={session.user.id}
             t={t}
             user={session.user}
-            bell={bell}
+            corner={corner}
           />
         </Suspense>
       ) : (

@@ -83,7 +83,7 @@ Enter an active recipient's exact username and check their display name. Enter t
 
 ## Safety
 
-Open Notifications to refresh decisions, incoming transfers and rewards and mark them read. Active members can report a shared photo from its detail view or send a concern. The Safety section also accepts account-deletion requests. A request never deletes records automatically.
+Press the logo to open Notifications, to refresh decisions, incoming transfers and rewards and mark them read. Active members can report a shared photo from its detail view or send a concern. The Safety section also accepts account-deletion requests. A request never deletes records automatically.
 
 With founder MFA, review the request and inspect the proof if needed. Hide photo immediately revokes gallery approval. Record the reason in language appropriate for the requester. Recording a decision on a deletion request only documents its review. Handle any authorized privacy action separately and preserve transaction history.
 

@@ -1,5 +1,6 @@
 import { ProofViewer } from "../energy/ProofViewer";
 import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { sb, C, must } from "../api";
 import type { Language, Screen } from "../core/types";
 import { loadRecords, locate, type Notice, type Place } from "./notices";
@@ -67,16 +68,20 @@ export function Safety({
   active,
   follow,
   counted,
+  place: panel,
+  reading,
 }: Screen & {
   admin: boolean;
   active: boolean;
   /** Returns nothing when the place is not available in this navigation. */
   follow: (place: Place) => (() => void) | undefined;
   counted: (unread: number, requests: number) => void;
+  /** Where the list of notices is drawn, and whether it is open. */
+  place: HTMLElement | null;
+  reading: boolean;
 }) {
   const lang = t("languageCode") as Language;
   const [records, know] = useState<Awaited<ReturnType<typeof loadRecords>>>();
-  const [reading, read] = useState(false);
   const revision = useRef(0);
   const [notices, set] = useState<Notice[]>([]);
   const [requests, list] = useState<Request[]>([]);
@@ -178,15 +183,12 @@ export function Safety({
   }
   return (
     <>
-      <details
-        className="notices"
-        onToggle={(e) => {
-          if (e.target === e.currentTarget) read(e.currentTarget.open);
-        }}
-      >
-        <summary>
-          {t("notifications")} · {notices.filter((n) => !n.read_at).length}
-        </summary>
+      {panel &&
+        createPortal(
+          <section className="notices">
+            <h2>
+              {t("notifications")} · {notices.filter((n) => !n.read_at).length}
+            </h2>
         <button onClick={() => load()}>{t("refreshNotices")}</button>
         {notices.map((n) => {
           const place = records && locate(n, records, admin);
@@ -223,7 +225,9 @@ export function Safety({
             </p>
           );
         })}
-      </details>
+          </section>,
+          panel,
+        )}
       <details className="safety">
         <summary>
           {t("safety")} · {requests.filter((r) => !r.decision).length}

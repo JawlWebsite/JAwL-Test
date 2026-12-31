@@ -79,8 +79,7 @@ test("a discussion becomes a linked proposal and its author hears of a reply", a
   await expect(forum.getByLabel("Reply", { exact: true })).toHaveValue("");
 
   await as("maya");
-  await page.locator("[data-tab=account]").click();
-  await page.locator(".notices > summary").click();
+  await page.locator(".logo-button").click();
   await page
     .locator(".notice", { hasText: "New reply in your discussion" })
     .getByRole("button", { name: "Shared bicycle pump" })

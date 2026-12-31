@@ -52,8 +52,7 @@ async function visit(t) {
     await expect(library.locator(".topics").first()).toBeVisible();
   };
   const notice = async (kind, title) => {
-    await page.locator("[data-tab=account]").click();
-    await page.locator(".notices > summary").click();
+    await page.locator(".logo-button").click();
     await page
       .locator(".notice", { hasText: kind })
       // Named once the exact record is known.
@@ -159,8 +158,7 @@ test("a note with the approval reaches only the author", async (t) => {
   await expect(library).not.toContainText("picture");
 
   await as("amir");
-  await page.locator("[data-tab=account]").click();
-  await page.locator(".notices > summary").click();
+  await page.locator(".logo-button").click();
   await page
     .locator(".notice", { hasText: "The Founder left a note on your content" })
     .getByRole("button", { name: /herbs/ })

@@ -121,12 +121,9 @@ test("the Founder credits a member for an action, once and in the open", async (
   await as("yael");
   assert.equal(await balance(), before + 72);
   await page.locator("button[data-tab=account]").click();
-  await expect(page.locator(".notices")).toContainText(
-    "The Founder reported an action for you",
-  );
   const history = page.locator(".personal-photos .my-reports article").first();
   // The notice opens the record.
-  await page.locator(".notices > summary").click();
+  await page.locator(".logo-button").click();
   await page
     .locator(".notices .notice")
     .filter({ hasText: "The Founder reported" })

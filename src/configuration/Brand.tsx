@@ -102,7 +102,12 @@ export function Brand({
   lang,
   full,
   preview,
-}: PageProps & { full: boolean }) {
+  corner,
+}: PageProps & {
+  full: boolean;
+  /** Receives the place over the logo where a member's menu is drawn. */
+  corner?: (place: HTMLElement | null) => void;
+}) {
   const t = tr(lang, namesOf(content));
   const title = namesOf(content).app;
   // "spiral" is the stored name of the default logo, now the coin
@@ -140,6 +145,7 @@ export function Brand({
           title
         )}
       </h1>
+      {corner && <div ref={corner} />}
       {full && (
         <>
           <p>

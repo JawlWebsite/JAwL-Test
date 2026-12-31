@@ -52,8 +52,7 @@ async function visit(t) {
     await expect(store.locator(".thumbs").first()).toBeVisible();
   };
   const notice = async (kind, title) => {
-    await page.locator("[data-tab=account]").click();
-    await page.locator(".notices > summary").click();
+    await page.locator(".logo-button").click();
     await page
       .locator(".notice", { hasText: kind })
       // Named once the exact record is known.
