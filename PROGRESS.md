@@ -34,7 +34,7 @@ Branch `design/welcome-texts`, client only. **Approved by the Founder and merged
 
 Founder decisions, passed on by another session with the Founder's yes: January 7 is a closed launch for invited guests with accounts opened in advance; real users go to a new clean project; a check on January 3. JAwLive is paused by that session. The new project JAwL, ref sxtrjjycfzxgosvpefad, was read only here: empty, no functions, wide default privileges. **On 2026-12-30 the Founder installed the database, 0001 to 0066, and it reads equal to JAwL-Test.** photo, verify-proof and recover were deployed the same day with the Founder's approval, bundles equal to JAwL-Test. register is not deployed. No accounts or content yet.
 
-Migration 0067 (transfer with a reason or a photo, the Spiral, conditional transfers) and the short add-action form are built and tested locally: all SQL suites, acceptance with real Storage and the photo function, 55 browser, 33 unit and 35 demo tests. **On 2026-12-30, with the Founder's approval, 0067 was installed on JAwL** and its functions, grants, policies, triggers, constraints and columns read equal to the local build; existing rows unchanged. main is 46ffe4f. The Founder still has to publish it, until then transfers on the site do not work. JAwL-Test stays at 0066. The published privacy text needs a line about transfer photos.
+Migration 0067 (transfer with a reason or a photo, the Spiral, conditional transfers) and the short add-action form are built and tested locally: all SQL suites, acceptance with real Storage and the photo function, 55 browser, 33 unit and 35 demo tests. **On 2026-12-30, with the Founder's approval, 0067 was installed on JAwL** and its functions, grants, policies, triggers, constraints and columns read equal to the local build; existing rows unchanged. main is 46ffe4f. The Founder still has to publish it, until then transfers on the site do not work. **On 2026-12-31, with the Founder's approval, 0067 was installed on JAwL-Test too**: its functions, grants, table, policies and triggers equal a local build, and every existing row and stored file count is unchanged (`ops/postflight.sql` was not run there). The published privacy text needs a line about transfer photos.
 
 The ordered plan is docs/NEW_PROJECT_HE.md. Rehearsed on a clean local stack: FRESH_INSTALL.sql to 0066, postflight, privileges, a refused second run, opening accounts with ops/accounts.mjs, first entry and bootstrap_founder, without the register function. The installer now narrows the default privileges first; function and table grants then equal JAwL-Test for the API roles.
 
@@ -152,7 +152,7 @@ Order: 0060 is applied to a project, with separate approval, before a website co
 
 ## Resume in Codex or Claude
 
-Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0066 and the next free number is 0067. JAwL-Test is at 0066. Follow the open RC items in TASKS.md. Assisted recovery v1 and v2 are replaced by 0059. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
+Read AGENTS.md and check git status before switching. Fetch origin and fast-forward dev/reconciliation only. The development schema ends at 0067 and the next free number is 0068. JAwL-Test is at 0067. Follow the open RC items in TASKS.md. Assisted recovery v1 and v2 are replaced by 0059. Preserve wip/claude-assisted-76b21b0 and wip/claude-recovery-v2-71cb376 unchanged. Gemini data remains excluded pending Founder approval. Preserve existing Windows demo state.
 
 ### Ownership and handover verification · 2026-12-23
 
@@ -174,7 +174,7 @@ For the second Claude:
 - Keep existing behavior, texts in both languages, RTL and accessibility. Run `npm test`, `npm run build` and `npm run test:browser`.
 - Recovery screens only after reading `supabase/functions/recover/handler.js` and `src/auth/Forms.tsx` here. The current contract is username, new password, single-use code and CAPTCHA. Assisted recovery is the 0059 flow in src/auth/Assisted.tsx: do not add other screens for it or merge its wip branches.
 
-State: JAwL-Test is at 0066, and all four Edge Functions are deployed. main is unchanged at `f41ac94`. The controlled test passed on 2026-12-27, see below. Waiting on the Founder: a look at the Community tab, header and password switch from the local site.
+State: JAwL-Test is at 0067, and all four Edge Functions are deployed. main is unchanged at `f41ac94`. The controlled test passed on 2026-12-27, see below. Waiting on the Founder: a look at the Community tab, header and password switch from the local site.
 
 ### Recovery help checkpoint · 2026-12-27
 
