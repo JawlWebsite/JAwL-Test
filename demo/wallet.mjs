@@ -82,8 +82,9 @@ const spiral = (row) =>
 /** 0068: what arrived first leaves first and keeps its origin. */
 function sources(state, entry) {
   const held = {};
-  const give = (id, name, units) =>
-    units > 0 && (held[id] ??= []).push({ name, units });
+  const give = (id, name, units) => {
+    if (units > 0) (held[id] ??= []).push({ name, units });
+  };
   for (const p of people)
     give(p.id, starterAction.definition.name, p.balance * 1000);
   const events = [
