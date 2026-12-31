@@ -1,7 +1,7 @@
 import { Instructions } from "../configuration/Brand";
 import { usePasswordDisplay } from "./Password";
 import { Assisted, savedRequest } from "./Assisted";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { sb, C, email, must, here, errorKey, Captcha } from "../api";
 import type {
   Screen,
@@ -26,12 +26,33 @@ const useColumns = () =>
     },
     () => columns.matches,
   );
+/** What the register function refuses, by field, so it is said before sending. */
+function problemsOf(f: Fields, invited: boolean, byMail: boolean) {
+  const password = f.password ?? "",
+    display = String(f.display ?? "").trim();
+  const found: Record<string, string | false> = {
+    password: (password.length < 10 || password.length > 256) && "needPassword",
+    confirm: password !== (f.confirm ?? "") && "mismatch",
+  };
+  if (!byMail)
+    Object.assign(found, {
+      username:
+        !/^[a-z0-9_]{3,30}$/i.test((f.username ?? "").trim()) && "needUsername",
+      display: (!display || display.length > 60) && "needDisplay",
+      invite: invited && !String(f.invite ?? "").trim() && "needInvite",
+      rules: !f.rules && "needRules",
+    });
+  return found;
+}
+
 function Consent({
   t,
   f,
   setF,
   cfg,
+  problem,
 }: Screen & {
+  problem?: boolean;
   f: Fields;
   setF: (next: Fields) => void;
   cfg: RegistrationSettings;
@@ -57,6 +78,8 @@ function Consent({
         <input
           type="checkbox"
           checked={!!f.rules}
+          aria-invalid={problem || undefined}
+          aria-describedby={problem ? "problem-rules" : undefined}
           onChange={(e) => setF({ ...f, rules: e.target.checked })}
         />{" "}
         {t("rules")}
@@ -86,25 +109,64 @@ export function Auth({ t }: Screen) {
   const mode = cfg?.registration_mode ?? "approval",
     methods = { username: true, email: false, google: false, ...cfg?.methods };
   const open = cfg && mode !== "closed" && (methods.username || methods.email);
-  const field = (k: string, type = "text") => (
-    <input
-      aria-label={t(k)}
-      placeholder={t(k)}
-      type={type}
-      value={String(f[k] ?? "")}
-      onChange={(e) => setF({ ...f, [k]: e.target.value })}
-    />
-  );
   const id = f.username ?? "",
     isMail = id.includes("@");
+  const byMail =
+    view === "register" && methods.email && (isMail || !methods.username);
+  // Shown after the first press of the button, then corrected while typing.
+  const [tries, tried] = useState(0);
+  const form = useRef<HTMLElement>(null);
+  const problems: ReturnType<typeof problemsOf> =
+    tries && view === "register"
+      ? problemsOf(f, mode.startsWith("invite"), byMail)
+      : {};
+  useEffect(() => {
+    if (tries)
+      form.current
+        ?.querySelector<HTMLElement>('[aria-invalid="true"]')
+        ?.focus();
+  }, [tries]);
+  const flag = (k: string) =>
+    problems[k]
+      ? { "aria-invalid": true, "aria-describedby": "problem-" + k }
+      : {};
+  const problem = (k: string) =>
+    problems[k] && (
+      <small id={"problem-" + k} className="problem">
+        {t(problems[k])}
+      </small>
+    );
+  const field = (k: string, type = "text") => (
+    <>
+      <input
+        aria-label={t(k)}
+        placeholder={t(k)}
+        type={type}
+        value={String(f[k] ?? "")}
+        onChange={(e) => setF({ ...f, [k]: e.target.value })}
+        {...flag(k)}
+      />
+      {problem(k)}
+    </>
+  );
   const submit = async (kind = view) => {
+    if (
+      kind === "register" &&
+      Object.values(problemsOf(f, mode.startsWith("invite"), byMail)).some(
+        Boolean,
+      )
+    ) {
+      // Nothing was sent, so the human check stays valid.
+      setMsg(t("checkFields"));
+      return tried(tries + 1);
+    }
     try {
       if (isMail && id.trim().toLowerCase().endsWith("@users.jawl.invalid")) {
         setMsg(t("invalid_input"));
         return;
       }
       if (
-        ["register", "recover"].includes(kind) &&
+        kind === "recover" &&
         f.password !== f.confirm
       ) {
         setMsg(t("mismatch"));
@@ -143,7 +205,8 @@ export function Auth({ t }: Screen) {
         const result = await must(
           sb.functions.invoke(kind, {
             body: {
-              username: id,
+              // A phone keyboard adds a space after a suggested word.
+              username: id.trim(),
               password: f.password ?? "",
               displayName: f.display,
               invite: f.invite,
@@ -157,11 +220,19 @@ export function Auth({ t }: Screen) {
         );
         setView("login");
         secret.hide();
-        setF({ username: id });
+        tried(0);
+        setF({ username: id.trim() });
         setMsg(t(result?.result === "pending" ? "pending" : "done"));
       }
     } catch (e) {
-      setMsg(t(await errorKey(e)));
+      const key = await errorKey(e);
+      setMsg(
+        t(
+          key === "registration_failed" && !mode.startsWith("invite")
+            ? "usernameTaken"
+            : key,
+        ),
+      );
     }
     setToken("");
     setN(n + 1);
@@ -173,10 +244,8 @@ export function Auth({ t }: Screen) {
     ]
       .filter(Boolean)
       .join(" / ") || t("username");
-  const byMail =
-    view === "register" && methods.email && (isMail || !methods.username);
   return (
-    <section className={shown ? "auth" : "auth auth-closed"}>
+    <section ref={form} className={shown ? "auth" : "auth auth-closed"}>
       <nav className="segments">
         {[
           "login",
@@ -194,6 +263,7 @@ export function Auth({ t }: Screen) {
               if (close) setToken("");
               setView(v);
               secret.hide();
+              tried(0);
               setF({});
               setMsg("");
             }}
@@ -223,9 +293,14 @@ export function Auth({ t }: Screen) {
           <input
             aria-label={identifierLabel}
             placeholder={identifierLabel}
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             value={id}
             onChange={(e) => setF({ ...f, username: e.target.value })}
+            {...flag("username")}
           />
+          {problem("username")}
           {field("password", secret.type)}
           {["register", "recover"].includes(view) &&
             field("confirm", secret.type)}
@@ -234,7 +309,14 @@ export function Auth({ t }: Screen) {
             <>
               {field("display")}
               {mode.startsWith("invite") && field("invite")}
-              <Consent t={t} f={f} setF={setF} cfg={cfg ?? {}} />
+              <Consent
+                t={t}
+                f={f}
+                setF={setF}
+                cfg={cfg ?? {}}
+                problem={!!problems.rules}
+              />
+              {problem("rules")}
         </>
       )}
       {view === "recover" && field("code")}

@@ -1,5 +1,10 @@
 # JAwL development history
 
+## 2026-12-31 · Registration says what is missing
+
+- Pressing Submit marks each field that is missing or wrong and says what it needs. Nothing is sent until all are right.
+- A space after the username is ignored, and a taken username is named as a possible reason.
+
 ## 2026-12-31 · Notices and log out from the logo
 
 - The logo shows the number of unread notices. Pressing it opens the notices, with Log out below. The bell is gone and the list left the Account tab, where Log out also remains.

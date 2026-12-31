@@ -1325,6 +1325,13 @@ const rows = {
   revoke: ["ביטול", "Revoke"],
   history: ["שחזור גרסה", "Restore version"],
   done: ["בוצע", "Done"],
+  checkFields: ["עוד לא נשלח. תקנו את השדות המסומנים", "Not sent yet. Correct the marked fields"],
+  needUsername: ["3 עד 30 תווים: אותיות באנגלית, ספרות או קו תחתון, בלי רווחים", "3 to 30 characters: English letters, digits or an underscore, no spaces"],
+  needPassword: ["צריך לפחות 10 תווים", "At least 10 characters are needed"],
+  needDisplay: ["צריך למלא שם תצוגה, אפשר בעברית", "A display name is needed"],
+  needInvite: ["צריך למלא קוד הזמנה", "An invitation code is needed"],
+  needRules: ["צריך לאשר את הכללים ואת מדיניות הפרטיות", "The rules and the privacy policy have to be accepted"],
+  usernameTaken: ["ההרשמה נכשלה. ייתכן ששם המשתמש תפוס, נסו שם אחר", "Registration failed. The username may be taken, try another"],
   invalid_input: [
     "בדקו: שם משתמש 3–30 תווים באנגלית, ספרות או _, סיסמה 10+ תווים, אישור הכללים",
     "Check: username 3–30 letters, digits or _, password 10+ characters, rules accepted",

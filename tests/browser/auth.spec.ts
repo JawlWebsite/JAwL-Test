@@ -70,13 +70,33 @@ test("application shows policy, checks passwords and sends accepted version", as
   await page.route("**/functions/v1/register", (route) =>
     route.fulfill({ json: { result: "pending" } }),
   );
+  let sent = 0;
+  page.on("request", (r) => r.url().endsWith("/register") && sent++);
   await page.goto("/");
   await page.getByText("English").click();
   await page.getByRole("button", { name: "Register" }).click();
-  await page.getByPlaceholder("Username").fill("dana");
-  await page.getByPlaceholder("Password (").fill("example-password");
+  const username = page.getByPlaceholder("Username");
+  const problems = page.locator(".auth .problem");
+  await expect(problems).toHaveCount(0);
+  await username.fill("דנה לוי");
+  await page.getByPlaceholder("Password (").fill("short");
   await page.getByRole("button", { name: "Submit" }).click();
-  await expect(page.getByRole("status")).toContainText("do not match");
+  // Every wrong field says what it needs, and nothing is sent.
+  await expect(problems).toHaveText([
+    /English letters/,
+    /At least 10/,
+    /do not match/,
+    /display name is needed/,
+    /have to be accepted/,
+  ]);
+  await expect(username).toBeFocused();
+  await expect(username).toHaveAccessibleDescription(/no spaces/);
+  await expect(page.getByRole("status")).toContainText("Not sent yet");
+  // A space that a phone keyboard adds does no harm.
+  await username.fill("dana ");
+  await page.getByPlaceholder("Password (").fill("example-password");
+  await expect(problems).toHaveCount(3);
+  expect(sent).toBe(0);
   await page.getByPlaceholder("Confirm password").fill("example-password");
   await page.getByPlaceholder("Display name").fill("Dana");
   await page.locator("summary").click();
@@ -85,6 +105,7 @@ test("application shows policy, checks passwords and sends accepted version", as
   const request = page.waitForRequest("**/functions/v1/register");
   await page.getByRole("button", { name: "Submit" }).click();
   expect((await request).postDataJSON()).toMatchObject({
+    username: "dana",
     acceptedRules: true,
     acceptedVersion: 3,
   });
