@@ -1,6 +1,6 @@
 # Safe incremental updates
 
-Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0067 order, gates and checks. The ops SQL files only read the selected database.
+Use the [candidate runbook](RELEASE_CANDIDATE.md) for the complete 0006 to 0068 order, gates and checks. The ops SQL files only read the selected database.
 
 These are instructions for isolated rehearsal. Live Supabase, secrets, functions and site changes require explicit founder approval. Never reset an existing installation or remove accounts to make an upgrade pass.
 
@@ -109,5 +109,7 @@ JAwL-Test received 0055 to 0059 on 2026-12-27, 0060 on 2026-12-28, and 0061 to 0
 0066 adds two empty columns to currency_rates, set_reward_rule and the trigger report_daily, and replaces the functions that calculate a reward. It changes no existing row and no reward until the Founder publishes a rule. An installation at 0065 runs only 0066 and then ops/postflight.sql, then receives the new website: its Currency Policy does not open before 0066. The previous website keeps working on 0066.
 
 0067 adds the table transfers, pay_pledge, cancel_pledge, remove_transfer_photo, review_transfer_photo, a trigger on ledger and a Storage read policy, and replaces transfer, my_wallet, spiral, visible_photo, photo_path and ask_review. It changes no existing row. Earlier transfers show no reason. Apply it right before publishing the new website: the previous website cannot transfer after it, and the new one cannot before it. No Edge Function changes.
+
+0068 adds ledger_parts, its trigger on ledger and transfer_sources, and replaces my_wallet. It reads the existing ledger once and fills the parts, without changing a ledger row or a balance. It holds the ledger for that moment. The website works before and after it, in any order.
 
 To add a setting later, update the fields and defaults of its area in a new migration, then use it in the function that acts on it. The Founder's form, the members' list and the server check follow by themselves. Give a new field "optional", or add it to saved versions, because a saved version must stay valid.

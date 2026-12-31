@@ -222,6 +222,10 @@ test("a promise waits for a balance, shows in the Spiral and another member can 
   await expect(page.locator(".transaction").first()).toContainText(
     "for another member",
   );
+  // Both sides see which action the jAwLs were earned by.
+  await expect(page.locator(".transaction").first()).toContainText(
+    /Earned by: \S/,
+  );
   assert.equal(await balance("yael"), before.yael + sum);
   assert.equal(await balance("maya"), before.maya);
   await expect(page.locator(".transaction").first()).toContainText(

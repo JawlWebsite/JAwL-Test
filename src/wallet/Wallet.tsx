@@ -28,6 +28,8 @@ type Note = {
   counterparty?: Copy;
   reason?: string;
   photo?: string;
+  /** The actions these were earned by. A discovery has no name of its own. */
+  sources?: { name?: Copy; discovery?: boolean; amount: string }[];
   /** Present for the sender of a shared photo. */
   spiral?: "waiting" | "shown" | "declined";
   /** The caller paid for another member. */
@@ -432,6 +434,23 @@ export function Wallet({ t, sender }: Screen & { sender: string }) {
         </>
       )}
       {x.paidFor && " · " + t("paidForMember")}
+      {!!x.sources?.length && (
+        <p className="transfer-reason">
+          {t("transferSource")}{" "}
+          {x.sources.map((s, i) => (
+            <span key={i}>
+              {i > 0 && ", "}
+              <bdi>{s.name?.[lang] ?? t("discovery")}</bdi>
+              {x.sources!.length > 1 && (
+                <>
+                  {" "}
+                  (<bdi>{s.amount}</bdi>)
+                </>
+              )}
+            </span>
+          ))}
+        </p>
+      )}
       {x.reason && (
         <p dir="auto" className="transfer-reason">
           {x.reason}

@@ -354,6 +354,7 @@ const rows = {
   find: ["חיפוש נמען", "Find recipient"],
   amount: ["כמות להעברה", "Amount to transfer"],
   transferReason: ["סיבת ההעברה", "Reason for the transfer"],
+  transferSource: ["מקור:", "Earned by:"],
   transferPhoto: ["תמונה להעברה", "Photo for the transfer"],
   transferNeeds: ["כתבו סיבה או הוסיפו תמונה.", "Write a reason or add a photo."],
   removeTransferPhoto: ["הסרת התמונה", "Remove the photo"],

@@ -3,7 +3,7 @@ begin transaction isolation level repeatable read read only;
 do $$
 begin
  if (select array_agg(version order by version) from public.schema_migrations)
-   is distinct from array(select generate_series(1,67)) then raise exception 'Expected 0001 through 0067'; end if;
+   is distinct from array(select generate_series(1,68)) then raise exception 'Expected 0001 through 0068'; end if;
  if exists(select from unnest(array[
     'public.forbid_change()','public.guard_founder()','public.guard_precision()','public.guard_config()',
     'public.check_config()','public.h(text)','public.need_founder(uuid)','public.apply_ledger()','public.me()',
@@ -96,6 +96,12 @@ begin
  or exists(select from public.transfers n join public.ledger l on l.event_key='transfer:'||n.sender||':'||n.id where n.state<>'paid')
  or has_table_privilege('anon','public.transfers','SELECT') or has_table_privilege('authenticated','public.transfers','INSERT,UPDATE,DELETE')
  then raise exception 'Transfer mismatch'; end if;
+ -- The parts of each holder add up to the balance, and those of each entry to its ledger row.
+ if exists(select from public.balances b full join (select asset_id,holder,sum(remaining) held from public.ledger_parts group by 1,2) p
+    on (p.asset_id,p.holder)=(b.asset_id,b.profile_id) where coalesce(b.balance,0)<>coalesce(p.held,0))
+ or exists(select from public.ledger l left join (select entry,sum(amount) total from public.ledger_parts group by 1) p on p.entry=l.id
+    where l.to_profile is not null and l.amount is distinct from p.total)
+ then raise exception 'Parts differ from the balances'; end if;
  -- Under a fixed rule every approved report earned exactly it, or nothing.
  if exists(select from public.reports r join public.currency_rates v on (v.community_id,v.version)=(r.community_id,r.currency_version)
    where v.fixed is not null and r.points>0 and r.points<>v.fixed)
@@ -131,7 +137,7 @@ begin
  then raise exception 'Reward correction missing original credit or audit'; end if;
  if exists(select 1 from public.ballots b left join public.vote_weights w using(proposal,profile_id)
    where w.profile_id is null) then raise exception 'Ballot without frozen weight'; end if;
- if exists(select from unnest(array['forum_posts','forum_reports','forum_links','library_items','workshop_signups','topic_records','store_objects','store_requests','author_notes','recovery_requests','logos']) f
+ if exists(select from unnest(array['forum_posts','forum_reports','forum_links','library_items','workshop_signups','topic_records','store_objects','store_requests','author_notes','recovery_requests','logos','ledger_parts']) f
     cross join unnest(array['anon','authenticated','service_role']) r
     where has_table_privilege(r,'public.'||f,'SELECT') or not (select relrowsecurity from pg_class where oid=('public.'||f)::regclass))
  or exists(select from public.community_rules where valid_rules(area,data) is not true)

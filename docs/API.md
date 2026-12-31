@@ -67,6 +67,11 @@ The recover function takes `step`. Without it the call uses a recovery code as b
 
 read_recovery and approve_recovery take the request code and need Founder MFA. Approval needs a text saying how the member was identified. has_recovery_codes returns whether the caller has an unused code. start_recovery and finish_recovery are for the service role only.
 
+## Transfer sources · 0068
+
+- `my_wallet` adds `sources` to a transfer: `[{name:{he,en}, amount}]`, or `{discovery:true, amount}` for a discovery. Never the report, its photo or its contributor. The Spiral does not show them.
+- `ledger_parts` splits every ledger row into parts with the credit each began with. The trigger ledger_record writes it. Oldest first by arrival; a correction takes back its own credit first. It decides nothing: balances and refusals stay with ledger_apply. No API role can read it.
+
 ## Transfers · 0067
 
 - `transfer(c, a, recipient, amt, request_id, reason, with_photo, share, conditional)` needs a reason (up to 200 characters), a photo or both. The photo is uploaded as `request_id.jpg` and checked by verify-proof first, and is used once. A repeat with the same request ID and details returns the same receipt. The five-argument form no longer exists, so a website from before 0067 cannot transfer.

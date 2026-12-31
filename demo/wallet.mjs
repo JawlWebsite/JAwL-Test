@@ -1,5 +1,6 @@
 import { notify } from "./notifications.mjs";
 import { people } from "./seed.mjs";
+import { starterAction } from "./catalog.mjs";
 import { discoveryCredits } from "./discovery.mjs";
 
 export const demoAsset = "demo-energy";
@@ -78,6 +79,52 @@ const spiral = (row) =>
       : row.shown
         ? "shown"
         : "declined";
+/** 0068: what arrived first leaves first and keeps its origin. */
+function sources(state, entry) {
+  const held = {};
+  const give = (id, name, units) =>
+    units > 0 && (held[id] ??= []).push({ name, units });
+  for (const p of people)
+    give(p.id, starterAction.definition.name, p.balance * 1000);
+  const events = [
+    ...(state.reports ?? [])
+      .filter((r) => r.status === "approved" && r.points > 0)
+      .map((r) => ({
+        at: r.reviewed_at,
+        run: () =>
+          give(
+            r.contributor,
+            r.action_versions?.definition.name,
+            Math.round(r.points * 1000),
+          ),
+      })),
+    ...(state.transfers ?? []).map((row) => ({
+      at: row.paid_at ?? row.created_at,
+      run: () => {
+        const moved = new Map();
+        let rest = row.units;
+        while (rest > 0 && held[row.from]?.length) {
+          const part = held[row.from][0];
+          const used = Math.min(rest, part.units);
+          rest -= used;
+          part.units -= used;
+          if (!part.units) held[row.from].shift();
+          give(row.to, part.name, used);
+          moved.set(part.name, (moved.get(part.name) ?? 0) + used);
+        }
+        return row === entry && moved;
+      },
+    })),
+  ].sort((a, b) => a.at.localeCompare(b.at));
+  for (const event of events) {
+    const moved = event.run();
+    if (moved)
+      return [...moved]
+        .filter(([name]) => name)
+        .map(([name, units]) => ({ name, amount: String(units / 1000) }));
+  }
+}
+
 /** What one side sees. A member who paid for someone else learns neither name. */
 function transferView(row, person) {
   const sender = row.sender ?? row.from;
@@ -106,6 +153,7 @@ export function transferActivity(state, person) {
       amount: String(row.units / 1000),
       created_at: row.paid_at ?? row.created_at,
       ...transferView(row, person),
+      sources: sources(state, row),
     }));
 }
 /** Open promises of both sides, and those another member paid for the caller. */

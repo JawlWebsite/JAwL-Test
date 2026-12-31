@@ -2,6 +2,10 @@
 
 **Release candidate preparation. Claude Code is integration owner since 2026-12-23. A second Claude takes the visual redesign, see the split below.** Shared branch `dev/reconciliation` in JawlWebsite/JAwL-Test. The checkpoint is the branch tip (`git log -1 --oneline`). Baseline `f41ac94`. The JAwL-Test database is at 0067 with all four Edge Functions deployed; see the current state below. The website is not deployed. PR review and live approval remain separate.
 
+## Transfer-source · 2026-12-31
+
+Migration 0068 and its line in the wallet are built and tested locally, not on any hosted project and not in main. Checks: all SQL suites with a new tests/transfer_source.sql, acceptance on the local stack, browser, unit and demo tests. main is 0aee291 (Register-hints and Logo-menu), waiting for the Founder to publish.
+
 ## Register-hints · 2026-12-31
 
 Client only, in dev/reconciliation, not in main. The registration form checks the same rules as the register function before sending and marks each field. Two attempts on the site that day were refused, most likely over the input: the function answered 400 within 18 ms, before the human check. Checks: type check, build, 55 browser, 33 unit and 35 demo tests, a Hebrew screen at 390 px. Not run: hosted, a real phone. The English wording is not reviewed.

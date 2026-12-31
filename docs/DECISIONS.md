@@ -224,3 +224,8 @@ These fill gaps in the decisions of 2026-12-20 and 2026-12-27. The Founder appro
 
 - A signed-in member opens the notices and Log out by pressing the logo, which shows the number of unread notices. There is no bell and no button that resets language and theme.
 - Implementation, not a Founder decision: Log out also stays in the Account tab.
+
+## Source of a transferred jAwL · 2026-12-31 · Founder request
+
+- A transfer names the action by which its jAwLs were earned. The oldest leave first, by arrival, and the source is kept when they are passed on.
+- Only the name of the action, for the sender and the recipient, in the wallet. The Spiral does not add it to a transfer photo.

@@ -5,7 +5,7 @@ do $$
 declare unexpected text; relation text; found boolean;
 begin
  if (select array_agg(version order by version) from public.schema_migrations where version>6)
-   is distinct from array(select generate_series(7,67)) then raise exception 'Expected new versions 7 through 67'; end if;
+   is distinct from array(select generate_series(7,68)) then raise exception 'Expected new versions 7 through 68'; end if;
  with expected(name) as (select unnest(array[
    'assets','audit_log','balances','branches','communities','community_roles','config_versions','invites',
    'ledger','memberships','profiles','rate_hits','recovery_codes','schema_migrations',
@@ -16,7 +16,7 @@ begin
    'proposals','provider_readiness','rate_slots','recipient_search_windows','reports','safety_requests',
    'upload_limits','upload_usage','verified_energy','vote_weights','voting_policies',
    'community_rules','forum_links','forum_posts','forum_reports',
-   'author_notes','library_items','logos','recovery_requests','rule_areas','store_objects','store_requests','topic_records','transfers','trust_grants','workshop_signups'
+   'author_notes','ledger_parts','library_items','logos','recovery_requests','rule_areas','store_objects','store_requests','topic_records','transfers','trust_grants','workshop_signups'
   ])), actual(name) as (select relname::text from pg_class
    where relnamespace='public'::regnamespace and relkind in ('r','p','v','m','f'))
  select string_agg(coalesce(e.name||' missing',a.name||' unexpected'),', ') into unexpected
@@ -61,7 +61,7 @@ begin
  ('constraint','branches','branch_config'),('constraint','ledger','ledger_amount_finite'),
  ('constraint','memberships','memberships_joining_reason_check'),
  ('trigger','communities','new_community_policy'),('trigger','communities','seed_currency'),
- ('trigger','config_versions','protect_schedule'),('trigger','ledger','ledger_settle'),('trigger','ledger','notice_ledger'),('trigger','memberships','end_trust'),
+ ('trigger','config_versions','protect_schedule'),('trigger','ledger','ledger_record'),('trigger','ledger','ledger_settle'),('trigger','ledger','notice_ledger'),('trigger','memberships','end_trust'),
  ('trigger','memberships','notice_membership'),('trigger','memberships','provider_required'),
  ('trigger','profiles','reserved_name')
  ) x(kind,relation,name)

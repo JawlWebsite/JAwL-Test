@@ -1,5 +1,10 @@
 # JAwL development history
 
+## 2026-12-31 · Where a transferred jAwL came from (0068, not yet installed)
+
+- A transfer in the wallet names the action its jAwLs were earned by. What arrived first leaves first, and the source stays when it is passed on.
+- The sender and the recipient see the name of the action only. Balances and transfers work as before.
+
 ## 2026-12-31 · Registration says what is missing
 
 - Pressing Submit marks each field that is missing or wrong and says what it needs. Nothing is sent until all are right.

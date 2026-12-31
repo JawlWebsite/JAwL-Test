@@ -334,6 +334,8 @@ assert.ok(
   (await shows(member)) && (await shows(maya)) && (await shows(founder)),
 );
 assert.equal((await latest(member)).counterparty.he, names[0]);
+assert.equal((await latest(member)).sources[0].name.en, definition.name.en);
+assert.deepEqual((await latest(maya)).sources, (await latest(member)).sources);
 // In the Spiral only after the Founder agreed, for members, without names.
 const inFeed = async (session) =>
   (await must(session.rpc("spiral", { c }))).photos.find((x) => x.transfer);
