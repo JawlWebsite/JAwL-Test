@@ -1102,7 +1102,7 @@ const rows = {
   helpTitle: ["איך משתמשים בג'אופליקציה?", "How does it work?"],
   helpGuest: ["עוד אין לכם חשבון? נרשמים כאן, בדף הכניסה.", "No account yet? Register here, on the entry page."],
   help_report: ["חסכתם אנרגיה? בוחרים את הפעולה, מצלמים ושולחים. אחרי האישור מקבלים {points}.", "Saved energy? Choose the action, take a photo and send it. Once approved, you receive {points}."],
-  help_spiral: ["תמונות של פעולות שחברים בחרו לשתף.", "Photos of actions that members chose to share."],
+  help_spiral: ["תיעוד ויזואלי ומספרי של האנרגיה שחסכו והעבירו החברים במערכת הג'אול.", "A record, in pictures and numbers, of the energy that members saved and transferred in the jAwL system."],
   help_wallet: ["כמה {points} יש לכם. מכאן גם מעבירים לחברים, עם סיבה ו/או תמונה.", "How much {points} you have. You can also transfer to other members, with a reason and/or a photo."],
   help_governance: ["מציעים רעיונות לקהילה ומצביעים עליהם.", "Suggest ideas for the community and vote on them."],
   help_community: ["מדברים בפורום, משתפים ידע ומוסרים חפצים.", "Talk in the forum, share knowledge and pass objects on."],
