@@ -1099,7 +1099,7 @@ const rows = {
   how: ["איך זה עובד", "How {app} works"],
   calculations: ["חישובי אנרגיה ונקודות", "Energy calculations and rewards"],
   help: ["עזרה", "Help"],
-  helpTitle: ["איך משתמשים בג'אופליקציה?", "How does it work?"],
+  helpTitle: ["איך משתמשים בג'או(פ)ליקציה?", "How does it work?"],
   helpGuest: ["עוד אין לכם חשבון? נרשמים כאן, בדף הכניסה.", "No account yet? Register here, on the entry page."],
   help_report: ["חסכתם אנרגיה? בוחרים את הפעולה, מצלמים ושולחים. אחרי האישור מקבלים {points}.", "Saved energy? Choose the action, take a photo and send it. Once approved, you receive {points}."],
   help_spiral: ["תמונות של פעולות שחברים בחרו לשתף.", "Photos of actions that members chose to share."],
