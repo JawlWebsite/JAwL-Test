@@ -1101,7 +1101,7 @@ const rows = {
   help: ["עזרה", "Help"],
   helpTitle: ["איך משתמשים בג'אופליקציה?", "How does it work?"],
   helpGuest: ["עוד אין לכם חשבון? נרשמים כאן, בדף הכניסה.", "No account yet? Register here, on the entry page."],
-  help_report: ["עשיתם משהו טוב לסביבה או לקהילה? בוחרים את הפעולה, מצלמים ושולחים. אחרי האישור מקבלים {points}.", "Did something good for nature or the community? Choose the action, take a photo and send it. Once approved, you receive {points}."],
+  help_report: ["חסכתם אנרגיה? בוחרים את הפעולה, מצלמים ושולחים. אחרי האישור מקבלים {points}.", "Saved energy? Choose the action, take a photo and send it. Once approved, you receive {points}."],
   help_spiral: ["תמונות של פעולות שחברים בחרו לשתף.", "Photos of actions that members chose to share."],
   help_wallet: ["כמה {points} יש לכם. מכאן גם מעבירים לחברים, עם סיבה ו/או תמונה.", "How much {points} you have. You can also transfer to other members, with a reason and/or a photo."],
   help_governance: ["מציעים רעיונות לקהילה ומצביעים עליהם.", "Suggest ideas for the community and vote on them."],

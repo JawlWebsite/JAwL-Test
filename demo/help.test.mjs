@@ -23,8 +23,8 @@ test("the question mark opens a short explanation in both languages", async (con
   await page.goto("http://127.0.0.1:" + server.httpServer.address().port);
   await page.locator("aside select").selectOption("yael");
   const box = page.locator("dialog.help");
-  const english = [/Report Did something good/, /Wallet How much/];
-  const hebrew = [/דיווח עשיתם/, /ארנק כמה/];
+  const english = [/Report Saved energy/, /Wallet How much/];
+  const hebrew = [/דיווח חסכתם אנרגיה/, /ארנק כמה/];
   for (const [name, close, lines, other] of [
     ["עזרה", "הבנתי, תודה", hebrew, "English"],
     ["Help", "Got it, thanks", english, "עברית"],
