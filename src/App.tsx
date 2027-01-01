@@ -10,6 +10,7 @@ import { finishRedirect } from "./auth/callback";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Brand, Information } from "./configuration/Brand";
+import { Help } from "./configuration/Help";
 import type { Settings, Language } from "./core/types";
 import { sb, C, must } from "./api";
 import type { Session } from "@supabase/supabase-js";
@@ -83,6 +84,7 @@ function App() {
       {...presentation({ ...page?.appearance, scheme })}
     >
       <div className="preferences">
+        <Help t={t} content={page} lang={lang} guest={!session} />
         <button
           className="locale"
           onClick={() => setLang(lang === "he" ? "en" : "he")}

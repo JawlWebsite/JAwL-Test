@@ -757,6 +757,53 @@ dialog {
   background: var(--paper);
   box-shadow: 0 30px 80px -20px #000a;
 }
+.preferences > .help-button {
+  flex: none;
+  width: 2.1rem;
+  padding-inline: 0;
+  font-weight: 700;
+}
+/* In the header its box would take the style of the buttons beside it. */
+.preferences > dialog.help {
+  width: min(92vw, 28rem);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--round);
+  color: var(--ink);
+  background: var(--paper);
+  font-size: 1em;
+  font-weight: inherit;
+}
+.help > div {
+  padding: clamp(1.1rem, 4vw, 1.7rem);
+}
+.help h2 {
+  margin-block-start: 0;
+}
+.help ul {
+  display: grid;
+  gap: 0.85rem;
+  margin: 1rem 0 1.3rem;
+  padding: 0;
+  list-style: none;
+}
+.help li {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+}
+.help li > :first-child {
+  flex: none;
+  width: 1.5rem;
+  color: var(--green);
+}
+.help li p {
+  margin: 0;
+}
+.help-own {
+  white-space: pre-line;
+}
 dialog::backdrop {
   background: #071811d0;
 }
@@ -1883,7 +1930,7 @@ article .compose {
     > .preferences {
       grid-area: 1 / 2;
       align-self: center;
-      max-width: 15.6rem;
+      max-width: 17.6rem;
     }
     .coin {
       flex: none;
@@ -1980,7 +2027,7 @@ article .compose {
   }
   .shell-member > .preferences {
     grid-area: 1 / 2;
-    max-width: 15.6rem;
+    max-width: 17.6rem;
   }
   .preferences > select {
     flex: 1 1 6rem;

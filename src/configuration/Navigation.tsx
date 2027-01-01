@@ -71,7 +71,7 @@ const navigationPaths: Record<ModuleId, string> = {
   community: "M4 5h16v11H11l-5 4v-4H4Z",
   account: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M4 21v-3a8 8 0 0 1 16 0v3",
 };
-function TabIcon({ tab }: { tab: Tab }) {
+export function TabIcon({ tab }: { tab: Tab }) {
   const standard = defaultNavigation.tabs.find((item) => item.id === tab.id)?.icon;
   return tab.icon === standard ? (
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={navigationPaths[tab.id]} /></svg>

@@ -1,5 +1,9 @@
 # JAwL development history
 
+## 2027-01-01 · Help
+
+- A question mark in the header opens a short explanation of the tabs, in Hebrew and English. Guests also see where to register. The Studio page "Help" replaces the built-in text.
+
 ## 2026-12-31 · Where a transferred jAwL came from (0068)
 
 - A transfer in the wallet names the action its jAwLs were earned by. What arrived first leaves first, and the source stays when it is passed on.

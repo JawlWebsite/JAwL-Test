@@ -1789,7 +1789,7 @@ test("guest preferences survive reload and return to the Founder's with their ow
   await expect(root).toHaveAttribute("dir", "rtl");
   await expect(root).toHaveAttribute("data-scheme", "dark");
   await expect(page.locator("main")).toHaveCSS("color-scheme", "dark");
-  await expect(page.locator(".preferences > *")).toHaveCount(2);
+  await expect(page.locator(".preferences > *")).toHaveCount(3);
   await page.getByLabel("ערכת נושא בדפדפן זה").selectOption("");
   await page.locator(".locale").click();
   await expect(root).toHaveAttribute("dir", "ltr");
@@ -3017,8 +3017,8 @@ test("the logo shows new notices without a reload and opens them with the way ou
   await page.getByRole("button", { name: "Wallet", exact: true }).click();
   await expect(panel).toBeHidden();
   await expect(page.locator(".app-menu [aria-current]")).toHaveText("Wallet");
-  // Language and appearance have their own controls and no reset button.
-  await expect(page.locator(".preferences > *")).toHaveCount(2);
+  // Help, language and appearance have their own controls and no reset button.
+  await expect(page.locator(".preferences > *")).toHaveCount(3);
 });
 
 /** Answers like PostgREST: filters by id, then order, range and the exact count. */
