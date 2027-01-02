@@ -193,7 +193,7 @@ test("the Founder publishes a first action from Studio and only then members see
   if (!(await report.isVisible()))
     await page.locator(".report-queue > summary").click();
   await expect(report.locator(".amounts dd")).toHaveText([
-    "8 MJ · 2.22 קוט״ש",
+    "8 MJ · 2.22 kWh",
     "8,000 jAwL",
   ]);
   await report.getByRole("button", { name: "Approved", exact: true }).click();
