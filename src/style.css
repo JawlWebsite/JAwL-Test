@@ -2187,3 +2187,15 @@ article .compose {
   border: 1px solid var(--accent);
   border-radius: 999px;
 }
+/* Under a heading the two units stand one above the other. */
+.report-summary .energy {
+  display: grid;
+  justify-items: start;
+}
+.report-summary .energy > .dot {
+  display: none;
+}
+.report-summary .energy > bdi + .dot + bdi {
+  font-size: 0.7em;
+  color: var(--muted);
+}

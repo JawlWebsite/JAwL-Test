@@ -4,6 +4,7 @@ import { sb, must, C } from "../api";
 import { SAVED_NAME, named } from "../core/name";
 import { PhotoPicker, sendPhoto } from "../core/photo";
 import { ProofViewer } from "../energy/ProofViewer";
+import { Energy } from "../core/Energy";
 
 type Asset = {
   id: string;
@@ -534,7 +535,7 @@ export function Wallet({ t, sender }: Screen & { sender: string }) {
             </p>
             {Object.entries(data.savings).map(([k, v]) => (
               <p key={k}>
-                {t(k)} · <bdi dir="ltr">{v} J</bdi>
+                {t(k)} · <Energy t={t} joules={v} />
               </p>
             ))}
           </div>

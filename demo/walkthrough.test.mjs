@@ -135,7 +135,7 @@ test("the Founder can estimate the LED action published by the 34ec301 Studio", 
     .selectOption("a1000000-0000-4000-8000-000000000001");
   await pane.getByLabel("Hours of use · h", { exact: true }).fill("1");
   await pane.getByRole("button", { name: "Calculate estimate" }).click();
-  await expect(pane.locator(".quote dd")).toHaveText(["36,000 J", "36 jAwL"]);
+  await expect(pane.locator(".quote dd")).toHaveText(["36 kJ · 0.01 kWh", "36 jAwL"]);
   await page.locator(".locale").click();
   await expect(page.getByText("תוצאת האומדן", { exact: true })).toBeVisible();
 });
@@ -147,7 +147,7 @@ test("Founder previews the saved multi-variable action in the actual editor", as
     .selectOption(laundry.action_id);
   await editor.getByRole("button", { name: "Calculate estimate" }).click();
   await expect(editor.locator(".quote dd")).toHaveText([
-    "10,080,000 J",
+    "10.08 MJ · 2.8 kWh",
     "10,080 jAwL",
   ]);
 });
@@ -161,7 +161,7 @@ test("the Founder enters valid quantities for a credit of the same action", asyn
   await pane.getByLabel("Power · kWh", { exact: true }).fill("1.4");
   await pane.getByRole("button", { name: "Calculate estimate" }).click();
   await expect(pane.locator(".quote dd")).toHaveText([
-    "10,080,000 J",
+    "10.08 MJ · 2.8 kWh",
     "10,080 jAwL",
   ]);
 });

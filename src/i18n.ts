@@ -70,6 +70,7 @@ const rows = {
   accountSettings: ["הגדרות חשבון", "Account settings"],
   myActions: ["פעולות", "Actions"],
   myWaiting: ["ממתינות", "Waiting"],
+  kwhUnit: ["קוט״ש", "kWh"],
   kwhSaved: ["קוט״ש שנחסכו", "kWh saved"],
   "part-forum": ["פורום", "Forum"],
   "part-knowledge": ["ידע", "Knowledge"],

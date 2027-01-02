@@ -8,6 +8,7 @@ import { ProofViewer } from "./ProofViewer";
 import { Evidence } from "./Reports";
 import { Pager } from "../core/Pager";
 import { figure } from "../core/number";
+import { Energy } from "../core/Energy";
 import { mine, pageOf, readPage, useReveal, waiting } from "../founder/queues";
 
 type Policy = { version: number; enabled: boolean; daily_limit: number };
@@ -233,8 +234,8 @@ export function Discoveries({
                 {row.discovery_energy.outcome === "approved" ? (
                   <>
                     {t("approved")} ·{" "}
+                    <Energy t={t} joules={row.discovery_energy.joules ?? ""} /> ·{" "}
                     <bdi>
-                      {figure(row.discovery_energy.joules ?? "")} J ·{" "}
                       {figure(row.discovery_energy.points ?? "")}{" "}
                       {t("pointsName")} · v{row.discovery_energy.policy}
                     </bdi>

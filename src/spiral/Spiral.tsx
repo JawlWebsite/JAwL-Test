@@ -5,7 +5,8 @@ import { RequestReview } from "../member/Safety";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { Copy, Language, Screen } from "../core/types";
 import { C, must, sb } from "../api";
-import { kwh } from "../core/number";
+import { energy, kwh } from "../core/number";
+import { Energy } from "../core/Energy";
 import { total } from "../core/total";
 
 const Assessment = lazy(() => import("../energy/Assessment"));
@@ -102,10 +103,13 @@ function EnergyStatus({ item, t }: Screen & { item: Photo }) {
   return (
     <p>
       {t("approved")} ·{" "}
-      <bdi dir="ltr">
-        {item.joules} J
-        {item.points !== null && " · " + item.points + " " + t("pointsName")}
-      </bdi>
+      <Energy t={t} joules={item.joules} />
+      {item.points !== null && (
+        <>
+          {" · "}
+          <bdi>{item.points + " " + t("pointsName")}</bdi>
+        </>
+      )}
       {item.points === null && " · " + t("pointsWaiting")}
     </p>
   );
@@ -386,7 +390,7 @@ export function Spiral({
           {/* One total. The wallet and the dashboard keep it by kind of energy. */}
           {!!Object.keys(feed.energy).length && (
             <p>
-              <bdi dir="ltr">{joules} J</bdi>
+              <bdi dir="ltr">{energy(joules).text}</bdi>
             </p>
           )}
         </details>

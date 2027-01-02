@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 import { C, must, sb } from "../api";
 import { acceptsPhoto, sendPhoto } from "../core/photo";
 import { figure } from "../core/number";
+import { Energy, energyText } from "../core/Energy";
 import { Pager } from "../core/Pager";
 import {
   mine,
@@ -277,7 +278,7 @@ export function Amounts({
       <div>
         <dt>{t("estimatedSaving")}</dt>
         <dd>
-          <bdi dir="ltr">{figure(joules)} J</bdi>
+          <Energy t={t} joules={joules} exact />
         </dd>
       </div>
       <div>
@@ -453,8 +454,8 @@ function Review({
     ];
     if (decision === "approved")
       summary.push(
-        figure(energy ?? r.estimate!.joules) +
-          " J · " +
+        energyText(t, energy ?? r.estimate!.joules) +
+          " · " +
           figure(amount) +
           " " +
           t("pointsName"),
@@ -625,11 +626,13 @@ function Review({
       {r.status === "approved" && (
         <strong>
           {t("approved")} ·{" "}
-          <bdi dir="ltr">
-            {figure(r.approved_j)} J
-            {r.points !== null &&
-              " · " + figure(r.points) + " " + t("pointsName")}
-          </bdi>
+          <Energy t={t} joules={r.approved_j} />
+          {r.points !== null && (
+            <>
+              {" · "}
+              <bdi>{figure(r.points) + " " + t("pointsName")}</bdi>
+            </>
+          )}
           {r.points === null && " · " + t("pointsWaiting")}
         </strong>
       )}
@@ -703,6 +706,11 @@ function Review({
                 onChange={(e) => joules(e.target.value)}
               />
             </label>
+            {correction && (
+              <p>
+                <Energy t={t} joules={correction} />
+              </p>
+            )}
             {r.share_members && (
               <label>
                 <input

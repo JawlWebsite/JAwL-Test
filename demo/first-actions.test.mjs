@@ -111,7 +111,7 @@ test("the Founder publishes a first action from Studio and only then members see
   await expect(editor.getByLabel("Daily jAwL limit")).toHaveValue("20000");
   await editor.getByRole("button", { name: "Calculate estimate" }).click();
   await expect(editor.locator(".quote dd")).toHaveText([
-    "10,000,000 J",
+    "10 MJ · 2.78 kWh",
     "10,000 jAwL",
   ]);
   await editor.getByRole("button", { name: "Publish", exact: true }).click();
@@ -193,7 +193,7 @@ test("the Founder publishes a first action from Studio and only then members see
   if (!(await report.isVisible()))
     await page.locator(".report-queue > summary").click();
   await expect(report.locator(".amounts dd")).toHaveText([
-    "8,000,000 J",
+    "8 MJ · 2.22 קוט״ש",
     "8,000 jAwL",
   ]);
   await report.getByRole("button", { name: "Approved", exact: true }).click();

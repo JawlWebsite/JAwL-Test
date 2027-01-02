@@ -618,7 +618,7 @@ test("founder builds two input formula and publishes after preview", async ({
   const publish = editor.getByText("Publish", { exact: true });
   await expect(publish).toBeDisabled();
   await editor.getByText("Calculate estimate").click();
-  await expect(editor.getByRole("status")).toContainText("2,000 J");
+  await expect(editor.getByRole("status")).toContainText("2 kJ");
   await publish.click();
   await page.getByRole("button", { name: "Report", exact: true }).click();
   expect(rows[0].definition.formula).toEqual(["*", "x1", "x2"]);
@@ -833,10 +833,10 @@ test("guest gallery supports grid and anonymous photo dialog", async ({
   await page.locator(".locale").click();
   await page.locator(".spiral-tools > summary").click();
   const energy = page.locator(".spiral-tools p").last();
-  await expect(energy).toHaveText("2500 J");
+  await expect(energy).toHaveText("2.5 kJ");
   await expect(page.locator(".metrics")).toContainText("< 0.01kWh saved");
   await page.locator(".locale").click();
-  await expect(energy).toHaveText("2500 J");
+  await expect(energy).toHaveText("2.5 kJ");
   await page.locator(".locale").click();
   await page.getByRole("button", { name: "Grid", exact: true }).click();
   await page.getByRole("button", { name: "Shared photo 1" }).click();
@@ -1063,7 +1063,7 @@ test("a template becomes a new action and coefficient edits require a fresh prev
   const publish = editor.getByRole("button", { name: "Publish", exact: true });
   await calculate.click();
   await expect(editor.locator(".quote dd")).toHaveText([
-    "5,040,000 J",
+    "5.04 MJ · 1.4 kWh",
     "5,040 jAwL",
   ]);
   await publish.click();
@@ -1078,7 +1078,7 @@ test("a template becomes a new action and coefficient edits require a fresh prev
   await expect(publish).toBeDisabled();
   await calculate.click();
   await expect(editor.locator(".quote dd")).toHaveText([
-    "4,000,000 J",
+    "4 MJ · 1.11 kWh",
     "4,000 jAwL",
   ]);
   await publish.click();
@@ -1848,7 +1848,7 @@ test("Spiral discovery separates pending energy from zero and updates the same p
   for (const [next, label] of [
     ["rejected", "Energy assessment rejected"],
     ["undetermined", "Energy savings could not be established"],
-    ["approved", "2100 J · 0 jAwL"],
+    ["approved", "2.1 kJ · 0 jAwL"],
   ]) {
     state = next;
     const refreshed = page.waitForResponse("**/rpc/spiral");
@@ -2321,7 +2321,7 @@ test("Founder combines estimates, revises the calculation and confirms exact cre
   page.on("dialog", (d) => dialogs.push(d.message()));
   await review.getByText("Review and confirm decision").click();
   await expect(review.locator("article")).toHaveCount(0);
-  expect(dialogs.join(" ")).toContain("2,750 J · 2.75 jAwL");
+  expect(dialogs.join(" ")).toContain("2.75 kJ · 2.75 jAwL");
   expect(decision).toEqual({
     decision: "approved",
     energy: "2750",
@@ -2336,7 +2336,7 @@ test("Founder combines estimates, revises the calculation and confirms exact cre
   await page.getByRole("button", { name: "Report", exact: true }).click();
   await page.locator(".discoveries > summary").click();
   await expect(page.locator(".discoveries article")).toContainText(
-    "2,750 J · 2.75 jAwL",
+    "2.75 kJ · 2.75 jAwL",
   );
 });
 
@@ -2477,7 +2477,7 @@ test("Founder adds a conditional result, changes the threshold and previews agai
   await expect(editor.locator(".formulaSummary")).toContainText("≥ 2 then");
   await preview.click();
   await expect(editor.locator(".quote dd")).toHaveText([
-    "0 J",
+    "0 MJ",
     "0 jAwL",
   ]);
   await operator.selectOption("if_gt");
@@ -2580,7 +2580,7 @@ test("Catalog policies preview and save independently before explicit action bin
   await policy.locator("summary").click();
   await editor.getByText("Calculate estimate", { exact: true }).click();
   await expect(editor.locator(".quote dd")).toHaveText([
-    "5,040,000 J",
+    "5.04 MJ · 1.4 kWh",
     "2 jAwL",
   ]);
   await editor.getByText(/Use individual action terms/).click();
@@ -2728,7 +2728,7 @@ test("Founder can switch between guided and advanced editing without losing inpu
   await editor.getByRole("button", { name: "Next step" }).click();
   await editor.getByRole("button", { name: "Calculate estimate" }).click();
   await expect(editor.locator(".quote dd")).toHaveText([
-    "5,040,000 J",
+    "5.04 MJ · 1.4 kWh",
     "5,040 jAwL",
   ]);
   await page.locator(".locale").click();
@@ -2740,7 +2740,7 @@ test("Founder can switch between guided and advanced editing without losing inpu
   await expect(
     editor.getByRole("button", { name: "חישוב אומדן", exact: true }),
   ).toBeVisible();
-  await expect(editor.getByRole("status")).toContainText("5,040,000 J");
+  await expect(editor.getByRole("status")).toContainText("5.04 MJ · 1.4 ");
 });
 
 test("a notice links to a record only on an exact match and skips hidden tabs", async ({
@@ -3114,7 +3114,7 @@ test("Founder counts cover more than 20 waiting records and each one opens", asy
   await card("pendingReports").getByRole("link", { name: "Report 1" }).click();
   const report = page.locator("#report-" + id(1, 1));
   await expect(report).toBeInViewport();
-  await expect(report).toContainText("19,440,000 J");
+  await expect(report).toContainText("19.44 MJ · 5.4 kWh");
   await expect(page.locator("#founder-overview")).toBeHidden();
   await expect(page.locator(".report-queue > .row")).toContainText("49–60 / 60");
   // The browser's back button and the link both return to the overview.

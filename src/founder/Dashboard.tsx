@@ -1,3 +1,4 @@
+import { Energy } from "../core/Energy";
 import { useEffect, useState } from "react";
 import { C, must, sb } from "../api";
 import type { Screen } from "../core/types";
@@ -104,7 +105,8 @@ export function Dashboard({ t }: Screen) {
           {report.monthly.map((row) => (
             <details key={[row.period, row.action_id, row.version].join(":")}>
               <summary>
-                {row.period} · {t(String(row.boundary))} · {row.joules} J
+                {row.period} · {t(String(row.boundary))} ·{" "}
+                <Energy t={t} joules={row.joules} />
               </summary>
               <p>
                 {row.action_id} v{row.version} · {row.actions}{" "}

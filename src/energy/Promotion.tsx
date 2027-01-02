@@ -1,3 +1,4 @@
+import { Energy } from "../core/Energy";
 import { useEffect, useState } from "react";
 import { C, sb } from "../api";
 import type { Screen } from "../core/types";
@@ -57,7 +58,7 @@ export function Promotion({
     <article key={row.discovery}>
       <strong>
         {new Date(row.reviewed_at).toLocaleString(t("languageCode"))} ·{" "}
-        {row.joules} J · {t(row.boundary)}
+        <Energy t={t} joules={row.joules} exact /> · {t(row.boundary)}
       </strong>
       {fields.map((field) => (
         <p key={field}>

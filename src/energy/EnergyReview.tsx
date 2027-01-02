@@ -5,6 +5,7 @@ import type { Screen } from "../core/types";
 import { ProofViewer } from "./ProofViewer";
 import { Pager } from "../core/Pager";
 import { figure } from "../core/number";
+import { Energy, energyText } from "../core/Energy";
 import { pageOf, readPage, useReveal, waiting } from "../founder/queues";
 import { AssessmentList, type Entry } from "./Assessment";
 
@@ -103,8 +104,8 @@ function Decide({
             label,
             ...(approve
               ? [
-                  figure(energy!) +
-                    " J · " +
+                  energyText(t, energy!) +
+                    " · " +
                     figure(expected_points) +
                     " " +
                     t("pointsName") +
@@ -245,6 +246,11 @@ function Decide({
                   onChange={(e) => edit({ ...draft, joules: e.target.value })}
                 />
               </label>
+              {draft.joules?.trim() && (
+                <p>
+                  <Energy t={t} joules={draft.joules} />
+                </p>
+              )}
               {fields.map((k) => (
                 <label key={k}>
                   {t("assessment_" + k)}

@@ -79,14 +79,14 @@ test("the birthday walkthrough works from the Spiral to the vote", async (t) => 
   await page.locator('[data-queue="pendingReports"] a').first().click();
   const report = page.locator(".report-queue [data-record]").first();
   const approve = report.getByRole("button", { name: "אושר", exact: true });
-  await expect(report.locator(".amounts dd")).toHaveText(["36,000 J", /^36 /]);
+  await expect(report.locator(".amounts dd")).toHaveText(["36 kJ · 0.01 קוט״ש", /^36 /]);
   // One action counts as one. The Founder can correct the quantity before deciding.
   await report.locator(".update-quantity > summary").click();
   const quantity = report.locator(".evaluate input[type=number]").first();
   await expect(quantity).toHaveValue("1");
   await quantity.fill("2");
   await report.locator(".evaluate").getByRole("button").click();
-  await expect(report.locator(".amounts dd")).toHaveText(["72,000 J", /^72 /]);
+  await expect(report.locator(".amounts dd")).toHaveText(["72 kJ · 0.02 קוט״ש", /^72 /]);
   await report.getByLabel("אישור פרסום התמונה").check();
   await approve.click();
   await expect(page.locator('[data-queue="pendingReports"] h4 b')).toHaveText(
