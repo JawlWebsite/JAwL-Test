@@ -1106,7 +1106,7 @@ const rows = {
   help_wallet: ["כמה אנרגיה חסכת וכמה {points} יש לך. מכאן גם מעבירים לחברים, עם סיבה ו/או תמונה.", "How much energy you saved and how much {points} you have. You can also transfer to other members, with a reason and/or a photo."],
   help_governance: ["פיתוח שיתופי, שקוף ומשחקי של המערכת הג'אולית. הצעות, הצבעות ומה שביניהן.", "Shared, open and playful development of the community system. Proposals, votes and what lies between them."],
   help_community: ["ג'אולנט – מרחב לתקשורת בין חברי קהילת הג'אול.", "The community net: a space where members talk with each other."],
-  help_account: ["הדיווחים, ההודעות וההגדרות שלכם.", "Your reports, notices and settings."],
+  help_account: ["הדיווחים וההגדרות שלכם.", "Your reports and settings."],
   helpDone: ["הבנתי, תודה", "Got it, thanks"],
   signin: ["הנחיות לכניסה", "Login instructions"],
   signup: ["הנחיות להרשמה", "Registration instructions"],
